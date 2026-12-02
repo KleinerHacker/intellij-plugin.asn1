@@ -22,6 +22,6 @@ repositories {
 // Plugin artifacts needed so the precompiled convention scripts can apply these plugins by id.
 // Versions mirror gradle/libs.versions.toml (buildSrc cannot consume the root version catalog by default).
 dependencies {
-    implementation("org.jetbrains.intellij.platform:intellij-platform-gradle-plugin:2.18.1")
+    implementation("org.jetbrains.intellij.platform:intellij-platform-gradle-plugin:2.20.1")
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
 }
