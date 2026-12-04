@@ -24,16 +24,19 @@ pluginManagement {
 }
 
 // Jackson alignment on the SETTINGS plugin classpath — the top-most (parent-first) classloader of the whole
-// build. The IntelliJ Platform settings plugin applied below pulls jackson-databind 2.20.x here, a version
-// where the `_anyGetterWriter` field was removed. Because this classloader is the parent of every module's
-// plugin classloader, that databind wins for all plugins — including CycloneDX, whose jackson-dataformat-xml
-// still references the removed field ⇒ `NoSuchFieldError` in :plugin:cyclonedxBom. Pin the whole jackson
-// family to the last release that still carries the field so databind and dataformat-xml stay compatible.
+// build. This classloader is the parent of every module's plugin classloader, so the jackson-core /
+// jackson-databind found here win over whatever the module plugins (CycloneDX, Dokka, ...) resolve for
+// themselves. If the versions differ, the parent's older jackson-core is combined with a newer
+// jackson-dataformat-xml from the child ⇒ `NoSuchFieldError ... CLEAR_CURRENT_TOKEN_ON_CLOSE` in
+// :plugin:cyclonedxBom (seen after Dokka 2.3.0 raised the module classpath to jackson 2.22.x while this pin
+// was still 2.18.6). Pin the whole jackson family to the version the module plugins resolve to, so that
+// core, databind and dataformat-xml are always one consistent release. Keep this in step with the jackson
+// version that the plugins in plugin/build.gradle.kts pull in (see the :plugin:cyclonedxBom log).
 buildscript {
     configurations.classpath {
         resolutionStrategy.eachDependency {
             if (requested.group.startsWith("com.fasterxml.jackson")) {
-                useVersion("2.18.6")
+                useVersion("2.22.3")
             }
         }
     }
