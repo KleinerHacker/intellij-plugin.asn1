@@ -46,6 +46,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(PluginBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
         AttributesDescriptor(PluginBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),
         AttributesDescriptor(PluginBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
+        AttributesDescriptor(PluginBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
         AttributesDescriptor(PluginBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
     )
 
@@ -59,12 +60,16 @@ class AsnColorSettingsPage : ColorSettingsPage {
             -- A line comment
             /* A block comment */
 
+            <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
+
             END
         """.trimIndent()
 
         val TAGS: Map<String, TextAttributesKey> = mapOf(
             "module" to AsnSyntaxHighlighter.MODULE_NAME,
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
+            "value" to AsnSyntaxHighlighter.VALUE_NAME,
+            "builtin" to AsnSyntaxHighlighter.KEYWORD,
         )
     }
 }

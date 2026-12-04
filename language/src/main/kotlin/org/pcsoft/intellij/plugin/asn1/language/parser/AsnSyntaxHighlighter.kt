@@ -102,6 +102,14 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_OID_ARC_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
 
         /**
+         * The name of a value assignment, e.g. `myOid` in `myOid OBJECT IDENTIFIER ::= { ... }` (set by the
+         * annotator).
+         */
+        @JvmField
+        val VALUE_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_VALUE_NAME", DefaultLanguageHighlighterColors.STATIC_FIELD)
+
+        /**
          * Characters the lexer cannot assign to any token.
          */
         @JvmField

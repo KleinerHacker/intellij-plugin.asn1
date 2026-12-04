@@ -31,12 +31,13 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * Completion of the ASN.1 language. Offers the tag default of a module header
  * (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), the structural keywords of a module definition
- * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, and the known arcs inside an
- * object identifier.
+ * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, the known arcs inside an
+ * object identifier, and the builtin types of a value assignment's type notation.
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -54,6 +55,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             ObjIdArcProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            BuiltinTypeProvider,
         )
     }
 
@@ -221,6 +227,60 @@ class AsnCompletionContributor : CompletionContributor() {
                         .withLookupString(node.number.toString())
                         .withTypeText(node.description, true),
                 )
+            }
+        }
+    }
+
+    /**
+     * Offers every builtin type ([AsnBuiltinType]) at the position where the type notation of a value assignment
+     * starts or continues: directly behind the name (`myOid <caret>`) or while a multi-word type is still being
+     * typed (`myOid OBJECT <caret>`).
+     */
+    object BuiltinTypeProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            if (!isTypePosition(position)) return
+            for (type in AsnBuiltinType.entries) {
+                result.addElement(
+                    LookupElementBuilder.create(type.phrase)
+                        .bold()
+                        .withTypeText(PluginBundle.message("completion.type.builtin"), true),
+                )
+            }
+        }
+
+        /**
+         * Whether [position] lies at the start or in the middle of a type notation: the previous significant leaf
+         * is the name of a value assignment, or an already typed word of its type notation. `::=` is not typed
+         * yet while this is checked, so `valueAssignment` has not matched and its pinned error has not committed:
+         * the name and the type words parsed so far are still loose tokens directly under the module body (or,
+         * once `::=` exists, properly wrapped in `VALUE_ASSIGNMENT`/`TYPE_NOTATION`), so both shapes are accepted.
+         */
+        fun isTypePosition(position: PsiElement): Boolean {
+            val previous = previousSignificantLeaf(position) ?: return false
+            val type = previous.node?.elementType
+            val parentType = previous.parent?.node?.elementType
+            if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_NOTATION &&
+                parentType != AsnTypes.MODULE_BODY
+            ) {
+                return false
+            }
+            return when (type) {
+                AsnTypes.IDENTIFIER -> true
+                AsnTypes.UPPER_REFERENCE -> {
+                    // A loose UPPER_REFERENCE only continues a type if it directly follows the value's name or
+                    // another word of the type, not if it is unrelated junk (e.g. a not yet supported type
+                    // assignment `Name ::= ...`).
+                    val beforeType = previousSignificantLeaf(previous)?.node?.elementType
+                    beforeType == AsnTypes.IDENTIFIER || beforeType == AsnTypes.UPPER_REFERENCE
+                }
+
+                else -> false
             }
         }
     }

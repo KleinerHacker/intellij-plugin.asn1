@@ -31,6 +31,8 @@ IDEs.
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
   the object identifier of a module header, based on the registry `oid-registry.yaml`
 * Quick documentation of the known object identifier arcs (description, number, dotted notation)
+* Value assignments in the module body (`name type ::= value`), with a full object identifier value
+* Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) of a value assignment
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -57,7 +59,17 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Tag default (`EXPLICIT`, `IMPLICIT`, `AUTOMATIC TAGS`)           | Implemented |
 | Extension default (`EXTENSIBILITY IMPLIED`)                      | Implemented |
 | IRI value behind the object identifier                           | Planned     |
-| Module body (exports, imports, assignments)                      | Planned     |
+| Module body (exports, imports, assignments)                      | Partial     |
+
+### Value Assignment (X.680, clause 16)
+
+| Feature                                                | Status      |
+|---------------------------------------------------------|-------------|
+| `name type ::= value` as a generic type reference        | Implemented |
+| Builtin types, see [Builtin Types](https://kleinerhacker.github.io/intellij-plugin.asn1/builtin-types/) | Implemented |
+| Value of type `OBJECT IDENTIFIER`                         | Implemented |
+| Value of any other type                                   | Planned     |
+| Type assignment (`Name ::= Type`)                          | Planned     |
 
 ### Object Identifier Value (X.680, clause 32)
 
@@ -76,6 +88,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Completion of the tag default                               | Implemented |
 | Completion of `DEFINITIONS`, `BEGIN` and `END`              | Implemented |
 | Completion of known object identifier arcs                  | Partial     |
+| Completion of builtin types in a value assignment           | Implemented |
 | Quick documentation of known object identifier arcs         | Partial     |
 | Error tolerant parsing while typing                         | Implemented |
 | Further completion, navigation, refactoring, formatting     | Planned     |

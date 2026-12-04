@@ -247,4 +247,51 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
         complete("Mod {<caret>")
         complete("Mod { iso(<caret>")
     }
+
+    /**
+     * Use case: completion directly behind the name of a value assignment.
+     * Expected: every builtin type is offered, e.g. `OBJECT IDENTIFIER` and `INTEGER`.
+     */
+    fun testBuiltinTypeOfferedBehindValueName() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN myOid <caret> END")
+        assertTrue(items.contains("OBJECT IDENTIFIER"))
+        assertTrue(items.contains("INTEGER"))
+        assertTrue(items.contains("SEQUENCE OF"))
+    }
+
+    /**
+     * Use case: completion while a multi word type is still being typed.
+     * Expected: the builtin types are still offered after the first word.
+     */
+    fun testBuiltinTypeOfferedWhileTypingMultiWordType() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN myOid OBJECT <caret> END")
+        assertTrue(items.contains("OBJECT IDENTIFIER"))
+    }
+
+    /**
+     * Use case: completion at positions that are not a type notation: the value name itself, behind `::=`, inside
+     * the value and in the module header.
+     * Expected: no builtin type is offered.
+     */
+    fun testBuiltinTypeNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN <caret>myOid OBJECT IDENTIFIER ::= { 1 } END",
+            "Mod DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= <caret>{ 1 } END",
+            "Mod DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { <caret>1 } END",
+            "Mod <caret>DEFINITIONS ::= BEGIN END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("OBJECT IDENTIFIER offered in: $text", items.contains("OBJECT IDENTIFIER"))
+        }
+    }
+
+    /**
+     * Use case: completion in incomplete text, such as a file that ends right behind the name of a value
+     * assignment.
+     * Expected: the builtin types are offered and nothing fails.
+     */
+    fun testBuiltinTypeInIncompleteText() {
+        assertTrue(complete("Mod DEFINITIONS ::= BEGIN myOid <caret>").contains("OBJECT IDENTIFIER"))
+        complete("Mod DEFINITIONS ::= BEGIN myOid<caret>")
+    }
 }

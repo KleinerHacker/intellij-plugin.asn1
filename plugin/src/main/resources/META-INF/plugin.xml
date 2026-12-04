@@ -46,6 +46,10 @@
                 module header.</li>
             <li><b>Object identifier documentation</b> &mdash; quick documentation of an arc with description, number
                 and dotted notation.</li>
+            <li><b>Value assignment</b> &mdash; <code>name type ::= value</code> in the module body, with a full
+                object identifier value; every other value is accepted without checks.</li>
+            <li><b>Builtin type completion</b> &mdash; the builtin types (<code>BOOLEAN</code>, <code>INTEGER</code>,
+                <code>OBJECT IDENTIFIER</code>, ...) of a value assignment, highlighted as keywords.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>

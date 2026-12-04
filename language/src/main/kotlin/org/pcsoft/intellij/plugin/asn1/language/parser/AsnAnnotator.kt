@@ -25,6 +25,7 @@ import com.intellij.psi.PsiWhiteSpace
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * PSI based highlighting and checks: module name and object identifier arcs get their color, numbers, stray
@@ -49,10 +50,29 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.IDENTIFIER ->
                 if (AsnObjIdSupport.isArcName(element)) {
                     color(element, holder, AsnSyntaxHighlighter.OID_ARC_NAME)
+                } else if (element.parent?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT) {
+                    color(element, holder, AsnSyntaxHighlighter.VALUE_NAME)
                 }
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
+            AsnTypes.TYPE_NOTATION -> checkBuiltinType(element, holder)
+        }
+    }
+
+    /**
+     * Colors every token of [typeNotation] as a keyword if its whole text is a known builtin type
+     * ([AsnBuiltinType]). A type that is not a builtin type (a user defined type or class reference) stays
+     * unhighlighted.
+     */
+    private fun checkBuiltinType(typeNotation: PsiElement, holder: AnnotationHolder) {
+        val tokens = generateSequence(typeNotation.firstChild) { it.nextSibling }
+            .filter { it !is PsiWhiteSpace && it !is PsiComment }
+            .toList()
+        val phrase = tokens.joinToString(" ") { it.text }
+        if (AsnBuiltinType.ofPhrase(phrase) == null) return
+        for (token in tokens) {
+            color(token, holder, AsnSyntaxHighlighter.KEYWORD)
         }
     }
 

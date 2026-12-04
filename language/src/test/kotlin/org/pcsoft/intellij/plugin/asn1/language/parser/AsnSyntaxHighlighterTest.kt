@@ -61,12 +61,14 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the colors that are set by the annotator (module name, object identifier arcs).
-     * Expected: they fall back to class name and instance field of the standard scheme.
+     * Use case: the colors that are set by the annotator (module name, object identifier arcs, value assignment
+     * names).
+     * Expected: they fall back to class name, instance field and static field of the standard scheme.
      */
     fun testAnnotatorKeysFallBackToStandardKeys() {
         assertSame(DefaultLanguageHighlighterColors.CLASS_NAME, AsnSyntaxHighlighter.MODULE_NAME.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.INSTANCE_FIELD, AsnSyntaxHighlighter.OID_ARC_NAME.fallbackAttributeKey)
+        assertSame(DefaultLanguageHighlighterColors.STATIC_FIELD, AsnSyntaxHighlighter.VALUE_NAME.fallbackAttributeKey)
     }
 
     /**

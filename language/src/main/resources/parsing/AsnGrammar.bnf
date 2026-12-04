@@ -84,8 +84,32 @@ tagDefault ::= (EXPLICIT | IMPLICIT | AUTOMATIC) TAGS { pin=1 }
 
 extensionDefault ::= EXTENSIBILITY IMPLIED { pin=1 }
 
-// Placeholder until the module body grammar exists: every token but END belongs to the body.
-moduleBody ::= bodyToken*
+// ---------------------------------------------------------------------------------------------------------
+// Module body (ITU-T X.680, clause 16): a sequence of value assignments. A token that cannot start a value
+// assignment is skipped as junk, one token at a time, the same tolerant pattern as junkToken at file level: a run
+// of them simply becomes a run of single-token junk matches, never an exception.
+// ---------------------------------------------------------------------------------------------------------
+moduleBody ::= assignment*
+
+private assignment ::= valueAssignment | assignmentJunk
+
+// name typeNotation ::= valueNotation (X.680 16.2). Pinned at the literal "::=": pin only takes effect once the
+// pinned element itself has matched, so a bare "name Word" without "::=" still backtracks cleanly as unrelated
+// junk (e.g. a not yet supported type assignment), while a missing value behind a real "::=" is reported.
+valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 }
+
+// A generic type reference, not a fixed keyword set, so a builtin type (e.g. "OBJECT IDENTIFIER", "INTEGER") and
+// later a user defined type or class reference are syntactically the same rule. Which phrase is a known builtin
+// type is a semantic question, answered by AsnBuiltinType, not by this grammar rule.
+typeNotation ::= UPPER_REFERENCE+
+
+// Only the object identifier value is a real structure for now; every other value is a tolerant one-token
+// placeholder without error, until the full value notation of FP-001 IP-03 exists.
+valueNotation ::= objectIdentifierValue | valuePlaceholder
+
+private valuePlaceholder ::= bodyToken
+
+private assignmentJunk ::= bodyToken
 
 private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED
                     | INSTRUCTIONS | ASSIGN | LBRACE | RBRACE | LPAREN | RPAREN | NUMBER | UPPER_REFERENCE
@@ -111,7 +135,10 @@ definitiveNumberForm ::= NUMBER
 // ---------------------------------------------------------------------------------------------------------
 objectIdentifierValue ::= LBRACE objIdComponents+ RBRACE { pin=1 recoverWhile=objectIdentifierValueRecover extraRoot=true }
 
-private objectIdentifierValueRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END)
+// IDENTIFIER and UPPER_REFERENCE are also stop tokens: once this value is reused as part of a value assignment
+// (outside the module header), such a token right behind a closed value is the start of the next assignment, not
+// a dangling component to skip over.
+private objectIdentifierValueRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE)
 
 objIdComponents ::= nameAndNumberForm | nameForm | numberForm
 

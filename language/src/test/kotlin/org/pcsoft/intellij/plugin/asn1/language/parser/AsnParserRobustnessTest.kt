@@ -74,4 +74,42 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
     fun testMissingEndBeforeNextModule() {
         assertParsesCompletely("A DEFINITIONS ::= BEGIN\nB DEFINITIONS ::= BEGIN END")
     }
+
+    /**
+     * Use case: the user types a value assignment of an object identifier character by character.
+     * Expected: every single prefix parses without exception and the tree covers exactly that prefix.
+     */
+    fun testEveryPrefixOfValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 6 } END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+    }
+
+    /**
+     * Use case: the user types a value assignment of an object identifier and then deletes it from the front.
+     * Expected: every single suffix parses without exception and the tree covers exactly that suffix.
+     */
+    fun testEverySuffixOfValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 6 } END"
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: a value assignment that is missing its type, its `::=` or its value.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testIncompleteValueAssignments() {
+        listOf(
+            "M DEFINITIONS ::= BEGIN x",
+            "M DEFINITIONS ::= BEGIN x END",
+            "M DEFINITIONS ::= BEGIN x OBJECT",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::=",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= {",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= { iso(1",
+        ).forEach { assertParsesCompletely(it) }
+    }
 }

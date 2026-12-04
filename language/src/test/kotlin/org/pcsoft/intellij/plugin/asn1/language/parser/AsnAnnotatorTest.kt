@@ -16,6 +16,7 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * Tests for [AsnAnnotator]: colors of module name and object identifier arcs and the checks of the module header.
@@ -85,6 +86,37 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, colored("M { iso(1")["M"])
         // Without a module the braces belong to no object identifier: no arc color, only the stray token error.
         assertTrue(colored("{ iso").values.none { it === AsnSyntaxHighlighter.OID_ARC_NAME })
+    }
+
+    /**
+     * Use case: the name of a value assignment, with an object identifier and with a tolerant placeholder value.
+     * Expected: the name is colored as a value name, the arc names of its object identifier keep their own color.
+     */
+    fun testValueAssignmentNameIsColored() {
+        val colors = colored("M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 } END")
+        assertSame(AsnSyntaxHighlighter.VALUE_NAME, colors["myOid"])
+        assertSame(AsnSyntaxHighlighter.OID_ARC_NAME, colors["iso"])
+
+        assertSame(
+            AsnSyntaxHighlighter.VALUE_NAME,
+            colored("M DEFINITIONS ::= BEGIN myInt INTEGER ::= 42 END")["myInt"],
+        )
+    }
+
+    /**
+     * Use case: every builtin type of a value assignment, and a name that is not a builtin type.
+     * Expected: every builtin type phrase is colored as keyword, the non-builtin type is not colored at all.
+     */
+    fun testBuiltinTypesAreColoredAsKeyword() {
+        for (type in AsnBuiltinType.entries) {
+            val colors = colored("M DEFINITIONS ::= BEGIN x ${type.phrase} ::= 1 END")
+            for (word in type.phrase.split(" ")) {
+                assertSame("'${type.phrase}' in '${type.phrase}'", AsnSyntaxHighlighter.KEYWORD, colors[word])
+            }
+        }
+
+        val colors = colored("M DEFINITIONS ::= BEGIN x MyOwnType ::= 1 END")
+        assertNull(colors["MyOwnType"])
     }
 
     /**

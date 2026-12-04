@@ -44,7 +44,7 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
                 AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.NUMBER,
                 AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT, AsnSyntaxHighlighter.BRACES,
                 AsnSyntaxHighlighter.MODULE_NAME,
-                AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
+                AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
             ),
             keys,
         )
@@ -59,6 +59,7 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         val tags = page.additionalHighlightingTagToDescriptorMap
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, tags["module"])
         assertSame(AsnSyntaxHighlighter.OID_ARC_NAME, tags["arc"])
+        assertSame(AsnSyntaxHighlighter.VALUE_NAME, tags["value"])
         tags.keys.forEach { assertTrue(page.demoText.contains("<$it>")) }
     }
 }

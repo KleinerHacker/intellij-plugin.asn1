@@ -25,6 +25,13 @@
 - **Documentation of object identifier arcs.** The quick documentation (hover, `Ctrl+Q`) of an arc in the object
   identifier shows its description, name, number and dotted notation, e.g. `1.3.6` for `dod`. Only arcs of the
   incomplete registry are documented.
+- **Value assignment.** The module body now parses value assignments (`name type ::= value`, ITU-T X.680 16.2).
+  The type is a generic type reference, so a builtin type and a user defined type or class reference use the same
+  syntax. A value of type `OBJECT IDENTIFIER` is parsed as a full object identifier value; every other value is
+  accepted without checks. The name of a value assignment is highlighted as a static field.
+- **Completion of builtin types.** Behind the name of a value assignment, and while a multi word type is still
+  being typed, every builtin type (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) is offered and highlighted as a
+  keyword; see the new "Builtin Types" documentation page for the full list.
 - **New file icon.** The icon of ASN.1 files has been redesigned.
 - **New plugin logo.** The plugin icon, the readme and the documentation use the new ASN.1 logo; the documentation
   colour scheme (light and dark mode) follows the logo.
