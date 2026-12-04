@@ -38,7 +38,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
 
         AsnTypes.ASSIGN -> ASSIGNMENT_KEYS
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
-        AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END, AsnTypes.BSTRING, AsnTypes.HSTRING ->
+        AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END,
+        AsnTypes.BINARY_START, AsnTypes.BINARY_TEXT, AsnTypes.BINARY_END ->
             STRING_KEYS
         AsnTypes.STRING_ESCAPE -> VALID_STRING_ESCAPE_KEYS
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS

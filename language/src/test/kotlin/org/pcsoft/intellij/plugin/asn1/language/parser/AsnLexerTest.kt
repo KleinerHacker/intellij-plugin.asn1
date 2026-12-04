@@ -179,6 +179,26 @@ class AsnLexerTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a bit string and an octet string literal, complete and while still being typed (no "B"/"H" yet).
+     * Expected: the opening quote and the content are highlighted as soon as they are typed, the closing quote
+     * only carries its suffix once typed.
+     */
+    fun testBinaryStrings() {
+        assertEquals(
+            listOf(AsnTypes.BINARY_START to "'", AsnTypes.BINARY_TEXT to "101", AsnTypes.BINARY_END to "'B"),
+            lex("'101'B"),
+        )
+        assertEquals(
+            listOf(AsnTypes.BINARY_START to "'", AsnTypes.BINARY_TEXT to "A0", AsnTypes.BINARY_END to "'H"),
+            lex("'A0'H"),
+        )
+        assertEquals(
+            listOf(AsnTypes.BINARY_START to "'", AsnTypes.BINARY_TEXT to "101"),
+            lex("'101"),
+        )
+    }
+
+    /**
      * Use case: the editor restarts the lexer at an arbitrary token boundary for incremental highlighting.
      * Expected: the lexer is in the initial state at every token boundary, also after a block comment.
      */

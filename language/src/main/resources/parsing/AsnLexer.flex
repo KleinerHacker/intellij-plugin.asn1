@@ -62,15 +62,17 @@ import static org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes.*;
 // string into one token.
 %state STRING
 
+// Entered directly behind the opening quote of a bit string ('...'B) or an octet string ('...'H), left again at
+// the closing quote (with its "B"/"H" suffix, if already typed) or at the end of the input. Like STRING, this
+// lets the editor highlight the quote and the content as soon as they are typed, instead of only once the whole
+// literal, suffix included, is complete.
+%state BINARY
+
 WHITE_SPACE     = [\ \t\r\n\f]+
 
 NUMBER          = [0-9]+
 // X.680 clause 20: an unsigned real number, the sign is a separate MINUS token.
 REAL_NUMBER     = [0-9]+ "." [0-9]+ (("e"|"E") ("+"|"-")? [0-9]+)?
-
-// X.680 clause 22/23: the simple literal form of a bit string ('...'B) or an octet string ('...'H) value.
-BSTRING         = "'" [01\ \t\r\n]* "'B"
-HSTRING         = "'" [0-9A-Fa-f\ \t\r\n]* "'H"
 
 // X.680 11.2 / 11.3: single hyphens only, no hyphen at the end, never two hyphens in a row
 UPPER_REFERENCE = [A-Z] ("-"? [A-Za-z0-9])*
@@ -91,6 +93,8 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   "/*"               { skipBlockComment(); return BLOCK_COMMENT; }
   // X.680 clause 41: a cstring starts here; its content and the "" escape are lexed in the STRING state.
   "\""               { yybegin(STRING); return STRING_START; }
+  // X.680 clause 22/23: a bit string or an octet string starts here; its content is lexed in the BINARY state.
+  "'"                { yybegin(BINARY); return BINARY_START; }
 
   "DEFINITIONS"      { return DEFINITIONS; }
   "BEGIN"            { return BEGIN; }
@@ -114,8 +118,6 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   ")"                { return RPAREN; }
   "-"                { return MINUS; }
 
-  {BSTRING}          { return BSTRING; }
-  {HSTRING}          { return HSTRING; }
   {REAL_NUMBER}      { return REAL_NUMBER; }
   {NUMBER}           { return NUMBER; }
   {UPPER_REFERENCE}  { return UPPER_REFERENCE; }
@@ -132,4 +134,14 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   "\""               { yybegin(YYINITIAL); return STRING_END; }
   // Any run of text up to the next quote; at the end of the input this also covers an unterminated string.
   [^\"]+             { return STRING_TEXT; }
+}
+
+<BINARY> {
+  // The closing quote, with its "B" (bit string) or "H" (octet string) suffix if it has been typed already;
+  // without it, this is still the end of the literal as far as the lexer is concerned, tolerated the same way as
+  // every other incomplete construct. Bit string and octet string values are not distinguished any further once
+  // past the lexer, see BINARY_VALUE.
+  "'" ("B"|"H")?     { yybegin(YYINITIAL); return BINARY_END; }
+  // Any run of text up to the next quote; at the end of the input this also covers an unterminated literal.
+  [^']+              { return BINARY_TEXT; }
 }

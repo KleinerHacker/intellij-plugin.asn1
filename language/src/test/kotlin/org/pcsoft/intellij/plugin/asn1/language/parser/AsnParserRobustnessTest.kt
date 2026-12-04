@@ -163,4 +163,13 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
     fun testUnterminatedString() {
         assertParsesCompletely("M DEFINITIONS ::= BEGIN x UTF8String ::= \"open END")
     }
+
+    /**
+     * Use case: a bit string value whose closing quote (with its "B"/"H" suffix) is missing, so it runs to the
+     * end of the input.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testUnterminatedBinaryString() {
+        assertParsesCompletely("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101 END")
+    }
 }

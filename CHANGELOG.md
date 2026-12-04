@@ -41,6 +41,8 @@
   are offered, behind the `::=` of a `NULL` value assignment `NULL` is offered.
 - **String escape highlighting.** The doubled quote (`""`), the only escape sequence of an X.680 string value, is
   now highlighted separately from the plain text around it, with the standard "valid string escape" color.
+- **Incremental highlighting of bit and octet strings.** `'101`, `'101'` and `'101'B` are all highlighted as soon
+  as they are typed, instead of only once the whole literal, including its `B`/`H` suffix, is complete.
 - **Tolerant module name casing.** A module name starting with a lowercase letter is still parsed as a complete
   module (ITU-T X.680 12.3 requires an uppercase start); the wrong case is reported as an error instead of
   breaking the whole module into unrelated junk.

@@ -70,8 +70,9 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_START).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_TEXT).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_END).toList())
-        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BSTRING).toList())
-        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.HSTRING).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BINARY_START).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BINARY_TEXT).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BINARY_END).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.TRUE).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.FALSE).toList())
         assertEquals(
