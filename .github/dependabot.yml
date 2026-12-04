@@ -4,14 +4,32 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: Europe/Berlin
+    # Limit parallel PRs (and therefore parallel CI runs) to avoid rate limits on Maven Central
+    open-pull-requests-limit: 3
+    # Bundle minor and patch updates into one PR; major updates stay separate
+    groups:
+      gradle-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+      day: "wednesday"
       time: "03:00"
       timezone: Europe/Berlin
+    open-pull-requests-limit: 3
+    groups:
+      actions-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
