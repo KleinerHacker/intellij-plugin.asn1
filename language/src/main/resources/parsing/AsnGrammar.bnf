@@ -48,7 +48,10 @@
 
     NUMBER          = "regexp:[0-9]+"
     REAL_NUMBER     = "regexp:[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?"
-    STRING          = "regexp:\"([^\"]|\"\")*\""
+    STRING_START    = "regexp:\""
+    STRING_TEXT     = "regexp:[^\"]+"
+    STRING_ESCAPE   = "regexp:\"\""
+    STRING_END      = "regexp:\""
     BSTRING         = "regexp:'[01 \t\r\n]*'B"
     HSTRING         = "regexp:'[0-9A-Fa-f \t\r\n]*'H"
     UPPER_REFERENCE = "regexp:[A-Z](-?[A-Za-z0-9])*"
@@ -120,15 +123,20 @@ typeNotation ::= (UPPER_REFERENCE | NULL_KEYWORD)+
 // short and, on a mismatch, backtrack cleanly into the next alternative or the placeholder. objectIdentifierValue
 // is guarded by a lookahead on its own LBRACE: its recoverWhile fires on every call, even one that immediately
 // fails for lack of "{", silently eating the following token before reporting failure; the guard stops that
-// alternative from being probed at all unless "{" is actually next.
-valueNotation ::= (&LBRACE objectIdentifierValue) | numberValue | stringValue | booleanValue | nullValue
-                 | binaryValue | valuePlaceholder
+// alternative from being probed at all unless "{" is actually next. stringValue is guarded the same way on its
+// own STRING_START, for the same reason.
+valueNotation ::= (&LBRACE objectIdentifierValue) | numberValue | (&STRING_START stringValue) | booleanValue
+                 | nullValue | binaryValue | valuePlaceholder
 
 // X.680 clause 20: an integer or real number value, optionally negative.
 numberValue ::= MINUS? (REAL_NUMBER | NUMBER)
 
-// X.680 clause 41: a character string value.
-stringValue ::= STRING
+// X.680 clause 41: a character string value. STRING_TEXT (plain text) and STRING_ESCAPE (a doubled quote, the
+// only escape X.680 knows) may appear in any number and order; a missing STRING_END is reported as an error (the
+// lexer already ran the content to the end of the input in that case, so recovery has nothing left to skip).
+stringValue ::= STRING_START stringValuePart* STRING_END { pin=1 }
+
+private stringValuePart ::= STRING_TEXT | STRING_ESCAPE
 
 // X.680 clause 19.
 booleanValue ::= TRUE | FALSE
@@ -146,8 +154,8 @@ private assignmentJunk ::= bodyToken
 
 private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED
                     | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | ASSIGN | LBRACE | RBRACE | LPAREN | RPAREN
-                    | MINUS | NUMBER | REAL_NUMBER | STRING | BSTRING | HSTRING | UPPER_REFERENCE | IDENTIFIER
-                    | OTHER_SYMBOL | BAD_CHARACTER
+                    | MINUS | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT | STRING_ESCAPE | STRING_END
+                    | BSTRING | HSTRING | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
 
 private headerRecover ::= !(DEFINITIONS | ASSIGN | BEGIN | END)
 

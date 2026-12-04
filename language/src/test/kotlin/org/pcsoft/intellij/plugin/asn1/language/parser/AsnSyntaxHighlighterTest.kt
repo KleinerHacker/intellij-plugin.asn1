@@ -67,7 +67,9 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
      */
     fun testLiteralValueTokens() {
         assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.REAL_NUMBER).toList())
-        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_START).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_TEXT).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_END).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BSTRING).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.HSTRING).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.TRUE).toList())
@@ -77,6 +79,21 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
             highlighter.getTokenHighlights(AsnTypes.NULL_KEYWORD).toList(),
         )
         assertSame(DefaultLanguageHighlighterColors.STRING, AsnSyntaxHighlighter.STRING.fallbackAttributeKey)
+    }
+
+    /**
+     * Use case: the doubled quote (`""`) inside a string, the only escape sequence of an X.680 cstring.
+     * Expected: it gets its own key, with the standard "valid string escape" color as fallback.
+     */
+    fun testStringEscapeToken() {
+        assertEquals(
+            listOf(AsnSyntaxHighlighter.VALID_STRING_ESCAPE),
+            highlighter.getTokenHighlights(AsnTypes.STRING_ESCAPE).toList(),
+        )
+        assertSame(
+            DefaultLanguageHighlighterColors.VALID_STRING_ESCAPE,
+            AsnSyntaxHighlighter.VALID_STRING_ESCAPE.fallbackAttributeKey,
+        )
     }
 
     /**

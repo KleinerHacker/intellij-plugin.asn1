@@ -156,6 +156,16 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a string value with an escaped quote (`""`) inside it.
+     * Expected: no error, the escape is found as its own `STRING_ESCAPE` token within the `STRING_VALUE`.
+     */
+    fun testStringValueEscapeIsItsOwnToken() {
+        val text = "M DEFINITIONS ::= BEGIN x UTF8String ::= \"a\"\"b\" END"
+        assertValid(text)
+        assertEquals(1, count(parse(text), AsnTypes.STRING_ESCAPE))
+    }
+
+    /**
      * Use case: a value assignment of `BOOLEAN` (`TRUE` and `FALSE`) and of `NULL`.
      * Expected: no error, the value is found as a `BOOLEAN_VALUE` resp. `NULL_VALUE`.
      */

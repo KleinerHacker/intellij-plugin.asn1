@@ -38,7 +38,9 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
 
         AsnTypes.ASSIGN -> ASSIGNMENT_KEYS
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
-        AsnTypes.STRING, AsnTypes.BSTRING, AsnTypes.HSTRING -> STRING_KEYS
+        AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END, AsnTypes.BSTRING, AsnTypes.HSTRING ->
+            STRING_KEYS
+        AsnTypes.STRING_ESCAPE -> VALID_STRING_ESCAPE_KEYS
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN -> BRACES_KEYS
@@ -118,6 +120,13 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val STRING: TextAttributesKey = createTextAttributesKey("ASN1_STRING", DefaultLanguageHighlighterColors.STRING)
 
         /**
+         * The doubled quote (`""`) inside a string, the only escape sequence of an X.680 cstring.
+         */
+        @JvmField
+        val VALID_STRING_ESCAPE: TextAttributesKey =
+            createTextAttributesKey("ASN1_VALID_STRING_ESCAPE", DefaultLanguageHighlighterColors.VALID_STRING_ESCAPE)
+
+        /**
          * Characters the lexer cannot assign to any token.
          */
         @JvmField
@@ -128,6 +137,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
         private val STRING_KEYS = arrayOf(STRING)
+        private val VALID_STRING_ESCAPE_KEYS = arrayOf(VALID_STRING_ESCAPE)
         private val LINE_COMMENT_KEYS = arrayOf(LINE_COMMENT)
         private val BLOCK_COMMENT_KEYS = arrayOf(BLOCK_COMMENT)
         private val BRACES_KEYS = arrayOf(BRACES)

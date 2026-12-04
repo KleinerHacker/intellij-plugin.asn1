@@ -42,6 +42,10 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(PluginBundle.message("color-settings.assignment"), AsnSyntaxHighlighter.ASSIGNMENT),
         AttributesDescriptor(PluginBundle.message("color-settings.number"), AsnSyntaxHighlighter.NUMBER),
         AttributesDescriptor(PluginBundle.message("color-settings.string"), AsnSyntaxHighlighter.STRING),
+        AttributesDescriptor(
+            PluginBundle.message("color-settings.valid-string-escape"),
+            AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
+        ),
         AttributesDescriptor(PluginBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
         AttributesDescriptor(PluginBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
         AttributesDescriptor(PluginBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
@@ -62,7 +66,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             /* A block comment */
 
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
-            <value>greeting</value> <builtin>UTF8String</builtin> ::= <string>"Hello"</string>
+            <value>greeting</value> <builtin>UTF8String</builtin> ::= <string>"Hello, </string><escape>""</escape><string>Quoted</string><escape>""</escape><string> World"</string>
             <value>flag</value> <builtin>BOOLEAN</builtin> ::= TRUE
 
             END
@@ -74,6 +78,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,
             "string" to AsnSyntaxHighlighter.STRING,
+            "escape" to AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
         )
     }
 }

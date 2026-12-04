@@ -39,6 +39,8 @@
   "Builtin Types" documentation page for the full list.
 - **Completion of `TRUE`/`FALSE`/`NULL`.** Behind the `::=` of a `BOOLEAN` value assignment `TRUE` and `FALSE`
   are offered, behind the `::=` of a `NULL` value assignment `NULL` is offered.
+- **String escape highlighting.** The doubled quote (`""`), the only escape sequence of an X.680 string value, is
+  now highlighted separately from the plain text around it, with the standard "valid string escape" color.
 - **Tolerant module name casing.** A module name starting with a lowercase letter is still parsed as a complete
   module (ITU-T X.680 12.3 requires an uppercase start); the wrong case is reported as an error instead of
   breaking the whole module into unrelated junk.

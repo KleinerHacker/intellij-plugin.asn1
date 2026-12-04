@@ -67,6 +67,7 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 | `::=`                                    | Operator                   |
 | Numbers                                  | Number                     |
 | Strings, bit strings and octet strings   | String                     |
+| Escaped quote (`""`) inside a string     | Valid string escape        |
 | Module name                              | Class name                 |
 | Arc names of an object identifier        | Instance field             |
 | Name of a value assignment               | Static field               |

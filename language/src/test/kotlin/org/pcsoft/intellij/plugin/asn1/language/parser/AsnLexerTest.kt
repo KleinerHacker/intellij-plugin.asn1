@@ -146,6 +146,39 @@ class AsnLexerTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a string with plain text, an escaped quote (`""`) and an empty string.
+     * Expected: the opening/closing quote, the text and the escape are separate token types.
+     */
+    fun testStrings() {
+        assertEquals(
+            listOf(AsnTypes.STRING_START to "\"", AsnTypes.STRING_TEXT to "Hello", AsnTypes.STRING_END to "\""),
+            lex("\"Hello\""),
+        )
+        assertEquals(
+            listOf(
+                AsnTypes.STRING_START to "\"", AsnTypes.STRING_TEXT to "a", AsnTypes.STRING_ESCAPE to "\"\"",
+                AsnTypes.STRING_TEXT to "b", AsnTypes.STRING_END to "\"",
+            ),
+            lex("\"a\"\"b\""),
+        )
+        assertEquals(
+            listOf(AsnTypes.STRING_START to "\"", AsnTypes.STRING_END to "\""),
+            lex("\"\""),
+        )
+    }
+
+    /**
+     * Use case: a string whose closing quote is missing.
+     * Expected: the text runs to the end of the input as a `STRING_TEXT` token, no `STRING_END`, no exception.
+     */
+    fun testUnterminatedString() {
+        assertEquals(
+            listOf(AsnTypes.STRING_START to "\"", AsnTypes.STRING_TEXT to "open"),
+            lex("\"open"),
+        )
+    }
+
+    /**
      * Use case: the editor restarts the lexer at an arbitrary token boundary for incremental highlighting.
      * Expected: the lexer is in the initial state at every token boundary, also after a block comment.
      */

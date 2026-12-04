@@ -47,28 +47,6 @@ import static org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes.*;
     }
     zzMarkedPos = pos;
   }
-
-  /**
-   * Consumes the rest of a quoted string value starting directly behind the opening quote. A doubled quote ("")
-   * is an escaped literal quote, not the end of the string. The whole string is returned as ONE token; an
-   * unterminated string runs to the end of the input.
-   */
-  private void skipString() {
-    int pos = zzMarkedPos;
-    while (pos < zzEndRead) {
-      char c = zzBuffer.charAt(pos);
-      if (c == '"') {
-        if (pos + 1 < zzEndRead && zzBuffer.charAt(pos + 1) == '"') {
-          pos += 2;
-          continue;
-        }
-        pos++;
-        break;
-      }
-      pos++;
-    }
-    zzMarkedPos = pos;
-  }
 %}
 
 %public
@@ -78,7 +56,13 @@ import static org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes.*;
 %type IElementType
 %unicode
 
-WHITE_SPACE     = [\ \t\r\n\f\u000B]+
+// Entered directly behind the opening quote of a string, left again at the closing quote (or at the end of the
+// input for an unterminated string). Needed so the doubled quote ("") escape can be reported as its own token
+// (see STRING_ESCAPE) separately from the surrounding plain text (STRING_TEXT), instead of swallowing the whole
+// string into one token.
+%state STRING
+
+WHITE_SPACE     = [\ \t\r\n\f]+
 
 NUMBER          = [0-9]+
 // X.680 clause 20: an unsigned real number, the sign is a separate MINUS token.
@@ -100,41 +84,52 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 
 %%
 
-{WHITE_SPACE}      { return TokenType.WHITE_SPACE; }
+<YYINITIAL> {
+  {WHITE_SPACE}      { return TokenType.WHITE_SPACE; }
 
-{LINE_COMMENT}     { return LINE_COMMENT; }
-"/*"               { skipBlockComment(); return BLOCK_COMMENT; }
-"\""               { skipString(); return STRING; }
+  {LINE_COMMENT}     { return LINE_COMMENT; }
+  "/*"               { skipBlockComment(); return BLOCK_COMMENT; }
+  // X.680 clause 41: a cstring starts here; its content and the "" escape are lexed in the STRING state.
+  "\""               { yybegin(STRING); return STRING_START; }
 
-"DEFINITIONS"      { return DEFINITIONS; }
-"BEGIN"            { return BEGIN; }
-"END"              { return END; }
-"EXPLICIT"         { return EXPLICIT; }
-"IMPLICIT"         { return IMPLICIT; }
-"AUTOMATIC"        { return AUTOMATIC; }
-"TAGS"             { return TAGS; }
-"EXTENSIBILITY"    { return EXTENSIBILITY; }
-"IMPLIED"          { return IMPLIED; }
-"INSTRUCTIONS"     { return INSTRUCTIONS; }
-"TRUE"             { return TRUE; }
-"FALSE"            { return FALSE; }
-"NULL"             { return NULL_KEYWORD; }
+  "DEFINITIONS"      { return DEFINITIONS; }
+  "BEGIN"            { return BEGIN; }
+  "END"              { return END; }
+  "EXPLICIT"         { return EXPLICIT; }
+  "IMPLICIT"         { return IMPLICIT; }
+  "AUTOMATIC"        { return AUTOMATIC; }
+  "TAGS"             { return TAGS; }
+  "EXTENSIBILITY"    { return EXTENSIBILITY; }
+  "IMPLIED"          { return IMPLIED; }
+  "INSTRUCTIONS"     { return INSTRUCTIONS; }
+  "TRUE"             { return TRUE; }
+  "FALSE"            { return FALSE; }
+  "NULL"             { return NULL_KEYWORD; }
 
-"::="              { return ASSIGN; }
-"::"               { return BAD_CHARACTER; }
-"{"                { return LBRACE; }
-"}"                { return RBRACE; }
-"("                { return LPAREN; }
-")"                { return RPAREN; }
-"-"                { return MINUS; }
+  "::="              { return ASSIGN; }
+  "::"               { return BAD_CHARACTER; }
+  "{"                { return LBRACE; }
+  "}"                { return RBRACE; }
+  "("                { return LPAREN; }
+  ")"                { return RPAREN; }
+  "-"                { return MINUS; }
 
-{BSTRING}          { return BSTRING; }
-{HSTRING}          { return HSTRING; }
-{REAL_NUMBER}      { return REAL_NUMBER; }
-{NUMBER}           { return NUMBER; }
-{UPPER_REFERENCE}  { return UPPER_REFERENCE; }
-{IDENTIFIER}       { return IDENTIFIER; }
-{OTHER_SYMBOL}     { return OTHER_SYMBOL; }
+  {BSTRING}          { return BSTRING; }
+  {HSTRING}          { return HSTRING; }
+  {REAL_NUMBER}      { return REAL_NUMBER; }
+  {NUMBER}           { return NUMBER; }
+  {UPPER_REFERENCE}  { return UPPER_REFERENCE; }
+  {IDENTIFIER}       { return IDENTIFIER; }
+  {OTHER_SYMBOL}     { return OTHER_SYMBOL; }
 
-// Catch-all: the lexer is total and never fails, whatever the input looks like.
-[^]                { return BAD_CHARACTER; }
+  // Catch-all: the lexer is total and never fails, whatever the input looks like.
+  [^]                { return BAD_CHARACTER; }
+}
+
+<STRING> {
+  // The escaped literal quote, highlighted separately from the plain text around it.
+  "\"\""             { return STRING_ESCAPE; }
+  "\""               { yybegin(YYINITIAL); return STRING_END; }
+  // Any run of text up to the next quote; at the end of the input this also covers an unterminated string.
+  [^\"]+             { return STRING_TEXT; }
+}
