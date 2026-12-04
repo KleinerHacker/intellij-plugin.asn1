@@ -14,6 +14,7 @@ END
 | Part                | Variants                                                                       |
 |---------------------|--------------------------------------------------------------------------------|
 | Module name         | Starts with an upper case letter; single hyphens allowed, none at the end      |
+| Module name (wrong case) | A name starting with a lower case letter is still parsed as the module name, but reported as an error |
 | Object identifier   | Optional, in braces; at least one component                                    |
 | Encoding reference  | Optional, e.g. `XER INSTRUCTIONS`                                              |
 | Tag default         | Optional: `EXPLICIT TAGS`, `IMPLICIT TAGS` or `AUTOMATIC TAGS`                 |

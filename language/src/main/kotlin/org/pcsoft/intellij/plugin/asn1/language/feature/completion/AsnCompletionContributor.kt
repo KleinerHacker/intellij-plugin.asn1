@@ -153,8 +153,8 @@ class AsnCompletionContributor : CompletionContributor() {
         fun isDefinitionsPosition(position: PsiElement): Boolean {
             val previous = previousSignificantLeaf(position) ?: return false
             val parentType = previous.parent?.node?.elementType
-            val endsModuleIdentifier = (previous.node?.elementType == AsnTypes.UPPER_REFERENCE &&
-                    parentType == AsnTypes.MODULE_IDENTIFIER) ||
+            val endsModuleIdentifier = ((previous.node?.elementType == AsnTypes.UPPER_REFERENCE ||
+                    previous.node?.elementType == AsnTypes.IDENTIFIER) && parentType == AsnTypes.MODULE_IDENTIFIER) ||
                     (previous.node?.elementType == AsnTypes.RBRACE && parentType == AsnTypes.DEFINITIVE_IDENTIFIER)
             return endsModuleIdentifier && !moduleHas(previous, AsnTypes.DEFINITIONS)
         }

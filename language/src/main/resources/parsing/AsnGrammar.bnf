@@ -62,9 +62,9 @@ private item ::= moduleDefinition | junkToken
 
 // A token that cannot start a module. A run of such tokens is reported as error up to the next module reference;
 // a single one is reported by the annotator.
-private junkToken ::= !UPPER_REFERENCE anyToken { recoverWhile=itemRecover }
+private junkToken ::= !(UPPER_REFERENCE | IDENTIFIER) anyToken { recoverWhile=itemRecover }
 private anyToken ::= bodyToken | END
-private itemRecover ::= !UPPER_REFERENCE
+private itemRecover ::= !(UPPER_REFERENCE | IDENTIFIER)
 
 // ---------------------------------------------------------------------------------------------------------
 // Module definition (ITU-T X.680, clause 13). Pinned after the module identifier: whatever is missing behind
@@ -72,7 +72,10 @@ private itemRecover ::= !UPPER_REFERENCE
 // ---------------------------------------------------------------------------------------------------------
 moduleDefinition ::= moduleIdentifier DEFINITIONS headerDefault* ASSIGN BEGIN moduleBody END { pin=1 }
 
-moduleIdentifier ::= UPPER_REFERENCE definitiveIdentifier? { recoverWhile=headerRecover }
+// X.680 12.3: a module reference must start with an uppercase letter. A lowercase start is tolerated here (as
+// IDENTIFIER) so the parser still recognizes the module structure instead of falling back to one-token-at-a-time
+// junk; the wrong case itself is reported by the annotator.
+moduleIdentifier ::= (UPPER_REFERENCE | IDENTIFIER) definitiveIdentifier? { recoverWhile=headerRecover }
 
 // Order and uniqueness of the defaults (encoding reference, tag, extension) is checked by the annotator, the
 // parser accepts them leniently in any order and any number.

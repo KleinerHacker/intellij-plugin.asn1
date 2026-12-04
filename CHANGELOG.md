@@ -32,6 +32,9 @@
 - **Completion of builtin types.** Behind the name of a value assignment, and while a multi word type is still
   being typed, every builtin type (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) is offered and highlighted as a
   keyword; see the new "Builtin Types" documentation page for the full list.
+- **Tolerant module name casing.** A module name starting with a lowercase letter is still parsed as a complete
+  module (ITU-T X.680 12.3 requires an uppercase start); the wrong case is reported as an error instead of
+  breaking the whole module into unrelated junk.
 - **New file icon.** The icon of ASN.1 files has been redesigned.
 - **New plugin logo.** The plugin icon, the readme and the documentation use the new ASN.1 logo; the documentation
   colour scheme (light and dark mode) follows the logo.

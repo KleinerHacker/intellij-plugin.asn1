@@ -52,6 +52,11 @@ class AsnAnnotator : Annotator, DumbAware {
                     color(element, holder, AsnSyntaxHighlighter.OID_ARC_NAME)
                 } else if (element.parent?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT) {
                     color(element, holder, AsnSyntaxHighlighter.VALUE_NAME)
+                } else if (element.parent?.node?.elementType == AsnTypes.MODULE_IDENTIFIER) {
+                    color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
+                    holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.module.name.lowercase"))
+                        .range(element)
+                        .create()
                 }
 
             AsnTypes.NUMBER -> checkNumber(element, holder)

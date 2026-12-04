@@ -155,6 +155,17 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a module name starting with a lowercase letter (X.680 12.3 requires an uppercase start).
+     * Expected: it is reported as an error, but still colored as a module name like a correctly cased one.
+     */
+    fun testLowercaseModuleNameIsReported() {
+        val message = PluginBundle.message("annotator.module.name.lowercase")
+        assertTrue(errors("myModule DEFINITIONS ::= BEGIN END").contains(message))
+        assertFalse(errors("MyModule DEFINITIONS ::= BEGIN END").contains(message))
+        assertSame(AsnSyntaxHighlighter.MODULE_NAME, colored("myModule DEFINITIONS ::= BEGIN END")["myModule"])
+    }
+
+    /**
      * Use case: a single stray token in front of a module and between two modules.
      * Expected: it is reported as unexpected token, the modules themselves are not.
      */

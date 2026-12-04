@@ -242,4 +242,16 @@ class AsnParserTest : BasePlatformTestCase() {
         assertValid("M DEFINITIONS EXTENSIBILITY IMPLIED AUTOMATIC TAGS ::= BEGIN END")
         assertValid("M DEFINITIONS AUTOMATIC TAGS IMPLICIT TAGS ::= BEGIN END")
     }
+
+    /**
+     * Use case: a module name that starts with a lowercase letter, which X.680 12.3 forbids.
+     * Expected: the parser still recognizes the full module structure (no error element from the parser itself;
+     * the wrong case is reported by the annotator, see [AsnAnnotatorTest.testLowercaseModuleNameIsReported]).
+     */
+    fun testLowercaseModuleNameIsStillParsed() {
+        assertValid("myModule DEFINITIONS ::= BEGIN END")
+        val file = parse("myModule DEFINITIONS ::= BEGIN END")
+        assertEquals(1, count(file, AsnTypes.MODULE_DEFINITION))
+        assertEquals(1, count(file, AsnTypes.MODULE_IDENTIFIER))
+    }
 }
