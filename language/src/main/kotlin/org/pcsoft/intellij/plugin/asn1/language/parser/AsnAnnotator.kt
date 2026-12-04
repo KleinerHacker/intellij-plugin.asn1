@@ -23,6 +23,8 @@ import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
@@ -64,6 +66,8 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
             AsnTypes.TYPE_NOTATION -> checkBuiltinType(element, holder)
             AsnTypes.VALUE_ASSIGNMENT -> checkValueType(element, holder)
+            AsnTypes.NAMED_BIT_LIST -> checkNamedBitList(element, holder)
+            AsnTypes.NAMED_BIT_VALUE_REF -> checkNamedBitValueRef(element, holder)
         }
     }
 
@@ -73,11 +77,8 @@ class AsnAnnotator : Annotator, DumbAware {
      * unhighlighted.
      */
     private fun checkBuiltinType(typeNotation: PsiElement, holder: AnnotationHolder) {
-        val tokens = generateSequence(typeNotation.firstChild) { it.nextSibling }
-            .filter { it !is PsiWhiteSpace && it !is PsiComment }
-            .toList()
         if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) == null) return
-        for (token in tokens) {
+        for (token in AsnBuiltinType.typeTokensOf(typeNotation)) {
             color(token, holder, AsnSyntaxHighlighter.KEYWORD)
         }
     }
@@ -92,15 +93,25 @@ class AsnAnnotator : Annotator, DumbAware {
         val typeNotation = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
         val valueNotation = valueAssignment.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
         val category = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))?.valueCategory ?: return
-        val expectedChildType = when (category) {
-            AsnValueCategory.NUMBER -> AsnTypes.NUMBER_VALUE
-            AsnValueCategory.STRING -> AsnTypes.STRING_VALUE
-            AsnValueCategory.BOOLEAN -> AsnTypes.BOOLEAN_VALUE
-            AsnValueCategory.NULL -> AsnTypes.NULL_VALUE
-            AsnValueCategory.BINARY -> AsnTypes.BINARY_VALUE
-            AsnValueCategory.OBJECT_IDENTIFIER -> AsnTypes.OBJECT_IDENTIFIER_VALUE
+        // BIT STRING accepts both its simple literal form ('101'B) and the named bit list form ({ urgent, active }).
+        if (category == AsnValueCategory.BIT_STRING) {
+            if (valueNotation.node?.findChildByType(AsnTypes.BINARY_VALUE) != null ||
+                valueNotation.node?.findChildByType(AsnTypes.NAMED_BIT_VALUE_LIST) != null
+            ) {
+                return
+            }
+        } else {
+            val expectedChildType = when (category) {
+                AsnValueCategory.NUMBER -> AsnTypes.NUMBER_VALUE
+                AsnValueCategory.STRING -> AsnTypes.STRING_VALUE
+                AsnValueCategory.BOOLEAN -> AsnTypes.BOOLEAN_VALUE
+                AsnValueCategory.NULL -> AsnTypes.NULL_VALUE
+                AsnValueCategory.BINARY -> AsnTypes.BINARY_VALUE
+                AsnValueCategory.OBJECT_IDENTIFIER -> AsnTypes.OBJECT_IDENTIFIER_VALUE
+                AsnValueCategory.BIT_STRING -> return // unreachable, handled above
+            }
+            if (valueNotation.node?.findChildByType(expectedChildType) != null) return
         }
-        if (valueNotation.node?.findChildByType(expectedChildType) != null) return
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
             .create()
@@ -165,5 +176,47 @@ class AsnAnnotator : Annotator, DumbAware {
         AsnTypes.TAG_DEFAULT -> 1
         AsnTypes.EXTENSION_DEFAULT -> 2
         else -> null
+    }
+
+    /**
+     * Checks that every named bit of [namedBitList] has a unique name and a unique bit number. The parser accepts
+     * any number of named bits with any name or number, duplicates are a semantic error checked here.
+     */
+    private fun checkNamedBitList(namedBitList: PsiElement, holder: AnnotationHolder) {
+        val seenNames = mutableSetOf<String>()
+        val seenNumbers = mutableSetOf<String>()
+        for (namedBit in AsnNamedBitSupport.namedBitsOf(namedBitList)) {
+            val nameElement = namedBit.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
+            if (nameElement != null && !seenNames.add(nameElement.text)) {
+                holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.name.duplicate"))
+                    .range(nameElement)
+                    .create()
+            }
+            val numberElement = namedBit.node?.findChildByType(AsnTypes.BIT_NUMBER)?.psi
+            if (numberElement != null && !seenNumbers.add(numberElement.text)) {
+                holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.number.duplicate"))
+                    .range(numberElement)
+                    .create()
+            }
+        }
+    }
+
+    /**
+     * Checks a usage site reference to a named bit (`{ urgent, active }`): an unresolved name (not declared in
+     * the named bit list of the value's own type notation) is shown in red letters, like an unresolved symbol;
+     * a name that resolves but whose own type notation is not a `BIT STRING` is a real error, shown with the
+     * default error underline.
+     */
+    private fun checkNamedBitValueRef(namedBitValueRef: PsiElement, holder: AnnotationHolder) {
+        val reference = AsnNamedBitValueReference(namedBitValueRef)
+        if (!reference.isOwnerBitString()) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.wrong-kind"))
+                .range(namedBitValueRef)
+                .create()
+            return
+        }
+        if (reference.resolve() == null) {
+            color(namedBitValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        }
     }
 }

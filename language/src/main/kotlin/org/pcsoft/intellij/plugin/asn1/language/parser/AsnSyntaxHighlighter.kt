@@ -45,6 +45,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN -> BRACES_KEYS
+        AsnTypes.COMMA -> COMMA_KEYS
         AsnTypes.BAD_CHARACTER, TokenType.BAD_CHARACTER -> BAD_CHARACTER_KEYS
         else -> EMPTY_KEYS
     }
@@ -93,6 +94,12 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val BRACES: TextAttributesKey = createTextAttributesKey("ASN1_BRACES", DefaultLanguageHighlighterColors.BRACES)
 
         /**
+         * The comma `,` separating the entries of a list, e.g. a named bit list. Neither a brace nor an operator.
+         */
+        @JvmField
+        val COMMA: TextAttributesKey = createTextAttributesKey("ASN1_COMMA", DefaultLanguageHighlighterColors.COMMA)
+
+        /**
          * The name of a module in its definition (set by the annotator).
          */
         @JvmField
@@ -134,6 +141,18 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val BAD_CHARACTER: TextAttributesKey =
             createTextAttributesKey("ASN1_BAD_CHARACTER", HighlighterColors.BAD_CHARACTER)
 
+        /**
+         * An unresolved reference, e.g. a `namedBitValueRef` whose name is not declared in its named bit list (set
+         * by the annotator). Falls back to the color scheme's "invalid string escape" key, which every standard
+         * scheme already shows as plain red letters without an error underline, the same way Java shows an
+         * unresolved symbol.
+         */
+        @JvmField
+        val UNRESOLVED_REFERENCE: TextAttributesKey = createTextAttributesKey(
+            "ASN1_UNRESOLVED_REFERENCE",
+            DefaultLanguageHighlighterColors.INVALID_STRING_ESCAPE,
+        )
+
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
@@ -142,6 +161,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         private val LINE_COMMENT_KEYS = arrayOf(LINE_COMMENT)
         private val BLOCK_COMMENT_KEYS = arrayOf(BLOCK_COMMENT)
         private val BRACES_KEYS = arrayOf(BRACES)
+        private val COMMA_KEYS = arrayOf(COMMA)
         private val BAD_CHARACTER_KEYS = arrayOf(BAD_CHARACTER)
         private val EMPTY_KEYS = emptyArray<TextAttributesKey>()
     }

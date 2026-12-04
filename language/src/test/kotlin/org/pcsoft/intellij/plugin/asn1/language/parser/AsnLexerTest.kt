@@ -132,8 +132,20 @@ class AsnLexerTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnTypes.OTHER_SYMBOL to ":"), lex(":"))
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "§"), lex("§"))
         assertEquals(
-            listOf(AsnTypes.OTHER_SYMBOL to ",", AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "|"),
-            lex(", ; |"),
+            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "|"),
+            lex("; |"),
+        )
+    }
+
+    /**
+     * Use case: the comma separating the entries of a list, e.g. a named bit list.
+     * Expected: the comma gets its own token type, distinct from the other ASCII punctuation (`OTHER_SYMBOL`).
+     */
+    fun testComma() {
+        assertEquals(listOf(AsnTypes.COMMA to ","), lex(","))
+        assertEquals(
+            listOf(AsnTypes.IDENTIFIER to "a", AsnTypes.COMMA to ",", AsnTypes.IDENTIFIER to "b"),
+            lex("a,b"),
         )
     }
 

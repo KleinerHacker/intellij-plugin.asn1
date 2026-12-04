@@ -120,6 +120,18 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a `BIT STRING` type with a named bit list attached.
+     * Expected: `BIT` and `STRING` are colored as keyword, the named bit list itself (its names and numbers) is
+     * not colored as keyword.
+     */
+    fun testNamedBitListDoesNotGetKeywordColor() {
+        val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { urgent(0) } ::= '0'B END")
+        assertSame(AsnSyntaxHighlighter.KEYWORD, colors["BIT"])
+        assertSame(AsnSyntaxHighlighter.KEYWORD, colors["STRING"])
+        assertNull(colors["urgent"])
+    }
+
+    /**
      * Use case: a number, string, boolean, `NULL` and binary value that matches its declared type.
      * Expected: no type mismatch is reported. The colors of these literal tokens come from the lexer based
      * [AsnSyntaxHighlighter], not from the annotator, and are covered by [AsnSyntaxHighlighterTest] instead.
@@ -233,5 +245,47 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
             myFixture.configureByText("test.asn", it)
             assertNotNull(myFixture.doHighlighting())
         }
+    }
+
+    /**
+     * Use case: a named bit list with a name declared twice.
+     * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
+     */
+    fun testDuplicateNamedBitNameIsReported() {
+        val message = PluginBundle.message("annotator.named-bit.name.duplicate")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), a(1) } ::= '0'B END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(1) } ::= '0'B END").contains(message))
+    }
+
+    /**
+     * Use case: a named bit list with a bit number assigned twice.
+     * Expected: the second occurrence is reported as a duplicate number, a list with unique numbers is not.
+     */
+    fun testDuplicateNamedBitNumberIsReported() {
+        val message = PluginBundle.message("annotator.named-bit.number.duplicate")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(0) } ::= '0'B END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(1) } ::= '0'B END").contains(message))
+    }
+
+    /**
+     * Use case: a named bit value list used on a type that is not `BIT STRING`.
+     * Expected: it is reported as the wrong kind of reference, with the default error underline.
+     */
+    fun testNamedBitValueRefOnWrongTypeIsReported() {
+        val message = PluginBundle.message("annotator.named-bit.wrong-kind")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x OCTET STRING ::= { a } END").contains(message))
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0) } ::= { a } END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a named bit value that is not declared in the named bit list of its own type, and one that is.
+     * Expected: the unresolved name is colored as an unresolved reference, the resolved one is not.
+     */
+    fun testUnresolvedNamedBitValueIsColored() {
+        val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { a(0) } ::= { a, unknown } END")
+        assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["unknown"])
+        assertNull(colors["a"])
     }
 }

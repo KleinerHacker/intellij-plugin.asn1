@@ -37,6 +37,9 @@
         <completion.contributor language="ASN.1"
                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnCompletionContributor"/>
 
+        <psi.referenceContributor language="ASN.1"
+                                  implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>
+
         <lang.documentationProvider language="ASN.1"
                                     implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocumentationProvider"/>
     </extensions>

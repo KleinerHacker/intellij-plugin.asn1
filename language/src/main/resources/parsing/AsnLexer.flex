@@ -81,7 +81,7 @@ IDENTIFIER      = [a-z] ("-"? [A-Za-z0-9])*
 // X.680 12.6: a line comment ends at the next "--" or at the end of the line
 LINE_COMMENT    = "--" ([^\r\n\-] | "-" [^\r\n\-])* ("--" | "-")?
 
-// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ',' ';' '[' ']' '|'.
+// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ';' '[' ']' '|'.
 OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 
 %%
@@ -117,6 +117,7 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   "("                { return LPAREN; }
   ")"                { return RPAREN; }
   "-"                { return MINUS; }
+  ","                { return COMMA; }
 
   {REAL_NUMBER}      { return REAL_NUMBER; }
   {NUMBER}           { return NUMBER; }
