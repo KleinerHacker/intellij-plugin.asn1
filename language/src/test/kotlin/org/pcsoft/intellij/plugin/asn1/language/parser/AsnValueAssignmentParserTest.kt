@@ -1,0 +1,190 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser
+
+import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiFileFactory
+import com.intellij.psi.tree.IElementType
+import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+
+/**
+ * Tests for the module body as a sequence of value assignments (ITU-T X.680, clause 16.2): `name type ::= value`.
+ * Only `OBJECT IDENTIFIER` has a real value notation for now, every other type accepts a tolerant placeholder
+ * value, see `.claude/plans/features/FP-001-Assignments.md`.
+ */
+class AsnValueAssignmentParserTest : BasePlatformTestCase() {
+    private fun parse(text: String): PsiFile =
+        PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+
+    private fun count(file: PsiFile, type: IElementType): Int =
+        PsiTreeUtil.collectElements(file) { it.node?.elementType == type }.size
+
+    private fun assertValid(text: String) {
+        val file = parse(text)
+        assertEquals(text, file.text)
+        assertFalse("Unexpected error in: $text", PsiTreeUtil.hasErrorElements(file))
+    }
+
+    private fun assertBroken(text: String) {
+        val file = parse(text)
+        assertEquals(text, file.text)
+        assertTrue("Error expected in: $text", PsiTreeUtil.hasErrorElements(file))
+    }
+
+    /**
+     * Use case: a value assignment of an object identifier, the only type with a real value notation.
+     * Expected: no error, the name, the type and the object identifier value are found in the tree.
+     */
+    fun testObjectIdentifierValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 6 } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.VALUE_ASSIGNMENT))
+        assertEquals(1, count(file, AsnTypes.TYPE_NOTATION))
+        assertEquals(1, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: several value assignments one after another, with comments and line breaks between them.
+     * Expected: no error, every value assignment is found.
+     */
+    fun testSeveralValueAssignments() {
+        val text = """
+            M DEFINITIONS ::= BEGIN
+            firstOid OBJECT IDENTIFIER ::= { iso(1) 3 }
+            -- a comment
+            secondOid OBJECT IDENTIFIER ::= { firstOid 6 }
+            END
+        """.trimIndent()
+        assertValid(text)
+        assertEquals(2, count(parse(text), AsnTypes.VALUE_ASSIGNMENT))
+    }
+
+    /**
+     * Use case: a value assignment of every builtin type other than `OBJECT IDENTIFIER`, with a value that is not
+     * an object identifier structure.
+     * Expected: no error element; the value is accepted as a tolerant placeholder.
+     */
+    fun testNonObjectIdentifierTypesAreTolerant() {
+        for (type in AsnBuiltinType.entries) {
+            if (type == AsnBuiltinType.OBJECT_IDENTIFIER) continue
+            assertValid("M DEFINITIONS ::= BEGIN x ${type.phrase} ::= 1 END")
+        }
+    }
+
+    /**
+     * Use case: a user defined type (not a builtin type) in a value assignment.
+     * Expected: the generic type notation accepts it like any other type, no error.
+     */
+    fun testUserDefinedTypeIsAccepted() {
+        assertValid("M DEFINITIONS ::= BEGIN x MyOwnType ::= 1 END")
+    }
+
+    /**
+     * Use case: a name or a name with a type, but no `::=` at all.
+     * Expected: no error; the literal `::=` is the unambiguous signal of a value assignment, so without it the
+     * text is accepted as tolerant junk (it might as well be an unrelated, not yet supported construct).
+     */
+    fun testNameWithoutAssignIsTolerant() {
+        assertValid("M DEFINITIONS ::= BEGIN x END")
+        assertValid("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER END")
+    }
+
+    /**
+     * Use case: `::=` is present but the value behind it is missing.
+     * Expected: an error is reported, the already typed name and type stay in the tree.
+     */
+    fun testMissingValueIsReported() {
+        assertBroken("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= END")
+        assertBroken("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::=")
+    }
+
+    /**
+     * Use case: unrelated or malformed text in the module body, e.g. a type assignment (not yet supported) or
+     * stray tokens.
+     * Expected: no exception and no error; the text is accepted as tolerant junk.
+     */
+    fun testUnsupportedBodyConstructsAreTolerant() {
+        assertValid("M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a INTEGER } END")
+        assertValid("M DEFINITIONS ::= BEGIN ) ( END")
+    }
+
+    /**
+     * Use case: a value assignment of `INTEGER` or `REAL`, positive and negative, integer and real.
+     * Expected: no error, the value is found as a `NUMBER_VALUE`.
+     */
+    fun testNumberValueAssignment() {
+        for (text in listOf(
+            "M DEFINITIONS ::= BEGIN x INTEGER ::= 42 END",
+            "M DEFINITIONS ::= BEGIN x INTEGER ::= -42 END",
+            "M DEFINITIONS ::= BEGIN x REAL ::= 3.14 END",
+            "M DEFINITIONS ::= BEGIN x REAL ::= -3.14 END",
+            "M DEFINITIONS ::= BEGIN x REAL ::= 1.5e10 END",
+        )) {
+            assertValid(text)
+            assertEquals(text, 1, count(parse(text), AsnTypes.NUMBER_VALUE))
+        }
+    }
+
+    /**
+     * Use case: a value assignment of `UTF8String`, empty and with an escaped quote (`""`).
+     * Expected: no error, the value is found as a `STRING_VALUE`.
+     */
+    fun testStringValueAssignment() {
+        for (text in listOf(
+            "M DEFINITIONS ::= BEGIN x UTF8String ::= \"Hello\" END",
+            "M DEFINITIONS ::= BEGIN x UTF8String ::= \"\" END",
+            "M DEFINITIONS ::= BEGIN x UTF8String ::= \"a\"\"b\" END",
+        )) {
+            assertValid(text)
+            assertEquals(text, 1, count(parse(text), AsnTypes.STRING_VALUE))
+        }
+    }
+
+    /**
+     * Use case: a string value with an escaped quote (`""`) inside it.
+     * Expected: no error, the escape is found as its own `STRING_ESCAPE` token within the `STRING_VALUE`.
+     */
+    fun testStringValueEscapeIsItsOwnToken() {
+        val text = "M DEFINITIONS ::= BEGIN x UTF8String ::= \"a\"\"b\" END"
+        assertValid(text)
+        assertEquals(1, count(parse(text), AsnTypes.STRING_ESCAPE))
+    }
+
+    /**
+     * Use case: a value assignment of `BOOLEAN` (`TRUE` and `FALSE`) and of `NULL`.
+     * Expected: no error, the value is found as a `BOOLEAN_VALUE` resp. `NULL_VALUE`.
+     */
+    fun testBooleanAndNullValueAssignment() {
+        assertValid("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END")
+        assertValid("M DEFINITIONS ::= BEGIN x BOOLEAN ::= FALSE END")
+        assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END"), AsnTypes.BOOLEAN_VALUE))
+
+        assertValid("M DEFINITIONS ::= BEGIN x NULL ::= NULL END")
+        assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x NULL ::= NULL END"), AsnTypes.NULL_VALUE))
+    }
+
+    /**
+     * Use case: a value assignment of `BIT STRING` and `OCTET STRING` in the simple literal form.
+     * Expected: no error, the value is found as a `BINARY_VALUE`.
+     */
+    fun testBinaryValueAssignment() {
+        assertValid("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END")
+        assertValid("M DEFINITIONS ::= BEGIN x OCTET STRING ::= 'A0'H END")
+        assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END"), AsnTypes.BINARY_VALUE))
+    }
+}

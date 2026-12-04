@@ -78,7 +78,7 @@ class AsnLexerTest : BasePlatformTestCase() {
             lex("Foo--c"),
         )
         assertEquals(
-            listOf(AsnTypes.UPPER_REFERENCE to "Foo", AsnTypes.OTHER_SYMBOL to "-"),
+            listOf(AsnTypes.UPPER_REFERENCE to "Foo", AsnTypes.MINUS to "-"),
             lex("Foo-"),
         )
     }
@@ -143,6 +143,59 @@ class AsnLexerTest : BasePlatformTestCase() {
      */
     fun testNumbers() {
         assertEquals(listOf(AsnTypes.NUMBER to "0", AsnTypes.NUMBER to "123", AsnTypes.NUMBER to "007"), lex("0 123 007"))
+    }
+
+    /**
+     * Use case: a string with plain text, an escaped quote (`""`) and an empty string.
+     * Expected: the opening/closing quote, the text and the escape are separate token types.
+     */
+    fun testStrings() {
+        assertEquals(
+            listOf(AsnTypes.STRING_START to "\"", AsnTypes.STRING_TEXT to "Hello", AsnTypes.STRING_END to "\""),
+            lex("\"Hello\""),
+        )
+        assertEquals(
+            listOf(
+                AsnTypes.STRING_START to "\"", AsnTypes.STRING_TEXT to "a", AsnTypes.STRING_ESCAPE to "\"\"",
+                AsnTypes.STRING_TEXT to "b", AsnTypes.STRING_END to "\"",
+            ),
+            lex("\"a\"\"b\""),
+        )
+        assertEquals(
+            listOf(AsnTypes.STRING_START to "\"", AsnTypes.STRING_END to "\""),
+            lex("\"\""),
+        )
+    }
+
+    /**
+     * Use case: a string whose closing quote is missing.
+     * Expected: the text runs to the end of the input as a `STRING_TEXT` token, no `STRING_END`, no exception.
+     */
+    fun testUnterminatedString() {
+        assertEquals(
+            listOf(AsnTypes.STRING_START to "\"", AsnTypes.STRING_TEXT to "open"),
+            lex("\"open"),
+        )
+    }
+
+    /**
+     * Use case: a bit string and an octet string literal, complete and while still being typed (no "B"/"H" yet).
+     * Expected: the opening quote and the content are highlighted as soon as they are typed, the closing quote
+     * only carries its suffix once typed.
+     */
+    fun testBinaryStrings() {
+        assertEquals(
+            listOf(AsnTypes.BINARY_START to "'", AsnTypes.BINARY_TEXT to "101", AsnTypes.BINARY_END to "'B"),
+            lex("'101'B"),
+        )
+        assertEquals(
+            listOf(AsnTypes.BINARY_START to "'", AsnTypes.BINARY_TEXT to "A0", AsnTypes.BINARY_END to "'H"),
+            lex("'A0'H"),
+        )
+        assertEquals(
+            listOf(AsnTypes.BINARY_START to "'", AsnTypes.BINARY_TEXT to "101"),
+            lex("'101"),
+        )
     }
 
     /**

@@ -56,9 +56,23 @@ import static org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes.*;
 %type IElementType
 %unicode
 
-WHITE_SPACE     = [\ \t\r\n\f\u000B]+
+// Entered directly behind the opening quote of a string, left again at the closing quote (or at the end of the
+// input for an unterminated string). Needed so the doubled quote ("") escape can be reported as its own token
+// (see STRING_ESCAPE) separately from the surrounding plain text (STRING_TEXT), instead of swallowing the whole
+// string into one token.
+%state STRING
+
+// Entered directly behind the opening quote of a bit string ('...'B) or an octet string ('...'H), left again at
+// the closing quote (with its "B"/"H" suffix, if already typed) or at the end of the input. Like STRING, this
+// lets the editor highlight the quote and the content as soon as they are typed, instead of only once the whole
+// literal, suffix included, is complete.
+%state BINARY
+
+WHITE_SPACE     = [\ \t\r\n\f]+
 
 NUMBER          = [0-9]+
+// X.680 clause 20: an unsigned real number, the sign is a separate MINUS token.
+REAL_NUMBER     = [0-9]+ "." [0-9]+ (("e"|"E") ("+"|"-")? [0-9]+)?
 
 // X.680 11.2 / 11.3: single hyphens only, no hyphen at the end, never two hyphens in a row
 UPPER_REFERENCE = [A-Z] ("-"? [A-Za-z0-9])*
@@ -67,38 +81,67 @@ IDENTIFIER      = [a-z] ("-"? [A-Za-z0-9])*
 // X.680 12.6: a line comment ends at the next "--" or at the end of the line
 LINE_COMMENT    = "--" ([^\r\n\-] | "-" [^\r\n\-])* ("--" | "-")?
 
-// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ',' ';' '[' ']' '|' '"'.
+// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ',' ';' '[' ']' '|'.
 OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 
 %%
 
-{WHITE_SPACE}      { return TokenType.WHITE_SPACE; }
+<YYINITIAL> {
+  {WHITE_SPACE}      { return TokenType.WHITE_SPACE; }
 
-{LINE_COMMENT}     { return LINE_COMMENT; }
-"/*"               { skipBlockComment(); return BLOCK_COMMENT; }
+  {LINE_COMMENT}     { return LINE_COMMENT; }
+  "/*"               { skipBlockComment(); return BLOCK_COMMENT; }
+  // X.680 clause 41: a cstring starts here; its content and the "" escape are lexed in the STRING state.
+  "\""               { yybegin(STRING); return STRING_START; }
+  // X.680 clause 22/23: a bit string or an octet string starts here; its content is lexed in the BINARY state.
+  "'"                { yybegin(BINARY); return BINARY_START; }
 
-"DEFINITIONS"      { return DEFINITIONS; }
-"BEGIN"            { return BEGIN; }
-"END"              { return END; }
-"EXPLICIT"         { return EXPLICIT; }
-"IMPLICIT"         { return IMPLICIT; }
-"AUTOMATIC"        { return AUTOMATIC; }
-"TAGS"             { return TAGS; }
-"EXTENSIBILITY"    { return EXTENSIBILITY; }
-"IMPLIED"          { return IMPLIED; }
-"INSTRUCTIONS"     { return INSTRUCTIONS; }
+  "DEFINITIONS"      { return DEFINITIONS; }
+  "BEGIN"            { return BEGIN; }
+  "END"              { return END; }
+  "EXPLICIT"         { return EXPLICIT; }
+  "IMPLICIT"         { return IMPLICIT; }
+  "AUTOMATIC"        { return AUTOMATIC; }
+  "TAGS"             { return TAGS; }
+  "EXTENSIBILITY"    { return EXTENSIBILITY; }
+  "IMPLIED"          { return IMPLIED; }
+  "INSTRUCTIONS"     { return INSTRUCTIONS; }
+  "TRUE"             { return TRUE; }
+  "FALSE"            { return FALSE; }
+  "NULL"             { return NULL_KEYWORD; }
 
-"::="              { return ASSIGN; }
-"::"               { return BAD_CHARACTER; }
-"{"                { return LBRACE; }
-"}"                { return RBRACE; }
-"("                { return LPAREN; }
-")"                { return RPAREN; }
+  "::="              { return ASSIGN; }
+  "::"               { return BAD_CHARACTER; }
+  "{"                { return LBRACE; }
+  "}"                { return RBRACE; }
+  "("                { return LPAREN; }
+  ")"                { return RPAREN; }
+  "-"                { return MINUS; }
 
-{NUMBER}           { return NUMBER; }
-{UPPER_REFERENCE}  { return UPPER_REFERENCE; }
-{IDENTIFIER}       { return IDENTIFIER; }
-{OTHER_SYMBOL}     { return OTHER_SYMBOL; }
+  {REAL_NUMBER}      { return REAL_NUMBER; }
+  {NUMBER}           { return NUMBER; }
+  {UPPER_REFERENCE}  { return UPPER_REFERENCE; }
+  {IDENTIFIER}       { return IDENTIFIER; }
+  {OTHER_SYMBOL}     { return OTHER_SYMBOL; }
 
-// Catch-all: the lexer is total and never fails, whatever the input looks like.
-[^]                { return BAD_CHARACTER; }
+  // Catch-all: the lexer is total and never fails, whatever the input looks like.
+  [^]                { return BAD_CHARACTER; }
+}
+
+<STRING> {
+  // The escaped literal quote, highlighted separately from the plain text around it.
+  "\"\""             { return STRING_ESCAPE; }
+  "\""               { yybegin(YYINITIAL); return STRING_END; }
+  // Any run of text up to the next quote; at the end of the input this also covers an unterminated string.
+  [^\"]+             { return STRING_TEXT; }
+}
+
+<BINARY> {
+  // The closing quote, with its "B" (bit string) or "H" (octet string) suffix if it has been typed already;
+  // without it, this is still the end of the literal as far as the lexer is concerned, tolerated the same way as
+  // every other incomplete construct. Bit string and octet string values are not distinguished any further once
+  // past the lexer, see BINARY_VALUE.
+  "'" ("B"|"H")?     { yybegin(YYINITIAL); return BINARY_END; }
+  // Any run of text up to the next quote; at the end of the input this also covers an unterminated literal.
+  [^']+              { return BINARY_TEXT; }
+}

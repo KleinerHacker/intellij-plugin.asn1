@@ -61,12 +61,51 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the colors that are set by the annotator (module name, object identifier arcs).
-     * Expected: they fall back to class name and instance field of the standard scheme.
+     * Use case: the literal values of a simple value assignment: real number, string, bit string, octet string and
+     * the `TRUE`/`FALSE`/`NULL` keywords.
+     * Expected: numbers and quoted literals get their own key, the keyword literals get the keyword key.
+     */
+    fun testLiteralValueTokens() {
+        assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.REAL_NUMBER).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_START).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_TEXT).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING_END).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BINARY_START).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BINARY_TEXT).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BINARY_END).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.TRUE).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.FALSE).toList())
+        assertEquals(
+            listOf(AsnSyntaxHighlighter.KEYWORD),
+            highlighter.getTokenHighlights(AsnTypes.NULL_KEYWORD).toList(),
+        )
+        assertSame(DefaultLanguageHighlighterColors.STRING, AsnSyntaxHighlighter.STRING.fallbackAttributeKey)
+    }
+
+    /**
+     * Use case: the doubled quote (`""`) inside a string, the only escape sequence of an X.680 cstring.
+     * Expected: it gets its own key, with the standard "valid string escape" color as fallback.
+     */
+    fun testStringEscapeToken() {
+        assertEquals(
+            listOf(AsnSyntaxHighlighter.VALID_STRING_ESCAPE),
+            highlighter.getTokenHighlights(AsnTypes.STRING_ESCAPE).toList(),
+        )
+        assertSame(
+            DefaultLanguageHighlighterColors.VALID_STRING_ESCAPE,
+            AsnSyntaxHighlighter.VALID_STRING_ESCAPE.fallbackAttributeKey,
+        )
+    }
+
+    /**
+     * Use case: the colors that are set by the annotator (module name, object identifier arcs, value assignment
+     * names).
+     * Expected: they fall back to class name, instance field and static field of the standard scheme.
      */
     fun testAnnotatorKeysFallBackToStandardKeys() {
         assertSame(DefaultLanguageHighlighterColors.CLASS_NAME, AsnSyntaxHighlighter.MODULE_NAME.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.INSTANCE_FIELD, AsnSyntaxHighlighter.OID_ARC_NAME.fallbackAttributeKey)
+        assertSame(DefaultLanguageHighlighterColors.STATIC_FIELD, AsnSyntaxHighlighter.VALUE_NAME.fallbackAttributeKey)
     }
 
     /**

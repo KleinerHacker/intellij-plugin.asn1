@@ -14,6 +14,7 @@ END
 | Part                | Variants                                                                       |
 |---------------------|--------------------------------------------------------------------------------|
 | Module name         | Starts with an upper case letter; single hyphens allowed, none at the end      |
+| Module name (wrong case) | A name starting with a lower case letter is still parsed as the module name, but reported as an error |
 | Object identifier   | Optional, in braces; at least one component                                    |
 | Encoding reference  | Optional, e.g. `XER INSTRUCTIONS`                                              |
 | Tag default         | Optional: `EXPLICIT TAGS`, `IMPLICIT TAGS` or `AUTOMATIC TAGS`                 |
@@ -23,7 +24,21 @@ The order of the defaults is: encoding reference, tag default, extension default
 default is reported as error. Comments (`-- ...` and nested `/* ... */`) and line breaks are allowed between all
 parts.
 
-The module body is accepted without checks for now.
+## Module Body
+
+The module body (ITU-T X.680, clause 16) is a sequence of value assignments:
+
+```asn1
+name  type  ::=  value
+```
+
+`type` is a generic type reference, not a fixed set of keywords: a builtin type (see
+[Builtin Types](builtin-types.md)) and a user defined type or class reference use the same syntax. The value of
+`OBJECT IDENTIFIER`, the number and string types, `BOOLEAN`, `NULL` and the simple literal form of `BIT STRING`/
+`OCTET STRING` is checked and structured by the parser; a value that does not match the declared type is
+reported as an error. The value of every other type is accepted without checks, see
+[Builtin Types](builtin-types.md) for the current state. Type assignments (`Name ::= Type`) and exports/imports
+are not parsed yet; unrelated text in the body is accepted without an error.
 
 ## Object Identifier
 
@@ -51,8 +66,12 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 | Keywords (`DEFINITIONS`, `BEGIN`, ...)   | Keyword                    |
 | `::=`                                    | Operator                   |
 | Numbers                                  | Number                     |
+| Strings, bit strings and octet strings   | String                     |
+| Escaped quote (`""`) inside a string     | Valid string escape        |
 | Module name                              | Class name                 |
 | Arc names of an object identifier        | Instance field             |
+| Name of a value assignment               | Static field               |
+| Builtin type of a value assignment       | Keyword                    |
 | Comments                                 | Line / block comment       |
 | `{` `}` and `(` `)`                      | Braces                     |
 
@@ -67,6 +86,10 @@ module header already has a tag default.
 The structural keywords are offered where they are missing: `DEFINITIONS` behind the module name or its object
 identifier, `BEGIN` behind `::=` and `END` behind `BEGIN` or inside the module body. A keyword that the module
 contains already is not offered again, and nothing is offered inside comments.
+
+Behind the name of a value assignment, and while a multi word type is still being typed, every builtin type (see
+[Builtin Types](builtin-types.md)) is offered. Behind the `::=` of a `BOOLEAN` value assignment `TRUE` and
+`FALSE` are offered, behind the `::=` of a `NULL` value assignment `NULL` is offered.
 
 ### Object Identifier Arcs
 

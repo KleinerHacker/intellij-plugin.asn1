@@ -247,4 +247,88 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
         complete("Mod {<caret>")
         complete("Mod { iso(<caret>")
     }
+
+    /**
+     * Use case: completion directly behind the name of a value assignment.
+     * Expected: every builtin type is offered, e.g. `OBJECT IDENTIFIER` and `INTEGER`.
+     */
+    fun testBuiltinTypeOfferedBehindValueName() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN myOid <caret> END")
+        assertTrue(items.contains("OBJECT IDENTIFIER"))
+        assertTrue(items.contains("INTEGER"))
+        assertTrue(items.contains("SEQUENCE OF"))
+    }
+
+    /**
+     * Use case: completion while a multi word type is still being typed.
+     * Expected: the builtin types are still offered after the first word.
+     */
+    fun testBuiltinTypeOfferedWhileTypingMultiWordType() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN myOid OBJECT <caret> END")
+        assertTrue(items.contains("OBJECT IDENTIFIER"))
+    }
+
+    /**
+     * Use case: completion at positions that are not a type notation: the value name itself, behind `::=`, inside
+     * the value and in the module header.
+     * Expected: no builtin type is offered.
+     */
+    fun testBuiltinTypeNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN <caret>myOid OBJECT IDENTIFIER ::= { 1 } END",
+            "Mod DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= <caret>{ 1 } END",
+            "Mod DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { <caret>1 } END",
+            "Mod <caret>DEFINITIONS ::= BEGIN END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("OBJECT IDENTIFIER offered in: $text", items.contains("OBJECT IDENTIFIER"))
+        }
+    }
+
+    /**
+     * Use case: completion in incomplete text, such as a file that ends right behind the name of a value
+     * assignment.
+     * Expected: the builtin types are offered and nothing fails.
+     */
+    fun testBuiltinTypeInIncompleteText() {
+        assertTrue(complete("Mod DEFINITIONS ::= BEGIN myOid <caret>").contains("OBJECT IDENTIFIER"))
+        complete("Mod DEFINITIONS ::= BEGIN myOid<caret>")
+    }
+
+    /**
+     * Use case: completion directly behind the `::=` of a `BOOLEAN` value assignment.
+     * Expected: `TRUE` and `FALSE` are offered.
+     */
+    fun testBooleanLiteralsOfferedBehindAssign() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN flag BOOLEAN ::= <caret> END")
+        assertTrue(items.contains("TRUE"))
+        assertTrue(items.contains("FALSE"))
+    }
+
+    /**
+     * Use case: completion directly behind the `::=` of a `NULL` value assignment.
+     * Expected: `NULL` is offered.
+     */
+    fun testNullLiteralOfferedBehindAssign() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN n NULL ::= <caret> END")
+        assertTrue(items.contains("NULL"))
+    }
+
+    /**
+     * Use case: completion behind the `::=` of a value assignment whose type is neither `BOOLEAN` nor `NULL`, and
+     * at positions that are not behind `::=` at all.
+     * Expected: neither `TRUE`, `FALSE` nor `NULL` is offered.
+     */
+    fun testLiteralsNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x INTEGER ::= <caret> END",
+            "Mod DEFINITIONS ::= BEGIN flag BOOLEAN ::= TRUE <caret> END",
+            "Mod <caret>DEFINITIONS ::= BEGIN flag BOOLEAN ::= TRUE END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("TRUE offered in: $text", items.contains("TRUE"))
+            assertFalse("FALSE offered in: $text", items.contains("FALSE"))
+            assertFalse("NULL offered in: $text", items.contains("NULL"))
+        }
+    }
 }

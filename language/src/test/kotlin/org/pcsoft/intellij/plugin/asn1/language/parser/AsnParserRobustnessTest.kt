@@ -74,4 +74,102 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
     fun testMissingEndBeforeNextModule() {
         assertParsesCompletely("A DEFINITIONS ::= BEGIN\nB DEFINITIONS ::= BEGIN END")
     }
+
+    /**
+     * Use case: the user types a value assignment of an object identifier character by character.
+     * Expected: every single prefix parses without exception and the tree covers exactly that prefix.
+     */
+    fun testEveryPrefixOfValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 6 } END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+    }
+
+    /**
+     * Use case: the user types a value assignment of an object identifier and then deletes it from the front.
+     * Expected: every single suffix parses without exception and the tree covers exactly that suffix.
+     */
+    fun testEverySuffixOfValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 6 } END"
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: a value assignment that is missing its type, its `::=` or its value.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testIncompleteValueAssignments() {
+        listOf(
+            "M DEFINITIONS ::= BEGIN x",
+            "M DEFINITIONS ::= BEGIN x END",
+            "M DEFINITIONS ::= BEGIN x OBJECT",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::=",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= {",
+            "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= { iso(1",
+        ).forEach { assertParsesCompletely(it) }
+    }
+
+    /**
+     * Use case: the user types a value assignment of a number character by character.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfNumberValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN x REAL ::= -3.14e10 END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: the user types a value assignment of a string character by character, including the escaped
+     * quote.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfStringValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN x UTF8String ::= \"a\"\"b\" END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: the user types a value assignment of a bit string character by character.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfBinaryValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: a string value whose closing quote is missing, so the string runs to the end of the input.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testUnterminatedString() {
+        assertParsesCompletely("M DEFINITIONS ::= BEGIN x UTF8String ::= \"open END")
+    }
+
+    /**
+     * Use case: a bit string value whose closing quote (with its "B"/"H" suffix) is missing, so it runs to the
+     * end of the input.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testUnterminatedBinaryString() {
+        assertParsesCompletely("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101 END")
+    }
 }

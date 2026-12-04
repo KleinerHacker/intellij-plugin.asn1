@@ -25,6 +25,8 @@ import com.intellij.psi.PsiWhiteSpace
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnValueCategory
 
 /**
  * PSI based highlighting and checks: module name and object identifier arcs get their color, numbers, stray
@@ -49,11 +51,59 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.IDENTIFIER ->
                 if (AsnObjIdSupport.isArcName(element)) {
                     color(element, holder, AsnSyntaxHighlighter.OID_ARC_NAME)
+                } else if (element.parent?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT) {
+                    color(element, holder, AsnSyntaxHighlighter.VALUE_NAME)
+                } else if (element.parent?.node?.elementType == AsnTypes.MODULE_IDENTIFIER) {
+                    color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
+                    holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.module.name.lowercase"))
+                        .range(element)
+                        .create()
                 }
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
+            AsnTypes.TYPE_NOTATION -> checkBuiltinType(element, holder)
+            AsnTypes.VALUE_ASSIGNMENT -> checkValueType(element, holder)
         }
+    }
+
+    /**
+     * Colors every token of [typeNotation] as a keyword if its whole text is a known builtin type
+     * ([AsnBuiltinType]). A type that is not a builtin type (a user defined type or class reference) stays
+     * unhighlighted.
+     */
+    private fun checkBuiltinType(typeNotation: PsiElement, holder: AnnotationHolder) {
+        val tokens = generateSequence(typeNotation.firstChild) { it.nextSibling }
+            .filter { it !is PsiWhiteSpace && it !is PsiComment }
+            .toList()
+        if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) == null) return
+        for (token in tokens) {
+            color(token, holder, AsnSyntaxHighlighter.KEYWORD)
+        }
+    }
+
+    /**
+     * Checks that the value of a value assignment matches the value category of its builtin type
+     * ([AsnBuiltinType.valueCategory]). A type that is not a builtin type, or a builtin type without a value
+     * category (e.g. `ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`)), is not checked: its value is accepted as
+     * written. A missing value is not checked either, it is already reported as a pinned parser error.
+     */
+    private fun checkValueType(valueAssignment: PsiElement, holder: AnnotationHolder) {
+        val typeNotation = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
+        val valueNotation = valueAssignment.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        val category = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))?.valueCategory ?: return
+        val expectedChildType = when (category) {
+            AsnValueCategory.NUMBER -> AsnTypes.NUMBER_VALUE
+            AsnValueCategory.STRING -> AsnTypes.STRING_VALUE
+            AsnValueCategory.BOOLEAN -> AsnTypes.BOOLEAN_VALUE
+            AsnValueCategory.NULL -> AsnTypes.NULL_VALUE
+            AsnValueCategory.BINARY -> AsnTypes.BINARY_VALUE
+            AsnValueCategory.OBJECT_IDENTIFIER -> AsnTypes.OBJECT_IDENTIFIER_VALUE
+        }
+        if (valueNotation.node?.findChildByType(expectedChildType) != null) return
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
+            .range(valueNotation)
+            .create()
     }
 
     /**

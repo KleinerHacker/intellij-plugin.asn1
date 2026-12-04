@@ -32,11 +32,16 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
 
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
-        AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS ->
+        AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS,
+        AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD ->
             KEYWORD_KEYS
 
         AsnTypes.ASSIGN -> ASSIGNMENT_KEYS
-        AsnTypes.NUMBER -> NUMBER_KEYS
+        AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
+        AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END,
+        AsnTypes.BINARY_START, AsnTypes.BINARY_TEXT, AsnTypes.BINARY_END ->
+            STRING_KEYS
+        AsnTypes.STRING_ESCAPE -> VALID_STRING_ESCAPE_KEYS
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN -> BRACES_KEYS
@@ -102,6 +107,27 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_OID_ARC_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
 
         /**
+         * The name of a value assignment, e.g. `myOid` in `myOid OBJECT IDENTIFIER ::= { ... }` (set by the
+         * annotator).
+         */
+        @JvmField
+        val VALUE_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_VALUE_NAME", DefaultLanguageHighlighterColors.STATIC_FIELD)
+
+        /**
+         * String, bit string and octet string literals, e.g. `"Hello"`, `'101'B` or `'A0'H`.
+         */
+        @JvmField
+        val STRING: TextAttributesKey = createTextAttributesKey("ASN1_STRING", DefaultLanguageHighlighterColors.STRING)
+
+        /**
+         * The doubled quote (`""`) inside a string, the only escape sequence of an X.680 cstring.
+         */
+        @JvmField
+        val VALID_STRING_ESCAPE: TextAttributesKey =
+            createTextAttributesKey("ASN1_VALID_STRING_ESCAPE", DefaultLanguageHighlighterColors.VALID_STRING_ESCAPE)
+
+        /**
          * Characters the lexer cannot assign to any token.
          */
         @JvmField
@@ -111,6 +137,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
+        private val STRING_KEYS = arrayOf(STRING)
+        private val VALID_STRING_ESCAPE_KEYS = arrayOf(VALID_STRING_ESCAPE)
         private val LINE_COMMENT_KEYS = arrayOf(LINE_COMMENT)
         private val BLOCK_COMMENT_KEYS = arrayOf(BLOCK_COMMENT)
         private val BRACES_KEYS = arrayOf(BRACES)

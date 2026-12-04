@@ -16,6 +16,7 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * Tests for [AsnAnnotator]: colors of module name and object identifier arcs and the checks of the module header.
@@ -88,6 +89,85 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the name of a value assignment, with an object identifier and with a tolerant placeholder value.
+     * Expected: the name is colored as a value name, the arc names of its object identifier keep their own color.
+     */
+    fun testValueAssignmentNameIsColored() {
+        val colors = colored("M DEFINITIONS ::= BEGIN myOid OBJECT IDENTIFIER ::= { iso(1) 3 } END")
+        assertSame(AsnSyntaxHighlighter.VALUE_NAME, colors["myOid"])
+        assertSame(AsnSyntaxHighlighter.OID_ARC_NAME, colors["iso"])
+
+        assertSame(
+            AsnSyntaxHighlighter.VALUE_NAME,
+            colored("M DEFINITIONS ::= BEGIN myInt INTEGER ::= 42 END")["myInt"],
+        )
+    }
+
+    /**
+     * Use case: every builtin type of a value assignment, and a name that is not a builtin type.
+     * Expected: every builtin type phrase is colored as keyword, the non-builtin type is not colored at all.
+     */
+    fun testBuiltinTypesAreColoredAsKeyword() {
+        for (type in AsnBuiltinType.entries) {
+            val colors = colored("M DEFINITIONS ::= BEGIN x ${type.phrase} ::= 1 END")
+            for (word in type.phrase.split(" ")) {
+                assertSame("'${type.phrase}' in '${type.phrase}'", AsnSyntaxHighlighter.KEYWORD, colors[word])
+            }
+        }
+
+        val colors = colored("M DEFINITIONS ::= BEGIN x MyOwnType ::= 1 END")
+        assertNull(colors["MyOwnType"])
+    }
+
+    /**
+     * Use case: a number, string, boolean, `NULL` and binary value that matches its declared type.
+     * Expected: no type mismatch is reported. The colors of these literal tokens come from the lexer based
+     * [AsnSyntaxHighlighter], not from the annotator, and are covered by [AsnSyntaxHighlighterTest] instead.
+     */
+    fun testMatchingSimpleValuesReportNoMismatch() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x REAL ::= -3.14 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x UTF8String ::= \"Hello\" END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x NULL ::= NULL END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x OCTET STRING ::= 'A0'H END").contains(message))
+    }
+
+    /**
+     * Use case: the value of a value assignment does not match the value category of its builtin type: a string
+     * for a number type, a number for a string type, a number/string for `OBJECT IDENTIFIER`, and `OBJECT
+     * IDENTIFIER` for a number type.
+     * Expected: the mismatch is reported for every case, a matching value is not.
+     */
+    fun testValueTypeMismatchIsReported() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= \"abc\" END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x IA5String ::= 42 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= { 1 2 } END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= 42 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x BOOLEAN ::= 1 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x NULL ::= TRUE END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x BIT STRING ::= 42 END").contains(message))
+
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= 42 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x IA5String ::= \"abc\" END").contains(message))
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= { iso(1) 3 } END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a builtin type without a value category (e.g. `ENUMERATED`) and a user defined type.
+     * Expected: no type mismatch is reported, any placeholder value is accepted.
+     */
+    fun testToleratedTypesReportNoValueMismatch() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x MyOwnType ::= \"abc\" END").contains(message))
+    }
+
+    /**
      * Use case: a number with a leading zero.
      * Expected: an error is reported; a plain `0` and numbers without leading zero are fine.
      */
@@ -120,6 +200,17 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val message = PluginBundle.message("annotator.module.default.duplicate")
         assertTrue(errors("M DEFINITIONS AUTOMATIC TAGS IMPLICIT TAGS ::= BEGIN END").contains(message))
         assertFalse(errors("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN END").contains(message))
+    }
+
+    /**
+     * Use case: a module name starting with a lowercase letter (X.680 12.3 requires an uppercase start).
+     * Expected: it is reported as an error, but still colored as a module name like a correctly cased one.
+     */
+    fun testLowercaseModuleNameIsReported() {
+        val message = PluginBundle.message("annotator.module.name.lowercase")
+        assertTrue(errors("myModule DEFINITIONS ::= BEGIN END").contains(message))
+        assertFalse(errors("MyModule DEFINITIONS ::= BEGIN END").contains(message))
+        assertSame(AsnSyntaxHighlighter.MODULE_NAME, colored("myModule DEFINITIONS ::= BEGIN END")["myModule"])
     }
 
     /**
