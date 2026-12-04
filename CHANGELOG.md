@@ -32,6 +32,13 @@
 - **Completion of builtin types.** Behind the name of a value assignment, and while a multi word type is still
   being typed, every builtin type (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) is offered and highlighted as a
   keyword; see the new "Builtin Types" documentation page for the full list.
+- **Simple values of a value assignment.** The value of a number type (`INTEGER`, `REAL`), a string type
+  (`UTF8String`, ...), `BOOLEAN`, `NULL` and the simple literal form of `BIT STRING`/`OCTET STRING`
+  (`'101'B`/`'A0'H`) is now checked and structured by the parser; a value that does not match the declared type
+  is reported as an error. Numbers and quoted literals are highlighted with their own color; see the updated
+  "Builtin Types" documentation page for the full list.
+- **Completion of `TRUE`/`FALSE`/`NULL`.** Behind the `::=` of a `BOOLEAN` value assignment `TRUE` and `FALSE`
+  are offered, behind the `::=` of a `NULL` value assignment `NULL` is offered.
 - **Tolerant module name casing.** A module name starting with a lowercase letter is still parsed as a complete
   module (ITU-T X.680 12.3 requires an uppercase start); the wrong case is reported as an error instead of
   breaking the whole module into unrelated junk.

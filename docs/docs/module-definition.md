@@ -33,11 +33,12 @@ name  type  ::=  value
 ```
 
 `type` is a generic type reference, not a fixed set of keywords: a builtin type (see
-[Builtin Types](builtin-types.md)) and a user defined type or class reference use the same syntax. Only a value
-of type `OBJECT IDENTIFIER` is checked and structured by the parser for now; the value of every other type is
-accepted without checks, see [Builtin Types](builtin-types.md) for the current state. Type assignments
-(`Name ::= Type`) and exports/imports are not parsed yet; unrelated text in the body is accepted without an
-error.
+[Builtin Types](builtin-types.md)) and a user defined type or class reference use the same syntax. The value of
+`OBJECT IDENTIFIER`, the number and string types, `BOOLEAN`, `NULL` and the simple literal form of `BIT STRING`/
+`OCTET STRING` is checked and structured by the parser; a value that does not match the declared type is
+reported as an error. The value of every other type is accepted without checks, see
+[Builtin Types](builtin-types.md) for the current state. Type assignments (`Name ::= Type`) and exports/imports
+are not parsed yet; unrelated text in the body is accepted without an error.
 
 ## Object Identifier
 
@@ -65,6 +66,7 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 | Keywords (`DEFINITIONS`, `BEGIN`, ...)   | Keyword                    |
 | `::=`                                    | Operator                   |
 | Numbers                                  | Number                     |
+| Strings, bit strings and octet strings   | String                     |
 | Module name                              | Class name                 |
 | Arc names of an object identifier        | Instance field             |
 | Name of a value assignment               | Static field               |
@@ -85,7 +87,8 @@ identifier, `BEGIN` behind `::=` and `END` behind `BEGIN` or inside the module b
 contains already is not offered again, and nothing is offered inside comments.
 
 Behind the name of a value assignment, and while a multi word type is still being typed, every builtin type (see
-[Builtin Types](builtin-types.md)) is offered.
+[Builtin Types](builtin-types.md)) is offered. Behind the `::=` of a `BOOLEAN` value assignment `TRUE` and
+`FALSE` are offered, behind the `::=` of a `NULL` value assignment `NULL` is offered.
 
 ### Object Identifier Arcs
 

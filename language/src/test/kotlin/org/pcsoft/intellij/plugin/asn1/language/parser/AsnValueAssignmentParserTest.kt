@@ -122,4 +122,59 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
         assertValid("M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a INTEGER } END")
         assertValid("M DEFINITIONS ::= BEGIN ) ( END")
     }
+
+    /**
+     * Use case: a value assignment of `INTEGER` or `REAL`, positive and negative, integer and real.
+     * Expected: no error, the value is found as a `NUMBER_VALUE`.
+     */
+    fun testNumberValueAssignment() {
+        for (text in listOf(
+            "M DEFINITIONS ::= BEGIN x INTEGER ::= 42 END",
+            "M DEFINITIONS ::= BEGIN x INTEGER ::= -42 END",
+            "M DEFINITIONS ::= BEGIN x REAL ::= 3.14 END",
+            "M DEFINITIONS ::= BEGIN x REAL ::= -3.14 END",
+            "M DEFINITIONS ::= BEGIN x REAL ::= 1.5e10 END",
+        )) {
+            assertValid(text)
+            assertEquals(text, 1, count(parse(text), AsnTypes.NUMBER_VALUE))
+        }
+    }
+
+    /**
+     * Use case: a value assignment of `UTF8String`, empty and with an escaped quote (`""`).
+     * Expected: no error, the value is found as a `STRING_VALUE`.
+     */
+    fun testStringValueAssignment() {
+        for (text in listOf(
+            "M DEFINITIONS ::= BEGIN x UTF8String ::= \"Hello\" END",
+            "M DEFINITIONS ::= BEGIN x UTF8String ::= \"\" END",
+            "M DEFINITIONS ::= BEGIN x UTF8String ::= \"a\"\"b\" END",
+        )) {
+            assertValid(text)
+            assertEquals(text, 1, count(parse(text), AsnTypes.STRING_VALUE))
+        }
+    }
+
+    /**
+     * Use case: a value assignment of `BOOLEAN` (`TRUE` and `FALSE`) and of `NULL`.
+     * Expected: no error, the value is found as a `BOOLEAN_VALUE` resp. `NULL_VALUE`.
+     */
+    fun testBooleanAndNullValueAssignment() {
+        assertValid("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END")
+        assertValid("M DEFINITIONS ::= BEGIN x BOOLEAN ::= FALSE END")
+        assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END"), AsnTypes.BOOLEAN_VALUE))
+
+        assertValid("M DEFINITIONS ::= BEGIN x NULL ::= NULL END")
+        assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x NULL ::= NULL END"), AsnTypes.NULL_VALUE))
+    }
+
+    /**
+     * Use case: a value assignment of `BIT STRING` and `OCTET STRING` in the simple literal form.
+     * Expected: no error, the value is found as a `BINARY_VALUE`.
+     */
+    fun testBinaryValueAssignment() {
+        assertValid("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END")
+        assertValid("M DEFINITIONS ::= BEGIN x OCTET STRING ::= 'A0'H END")
+        assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END"), AsnTypes.BINARY_VALUE))
+    }
 }

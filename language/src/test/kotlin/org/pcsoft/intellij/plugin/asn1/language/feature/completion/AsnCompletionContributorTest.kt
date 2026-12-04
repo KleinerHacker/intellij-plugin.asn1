@@ -294,4 +294,41 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
         assertTrue(complete("Mod DEFINITIONS ::= BEGIN myOid <caret>").contains("OBJECT IDENTIFIER"))
         complete("Mod DEFINITIONS ::= BEGIN myOid<caret>")
     }
+
+    /**
+     * Use case: completion directly behind the `::=` of a `BOOLEAN` value assignment.
+     * Expected: `TRUE` and `FALSE` are offered.
+     */
+    fun testBooleanLiteralsOfferedBehindAssign() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN flag BOOLEAN ::= <caret> END")
+        assertTrue(items.contains("TRUE"))
+        assertTrue(items.contains("FALSE"))
+    }
+
+    /**
+     * Use case: completion directly behind the `::=` of a `NULL` value assignment.
+     * Expected: `NULL` is offered.
+     */
+    fun testNullLiteralOfferedBehindAssign() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN n NULL ::= <caret> END")
+        assertTrue(items.contains("NULL"))
+    }
+
+    /**
+     * Use case: completion behind the `::=` of a value assignment whose type is neither `BOOLEAN` nor `NULL`, and
+     * at positions that are not behind `::=` at all.
+     * Expected: neither `TRUE`, `FALSE` nor `NULL` is offered.
+     */
+    fun testLiteralsNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x INTEGER ::= <caret> END",
+            "Mod DEFINITIONS ::= BEGIN flag BOOLEAN ::= TRUE <caret> END",
+            "Mod <caret>DEFINITIONS ::= BEGIN flag BOOLEAN ::= TRUE END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("TRUE offered in: $text", items.contains("TRUE"))
+            assertFalse("FALSE offered in: $text", items.contains("FALSE"))
+            assertFalse("NULL offered in: $text", items.contains("NULL"))
+        }
+    }
 }

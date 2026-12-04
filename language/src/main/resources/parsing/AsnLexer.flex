@@ -47,6 +47,28 @@ import static org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes.*;
     }
     zzMarkedPos = pos;
   }
+
+  /**
+   * Consumes the rest of a quoted string value starting directly behind the opening quote. A doubled quote ("")
+   * is an escaped literal quote, not the end of the string. The whole string is returned as ONE token; an
+   * unterminated string runs to the end of the input.
+   */
+  private void skipString() {
+    int pos = zzMarkedPos;
+    while (pos < zzEndRead) {
+      char c = zzBuffer.charAt(pos);
+      if (c == '"') {
+        if (pos + 1 < zzEndRead && zzBuffer.charAt(pos + 1) == '"') {
+          pos += 2;
+          continue;
+        }
+        pos++;
+        break;
+      }
+      pos++;
+    }
+    zzMarkedPos = pos;
+  }
 %}
 
 %public
@@ -59,6 +81,12 @@ import static org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes.*;
 WHITE_SPACE     = [\ \t\r\n\f\u000B]+
 
 NUMBER          = [0-9]+
+// X.680 clause 20: an unsigned real number, the sign is a separate MINUS token.
+REAL_NUMBER     = [0-9]+ "." [0-9]+ (("e"|"E") ("+"|"-")? [0-9]+)?
+
+// X.680 clause 22/23: the simple literal form of a bit string ('...'B) or an octet string ('...'H) value.
+BSTRING         = "'" [01\ \t\r\n]* "'B"
+HSTRING         = "'" [0-9A-Fa-f\ \t\r\n]* "'H"
 
 // X.680 11.2 / 11.3: single hyphens only, no hyphen at the end, never two hyphens in a row
 UPPER_REFERENCE = [A-Z] ("-"? [A-Za-z0-9])*
@@ -67,7 +95,7 @@ IDENTIFIER      = [a-z] ("-"? [A-Za-z0-9])*
 // X.680 12.6: a line comment ends at the next "--" or at the end of the line
 LINE_COMMENT    = "--" ([^\r\n\-] | "-" [^\r\n\-])* ("--" | "-")?
 
-// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ',' ';' '[' ']' '|' '"'.
+// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ',' ';' '[' ']' '|'.
 OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 
 %%
@@ -76,6 +104,7 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 
 {LINE_COMMENT}     { return LINE_COMMENT; }
 "/*"               { skipBlockComment(); return BLOCK_COMMENT; }
+"\""               { skipString(); return STRING; }
 
 "DEFINITIONS"      { return DEFINITIONS; }
 "BEGIN"            { return BEGIN; }
@@ -87,6 +116,9 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 "EXTENSIBILITY"    { return EXTENSIBILITY; }
 "IMPLIED"          { return IMPLIED; }
 "INSTRUCTIONS"     { return INSTRUCTIONS; }
+"TRUE"             { return TRUE; }
+"FALSE"            { return FALSE; }
+"NULL"             { return NULL_KEYWORD; }
 
 "::="              { return ASSIGN; }
 "::"               { return BAD_CHARACTER; }
@@ -94,7 +126,11 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 "}"                { return RBRACE; }
 "("                { return LPAREN; }
 ")"                { return RPAREN; }
+"-"                { return MINUS; }
 
+{BSTRING}          { return BSTRING; }
+{HSTRING}          { return HSTRING; }
+{REAL_NUMBER}      { return REAL_NUMBER; }
 {NUMBER}           { return NUMBER; }
 {UPPER_REFERENCE}  { return UPPER_REFERENCE; }
 {IDENTIFIER}       { return IDENTIFIER; }

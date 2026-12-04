@@ -37,7 +37,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
  * Completion of the ASN.1 language. Offers the tag default of a module header
  * (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), the structural keywords of a module definition
  * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, the known arcs inside an
- * object identifier, and the builtin types of a value assignment's type notation.
+ * object identifier, the builtin types of a value assignment's type notation, and the literal value of a
+ * `BOOLEAN` or `NULL` value assignment.
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -60,6 +61,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             BuiltinTypeProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            LiteralValueProvider,
         )
     }
 
@@ -281,6 +287,48 @@ class AsnCompletionContributor : CompletionContributor() {
                 }
 
                 else -> false
+            }
+        }
+    }
+
+    /**
+     * Offers the literal value of a `BOOLEAN` (`TRUE`, `FALSE`) or `NULL` (`NULL`) value assignment directly
+     * behind its `::=`.
+     */
+    object LiteralValueProvider : CompletionProvider<CompletionParameters>() {
+        private val BOOLEAN_LITERALS = listOf("TRUE", "FALSE")
+        private val NULL_LITERALS = listOf("NULL")
+
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            for (literal in literalsAt(position)) {
+                result.addElement(
+                    LookupElementBuilder.create(literal)
+                        .bold()
+                        .withTypeText(PluginBundle.message("completion.value.literal"), true),
+                )
+            }
+        }
+
+        /**
+         * The literal values offered at [position]: `TRUE`/`FALSE` behind the `::=` of a `BOOLEAN` value
+         * assignment, `NULL` behind the `::=` of a `NULL` value assignment, nothing at any other position.
+         */
+        fun literalsAt(position: PsiElement): List<String> {
+            val previous = previousSignificantLeaf(position) ?: return emptyList()
+            if (previous.node?.elementType != AsnTypes.ASSIGN) return emptyList()
+            val valueAssignment = previous.parent ?: return emptyList()
+            if (valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) return emptyList()
+            val typeNotation = valueAssignment.node.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return emptyList()
+            return when (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))) {
+                AsnBuiltinType.BOOLEAN -> BOOLEAN_LITERALS
+                AsnBuiltinType.NULL -> NULL_LITERALS
+                else -> emptyList()
             }
         }
     }

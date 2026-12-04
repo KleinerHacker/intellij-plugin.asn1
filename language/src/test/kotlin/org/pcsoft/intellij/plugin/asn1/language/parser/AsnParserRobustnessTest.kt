@@ -112,4 +112,55 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
             "M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= { iso(1",
         ).forEach { assertParsesCompletely(it) }
     }
+
+    /**
+     * Use case: the user types a value assignment of a number character by character.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfNumberValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN x REAL ::= -3.14e10 END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: the user types a value assignment of a string character by character, including the escaped
+     * quote.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfStringValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN x UTF8String ::= \"a\"\"b\" END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: the user types a value assignment of a bit string character by character.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfBinaryValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: a string value whose closing quote is missing, so the string runs to the end of the input.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testUnterminatedString() {
+        assertParsesCompletely("M DEFINITIONS ::= BEGIN x UTF8String ::= \"open END")
+    }
 }

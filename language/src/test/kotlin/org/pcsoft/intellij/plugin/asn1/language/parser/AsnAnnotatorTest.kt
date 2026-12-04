@@ -120,6 +120,54 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a number, string, boolean, `NULL` and binary value that matches its declared type.
+     * Expected: no type mismatch is reported. The colors of these literal tokens come from the lexer based
+     * [AsnSyntaxHighlighter], not from the annotator, and are covered by [AsnSyntaxHighlighterTest] instead.
+     */
+    fun testMatchingSimpleValuesReportNoMismatch() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x REAL ::= -3.14 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x UTF8String ::= \"Hello\" END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x NULL ::= NULL END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x OCTET STRING ::= 'A0'H END").contains(message))
+    }
+
+    /**
+     * Use case: the value of a value assignment does not match the value category of its builtin type: a string
+     * for a number type, a number for a string type, a number/string for `OBJECT IDENTIFIER`, and `OBJECT
+     * IDENTIFIER` for a number type.
+     * Expected: the mismatch is reported for every case, a matching value is not.
+     */
+    fun testValueTypeMismatchIsReported() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= \"abc\" END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x IA5String ::= 42 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= { 1 2 } END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= 42 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x BOOLEAN ::= 1 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x NULL ::= TRUE END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x BIT STRING ::= 42 END").contains(message))
+
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= 42 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x IA5String ::= \"abc\" END").contains(message))
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= { iso(1) 3 } END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a builtin type without a value category (e.g. `ENUMERATED`) and a user defined type.
+     * Expected: no type mismatch is reported, any placeholder value is accepted.
+     */
+    fun testToleratedTypesReportNoValueMismatch() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x MyOwnType ::= \"abc\" END").contains(message))
+    }
+
+    /**
      * Use case: a number with a leading zero.
      * Expected: an error is reported; a plain `0` and numbers without leading zero are fine.
      */

@@ -32,11 +32,13 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
 
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
-        AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS ->
+        AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS,
+        AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD ->
             KEYWORD_KEYS
 
         AsnTypes.ASSIGN -> ASSIGNMENT_KEYS
-        AsnTypes.NUMBER -> NUMBER_KEYS
+        AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
+        AsnTypes.STRING, AsnTypes.BSTRING, AsnTypes.HSTRING -> STRING_KEYS
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN -> BRACES_KEYS
@@ -110,6 +112,12 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_VALUE_NAME", DefaultLanguageHighlighterColors.STATIC_FIELD)
 
         /**
+         * String, bit string and octet string literals, e.g. `"Hello"`, `'101'B` or `'A0'H`.
+         */
+        @JvmField
+        val STRING: TextAttributesKey = createTextAttributesKey("ASN1_STRING", DefaultLanguageHighlighterColors.STRING)
+
+        /**
          * Characters the lexer cannot assign to any token.
          */
         @JvmField
@@ -119,6 +127,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
+        private val STRING_KEYS = arrayOf(STRING)
         private val LINE_COMMENT_KEYS = arrayOf(LINE_COMMENT)
         private val BLOCK_COMMENT_KEYS = arrayOf(BLOCK_COMMENT)
         private val BRACES_KEYS = arrayOf(BRACES)

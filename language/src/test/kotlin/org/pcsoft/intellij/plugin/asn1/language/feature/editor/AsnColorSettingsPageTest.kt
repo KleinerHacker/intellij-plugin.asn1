@@ -42,6 +42,7 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         assertEquals(
             listOf(
                 AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.NUMBER,
+                AsnSyntaxHighlighter.STRING,
                 AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT, AsnSyntaxHighlighter.BRACES,
                 AsnSyntaxHighlighter.MODULE_NAME,
                 AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
@@ -60,6 +61,7 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, tags["module"])
         assertSame(AsnSyntaxHighlighter.OID_ARC_NAME, tags["arc"])
         assertSame(AsnSyntaxHighlighter.VALUE_NAME, tags["value"])
+        assertSame(AsnSyntaxHighlighter.STRING, tags["string"])
         tags.keys.forEach { assertTrue(page.demoText.contains("<$it>")) }
     }
 }

@@ -12,10 +12,28 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.types
 
+import com.intellij.psi.PsiComment
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiWhiteSpace
+
+/**
+ * The kind of value notation a builtin type's value must use ([AsnBuiltinType.valueCategory]), used by the
+ * annotator to pick the PSI element type a value assignment's value must have.
+ */
+enum class AsnValueCategory {
+    NUMBER,
+    STRING,
+    BOOLEAN,
+    NULL,
+    BINARY,
+    OBJECT_IDENTIFIER,
+}
+
 /**
  * The builtin types of ASN.1 (ITU-T X.680, clauses 17 to 36), as the exact phrase a `typeNotation` is written
  * with. Used by the completion (offering the phrase) and by the annotator (recognising it to apply keyword
- * highlighting); a phrase not in this list is a user defined type or class reference and stays unhighlighted.
+ * highlighting and to check the value of a value assignment); a phrase not in this list is a user defined type
+ * or class reference and stays unhighlighted and unchecked.
  *
  * @property phrase The exact token sequence of the type, e.g. `"OBJECT IDENTIFIER"` or `"INTEGER"`.
  */
@@ -59,11 +77,39 @@ enum class AsnBuiltinType(val phrase: String) {
     RELATIVE_OID_IRI("RELATIVE-OID-IRI"),
     ;
 
+    /**
+     * The kind of value notation the value of this type must use, or `null` if the value of this type is not
+     * checked (accepted as written, without any structural check).
+     */
+    val valueCategory: AsnValueCategory?
+        get() = when (this) {
+            INTEGER, REAL -> AsnValueCategory.NUMBER
+
+            UTF8_STRING, NUMERIC_STRING, PRINTABLE_STRING, TELETEX_STRING, VIDEOTEX_STRING, IA5_STRING,
+            GRAPHIC_STRING, VISIBLE_STRING, GENERAL_STRING, UNIVERSAL_STRING, BMP_STRING, OBJECT_DESCRIPTOR,
+            -> AsnValueCategory.STRING
+
+            BOOLEAN -> AsnValueCategory.BOOLEAN
+            NULL -> AsnValueCategory.NULL
+            BIT_STRING, OCTET_STRING -> AsnValueCategory.BINARY
+            OBJECT_IDENTIFIER -> AsnValueCategory.OBJECT_IDENTIFIER
+            else -> null
+        }
+
     companion object {
         /**
          * The builtin type whose [phrase] equals [text], or `null` if [text] is not a builtin type (a user
          * defined type or class reference).
          */
         fun ofPhrase(text: String): AsnBuiltinType? = entries.firstOrNull { it.phrase == text }
+
+        /**
+         * The phrase a `typeNotation` PSI element [typeNotation] is written with, e.g. `"OBJECT IDENTIFIER"`:
+         * every non whitespace, non comment child joined with a single space.
+         */
+        fun phraseOf(typeNotation: PsiElement): String =
+            generateSequence(typeNotation.firstChild) { it.nextSibling }
+                .filter { it !is PsiWhiteSpace && it !is PsiComment }
+                .joinToString(" ") { it.text }
     }
 }

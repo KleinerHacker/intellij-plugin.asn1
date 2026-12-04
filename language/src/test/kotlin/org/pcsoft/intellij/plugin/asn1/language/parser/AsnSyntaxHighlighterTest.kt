@@ -61,6 +61,25 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the literal values of a simple value assignment: real number, string, bit string, octet string and
+     * the `TRUE`/`FALSE`/`NULL` keywords.
+     * Expected: numbers and quoted literals get their own key, the keyword literals get the keyword key.
+     */
+    fun testLiteralValueTokens() {
+        assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.REAL_NUMBER).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.STRING).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.BSTRING).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.STRING), highlighter.getTokenHighlights(AsnTypes.HSTRING).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.TRUE).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(AsnTypes.FALSE).toList())
+        assertEquals(
+            listOf(AsnSyntaxHighlighter.KEYWORD),
+            highlighter.getTokenHighlights(AsnTypes.NULL_KEYWORD).toList(),
+        )
+        assertSame(DefaultLanguageHighlighterColors.STRING, AsnSyntaxHighlighter.STRING.fallbackAttributeKey)
+    }
+
+    /**
      * Use case: the colors that are set by the annotator (module name, object identifier arcs, value assignment
      * names).
      * Expected: they fall back to class name, instance field and static field of the standard scheme.

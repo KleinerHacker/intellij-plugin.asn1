@@ -41,6 +41,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(PluginBundle.message("color-settings.keyword"), AsnSyntaxHighlighter.KEYWORD),
         AttributesDescriptor(PluginBundle.message("color-settings.assignment"), AsnSyntaxHighlighter.ASSIGNMENT),
         AttributesDescriptor(PluginBundle.message("color-settings.number"), AsnSyntaxHighlighter.NUMBER),
+        AttributesDescriptor(PluginBundle.message("color-settings.string"), AsnSyntaxHighlighter.STRING),
         AttributesDescriptor(PluginBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
         AttributesDescriptor(PluginBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
         AttributesDescriptor(PluginBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
@@ -61,6 +62,8 @@ class AsnColorSettingsPage : ColorSettingsPage {
             /* A block comment */
 
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
+            <value>greeting</value> <builtin>UTF8String</builtin> ::= <string>"Hello"</string>
+            <value>flag</value> <builtin>BOOLEAN</builtin> ::= TRUE
 
             END
         """.trimIndent()
@@ -70,6 +73,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,
+            "string" to AsnSyntaxHighlighter.STRING,
         )
     }
 }

@@ -78,7 +78,7 @@ class AsnLexerTest : BasePlatformTestCase() {
             lex("Foo--c"),
         )
         assertEquals(
-            listOf(AsnTypes.UPPER_REFERENCE to "Foo", AsnTypes.OTHER_SYMBOL to "-"),
+            listOf(AsnTypes.UPPER_REFERENCE to "Foo", AsnTypes.MINUS to "-"),
             lex("Foo-"),
         )
     }

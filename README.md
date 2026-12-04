@@ -31,8 +31,10 @@ IDEs.
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
   the object identifier of a module header, based on the registry `oid-registry.yaml`
 * Quick documentation of the known object identifier arcs (description, number, dotted notation)
-* Value assignments in the module body (`name type ::= value`), with a full object identifier value
-* Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) of a value assignment
+* Value assignments in the module body (`name type ::= value`), with checked values for `OBJECT IDENTIFIER`,
+  number, string, `BOOLEAN`, `NULL` and simple bit/octet string values
+* Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) of a value assignment, and of
+  the `TRUE`/`FALSE`/`NULL` literal values
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -68,7 +70,11 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | `name type ::= value` as a generic type reference        | Implemented |
 | Builtin types, see [Builtin Types](https://kleinerhacker.github.io/intellij-plugin.asn1/builtin-types/) | Implemented |
 | Value of type `OBJECT IDENTIFIER`                         | Implemented |
-| Value of any other type                                   | Planned     |
+| Value of number types (`INTEGER`, `REAL`)                 | Implemented |
+| Value of string types (`UTF8String`, ...)                 | Implemented |
+| Value of `BOOLEAN` and `NULL`                              | Implemented |
+| Value of `BIT STRING`/`OCTET STRING` (simple literal form) | Implemented |
+| Value of any other type (`ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`), ...) | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 
 ### Object Identifier Value (X.680, clause 32)
