@@ -32,11 +32,12 @@ pluginManagement {
 // was still 2.18.6). Pin the whole jackson family to the version the module plugins resolve to, so that
 // core, databind and dataformat-xml are always one consistent release. Keep this in step with the jackson
 // version that the plugins in plugin/build.gradle.kts pull in (see the :plugin:cyclonedxBom log).
+// Exception: jackson-annotations is published WITHOUT patch releases (only `2.22`, never `2.22.3`).
 buildscript {
     configurations.classpath {
         resolutionStrategy.eachDependency {
             if (requested.group.startsWith("com.fasterxml.jackson")) {
-                useVersion("2.22.3")
+                useVersion(if (requested.name == "jackson-annotations") "2.22" else "2.22.3")
             }
         }
     }
