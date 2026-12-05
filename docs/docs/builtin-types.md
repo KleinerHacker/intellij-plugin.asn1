@@ -84,6 +84,14 @@ Each name in such a value list resolves to its declaration in the named bit list
 * A literal empty brace pair (`{ }`, clause 22.9's own empty form, meaning no named bit is set) is accepted too.
   It is syntactically identical to a `SEQUENCE`/`SET`'s empty named value list (see below); which of the two an
   empty `{ }` actually means is decided by the declared type it is checked against, not by the braces themselves.
+* A missing `,` between two entries of the named bit list (the declaration) is reported as a single, local
+  error instead of ending the list early. A superfluous `,`, whether between two entries or directly in front
+  of the closing `}`, is reported the same way in both the named bit list and a named bit value list, and
+  every one of several such commas in a row gets its own diagnostic. A *missing* `,` between two entries of a
+  named bit value list is the one case this does not cover: unlike the declaration, its entries are bare names
+  with no value of their own, indistinguishable by token shape alone from `OBJECT IDENTIFIER`'s own bare name
+  form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead, the same pre-existing behavior as
+  for a single bare name with no comma at all.
 
 ## `ENUMERATED` Enumeration Items
 
@@ -112,6 +120,8 @@ notation:
 * Unlike `BIT STRING`'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
   requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
   `ENUMERATED` without one, and an empty `{ }`, are both reported as an error.
+* A missing or superfluous `,` between two enumeration items, or a superfluous one directly in front of the
+  closing `}`, is reported the same way as for the named bit list above, instead of ending the list early.
 
 ## `SEQUENCE`, `SET` and `CHOICE` Components
 
@@ -141,6 +151,9 @@ contact CHOICE {
 * Unlike `SEQUENCE`/`SET`, whose component list may be absent or empty (`{ }`), `CHOICE` requires at least one
   component unconditionally (clause 29.1); a `CHOICE` without one, or with an empty `{ }`, is reported as an
   error.
+* A missing or superfluous `,` between two components, or a superfluous one directly in front of the closing
+  `}`, is reported the same way as for the other braced lists above, instead of ending the component list
+  early and scattering everything behind it into unrelated errors.
 * `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
 
 ### `SEQUENCE`/`SET`/`CHOICE` Values
@@ -167,6 +180,8 @@ value's own type notation, the same reference pattern as a named bit or enumerat
   its own missing mandatory components get a placeholder too, in the same quickfix application. A component for
   which no valid placeholder can be formed (an `ENUMERATED` with no declared item) is skipped; it stays reported
   for a follow-up fix.
+* A missing or superfluous `,` between two named values, or a superfluous one directly in front of the closing
+  `}`, is reported the same way as for the component list above, instead of ending the named value list early.
 
 One thing is deliberately **not** checked, noted here rather than left silent:
 

@@ -152,4 +152,55 @@ class AsnComponentTypeListTest : BasePlatformTestCase() {
         val node = parseValue(text)
         assertEquals(text, node.text)
     }
+
+    /**
+     * Use case: the comma between two components is missing.
+     * Expected: exactly one error (the missing separator), both components still parse, the whole text is
+     * covered - the missing comma must not desync the rest of the list into unrelated junk.
+     */
+    fun testMissingCommaBetweenComponents() {
+        val text = "{ name UTF8String age INTEGER }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: a superfluous comma directly in front of the closing brace.
+     * Expected: exactly one error (the trailing separator), both components still parse, the whole text is
+     * covered.
+     */
+    fun testTrailingCommaBeforeClosingBrace() {
+        val text = "{ name UTF8String, age INTEGER, }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: several commas in a row between two components.
+     * Expected: one error per superfluous comma beyond the first, both components still parse, the whole
+     * text is covered.
+     */
+    fun testMultipleCommasInARowBetweenComponents() {
+        val text = "{ name UTF8String, , , age INTEGER }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(2, errors(node))
+    }
+
+    /**
+     * Use case: several commas in a row directly in front of the closing brace.
+     * Expected: one error per trailing comma, both components still parse, the whole text is covered.
+     */
+    fun testMultipleTrailingCommasBeforeClosingBrace() {
+        val text = "{ name UTF8String, age INTEGER, , , }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(3, errors(node))
+    }
 }

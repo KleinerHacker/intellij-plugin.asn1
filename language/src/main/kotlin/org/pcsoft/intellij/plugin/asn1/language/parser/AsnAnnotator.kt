@@ -31,6 +31,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedV
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
@@ -72,6 +73,7 @@ class AsnAnnotator : Annotator, DumbAware {
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
+            AsnTypes.MODULE_BODY -> checkModuleBodyDuplicates(element, holder)
             AsnTypes.TYPE_NOTATION -> {
                 checkBuiltinType(element, holder)
                 checkEnumeratedHasItemList(element, holder)
@@ -139,6 +141,26 @@ class AsnAnnotator : Annotator, DumbAware {
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.component-type.choice-empty"))
             .range(typeNotation)
             .create()
+    }
+
+    /**
+     * Checks that every top-level `valueAssignment` of [moduleBody] has a unique name (X.680 clause 16.2 defines
+     * a `ValueAssignment` as `identifier Type "::=" Value`; reusing the same identifier for two assignments in
+     * one module makes every reference to that name ambiguous). The parser accepts any number of assignments
+     * with any name, a duplicate is a semantic error checked here, the same pattern as
+     * [checkComponentTypeListDuplicates]/[checkNamedValueListDuplicates]/[checkNamedBitList].
+     */
+    private fun checkModuleBodyDuplicates(moduleBody: PsiElement, holder: AnnotationHolder) {
+        val seenNames = mutableSetOf<String>()
+        for (valueAssignment in AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)) {
+            val nameElement = valueAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
+            if (nameElement != null && !seenNames.add(nameElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    PluginBundle.message("annotator.value-assignment.name.duplicate"),
+                ).range(nameElement).create()
+            }
+        }
     }
 
     /**

@@ -647,4 +647,30 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
             errors(text).contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
         )
     }
+
+    /**
+     * Use case: a module body declaring two value assignments with the same name.
+     * Expected: the second declaration is reported as a duplicate; two distinct names are not reported.
+     */
+    fun testDuplicateValueAssignmentNameInModuleIsReported() {
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 a INTEGER ::= 2 END")
+                .contains(PluginBundle.message("annotator.value-assignment.name.duplicate")),
+        )
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 b INTEGER ::= 2 END").isEmpty(),
+        )
+    }
+
+    /**
+     * Use case: a module body declaring the same value assignment name three times.
+     * Expected: the second and third declaration are each reported, exactly two diagnostics in total.
+     */
+    fun testRepeatedValueAssignmentNameIsReportedForEveryRepetition() {
+        val text = "M DEFINITIONS ::= BEGIN a INTEGER ::= 1 a INTEGER ::= 2 a INTEGER ::= 3 END"
+        assertEquals(
+            2,
+            errors(text).count { it == PluginBundle.message("annotator.value-assignment.name.duplicate") },
+        )
+    }
 }

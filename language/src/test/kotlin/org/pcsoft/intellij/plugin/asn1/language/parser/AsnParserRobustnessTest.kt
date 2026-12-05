@@ -12,10 +12,13 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.parser
 
+import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.impl.DebugUtil
+import com.intellij.psi.tree.IElementType
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
  * Error tolerance tests (see `.claude/rules/parsing.md`): whatever text is in the editor while the user is
@@ -29,6 +32,9 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
         // Walking the whole tree must not fail either.
         assertNotNull(DebugUtil.psiToString(file, false, false))
     }
+
+    private fun count(node: ASTNode, type: IElementType): Int =
+        (if (node.elementType == type) 1 else 0) + node.getChildren(null).sumOf { count(it, type) }
 
     /**
      * Use case: the user types a complete module header character by character.
@@ -236,5 +242,32 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
             "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1), ",
             "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1) } ::=",
         ).forEach { assertParsesCompletely(it) }
+    }
+
+    /**
+     * Use case: a `SEQUENCE` component list that is missing the comma between two of its components, followed
+     * by another, well formed value assignment in the same module.
+     * Expected: no exception, the whole text is covered, and the value assignment behind the broken component
+     * list still parses as its own `valueAssignment` instead of being swallowed as unrelated junk - the
+     * regression this change fixes (a missing `,` used to desync everything behind it).
+     */
+    fun testMissingCommaInComponentListDoesNotBreakRestOfModule() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER b INTEGER } ::= { a 1, b 2 } y INTEGER ::= 3 END"
+        assertParsesCompletely(text)
+        val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+        assertEquals(2, count(file.node, AsnTypes.VALUE_ASSIGNMENT))
+    }
+
+    /**
+     * Use case: a `SEQUENCE`/`SET` value (`namedValueList`) with a superfluous trailing comma before its
+     * closing brace, followed by another, well formed value assignment in the same module.
+     * Expected: no exception, the whole text is covered, and the following value assignment still parses as
+     * its own `valueAssignment` instead of being swallowed as unrelated junk.
+     */
+    fun testTrailingCommaInNamedValueListDoesNotBreakRestOfModule() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER } ::= { a 1, } y INTEGER ::= 3 END"
+        assertParsesCompletely(text)
+        val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+        assertEquals(2, count(file.node, AsnTypes.VALUE_ASSIGNMENT))
     }
 }

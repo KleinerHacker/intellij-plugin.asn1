@@ -49,7 +49,8 @@
                 and dotted notation.</li>
             <li><b>Value assignment</b> &mdash; <code>name type ::= value</code> in the module body, with checked
                 values for <code>OBJECT IDENTIFIER</code>, number, string, <code>BOOLEAN</code>, <code>NULL</code>
-                and simple bit/octet string values; every other value is accepted without checks.</li>
+                and simple bit/octet string values; every other value is accepted without checks. Two value
+                assignments with the same name in one module are reported as an error.</li>
             <li><b>Builtin type completion</b> &mdash; the builtin types (<code>BOOLEAN</code>, <code>INTEGER</code>,
                 <code>OBJECT IDENTIFIER</code>, ...) of a value assignment, highlighted as keywords, and the
                 <code>TRUE</code>/<code>FALSE</code>/<code>NULL</code> literal values.</li>

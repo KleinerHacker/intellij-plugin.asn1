@@ -104,6 +104,9 @@
   `SEQUENCE`/`SET`/`CHOICE` component so its own mandatory sub-components are filled in completely by the same
   fix application. A component for which no valid placeholder can be formed (an `ENUMERATED` with no declared
   item) is skipped and stays reported for a follow-up fix.
+- **Duplicate value assignment name check.** A module body (ITU-T X.680 clause 16.2) that declares two value
+  assignments with the same name is now reported, by name, on every repeated declaration; the first declaration
+  of a name is left unreported.
 
 ### Fixed
 
@@ -119,3 +122,13 @@
   identical empty value form (clause 22.9) is accepted the same way; which of the two an empty `{ }` means is
   now decided by the declared type it is checked against, since `OBJECT IDENTIFIER` can never itself be empty
   (clause 32.3) and was therefore never a real alternative to begin with.
+- **Missing or superfluous `,` in a braced list.** A missing `,` between two entries of a `componentTypeList`,
+  `namedValueList`, named bit list or enumeration item list used to end that list right there, scattering
+  everything behind it - including unrelated value assignments later in the same module - into single token
+  junk instead of a local diagnostic. A missing `,` in one of these four lists is now reported as a single,
+  local error and the list keeps parsing. A superfluous `,`, whether between two entries or directly in front
+  of the closing `}`, is likewise reported instead of causing the same breakdown, in all five comma separated
+  lists (the four above plus a named bit value list), and every one of several such commas in a row gets its
+  own diagnostic. A *missing* `,` in a named bit value list is not covered: its entries are bare names with no
+  value of their own, indistinguishable from `OBJECT IDENTIFIER`'s own bare name form, so it stays ambiguous
+  and is parsed as `OBJECT IDENTIFIER` instead, unchanged from before.

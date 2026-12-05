@@ -14,13 +14,15 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
  * `parserUtilClass` of `AsnGrammar.bnf`: extends [GeneratedParserUtilBase] (inheriting every standard helper the
- * generated [AsnParser] relies on, e.g. `consumeToken`, `recursion_guard_`) and adds the one semantic predicate
- * this grammar's declarative rules cannot express themselves - a GrammarKit guard (`&rule`) only ever looks at
- * token *types*, never their text.
+ * generated [AsnParser] relies on, e.g. `consumeToken`, `recursion_guard_`) and adds the semantic predicates and
+ * external list separator rules this grammar's declarative rules cannot express themselves - a GrammarKit guard
+ * (`&rule`) only ever looks at token *types*, never their text, and a plain `COMMA` token reference can only
+ * accept or reject a comma, never tolerate a missing one or flag a superfluous one on its own.
  */
 object AsnParserUtil : GeneratedParserUtilBase() {
     /**
@@ -109,4 +111,71 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     )
 
     private const val MAX_NAMED_VALUE_LIST_LOOKAHEAD = 500
+
+    /**
+     * The separator between two entries of a comma separated list inside braces (`componentTypeList`,
+     * `namedValueList`, `namedBitList`, `enumerationItemList`, `namedBitValueList`): every entry of each of
+     * these lists starts with `IDENTIFIER`, so a missing `,` directly in front of one is unambiguous. Used as
+     * an external rule (`<<listSeparator>>`) in place of a literal `COMMA` token reference in each list's
+     * `(COMMA entry)*` tail; an external rule's token consumption is exactly as reversible by the surrounding
+     * `*` loop's own backtracking as a literal token match would be, so this changes nothing for well formed
+     * input.
+     *
+     * If no `,` is there but an `IDENTIFIER` is, a local, zero width error is reported instead of silently
+     * ending the list right there (the previous behavior of a plain `COMMA` reference): without this, a missing
+     * `,` makes the `*` loop stop, leaving the next entry - and everything textually behind it - to be
+     * re-parsed as unrelated top level content by whichever rule happens to run next, scattering the rest of
+     * the file into single token junk instead of one local diagnostic. If neither a `,` nor an `IDENTIFIER`
+     * follows (e.g. the list is genuinely done, next is `}`), this returns `false` exactly like a plain `COMMA`
+     * reference would, so the loop ends the same way it always did and the owning rule's own `pin`/
+     * `recoverWhile` still handles every other kind of malformed input unchanged.
+     *
+     * Once the first `,` (or its zero width substitute for a missing one) is accounted for, every directly
+     * following `,` is a superfluous repetition of the same separator (e.g. `a, , b`): each one is consumed
+     * and reported in its own right, so a run of several stray commas is fully consumed, with every one of
+     * them getting its own diagnostic instead of only the first.
+     *
+     * This only ever runs once `valueNotation` has already committed to the owning list rule; for
+     * `namedBitValueList`, that decision (`namedBitValueListGuard`) itself still requires a `,` right behind
+     * the very first entry to tell it apart from an `OBJECT IDENTIFIER` value's bare name form, so a
+     * completely comma-less `namedBitValueList` never reaches this rule at all and stays ambiguous with
+     * `OBJECT IDENTIFIER`, same as before this change - only a missing `,` *after* at least one real `,` has
+     * already been seen is covered there.
+     */
+    @JvmStatic
+    fun listSeparator(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType == AsnTypes.COMMA) {
+            builder.advanceLexer()
+        } else if (builder.tokenType == AsnTypes.IDENTIFIER) {
+            builder.error(PluginBundle.message("parser.list.separator-missing"))
+        } else {
+            return false
+        }
+        while (builder.tokenType == AsnTypes.COMMA) {
+            val marker = builder.mark()
+            builder.advanceLexer()
+            marker.error(PluginBundle.message("parser.list.separator-extra"))
+        }
+        return true
+    }
+
+    /**
+     * Every `,` directly in front of the closing `}` of the same five lists [listSeparator] applies to: none of
+     * them allows a trailing separator (each is a plain comma separated list, with no optional trailing `,` of
+     * its own in the grammar), so every one found here is consumed and reported, the same way [listSeparator]
+     * reports every stray `,` beyond the first between two entries. Used as an external rule
+     * (`<<noTrailingComma>>`) right before the `RBRACE` of each of the five rules. Always returns `true`,
+     * including when there is no `,` at all (the common case): it runs unconditionally as part of the owning
+     * rule's already pinned top level sequence, not inside a `*`/`?` sub-rule of its own, so it must never
+     * itself fail.
+     */
+    @JvmStatic
+    fun noTrailingComma(builder: PsiBuilder, level: Int): Boolean {
+        while (builder.tokenType == AsnTypes.COMMA) {
+            val marker = builder.mark()
+            builder.advanceLexer()
+            marker.error(PluginBundle.message("parser.list.separator-extra"))
+        }
+        return true
+    }
 }

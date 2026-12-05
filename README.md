@@ -32,7 +32,8 @@ IDEs.
   the object identifier of a module header, based on the registry `oid-registry.yaml`
 * Quick documentation of the known object identifier arcs (description, number, dotted notation)
 * Value assignments in the module body (`name type ::= value`), with checked values for `OBJECT IDENTIFIER`,
-  number, string, `BOOLEAN`, `NULL` and simple bit/octet string values
+  number, string, `BOOLEAN`, `NULL` and simple bit/octet string values; a duplicate value assignment name within
+  a module is reported as an error
 * Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) of a value assignment, and of
   the `TRUE`/`FALSE`/`NULL` literal values
 * `BIT STRING` named bit list (`{ urgent(0), active(1) }`) and named bit values (`{ urgent, active }`), with
