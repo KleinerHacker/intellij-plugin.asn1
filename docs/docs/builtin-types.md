@@ -109,6 +109,35 @@ notation:
   requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
   `ENUMERATED` without one, and an empty `{ }`, are both reported as an error.
 
+## `SEQUENCE`, `SET` and `CHOICE` Components
+
+`SEQUENCE`, `SET` and `CHOICE` may declare their component list directly after the type (ITU-T X.680, clauses
+25, 26, 29), written inline on a value assignment:
+
+```asn1
+person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, status UTF8String DEFAULT "active" } ::= 1
+option CHOICE { telephone NumericString, email IA5String } ::= 1
+```
+
+A component's own type is a full type notation of its own, so it may be any builtin type, including a nested
+`SEQUENCE`, `SET` or `CHOICE`:
+
+```asn1
+contact CHOICE {
+    telephone NumericString,
+    address SEQUENCE { street UTF8String, zip NumericString }
+} ::= 1
+```
+
+* A component may be marked `OPTIONAL` or given a `DEFAULT` value (clause 25.1); both are only valid for
+  `SEQUENCE`/`SET` components, never for `CHOICE` (clause 29.1), reported as an error otherwise.
+* A duplicate component name is reported as an error.
+* Unlike `SEQUENCE`/`SET`, whose component list may be absent or empty (`{ }`), `CHOICE` requires at least one
+  component unconditionally (clause 29.1); a `CHOICE` without one, or with an empty `{ }`, is reported as an
+  error.
+* The value of a `SEQUENCE`/`SET`/`CHOICE` is not checked against its component list yet, see the table above.
+* `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
+
 ## Defined Value References
 
 The bit position in a named bit's parentheses, and likewise an object identifier's arc number, may be given by

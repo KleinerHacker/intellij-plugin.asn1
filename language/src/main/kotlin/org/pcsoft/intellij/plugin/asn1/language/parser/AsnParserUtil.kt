@@ -35,4 +35,16 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      */
     @JvmStatic
     fun isEnumeratedKeyword(builder: PsiBuilder, level: Int): Boolean = builder.tokenText == "ENUMERATED"
+
+    /**
+     * Whether the current token is the literal word `SEQUENCE`, `SET` or `CHOICE` (X.680 clauses 25, 26, 29).
+     * Used as a zero width guard (`&<<isStructuredKeyword>>`) in front of `typeNotation`'s `structuredTypeNotation`
+     * branch, for the same reason [isEnumeratedKeyword] guards `enumeratedTypeNotation`: a `componentTypeList`
+     * shares brace syntax with `namedBitList`/`enumerationItemList` that token types alone cannot always tell
+     * apart, so the type's own leading word decides instead.
+     */
+    @JvmStatic
+    fun isStructuredKeyword(builder: PsiBuilder, level: Int): Boolean = builder.tokenText in STRUCTURED_KEYWORDS
+
+    private val STRUCTURED_KEYWORDS = setOf("SEQUENCE", "SET", "CHOICE")
 }

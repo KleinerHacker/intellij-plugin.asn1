@@ -27,6 +27,7 @@ import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
@@ -71,6 +72,7 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.TYPE_NOTATION -> {
                 checkBuiltinType(element, holder)
                 checkEnumeratedHasItemList(element, holder)
+                checkChoiceHasComponents(element, holder)
             }
             AsnTypes.VALUE_ASSIGNMENT -> checkValueType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> checkNamedBitList(element, holder)
@@ -78,6 +80,8 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.ENUMERATION_ITEM_LIST -> checkEnumerationItemList(element, holder)
             AsnTypes.ENUMERATED_VALUE_REF -> checkEnumeratedValueRef(element, holder)
             AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
+            AsnTypes.COMPONENT_TYPE_LIST -> checkComponentTypeListDuplicates(element, holder)
+            AsnTypes.COMPONENT_OPTIONALITY -> checkOptionalityNotAllowedInChoice(element, holder)
         }
     }
 
@@ -104,6 +108,55 @@ class AsnAnnotator : Annotator, DumbAware {
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.list-missing"))
             .range(typeNotation)
             .create()
+    }
+
+    /**
+     * Checks that a `CHOICE` type notation declares at least one component. X.680 clause 29.1 defines
+     * `AlternativeTypeLists` as at least one `NamedType`, the same unconditional requirement as `ENUMERATED`'s
+     * enumeration item list ([checkEnumeratedHasItemList]); unlike `SEQUENCE`/`SET`, whose component list may be
+     * absent or empty.
+     */
+    private fun checkChoiceHasComponents(typeNotation: PsiElement, holder: AnnotationHolder) {
+        if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) != AsnBuiltinType.CHOICE) return
+        val componentTypeList = typeNotation.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
+        if (componentTypeList != null && AsnComponentTypeSupport.componentTypesOf(componentTypeList).isNotEmpty()) {
+            return
+        }
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.component-type.choice-empty"))
+            .range(typeNotation)
+            .create()
+    }
+
+    /**
+     * Checks that every component of [componentTypeList] has a unique name. The parser accepts any number of
+     * components with any name, a duplicate is a semantic error checked here.
+     */
+    private fun checkComponentTypeListDuplicates(componentTypeList: PsiElement, holder: AnnotationHolder) {
+        val seenNames = mutableSetOf<String>()
+        for (componentType in AsnComponentTypeSupport.componentTypesOf(componentTypeList)) {
+            val nameElement = componentType.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
+            if (nameElement != null && !seenNames.add(nameElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    PluginBundle.message("annotator.component-type.name.duplicate"),
+                ).range(nameElement).create()
+            }
+        }
+    }
+
+    /**
+     * Checks that `OPTIONAL`/`DEFAULT` (`componentOptionality`) is not used on a component of a `CHOICE` type.
+     * X.680 clause 29.1's `NamedType` carries no `ComponentTypeOptionality`, unlike `SEQUENCE`/`SET`'s
+     * `ComponentType` (clause 25.1), which allows it.
+     */
+    private fun checkOptionalityNotAllowedInChoice(componentOptionality: PsiElement, holder: AnnotationHolder) {
+        val componentTypeList = componentOptionality.parent?.parent ?: return
+        if (componentTypeList.node?.elementType != AsnTypes.COMPONENT_TYPE_LIST) return
+        if (!AsnComponentTypeSupport.isOwnerChoice(componentTypeList)) return
+        holder.newAnnotation(
+            HighlightSeverity.ERROR,
+            PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice"),
+        ).range(componentOptionality).create()
     }
 
     /**

@@ -41,6 +41,8 @@ IDEs.
   number by name to its `INTEGER` value assignment, with rename support
 * `ENUMERATED` enumeration item list (`{ yes, no }`, `{ yes(1), no(2) }`) and enumerated values (`no`), with
   reference resolution, rename support and completion of the declared names
+* `SEQUENCE`, `SET` and `CHOICE` component list (`{ name UTF8String, age INTEGER OPTIONAL }`), written inline on
+  a value assignment, with a component's type recursing into any other builtin type
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -82,7 +84,9 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Value of `BIT STRING`/`OCTET STRING` (simple literal form) | Implemented |
 | `BIT STRING` named bit list (declaration, named bit value, reference, rename, completion) | Implemented |
 | `ENUMERATED` enumeration item list (declaration, enumerated value, reference, rename, completion) | Implemented |
-| Value of any other type (`CHOICE`, `SET`/`SEQUENCE`(`OF`), ...) | Planned     |
+| `SEQUENCE`/`SET`/`CHOICE` component list, written inline (declaration, nesting, `OPTIONAL`/`DEFAULT`) | Implemented |
+| `SEQUENCE OF`/`SET OF`                                      | Planned     |
+| Value of `CHOICE`/`SET`/`SEQUENCE`(`OF`)                    | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 
 ### Object Identifier Value (X.680, clause 32)

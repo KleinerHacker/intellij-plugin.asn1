@@ -41,6 +41,8 @@
     TRUE           = "TRUE"
     FALSE          = "FALSE"
     NULL_KEYWORD   = "NULL"
+    OPTIONAL_KEYWORD = "OPTIONAL"
+    DEFAULT_KEYWORD  = "DEFAULT"
 
     ASSIGN         = "::="
     LBRACE         = "{"
@@ -131,7 +133,13 @@ valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 mixin="
 // always written standalone, never combined with another word the way e.g. "BIT STRING" is - so a tiny semantic
 // predicate (isEnumeratedKeyword, in AsnParserUtil) picks the branch before either list is even attempted. Every
 // other builtin type phrase stays purely syntactic here, decided later by AsnBuiltinType.
-typeNotation ::= (&<<isEnumeratedKeyword>> enumeratedTypeNotation) | genericTypeNotation
+//
+// SEQUENCE, SET and CHOICE need the same kind of early decision, and for the same reason: a componentTypeList and
+// BIT STRING's namedBitList/ENUMERATED's enumerationItemList again share brace syntax that token types alone
+// cannot always tell apart. isStructuredKeyword (AsnParserUtil) picks the branch the same way isEnumeratedKeyword
+// does, on the type's own leading word.
+typeNotation ::= (&<<isEnumeratedKeyword>> enumeratedTypeNotation) | (&<<isStructuredKeyword>> structuredTypeNotation)
+                | genericTypeNotation
 
 private typeNotationPhrase ::= (UPPER_REFERENCE | NULL_KEYWORD)+
 
@@ -139,13 +147,42 @@ private enumeratedTypeNotation ::= typeNotationPhrase enumerationItemList?
 
 private genericTypeNotation ::= typeNotationPhrase namedBitList?
 
+// X.680 clause 25 (SEQUENCE), clause 26 (SET), clause 29 (CHOICE): a structured type's component list, e.g.
+// "SEQUENCE { name UTF8String, age INTEGER OPTIONAL }". A component's own type recurses back into typeNotation,
+// so it may be any builtin type, including a nested SEQUENCE, SET or CHOICE. Whether CHOICE requires at least one
+// component, and whether OPTIONAL/DEFAULT is allowed at all (not for CHOICE, clause 29.1), is a semantic question
+// checked by the annotator, the same leniency as genericTypeNotation's optional namedBitList.
+private structuredTypeNotation ::= typeNotationPhrase componentTypeList?
+
+// Pinned on LBRACE like namedBitList/enumerationItemList: once opened, whatever is missing behind it is reported
+// as an error rather than treated as unrelated junk. Unlike those two, the list itself may be empty ("{ }", a
+// SEQUENCE/SET with no components); the grammar accepts that uniformly for all three types, since only CHOICE
+// actually forbids it, checked by the annotator, not the grammar.
+componentTypeList ::= LBRACE (componentType (COMMA componentType)*)? RBRACE
+    { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+
+// A single component of a SEQUENCE/SET/CHOICE: a name and its type, with an optional OPTIONAL/DEFAULT modifier
+// (X.680 clause 25.1). The mixin implements PsiNameIdentifierOwner so the name can be renamed like any other
+// named element.
+componentType ::= IDENTIFIER typeNotation componentOptionality?
+    { pin=1 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeNameOwner" }
+
+// X.680 clause 25.1: a component is either mandatory, OPTIONAL, or has a DEFAULT value. Valid for SEQUENCE/SET
+// components only; CHOICE forbids it entirely (clause 29.1), checked by the annotator, not here.
+componentOptionality ::= OPTIONAL_KEYWORD | DEFAULT_KEYWORD valueNotation
+
 // X.680 clause 22.1: the named bit list attached to a BIT STRING type, e.g. { urgent(0), active(1) }. Pinned on
 // LBRACE: once opened, whatever is missing behind it is reported as an error rather than treated as unrelated junk.
 namedBitList ::= LBRACE namedBit (COMMA namedBit)* RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // IDENTIFIER and UPPER_REFERENCE are stop tokens too: a value assignment immediately following an unterminated
-// named bit list must not be swallowed as a dangling component.
-private namedBitListRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE)
+// named bit list must not be swallowed as a dangling component. COMMA, OPTIONAL_KEYWORD and DEFAULT_KEYWORD are
+// stop tokens as well: namedBitList? and componentTypeList? are tried as a bare optional suffix with no lookahead
+// guard of their own, so when the following "{" is genuinely absent, recovery still runs from the current
+// position - without these three, it would silently eat the comma or OPTIONAL/DEFAULT right behind a
+// componentType's type notation into a bogus error inside that type notation, desyncing the rest of the list.
+private namedBitListRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
+                                 | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD)
 
 // A single named bit: a name and its bit position. The mixin implements PsiNameIdentifierOwner so the name can be
 // renamed and resolved to from a NamedBitList value (namedBitValueRef).
@@ -223,10 +260,10 @@ private valuePlaceholder ::= bodyToken
 private assignmentJunk ::= bodyToken
 
 private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED
-                    | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | ASSIGN | LBRACE | RBRACE | LPAREN | RPAREN
-                    | MINUS | COMMA | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT | STRING_ESCAPE | STRING_END
-                    | BINARY_START | BINARY_TEXT | BINARY_END | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL
-                    | BAD_CHARACTER
+                    | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | ASSIGN
+                    | LBRACE | RBRACE | LPAREN | RPAREN | MINUS | COMMA | NUMBER | REAL_NUMBER | STRING_START
+                    | STRING_TEXT | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END
+                    | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
 
 private headerRecover ::= !(DEFINITIONS | ASSIGN | BEGIN | END)
 

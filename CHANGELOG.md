@@ -71,3 +71,11 @@
 - **New file icon.** The icon of ASN.1 files has been redesigned.
 - **New plugin logo.** The plugin icon, the readme and the documentation use the new ASN.1 logo; the documentation
   colour scheme (light and dark mode) follows the logo.
+- **`SEQUENCE`, `SET` and `CHOICE` components.** These types may now declare their component list
+  (`{ name UTF8String, age INTEGER OPTIONAL }`, ITU-T X.680 clauses 25, 26, 29), written inline on a value
+  assignment. A component's type is a full type notation of its own and may recurse into any other builtin type,
+  including a nested `SEQUENCE`, `SET` or `CHOICE`. A component may be marked `OPTIONAL` or given a `DEFAULT`
+  value; both are reported as an error on a `CHOICE` component, which clause 29.1 forbids entirely. A duplicate
+  component name is reported as an error, as is a `CHOICE` without at least one component (clause 29.1 requires
+  one unconditionally, unlike `SEQUENCE`/`SET`, whose component list may be absent or empty). The value of these
+  types is not checked yet, and `SEQUENCE OF`/`SET OF` are not supported yet.

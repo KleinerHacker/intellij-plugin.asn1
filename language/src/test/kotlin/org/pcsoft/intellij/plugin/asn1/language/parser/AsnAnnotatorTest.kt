@@ -416,4 +416,74 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val colors = colored("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= unknown END")
         assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["unknown"])
     }
+
+    /**
+     * Use case: `OPTIONAL` and `DEFAULT` used on a component of a `CHOICE` type (X.680 clause 29.1 allows
+     * neither).
+     * Expected: both are reported as an error.
+     */
+    fun testOptionalityNotAllowedInChoiceIsReported() {
+        val message = PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER OPTIONAL } ::= 1 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER DEFAULT 1 } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: `OPTIONAL` and `DEFAULT` used on a component of a `SEQUENCE`/`SET` type (X.680 clause 25.1
+     * allows both).
+     * Expected: neither is reported as an error.
+     */
+    fun testOptionalityAllowedInSequenceAndSet() {
+        val message = PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER DEFAULT 1 } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a `CHOICE` type with no component list at all, and one with an empty component list (`{ }`);
+     * X.680 clause 29.1 requires at least one alternative unconditionally.
+     * Expected: both are reported as an error, a `CHOICE` with at least one component is not.
+     */
+    fun testEmptyChoiceIsReported() {
+        val message = PluginBundle.message("annotator.component-type.choice-empty")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE ::= 1 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { } ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a `SEQUENCE`/`SET` type with no component list at all, and one with an empty component list
+     * (`{ }`) - unlike `CHOICE`, genuinely optional.
+     * Expected: neither is reported as an error.
+     */
+    fun testEmptySequenceAndSetAreNotReported() {
+        val message = PluginBundle.message("annotator.component-type.choice-empty")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { } ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a component list with a name declared twice.
+     * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
+     */
+    fun testDuplicateComponentNameIsReported() {
+        val message = PluginBundle.message("annotator.component-type.name.duplicate")
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, a UTF8String } ::= 1 END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b UTF8String } ::= 1 END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a `SEQUENCE` containing a `CHOICE` component, which itself contains a nested `SEQUENCE`
+     * component - a component's type recurses back into `typeNotation`.
+     * Expected: no error is reported for this valid, nested structure.
+     */
+    fun testNestedStructuredTypesReportNoError() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a CHOICE { b SEQUENCE { c INTEGER } } } ::= 1 END"
+        assertTrue(errors(text).isEmpty())
+    }
 }

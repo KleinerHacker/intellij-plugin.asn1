@@ -68,6 +68,12 @@
                 inline on a value assignment, and its enumerated values (<code>no</code>), with reference
                 resolution, rename support and completion of the declared names; an unresolved name is shown in
                 red, a reference on a type that is not <code>ENUMERATED</code> is reported as an error.</li>
+            <li><b><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> components</b> &mdash; the
+                component list of these types (<code>{ name UTF8String, age INTEGER OPTIONAL }</code>), written
+                inline on a value assignment, with a component's type recursing into any other builtin type,
+                including a nested <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>; a duplicate
+                component name, an empty <code>CHOICE</code>, and <code>OPTIONAL</code>/<code>DEFAULT</code> on a
+                <code>CHOICE</code> component are reported as an error.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>
