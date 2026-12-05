@@ -81,6 +81,9 @@ Each name in such a value list resolves to its declaration in the named bit list
 * **Completion** inside the braces offers exactly the names declared for that value's own type.
 * A name that is not declared is shown in red letters, like an unresolved symbol.
 * A named bit value list written on a type other than `BIT STRING` is reported as an error.
+* A literal empty brace pair (`{ }`, clause 22.9's own empty form, meaning no named bit is set) is accepted too.
+  It is syntactically identical to a `SEQUENCE`/`SET`'s empty named value list (see below); which of the two an
+  empty `{ }` actually means is decided by the declared type it is checked against, not by the braces themselves.
 
 ## `ENUMERATED` Enumeration Items
 
@@ -155,6 +158,9 @@ value's own type notation, the same reference pattern as a named bit or enumerat
   alternative written on a type other than the one it requires is reported as an error.
 * A resolved name's own value is in turn checked against that component's declared type, recursively - e.g.
   `{ age "not a number" }` is reported as an error if `age` is declared `INTEGER`.
+* Since the value notation lists only the components actually present (clauses 25.8/26.6), a `SEQUENCE`/`SET`
+  whose components are all `OPTIONAL`/`DEFAULT` and omitted - including one with no components at all - is a
+  literal empty brace pair, `{ }`; this is accepted, not reported as a mismatch.
 
 Two things are deliberately **not** checked, noted here rather than left silent:
 
@@ -164,7 +170,9 @@ Two things are deliberately **not** checked, noted here rather than left silent:
   (e.g. `{ age 42 }`), is indistinguishable by token shape alone from an `OBJECT IDENTIFIER` value (clause 32's
   `ObjIdComponentsList`, which never contains a comma either) and is parsed as that instead. Two or more entries,
   or a single entry whose value is anything else (a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a
-  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list.
+  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list. A literal empty
+  `{ }` is unambiguous too, the other way around: clause 32's `ObjIdComponentsList` requires at least one
+  component, so an empty brace pair can never be an `OBJECT IDENTIFIER` value in the first place.
 
 ## Defined Value References
 

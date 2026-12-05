@@ -106,3 +106,10 @@
   value assignment's top level value and to a `namedValue`/`choiceValue` inside a `SEQUENCE`/`SET`/`CHOICE`
   value; a mismatch, e.g. `status UTF8String DEFAULT 42`, is now reported as an error instead of being silently
   accepted.
+- **Empty `{ }` value accepted for `SEQUENCE`/`SET` and `BIT STRING`.** A `SEQUENCE`/`SET` whose components are
+  all `OPTIONAL`/`DEFAULT` and omitted - including one with no components at all - is correctly valued as a
+  literal empty brace pair (`{ }`, ITU-T X.680 clauses 25.8/26.6: the value notation lists only the components
+  actually present), which used to be wrongly reported as a type mismatch. `BIT STRING`'s own, syntactically
+  identical empty value form (clause 22.9) is accepted the same way; which of the two an empty `{ }` means is
+  now decided by the declared type it is checked against, since `OBJECT IDENTIFIER` can never itself be empty
+  (clause 32.3) and was therefore never a real alternative to begin with.

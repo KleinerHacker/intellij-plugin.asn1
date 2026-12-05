@@ -473,6 +473,23 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a literal empty brace pair (`{ }`) as the value of a `SEQUENCE`/`SET` whose only component is
+     * `OPTIONAL`/`DEFAULT` and omitted (X.680 clauses 25.8/26.6: the value notation lists only present
+     * components, so none present means `{ }`), and as the value of a `BIT STRING` (clause 22.9's own literal
+     * empty form, syntactically identical to a `SEQUENCE`/`SET`'s empty named value list, see
+     * [AsnValueAssignmentParserTest.testEmptyBraceChosenAsNamedValueList]/
+     * [AsnValueAssignmentParserTest.testEmptyBitStringBraceChosenAsNamedValueList]).
+     * Expected: no type mismatch is reported for either.
+     */
+    fun testEmptyBraceValueAcceptedForSequenceSetAndBitString() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { } END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER DEFAULT 1 } ::= { } END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE ::= { } END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING ::= { } END").contains(message))
+    }
+
+    /**
      * Use case: a `CHOICE` type with no component list at all, and one with an empty component list (`{ }`);
      * X.680 clause 29.1 requires at least one alternative unconditionally.
      * Expected: both are reported as an error, a `CHOICE` with at least one component is not.

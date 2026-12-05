@@ -294,10 +294,14 @@ class AsnAnnotator : Annotator, DumbAware {
      */
     private fun checkValueMatchesType(typeNotation: PsiElement, valueNotation: PsiElement, holder: AnnotationHolder) {
         val category = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))?.valueCategory ?: return
-        // BIT STRING accepts both its simple literal form ('101'B) and the named bit list form ({ urgent, active }).
+        // BIT STRING accepts its simple literal form ('101'B), the named bit list form ({ urgent, active }) and
+        // the empty form ({ }, X.680 clause 22.9) - parsed, like every other empty "{ }", as an empty
+        // NAMED_VALUE_LIST rather than NAMED_BIT_VALUE_LIST (isNamedValueListStart, AsnParserUtil, can only tell
+        // the two apart once the declared type is known, which is exactly what happens right here).
         if (category == AsnValueCategory.BIT_STRING) {
             if (valueNotation.node?.findChildByType(AsnTypes.BINARY_VALUE) != null ||
-                valueNotation.node?.findChildByType(AsnTypes.NAMED_BIT_VALUE_LIST) != null
+                valueNotation.node?.findChildByType(AsnTypes.NAMED_BIT_VALUE_LIST) != null ||
+                isEmptyNamedValueList(valueNotation)
             ) {
                 return
             }
@@ -324,6 +328,16 @@ class AsnAnnotator : Annotator, DumbAware {
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
             .create()
+    }
+
+    /**
+     * Whether [valueNotation] is a `namedValueList` with no `namedValue` at all - the parsed shape of a literal
+     * `{ }` (`isNamedValueListStart`, `AsnParserUtil`), reused here to also accept `BIT STRING`'s own empty value
+     * form, see [checkValueMatchesType].
+     */
+    private fun isEmptyNamedValueList(valueNotation: PsiElement): Boolean {
+        val namedValueList = valueNotation.node?.findChildByType(AsnTypes.NAMED_VALUE_LIST)?.psi ?: return false
+        return namedValueList.children.none { it.node?.elementType == AsnTypes.NAMED_VALUE }
     }
 
     private fun containsOwnReference(valueNotation: PsiElement): Boolean =

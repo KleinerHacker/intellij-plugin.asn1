@@ -255,6 +255,37 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a SEQUENCE/SET value written as a literal empty brace pair (`{ }`), with no entries at all - the
+     * value of a component list whose components are all `OPTIONAL`/`DEFAULT` and omitted (X.680 clauses
+     * 25.8/26.6), or of a `SEQUENCE`/`SET` with no components at all.
+     * Expected: the value parses as an (empty) `namedValueList`, never as `objectIdentifierValue` - clause
+     * 32.3's `ObjIdComponentsList` can never itself be empty, so there is nothing to be ambiguous with.
+     */
+    fun testEmptyBraceChosenAsNamedValueList() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: a `BIT STRING` value written as a literal empty brace pair (`{ }`, X.680 clause 22.9's own
+     * empty form, syntactically identical to a SEQUENCE/SET's empty named value list).
+     * Expected: the value parses the same way, as an (empty) `namedValueList`, never as `namedBitValueList` -
+     * `namedBitValueListGuard` requires an `IDENTIFIER` right behind the opening brace, which an empty `{ }`
+     * never has; which of the two the empty node actually means is for the annotator to decide once the
+     * declared type is known, see [AsnAnnotatorTest].
+     */
+    fun testEmptyBitStringBraceChosenAsNamedValueList() {
+        val text = "M DEFINITIONS ::= BEGIN x BIT STRING ::= { } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.NAMED_BIT_VALUE_LIST))
+    }
+
+    /**
      * Use case: a CHOICE value choosing one of its alternatives.
      * Expected: the value parses as `choiceValue`, not as a bare `enumeratedValueRef`.
      */

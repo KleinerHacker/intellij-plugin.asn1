@@ -55,20 +55,29 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * shares the exact same brace syntax. Used as a zero width guard (`&<<isNamedValueListStart>>`) in front of
      * `valueNotation`'s `namedValueList` branch.
      *
-     * `ObjIdComponentsList` never contains a comma, so a comma anywhere at the outer brace level is an
-     * unambiguous signal that this is a named value list instead - found by a bounded forward scan that tracks
-     * brace depth. A single entry with no comma stays ambiguous when its own value is itself a bare NUMBER
-     * (indistinguishable from two bare ObjIdComponents) and is left as `OBJECT IDENTIFIER`, the same behavior as
-     * before this predicate existed. Every other kind of first value is unambiguous even for a single entry:
-     * a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a negative number or a nested `{` can never
-     * be an ObjIdComponent at all; a bare IDENTIFIER immediately followed by `:` is a nested `choiceValue`
-     * (`name1 name2: value`), which ObjIdComponents can never contain either (nameAndNumberForm needs `(`, not
-     * `:`, after its name) - only a bare IDENTIFIER NOT followed by `:` stays genuinely ambiguous, since that
-     * alone is indistinguishable from a second bare ObjIdComponent.
+     * A genuinely empty `{ }` is always chosen as an empty named value list, never as `OBJECT IDENTIFIER`:
+     * clause 32.3's `ObjIdComponentsList` requires at least one `ObjIdComponents`, so `{ }` can never be a real
+     * object identifier value in the first place, leaving nothing to be ambiguous with. This also covers `BIT
+     * STRING`'s own, syntactically identical `{ }` value (clause 22.9); which of the two the empty node actually
+     * means is for the declared type to decide, checked once it is known - by [AsnAnnotator.checkValueMatchesType],
+     * not here.
+     *
+     * For a non-empty `{ }`, `ObjIdComponentsList` never contains a comma, so a comma anywhere at the outer
+     * brace level is an unambiguous signal that this is a named value list instead - found by a bounded forward
+     * scan that tracks brace depth. A single entry with no comma stays ambiguous when its own value is itself a
+     * bare NUMBER (indistinguishable from two bare ObjIdComponents) and is left as `OBJECT IDENTIFIER`, the same
+     * behavior as before this predicate existed. Every other kind of first value is unambiguous even for a
+     * single entry: a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a negative number or a nested
+     * `{` can never be an ObjIdComponent at all; a bare IDENTIFIER immediately followed by `:` is a nested
+     * `choiceValue` (`name1 name2: value`), which ObjIdComponents can never contain either (nameAndNumberForm
+     * needs `(`, not `:`, after its name) - only a bare IDENTIFIER NOT followed by `:` stays genuinely ambiguous,
+     * since that alone is indistinguishable from a second bare ObjIdComponent.
      */
     @JvmStatic
     fun isNamedValueListStart(builder: PsiBuilder, level: Int): Boolean {
-        if (builder.tokenType != AsnTypes.LBRACE || builder.lookAhead(1) != AsnTypes.IDENTIFIER) return false
+        if (builder.tokenType != AsnTypes.LBRACE) return false
+        if (builder.lookAhead(1) == AsnTypes.RBRACE) return true
+        if (builder.lookAhead(1) != AsnTypes.IDENTIFIER) return false
 
         var depth = 1
         var step = 2
