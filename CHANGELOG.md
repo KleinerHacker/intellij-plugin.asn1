@@ -56,7 +56,16 @@
   X.680 clause 13.9) now resolves to the `INTEGER` value assignment it names, offers completion of the declared
   `INTEGER` names directly behind the opening `(` and supports rename refactoring. An unresolved name is shown in
   red letters, with its own dedicated, scheme-independent color so it is never mistaken for a keyword or another
-  role; a name that resolves to a value assignment of a type other than `INTEGER` is reported as an error, and a
+  role; a name that resolves to a value assignment of a type other than `INTEGER` is reported as an error.
+- **`ENUMERATED` enumeration items.** An `ENUMERATED` type may now declare an enumeration item list
+  (`{ yes, no }` or `{ yes(1), no(2) }`, ITU-T X.680 clause 20), written inline on a value assignment; its value
+  may be given as the name of one of its items (`no`) instead of only the tolerant placeholder. An item's value is
+  optional and may be a literal number or a defined value reference. An enumerated value resolves to its
+  declaration, offers completion of the declared names and supports rename refactoring. An unresolved name is
+  shown in red letters; an enumerated value on a type other than `ENUMERATED` is reported as an error, as is a
+  duplicate item name or a duplicate explicit value. An `ENUMERATED` type without its enumeration item list, or
+  with an empty one (`{ }`), is reported as an error too (ITU-T X.680 clause 20.1 requires at least one
+  enumeration item unconditionally, unlike `BIT STRING`'s named bit list, which is genuinely optional).
   reference that is merely unresolved never also gets that error's underline. This also applies to the equivalent
   object identifier arc number (`arc(some-value)`).
 - **New file icon.** The icon of ASN.1 files has been redesigned.

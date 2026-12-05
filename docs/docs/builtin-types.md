@@ -6,18 +6,19 @@ example value.
 
 It documents the plugin's behaviour, not the ASN.1 standard itself: see
 [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) for the precise semantics of every type. `OBJECT IDENTIFIER`,
-the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, and `BIT STRING`/`OCTET
-STRING`, either as the simple literal form (`'...'B`/`'...'H`) or, for `BIT STRING`, as the list of its set named
-bits (`{ urgent, active }`, see below), have a real, checked value notation; a value that does not match is
-reported as an error. The value of every other type (e.g. `ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`)) is
-accepted as written, without any check. A type that is not in this list (a user defined type or a class reference)
-is accepted the same way syntactically, but is not highlighted as a keyword and its value is never checked.
+the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, `BIT STRING`/`OCTET STRING`,
+either as the simple literal form (`'...'B`/`'...'H`) or, for `BIT STRING`, as the list of its set named bits
+(`{ urgent, active }`, see below), and `ENUMERATED`, as the name of one of its enumeration items (`no`, see below),
+have a real, checked value notation; a value that does not match is reported as an error. The value of every other
+type (e.g. `CHOICE`, `SET`/`SEQUENCE`(`OF`)) is accepted as written, without any check. A type that is not in this
+list (a user defined type or a class reference) is accepted the same way syntactically, but is not highlighted as a
+keyword and its value is never checked.
 
 | Type                | Example                                                       | Value checked |
 |----------------------|------------------------------------------------------------------|:---:|
 | `BOOLEAN`            | `flag BOOLEAN ::= TRUE`                                        | Yes |
 | `INTEGER`            | `count INTEGER ::= 42`                                         | Yes |
-| `ENUMERATED`         | `color ENUMERATED ::= red`                                     | No  |
+| `ENUMERATED`         | `color ENUMERATED { red, green, blue } ::= red`                | Yes |
 | `REAL`               | `pi REAL ::= 3.14`                                              | Yes |
 | `BIT STRING`         | `flags BIT STRING ::= '1011'B`                                 | Yes |
 | `OCTET STRING`       | `raw OCTET STRING ::= 'FF01'H`                                 | Yes |
@@ -80,6 +81,34 @@ Each name in such a value list resolves to its declaration in the named bit list
 * A name that is not declared is shown in red letters, like an unresolved symbol.
 * A named bit value list written on a type other than `BIT STRING` is reported as an error.
 
+## `ENUMERATED` Enumeration Items
+
+An `ENUMERATED` type may declare its enumeration item list directly after the type (ITU-T X.680, clause 20),
+written inline on a value assignment:
+
+```asn1
+flag ENUMERATED { yes, no } ::= no
+```
+
+Each item's value is optional and, if given, either a literal number or a reference to an already defined value:
+
+```asn1
+flag ENUMERATED { yes(1), no(2) } ::= no
+```
+
+Each name used as the value resolves to its declaration in the enumeration item list of the value's own type
+notation:
+
+* **Navigate to declaration / find usages** work on the declared names.
+* **Rename refactoring** on a declared name renames every usage along with it.
+* **Completion** directly behind `::=` offers exactly the names declared for that value's own type.
+* A name that is not declared is shown in red letters, like an unresolved symbol.
+* An enumerated value written on a type other than `ENUMERATED` is reported as an error.
+* A duplicate item name, or the same explicit value assigned twice, is reported as an error.
+* Unlike `BIT STRING`'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
+  requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
+  `ENUMERATED` without one, and an empty `{ }`, are both reported as an error.
+
 ## Defined Value References
 
 The bit position in a named bit's parentheses, and likewise an object identifier's arc number, may be given by
@@ -101,7 +130,8 @@ myOid OBJECT IDENTIFIER ::= { iso(1) arc(maxBit) }
   reported as an error, per clauses 19.5/22.3/32.3. A reference that is merely unresolved never also gets this
   error's underline, even if the surrounding value as a whole does not match its declared type either.
 
-The named bit list is only resolved against the type notation of the same value assignment; a `BIT STRING` type
-assignment referenced by name is not supported yet (type assignments themselves are not implemented, see the
+The named bit list and the enumeration item list are only resolved against the type notation of the same value
+assignment; a `BIT STRING` or `ENUMERATED` type assignment referenced by name is not supported yet (type
+assignments themselves are not implemented, see the
 [Implementation Status](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status) in the
 readme).

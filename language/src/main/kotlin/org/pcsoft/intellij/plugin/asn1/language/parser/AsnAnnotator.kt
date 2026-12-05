@@ -25,7 +25,9 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -66,10 +68,15 @@ class AsnAnnotator : Annotator, DumbAware {
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
-            AsnTypes.TYPE_NOTATION -> checkBuiltinType(element, holder)
+            AsnTypes.TYPE_NOTATION -> {
+                checkBuiltinType(element, holder)
+                checkEnumeratedHasItemList(element, holder)
+            }
             AsnTypes.VALUE_ASSIGNMENT -> checkValueType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> checkNamedBitList(element, holder)
             AsnTypes.NAMED_BIT_VALUE_REF -> checkNamedBitValueRef(element, holder)
+            AsnTypes.ENUMERATION_ITEM_LIST -> checkEnumerationItemList(element, holder)
+            AsnTypes.ENUMERATED_VALUE_REF -> checkEnumeratedValueRef(element, holder)
             AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
         }
     }
@@ -87,10 +94,23 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
+     * Checks that an `ENUMERATED` type notation declares its enumeration item list. X.680 clause 20.1 requires
+     * the braced `Enumerations` unconditionally (`EnumeratedType ::= ENUMERATED "{" Enumerations "}"`), unlike
+     * e.g. `BIT STRING`'s `NamedBitList`, which is genuinely optional.
+     */
+    private fun checkEnumeratedHasItemList(typeNotation: PsiElement, holder: AnnotationHolder) {
+        if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) != AsnBuiltinType.ENUMERATED) return
+        if (typeNotation.node?.findChildByType(AsnTypes.ENUMERATION_ITEM_LIST) != null) return
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.list-missing"))
+            .range(typeNotation)
+            .create()
+    }
+
+    /**
      * Checks that the value of a value assignment matches the value category of its builtin type
      * ([AsnBuiltinType.valueCategory]). A type that is not a builtin type, or a builtin type without a value
-     * category (e.g. `ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`)), is not checked: its value is accepted as
-     * written. A missing value is not checked either, it is already reported as a pinned parser error.
+     * category (e.g. `CHOICE`, `SET`/`SEQUENCE`(`OF`)), is not checked: its value is accepted as written. A
+     * missing value is not checked either, it is already reported as a pinned parser error.
      */
     private fun checkValueType(valueAssignment: PsiElement, holder: AnnotationHolder) {
         val typeNotation = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
@@ -111,13 +131,15 @@ class AsnAnnotator : Annotator, DumbAware {
                 AsnValueCategory.NULL -> AsnTypes.NULL_VALUE
                 AsnValueCategory.BINARY -> AsnTypes.BINARY_VALUE
                 AsnValueCategory.OBJECT_IDENTIFIER -> AsnTypes.OBJECT_IDENTIFIER_VALUE
+                AsnValueCategory.ENUMERATED -> AsnTypes.ENUMERATED_VALUE_REF
                 AsnValueCategory.BIT_STRING -> return // unreachable, handled above
             }
             if (valueNotation.node?.findChildByType(expectedChildType) != null) return
         }
-        // A value containing a reference of its own (definedValue, namedBitValueRef) already gets a more precise
-        // diagnostic from checkDefinedValue/checkNamedBitValueRef; reporting the whole value as a mismatch on top
-        // of that would wrongly underline a reference that is merely unresolved, not of the wrong kind.
+        // A value containing a reference of its own (definedValue, namedBitValueRef, enumeratedValueRef) already
+        // gets a more precise diagnostic from checkDefinedValue/checkNamedBitValueRef/checkEnumeratedValueRef;
+        // reporting the whole value as a mismatch on top of that would wrongly underline a reference that is
+        // merely unresolved, not of the wrong kind.
         if (containsOwnReference(valueNotation)) return
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
@@ -126,7 +148,8 @@ class AsnAnnotator : Annotator, DumbAware {
 
     private fun containsOwnReference(valueNotation: PsiElement): Boolean =
         PsiTreeUtil.collectElements(valueNotation) {
-            it.node?.elementType == AsnTypes.DEFINED_VALUE || it.node?.elementType == AsnTypes.NAMED_BIT_VALUE_REF
+            it.node?.elementType == AsnTypes.DEFINED_VALUE || it.node?.elementType == AsnTypes.NAMED_BIT_VALUE_REF ||
+                    it.node?.elementType == AsnTypes.ENUMERATED_VALUE_REF
         }.isNotEmpty()
 
     /**
@@ -229,6 +252,62 @@ class AsnAnnotator : Annotator, DumbAware {
         }
         if (reference.resolve() == null) {
             color(namedBitValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        }
+    }
+
+    /**
+     * Checks that every enumeration item of [enumerationItemList] has a unique name and, if given, a unique
+     * explicit value, and that the list declares at least one item. The parser accepts any number of items
+     * (including, after a pinned error of its own, zero) with any name or value; duplicates and an empty list are
+     * a semantic error checked here. X.680 clause 20.1's `Enumeration` is recursively defined as at least one
+     * `EnumerationItem`, so `{ }` is just as invalid as no list at all ([checkEnumeratedHasItemList]). An item
+     * without an explicit value is not checked against the others: X.680 clause 20 assigns it an automatic value
+     * that never collides with an explicit one.
+     */
+    private fun checkEnumerationItemList(enumerationItemList: PsiElement, holder: AnnotationHolder) {
+        val items = AsnEnumerationSupport.enumerationItemsOf(enumerationItemList)
+        if (items.isEmpty()) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.list-empty"))
+                .range(enumerationItemList)
+                .create()
+            return
+        }
+        val seenNames = mutableSetOf<String>()
+        val seenValues = mutableSetOf<String>()
+        for (enumerationItem in items) {
+            val nameElement = enumerationItem.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
+            if (nameElement != null && !seenNames.add(nameElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    PluginBundle.message("annotator.enumeration-item.name.duplicate"),
+                ).range(nameElement).create()
+            }
+            val valueElement = enumerationItem.node?.findChildByType(AsnTypes.ENUMERATION_VALUE)?.psi
+            if (valueElement != null && !seenValues.add(valueElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    PluginBundle.message("annotator.enumeration-item.value.duplicate"),
+                ).range(valueElement).create()
+            }
+        }
+    }
+
+    /**
+     * Checks a usage site reference to an enumeration item (`x ENUMERATED { yes, no } ::= no`): an unresolved name
+     * (not declared in the enumeration item list of the value's own type notation) is shown in red letters, like
+     * an unresolved symbol; a name that resolves but whose own type notation is not `ENUMERATED` is a real error,
+     * shown with the default error underline.
+     */
+    private fun checkEnumeratedValueRef(enumeratedValueRef: PsiElement, holder: AnnotationHolder) {
+        val reference = AsnEnumeratedValueReference(enumeratedValueRef)
+        if (!reference.isOwnerEnumerated()) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.wrong-kind"))
+                .range(enumeratedValueRef)
+                .create()
+            return
+        }
+        if (reference.resolve() == null) {
+            color(enumeratedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
         }
     }
 

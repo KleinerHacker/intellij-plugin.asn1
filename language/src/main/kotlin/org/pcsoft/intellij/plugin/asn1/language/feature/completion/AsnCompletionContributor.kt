@@ -29,6 +29,7 @@ import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -78,6 +79,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             DefinedValueProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            EnumeratedValueProvider,
         )
     }
 
@@ -385,6 +391,33 @@ class AsnCompletionContributor : CompletionContributor() {
             for (valueAssignment in AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)) {
                 if (!AsnDefinedValueSupport.isInteger(valueAssignment)) continue
                 val name = AsnDefinedValueSupport.nameOf(valueAssignment) ?: continue
+                result.addElement(LookupElementBuilder.create(name))
+            }
+        }
+    }
+
+    /**
+     * Offers the names declared in the enumeration item list of the value's own type notation directly behind the
+     * `::=` of an `ENUMERATED` value assignment (`x ENUMERATED { yes, no } ::= <caret>`). Unlike
+     * [NamedBitValueRefProvider] the value is not wrapped in braces, so the position is found the same way as
+     * [LiteralValueProvider.literalsAt] instead of a brace level backward scan.
+     */
+    object EnumeratedValueProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val previous = previousSignificantLeaf(position) ?: return
+            if (previous.node?.elementType != AsnTypes.ASSIGN) return
+            val valueAssignment = previous.parent ?: return
+            if (valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) return
+            val typeNotation = valueAssignment.node.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
+            if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) != AsnBuiltinType.ENUMERATED) return
+            val enumerationItemList = typeNotation.node?.findChildByType(AsnTypes.ENUMERATION_ITEM_LIST)?.psi ?: return
+            for (name in AsnEnumerationSupport.enumerationItemsOf(enumerationItemList).mapNotNull { AsnEnumerationSupport.nameOf(it) }) {
                 result.addElement(LookupElementBuilder.create(name))
             }
         }

@@ -206,4 +206,35 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
             "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0) } ::= { urgent,",
         ).forEach { assertParsesCompletely(it) }
     }
+
+    /**
+     * Use case: the user types an `ENUMERATED` value assignment with a mix of items with and without an explicit
+     * value character by character.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfEnumeratedValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1), no } ::= no END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: an enumeration item list that is missing its closing brace, an item's value, or the whole list.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testIncompleteEnumerationItemList() {
+        listOf(
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED {",
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes",
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(",
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1",
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1)",
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1), ",
+            "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1) } ::=",
+        ).forEach { assertParsesCompletely(it) }
+    }
 }

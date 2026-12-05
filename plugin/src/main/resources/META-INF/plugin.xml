@@ -63,6 +63,11 @@
                 value assignment it names, with completion behind the opening <code>(</code> and rename support;
                 an unresolved name is shown in red, a name resolving to a value assignment of another type is
                 reported as an error.</li>
+            <li><b><code>ENUMERATED</code> enumeration items</b> &mdash; the enumeration item list of an
+                <code>ENUMERATED</code> type (<code>{ yes, no }</code>, <code>{ yes(1), no(2) }</code>), written
+                inline on a value assignment, and its enumerated values (<code>no</code>), with reference
+                resolution, rename support and completion of the declared names; an unresolved name is shown in
+                red, a reference on a type that is not <code>ENUMERATED</code> is reported as an error.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>
