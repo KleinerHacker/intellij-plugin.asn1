@@ -442,6 +442,54 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a `DEFAULT` value given on a `SEQUENCE`/`SET` component whose value does not match the
+     * component's own declared type (X.680 clauses 25.1/26.1 require a `DEFAULT` value to be a value of the
+     * component type), and one whose value matches it. The top level value of each case gives its one component
+     * a value of its own (`-1`/`TRUE`, both unambiguous `namedValueList` entries per `isNamedValueListStart`,
+     * see [AsnParserUtil.isNamedValueListStart]) so the test exercises only the `DEFAULT` value's own check,
+     * never the ambiguous empty `{ }` case covered separately by [testEmptySequenceAndSetAreNotReported].
+     * Expected: the mismatch is reported on the `DEFAULT` value, the same check as a value assignment's top
+     * level value; a matching value is not reported. `OPTIONAL`, which carries no value at all, is not reported
+     * either.
+     */
+    fun testComponentDefaultValueTypeMismatchIsReported() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER DEFAULT \"text\" } ::= { a -1 } END")
+                .contains(message),
+        )
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SET { a BOOLEAN DEFAULT 1 } ::= { a TRUE } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER DEFAULT 1 } ::= { a -1 } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SET { a BOOLEAN DEFAULT TRUE } ::= { a TRUE } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { a -1 } END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a literal empty brace pair (`{ }`) as the value of a `SEQUENCE`/`SET` whose only component is
+     * `OPTIONAL`/`DEFAULT` and omitted (X.680 clauses 25.8/26.6: the value notation lists only present
+     * components, so none present means `{ }`), and as the value of a `BIT STRING` (clause 22.9's own literal
+     * empty form, syntactically identical to a `SEQUENCE`/`SET`'s empty named value list, see
+     * [AsnValueAssignmentParserTest.testEmptyBraceChosenAsNamedValueList]/
+     * [AsnValueAssignmentParserTest.testEmptyBitStringBraceChosenAsNamedValueList]).
+     * Expected: no type mismatch is reported for either.
+     */
+    fun testEmptyBraceValueAcceptedForSequenceSetAndBitString() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { } END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER DEFAULT 1 } ::= { } END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE ::= { } END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING ::= { } END").contains(message))
+    }
+
+    /**
      * Use case: a `CHOICE` type with no component list at all, and one with an empty component list (`{ }`);
      * X.680 clause 29.1 requires at least one alternative unconditionally.
      * Expected: both are reported as an error, a `CHOICE` with at least one component is not.
@@ -562,5 +610,67 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
             errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END").contains(message),
         )
         assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a `SEQUENCE`/`SET` value missing one or more mandatory components (no `OPTIONAL`/`DEFAULT`,
+     * X.680 clauses 25.1/26.1), one giving every mandatory component a value, and one omitting only an
+     * `OPTIONAL`/`DEFAULT` component.
+     * Expected: the missing mandatory component(s) are reported by name, in declaration order; a value giving
+     * every mandatory component, or omitting only an optional/default one, is not reported at all.
+     */
+    fun testMissingMandatoryComponentIsReported() {
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a -1 } END")
+                .contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+        )
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER, b INTEGER } ::= { } END")
+                .contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "a, b")),
+        )
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END").isEmpty())
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER OPTIONAL } ::= { a -1 } END").isEmpty(),
+        )
+    }
+
+    /**
+     * Use case: a `SEQUENCE` whose only component is itself a nested `SEQUENCE` with a mandatory component that
+     * is missing from the inner value, while the outer value does give its own (only) component a value.
+     * Expected: the missing mandatory component is reported on the inner `namedValueList`, independently of the
+     * outer one.
+     */
+    fun testMissingMandatoryComponentInNestedSequenceIsReportedSeparately() {
+        val text = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { inner SEQUENCE { a INTEGER, b INTEGER } } ::= { inner { a -1 } } END"
+        assertTrue(
+            errors(text).contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+        )
+    }
+
+    /**
+     * Use case: a module body declaring two value assignments with the same name.
+     * Expected: the second declaration is reported as a duplicate; two distinct names are not reported.
+     */
+    fun testDuplicateValueAssignmentNameInModuleIsReported() {
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 a INTEGER ::= 2 END")
+                .contains(PluginBundle.message("annotator.value-assignment.name.duplicate")),
+        )
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 b INTEGER ::= 2 END").isEmpty(),
+        )
+    }
+
+    /**
+     * Use case: a module body declaring the same value assignment name three times.
+     * Expected: the second and third declaration are each reported, exactly two diagnostics in total.
+     */
+    fun testRepeatedValueAssignmentNameIsReportedForEveryRepetition() {
+        val text = "M DEFINITIONS ::= BEGIN a INTEGER ::= 1 a INTEGER ::= 2 a INTEGER ::= 3 END"
+        assertEquals(
+            2,
+            errors(text).count { it == PluginBundle.message("annotator.value-assignment.name.duplicate") },
+        )
     }
 }

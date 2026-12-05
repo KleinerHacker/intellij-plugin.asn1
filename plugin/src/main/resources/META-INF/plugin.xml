@@ -49,15 +49,17 @@
                 and dotted notation.</li>
             <li><b>Value assignment</b> &mdash; <code>name type ::= value</code> in the module body, with checked
                 values for <code>OBJECT IDENTIFIER</code>, number, string, <code>BOOLEAN</code>, <code>NULL</code>
-                and simple bit/octet string values; every other value is accepted without checks.</li>
+                and simple bit/octet string values; every other value is accepted without checks. Two value
+                assignments with the same name in one module are reported as an error.</li>
             <li><b>Builtin type completion</b> &mdash; the builtin types (<code>BOOLEAN</code>, <code>INTEGER</code>,
                 <code>OBJECT IDENTIFIER</code>, ...) of a value assignment, highlighted as keywords, and the
                 <code>TRUE</code>/<code>FALSE</code>/<code>NULL</code> literal values.</li>
             <li><b><code>BIT STRING</code> named bits</b> &mdash; the named bit list of a <code>BIT STRING</code>
                 type (<code>{ urgent(0), active(1) }</code>) and its named bit values
-                (<code>{ urgent, active }</code>), with reference resolution, rename support and completion of the
-                declared names; an unresolved name is shown in red, a reference on a type that is not
-                <code>BIT STRING</code> is reported as an error.</li>
+                (<code>{ urgent, active }</code>, or the empty <code>{ }</code> form for no bits set), with
+                reference resolution, rename support and completion of the declared names; an unresolved name is
+                shown in red, a reference on a type that is not <code>BIT STRING</code> is reported as an
+                error.</li>
             <li><b>Defined value references</b> &mdash; a bit position or object identifier arc number given by
                 name (<code>urgent(x)</code>, <code>arc(some-value)</code>) resolves to the <code>INTEGER</code>
                 value assignment it names, with completion behind the opening <code>(</code> and rename support;
@@ -72,14 +74,22 @@
                 component list of these types (<code>{ name UTF8String, age INTEGER OPTIONAL }</code>), written
                 inline on a value assignment, with a component's type recursing into any other builtin type,
                 including a nested <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>; a duplicate
-                component name, an empty <code>CHOICE</code>, and <code>OPTIONAL</code>/<code>DEFAULT</code> on a
-                <code>CHOICE</code> component are reported as an error.</li>
+                component name, an empty <code>CHOICE</code>, <code>OPTIONAL</code>/<code>DEFAULT</code> on a
+                <code>CHOICE</code> component, and a <code>DEFAULT</code> value not matching its own component's
+                declared type are reported as an error.</li>
             <li><b><code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> values</b> &mdash; a named value
-                list (<code>{ name "Max", age 42 }</code>) for <code>SEQUENCE</code>/<code>SET</code> and a
-                chosen alternative (<code>telephone: "0123456789"</code>) for <code>CHOICE</code>, each checked
-                against the declared component list and the chosen component's own type, with reference
-                resolution, rename support and completion of the declared names; an unresolved name is shown in
-                red, a reference on a type that does not match is reported as an error.</li>
+                list (<code>{ name "Max", age 42 }</code>, or the empty <code>{ }</code> form when every
+                component is <code>OPTIONAL</code>/<code>DEFAULT</code> and omitted) for
+                <code>SEQUENCE</code>/<code>SET</code> and a chosen alternative
+                (<code>telephone: "0123456789"</code>) for <code>CHOICE</code>, each checked against the declared
+                component list and the chosen component's own type, with reference resolution, rename support and
+                completion of the declared names; an unresolved name is shown in red, a reference on a type that
+                does not match is reported as an error.</li>
+            <li><b>Missing mandatory <code>SEQUENCE</code>/<code>SET</code> components</b> &mdash; a component
+                with no value and neither <code>OPTIONAL</code> nor <code>DEFAULT</code> is reported by name,
+                with a quickfix that inserts a placeholder value for every missing component, recursing into a
+                missing nested <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> component's own
+                mandatory sub-components.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>

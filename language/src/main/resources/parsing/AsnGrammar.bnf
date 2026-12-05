@@ -159,7 +159,12 @@ private structuredTypeNotation ::= typeNotationPhrase componentTypeList?
 // as an error rather than treated as unrelated junk. Unlike those two, the list itself may be empty ("{ }", a
 // SEQUENCE/SET with no components); the grammar accepts that uniformly for all three types, since only CHOICE
 // actually forbids it, checked by the annotator, not the grammar.
-componentTypeList ::= LBRACE (componentType (COMMA componentType)*)? RBRACE
+//
+// The separator between two components is <<listSeparator>> (AsnParserUtil), not a plain COMMA: it tolerates a
+// missing "," in front of another component (reported locally instead of ending the list early and scattering
+// the rest of the file into junk) and also consumes and reports every stray "," beyond the first, whether
+// between two components or, via the trailing <<noTrailingComma>>, directly in front of the closing RBRACE.
+componentTypeList ::= LBRACE (componentType (<<listSeparator>> componentType)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single component of a SEQUENCE/SET/CHOICE: a name and its type, with an optional OPTIONAL/DEFAULT modifier
@@ -183,7 +188,9 @@ private componentDefault ::= DEFAULT_KEYWORD valueNotation { pin=1 }
 
 // X.680 clause 22.1: the named bit list attached to a BIT STRING type, e.g. { urgent(0), active(1) }. Pinned on
 // LBRACE: once opened, whatever is missing behind it is reported as an error rather than treated as unrelated junk.
-namedBitList ::= LBRACE namedBit (COMMA namedBit)* RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+// Separator and trailing comma tolerance as described above componentTypeList.
+namedBitList ::= LBRACE namedBit (<<listSeparator>> namedBit)* <<noTrailingComma>> RBRACE
+    { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // IDENTIFIER and UPPER_REFERENCE are stop tokens too: a value assignment immediately following an unterminated
 // named bit list must not be swallowed as a dangling component. COMMA, OPTIONAL_KEYWORD and DEFAULT_KEYWORD are
@@ -203,7 +210,8 @@ bitNumber ::= NUMBER | definedValue
 
 // X.680 clause 20: the enumeration of an ENUMERATED type, e.g. { yes, no } or { yes(1), no(2) }. Pinned on
 // LBRACE: once opened, whatever is missing behind it is reported as an error rather than treated as unrelated junk.
-enumerationItemList ::= LBRACE enumerationItem (COMMA enumerationItem)* RBRACE
+// Separator and trailing comma tolerance as described above componentTypeList.
+enumerationItemList ::= LBRACE enumerationItem (<<listSeparator>> enumerationItem)* <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single enumeration item: a name with an optional value (X.680 clause 20 allows every item to either carry an
@@ -259,8 +267,10 @@ binaryValue ::= BINARY_START BINARY_TEXT* BINARY_END { pin=1 }
 private namedBitValueListGuard ::= LBRACE IDENTIFIER (COMMA | RBRACE)
 
 // X.680 clause 22.4: a BIT STRING value given as the list of its set named bits, e.g. { urgent, active }. Reused
-// wherever such a value is needed, not tied to the module body, the same way objectIdentifierValue is.
-namedBitValueList ::= LBRACE namedBitValueRef (COMMA namedBitValueRef)* RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+// wherever such a value is needed, not tied to the module body, the same way objectIdentifierValue is. Separator
+// and trailing comma tolerance as described above componentTypeList.
+namedBitValueList ::= LBRACE namedBitValueRef (<<listSeparator>> namedBitValueRef)* <<noTrailingComma>> RBRACE
+    { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A reference to a named bit declared in the NamedBitList of the value's own type notation. The mixin resolves and
 // renames this reference against that declaration.
@@ -271,8 +281,10 @@ namedBitValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.languag
 // componentTypeList is reused for their type notation; which components are actually expected is a semantic
 // question, checked by the annotator against the declared componentTypeList. Pinned on LBRACE like
 // namedBitList/componentTypeList: once isNamedValueListStart has committed to this branch, whatever is missing
-// behind it is reported as an error rather than treated as unrelated junk.
-namedValueList ::= LBRACE (namedValue (COMMA namedValue)*)? RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+// behind it is reported as an error rather than treated as unrelated junk. Separator and trailing comma
+// tolerance as described above componentTypeList.
+namedValueList ::= LBRACE (namedValue (<<listSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
+    { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single named value: the name of a declared component and its value, which may itself recurse into any value
 // notation, including a nested namedValueList/choiceValue. Pinned on the reference: once a name is seen, a

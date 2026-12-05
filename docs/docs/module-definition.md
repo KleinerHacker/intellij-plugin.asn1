@@ -37,8 +37,9 @@ name  type  ::=  value
 `OBJECT IDENTIFIER`, the number and string types, `BOOLEAN`, `NULL` and the simple literal form of `BIT STRING`/
 `OCTET STRING` is checked and structured by the parser; a value that does not match the declared type is
 reported as an error. The value of every other type is accepted without checks, see
-[Builtin Types](builtin-types.md) for the current state. Type assignments (`Name ::= Type`) and exports/imports
-are not parsed yet; unrelated text in the body is accepted without an error.
+[Builtin Types](builtin-types.md) for the current state. Two value assignments with the same name in one module
+are reported as an error, on every declaration after the first one. Type assignments (`Name ::= Type`) and
+exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
 
 ## Object Identifier
 

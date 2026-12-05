@@ -59,6 +59,19 @@ object AsnComponentTypeSupport {
         componentTypesOf(componentTypeList).firstOrNull { nameOf(it) == name }
 
     /**
+     * Whether [componentType] is mandatory, i.e. carries neither `OPTIONAL` nor a `DEFAULT` value (X.680 clauses
+     * 25.1/26.1: only a `componentType` without a `componentOptionality` must be present in every value).
+     */
+    fun isMandatory(componentType: PsiElement): Boolean =
+        componentType.node?.findChildByType(AsnTypes.COMPONENT_OPTIONALITY) == null
+
+    /**
+     * Every `namedValue` declared directly inside [namedValueList], in order.
+     */
+    fun namedValuesOf(namedValueList: PsiElement): List<PsiElement> =
+        namedValueList.children.filter { it.node?.elementType == AsnTypes.NAMED_VALUE }
+
+    /**
      * The `typeNotation` that a `valueNotation` [valueNotation] is itself a value of, found by its exact
      * grammatical position rather than a search for the nearest enclosing `valueAssignment`, since a
      * `namedValue`/`choiceValue` may recurse arbitrarily deep into a nested `namedValueList`/`choiceValue` of its
@@ -90,15 +103,23 @@ object AsnComponentTypeSupport {
     }
 
     /**
-     * The `componentTypeList` that a `namedValueRef` [namedValueRef] (`{ name "Max", age 42 }`'s "name"/"age")
-     * must resolve its name against: the one belonging to the governing type notation of the `namedValueList` it
-     * is declared in, found via [governingTypeNotation].
+     * The `componentTypeList` that a `namedValueList` [namedValueList] (`{ name "Max", age 42 }`) must resolve
+     * its names against: the one belonging to the governing type notation of the `valueNotation` it is written
+     * in, found via [governingTypeNotation].
      */
-    fun ownerComponentTypeListOfNamedValueRef(namedValueRef: PsiElement): PsiElement? {
-        val namedValueList = namedValueRef.parent?.parent ?: return null
+    fun ownerComponentTypeListOfNamedValueList(namedValueList: PsiElement): PsiElement? {
         val valueNotation = namedValueList.parent ?: return null
         val typeNotation = governingTypeNotation(valueNotation) ?: return null
         return typeNotation.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
+    }
+
+    /**
+     * The `componentTypeList` that a `namedValueRef` [namedValueRef] (`{ name "Max", age 42 }`'s "name"/"age")
+     * must resolve its name against, found via [ownerComponentTypeListOfNamedValueList].
+     */
+    fun ownerComponentTypeListOfNamedValueRef(namedValueRef: PsiElement): PsiElement? {
+        val namedValueList = namedValueRef.parent?.parent ?: return null
+        return ownerComponentTypeListOfNamedValueList(namedValueList)
     }
 
     /**

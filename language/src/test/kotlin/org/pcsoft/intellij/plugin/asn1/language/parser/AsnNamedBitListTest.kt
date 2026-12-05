@@ -104,4 +104,55 @@ class AsnNamedBitListTest : BasePlatformTestCase() {
         val node = parseValue(text)
         assertEquals(text, node.text)
     }
+
+    /**
+     * Use case: the comma between two named bits is missing.
+     * Expected: exactly one error (the missing separator), both named bits still parse, the whole text is
+     * covered - the missing comma must not desync the rest of the list into unrelated junk.
+     */
+    fun testMissingCommaBetweenNamedBits() {
+        val text = "{ urgent(0) active(1) }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.NAMED_BIT))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: a superfluous comma directly in front of the closing brace.
+     * Expected: exactly one error (the trailing separator), both named bits still parse, the whole text is
+     * covered.
+     */
+    fun testTrailingCommaBeforeClosingBrace() {
+        val text = "{ urgent(0), active(1), }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.NAMED_BIT))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: several commas in a row between two named bits.
+     * Expected: one error per superfluous comma beyond the first, both named bits still parse, the whole
+     * text is covered.
+     */
+    fun testMultipleCommasInARowBetweenNamedBits() {
+        val text = "{ urgent(0), , , active(1) }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.NAMED_BIT))
+        assertEquals(2, errors(node))
+    }
+
+    /**
+     * Use case: several commas in a row directly in front of the closing brace.
+     * Expected: one error per trailing comma, both named bits still parse, the whole text is covered.
+     */
+    fun testMultipleTrailingCommasBeforeClosingBrace() {
+        val text = "{ urgent(0), active(1), , , }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.NAMED_BIT))
+        assertEquals(3, errors(node))
+    }
 }

@@ -125,4 +125,54 @@ class AsnEnumerationItemListTest : BasePlatformTestCase() {
         val node = parseValue(text)
         assertEquals(text, node.text)
     }
+
+    /**
+     * Use case: the comma between two enumeration items is missing.
+     * Expected: exactly one error (the missing separator), both items still parse, the whole text is covered
+     * - the missing comma must not desync the rest of the list into unrelated junk.
+     */
+    fun testMissingCommaBetweenItems() {
+        val text = "{ yes no }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.ENUMERATION_ITEM))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: a superfluous comma directly in front of the closing brace.
+     * Expected: exactly one error (the trailing separator), both items still parse, the whole text is covered.
+     */
+    fun testTrailingCommaBeforeClosingBrace() {
+        val text = "{ yes, no, }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.ENUMERATION_ITEM))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: several commas in a row between two enumeration items.
+     * Expected: one error per superfluous comma beyond the first, both items still parse, the whole text is
+     * covered.
+     */
+    fun testMultipleCommasInARowBetweenItems() {
+        val text = "{ yes, , , no }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.ENUMERATION_ITEM))
+        assertEquals(2, errors(node))
+    }
+
+    /**
+     * Use case: several commas in a row directly in front of the closing brace.
+     * Expected: one error per trailing comma, both items still parse, the whole text is covered.
+     */
+    fun testMultipleTrailingCommasBeforeClosingBrace() {
+        val text = "{ yes, no, , , }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.ENUMERATION_ITEM))
+        assertEquals(3, errors(node))
+    }
 }

@@ -255,6 +255,37 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a SEQUENCE/SET value written as a literal empty brace pair (`{ }`), with no entries at all - the
+     * value of a component list whose components are all `OPTIONAL`/`DEFAULT` and omitted (X.680 clauses
+     * 25.8/26.6), or of a `SEQUENCE`/`SET` with no components at all.
+     * Expected: the value parses as an (empty) `namedValueList`, never as `objectIdentifierValue` - clause
+     * 32.3's `ObjIdComponentsList` can never itself be empty, so there is nothing to be ambiguous with.
+     */
+    fun testEmptyBraceChosenAsNamedValueList() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: a `BIT STRING` value written as a literal empty brace pair (`{ }`, X.680 clause 22.9's own
+     * empty form, syntactically identical to a SEQUENCE/SET's empty named value list).
+     * Expected: the value parses the same way, as an (empty) `namedValueList`, never as `namedBitValueList` -
+     * `namedBitValueListGuard` requires an `IDENTIFIER` right behind the opening brace, which an empty `{ }`
+     * never has; which of the two the empty node actually means is for the annotator to decide once the
+     * declared type is known, see [AsnAnnotatorTest].
+     */
+    fun testEmptyBitStringBraceChosenAsNamedValueList() {
+        val text = "M DEFINITIONS ::= BEGIN x BIT STRING ::= { } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.NAMED_BIT_VALUE_LIST))
+    }
+
+    /**
      * Use case: a CHOICE value choosing one of its alternatives.
      * Expected: the value parses as `choiceValue`, not as a bare `enumeratedValueRef`.
      */
@@ -262,5 +293,64 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
         val text = "M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: 1 END"
         assertValid(text)
         assertEquals(1, count(parse(text), AsnTypes.CHOICE_VALUE))
+    }
+
+    /**
+     * Use case: the comma between two entries of a `namedBitValueList` is missing, with both entries bare
+     * names - unlike the other four comma separated lists, a `namedBitValueList` entry carries no value of
+     * its own that could disambiguate it from `OBJECT IDENTIFIER`'s own bare `nameForm` component the way
+     * e.g. a string value does for `namedValueList` ([AsnParserUtil.isNamedValueListStart]); `namedBitValueList`
+     * only disambiguates via a comma right behind the first entry (`namedBitValueListGuard`), so with no comma
+     * anywhere this stays genuinely ambiguous.
+     * Expected: parsed as an `objectIdentifierValue` instead, with no error - the same pre-existing, documented
+     * ambiguity `namedBitValueListGuard` already has for a single bare name with no comma at all, not something
+     * this change resolves.
+     */
+    fun testMissingCommaBetweenNamedBitValuesStaysAmbiguousWithObjectIdentifier() {
+        val text = "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0), active(1) } ::= { urgent active } END"
+        val file = parse(text)
+        assertEquals(text, file.text)
+        assertEquals(1, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+        assertEquals(0, count(file, AsnTypes.NAMED_BIT_VALUE_LIST))
+        assertEquals(0, count(file, com.intellij.psi.TokenType.ERROR_ELEMENT))
+    }
+
+    /**
+     * Use case: a superfluous comma directly in front of the closing brace of a `namedBitValueList`.
+     * Expected: exactly one error (the trailing separator), both entries still parse, the whole text is
+     * covered.
+     */
+    fun testTrailingCommaInNamedBitValueList() {
+        val text = "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0), active(1) } ::= { urgent, active, } END"
+        val file = parse(text)
+        assertEquals(text, file.text)
+        assertEquals(2, count(file, AsnTypes.NAMED_BIT_VALUE_REF))
+        assertEquals(1, count(file, com.intellij.psi.TokenType.ERROR_ELEMENT))
+    }
+
+    /**
+     * Use case: several commas in a row between two entries of a `namedBitValueList`.
+     * Expected: one error per superfluous comma beyond the first, both entries still parse, the whole text
+     * is covered.
+     */
+    fun testMultipleCommasInARowInNamedBitValueList() {
+        val text = "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0), active(1) } ::= { urgent, , , active } END"
+        val file = parse(text)
+        assertEquals(text, file.text)
+        assertEquals(2, count(file, AsnTypes.NAMED_BIT_VALUE_REF))
+        assertEquals(2, count(file, com.intellij.psi.TokenType.ERROR_ELEMENT))
+    }
+
+    /**
+     * Use case: several commas in a row directly in front of the closing brace of a `namedBitValueList`.
+     * Expected: one error per trailing comma, both entries still parse, the whole text is covered.
+     */
+    fun testMultipleTrailingCommasInNamedBitValueList() {
+        val text = "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0), active(1) } ::= " +
+            "{ urgent, active, , , } END"
+        val file = parse(text)
+        assertEquals(text, file.text)
+        assertEquals(2, count(file, AsnTypes.NAMED_BIT_VALUE_REF))
+        assertEquals(3, count(file, com.intellij.psi.TokenType.ERROR_ELEMENT))
     }
 }

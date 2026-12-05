@@ -81,6 +81,17 @@ Each name in such a value list resolves to its declaration in the named bit list
 * **Completion** inside the braces offers exactly the names declared for that value's own type.
 * A name that is not declared is shown in red letters, like an unresolved symbol.
 * A named bit value list written on a type other than `BIT STRING` is reported as an error.
+* A literal empty brace pair (`{ }`, clause 22.9's own empty form, meaning no named bit is set) is accepted too.
+  It is syntactically identical to a `SEQUENCE`/`SET`'s empty named value list (see below); which of the two an
+  empty `{ }` actually means is decided by the declared type it is checked against, not by the braces themselves.
+* A missing `,` between two entries of the named bit list (the declaration) is reported as a single, local
+  error instead of ending the list early. A superfluous `,`, whether between two entries or directly in front
+  of the closing `}`, is reported the same way in both the named bit list and a named bit value list, and
+  every one of several such commas in a row gets its own diagnostic. A *missing* `,` between two entries of a
+  named bit value list is the one case this does not cover: unlike the declaration, its entries are bare names
+  with no value of their own, indistinguishable by token shape alone from `OBJECT IDENTIFIER`'s own bare name
+  form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead, the same pre-existing behavior as
+  for a single bare name with no comma at all.
 
 ## `ENUMERATED` Enumeration Items
 
@@ -109,6 +120,8 @@ notation:
 * Unlike `BIT STRING`'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
   requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
   `ENUMERATED` without one, and an empty `{ }`, are both reported as an error.
+* A missing or superfluous `,` between two enumeration items, or a superfluous one directly in front of the
+  closing `}`, is reported the same way as for the named bit list above, instead of ending the list early.
 
 ## `SEQUENCE`, `SET` and `CHOICE` Components
 
@@ -132,10 +145,15 @@ contact CHOICE {
 
 * A component may be marked `OPTIONAL` or given a `DEFAULT` value (clause 25.1); both are only valid for
   `SEQUENCE`/`SET` components, never for `CHOICE` (clause 29.1), reported as an error otherwise.
+* A `DEFAULT` value is checked against its own component's declared type, the same check described below for
+  `SEQUENCE`/`SET`/`CHOICE` values - e.g. `status UTF8String DEFAULT 42` is reported as an error.
 * A duplicate component name is reported as an error.
 * Unlike `SEQUENCE`/`SET`, whose component list may be absent or empty (`{ }`), `CHOICE` requires at least one
   component unconditionally (clause 29.1); a `CHOICE` without one, or with an empty `{ }`, is reported as an
   error.
+* A missing or superfluous `,` between two components, or a superfluous one directly in front of the closing
+  `}`, is reported the same way as for the other braced lists above, instead of ending the component list
+  early and scattering everything behind it into unrelated errors.
 * `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
 
 ### `SEQUENCE`/`SET`/`CHOICE` Values
@@ -153,16 +171,27 @@ value's own type notation, the same reference pattern as a named bit or enumerat
   alternative written on a type other than the one it requires is reported as an error.
 * A resolved name's own value is in turn checked against that component's declared type, recursively - e.g.
   `{ age "not a number" }` is reported as an error if `age` is declared `INTEGER`.
+* Since the value notation lists only the components actually present (clauses 25.8/26.6), a `SEQUENCE`/`SET`
+  whose components are all `OPTIONAL`/`DEFAULT` and omitted - including one with no components at all - is a
+  literal empty brace pair, `{ }`; this is accepted, not reported as a mismatch.
+* A `SEQUENCE`/`SET` value missing a mandatory component (no value, and neither `OPTIONAL` nor `DEFAULT` declared
+  for it) is reported by name on the `namedValueList`, with a quickfix that inserts a placeholder value for every
+  missing component. A missing component that is itself a `SEQUENCE`/`SET`/`CHOICE` is filled in recursively -
+  its own missing mandatory components get a placeholder too, in the same quickfix application. A component for
+  which no valid placeholder can be formed (an `ENUMERATED` with no declared item) is skipped; it stays reported
+  for a follow-up fix.
+* A missing or superfluous `,` between two named values, or a superfluous one directly in front of the closing
+  `}`, is reported the same way as for the component list above, instead of ending the named value list early.
 
-Two things are deliberately **not** checked, noted here rather than left silent:
+One thing is deliberately **not** checked, noted here rather than left silent:
 
-* A missing mandatory component (no value, and neither `OPTIONAL` nor `DEFAULT` declared for it) is not reported;
-  there is no exhaustiveness check.
 * A named value list with a single entry and no comma, whose own value is itself a bare number or identifier
   (e.g. `{ age 42 }`), is indistinguishable by token shape alone from an `OBJECT IDENTIFIER` value (clause 32's
   `ObjIdComponentsList`, which never contains a comma either) and is parsed as that instead. Two or more entries,
   or a single entry whose value is anything else (a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a
-  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list.
+  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list. A literal empty
+  `{ }` is unambiguous too, the other way around: clause 32's `ObjIdComponentsList` requires at least one
+  component, so an empty brace pair can never be an `OBJECT IDENTIFIER` value in the first place.
 
 ## Defined Value References
 

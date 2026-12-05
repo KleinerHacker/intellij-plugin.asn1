@@ -24,12 +24,14 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnAddMissingMandatoryComponentsFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
@@ -71,6 +73,7 @@ class AsnAnnotator : Annotator, DumbAware {
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
+            AsnTypes.MODULE_BODY -> checkModuleBodyDuplicates(element, holder)
             AsnTypes.TYPE_NOTATION -> {
                 checkBuiltinType(element, holder)
                 checkEnumeratedHasItemList(element, holder)
@@ -83,8 +86,14 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.ENUMERATED_VALUE_REF -> checkEnumeratedValueRef(element, holder)
             AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
             AsnTypes.COMPONENT_TYPE_LIST -> checkComponentTypeListDuplicates(element, holder)
-            AsnTypes.COMPONENT_OPTIONALITY -> checkOptionalityNotAllowedInChoice(element, holder)
-            AsnTypes.NAMED_VALUE_LIST -> checkNamedValueListDuplicates(element, holder)
+            AsnTypes.COMPONENT_OPTIONALITY -> {
+                checkOptionalityNotAllowedInChoice(element, holder)
+                checkComponentDefaultValueType(element, holder)
+            }
+            AsnTypes.NAMED_VALUE_LIST -> {
+                checkNamedValueListDuplicates(element, holder)
+                checkMissingMandatoryComponents(element, holder)
+            }
             AsnTypes.NAMED_VALUE -> checkNamedValue(element, holder)
             AsnTypes.NAMED_VALUE_REF -> checkNamedValueRef(element, holder)
             AsnTypes.CHOICE_VALUE -> checkChoiceValue(element, holder)
@@ -135,6 +144,26 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
+     * Checks that every top-level `valueAssignment` of [moduleBody] has a unique name (X.680 clause 16.2 defines
+     * a `ValueAssignment` as `identifier Type "::=" Value`; reusing the same identifier for two assignments in
+     * one module makes every reference to that name ambiguous). The parser accepts any number of assignments
+     * with any name, a duplicate is a semantic error checked here, the same pattern as
+     * [checkComponentTypeListDuplicates]/[checkNamedValueListDuplicates]/[checkNamedBitList].
+     */
+    private fun checkModuleBodyDuplicates(moduleBody: PsiElement, holder: AnnotationHolder) {
+        val seenNames = mutableSetOf<String>()
+        for (valueAssignment in AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)) {
+            val nameElement = valueAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
+            if (nameElement != null && !seenNames.add(nameElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    PluginBundle.message("annotator.value-assignment.name.duplicate"),
+                ).range(nameElement).create()
+            }
+        }
+    }
+
+    /**
      * Checks that every component of [componentTypeList] has a unique name. The parser accepts any number of
      * components with any name, a duplicate is a semantic error checked here.
      */
@@ -167,13 +196,29 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
+     * Checks that a `DEFAULT` value given on a component matches that component's own declared type (X.680
+     * clauses 25.1/26.1: a `ComponentType` is either mandatory, `OPTIONAL`, or carries a `DEFAULT` value of its
+     * own type), the same check [checkValueMatchesType] applies to a value assignment's top level value.
+     * Dispatched on the whole `componentOptionality` so [AsnComponentTypeSupport.governingTypeNotation] can reach
+     * the owning `componentType`'s type notation. `OPTIONAL` has no value notation child and is silently
+     * skipped. A `CHOICE` component's `DEFAULT` is already reported separately by
+     * [checkOptionalityNotAllowedInChoice]; checking its value here too is harmless, not redundant noise, since
+     * clause 29.1 forbids the whole construct regardless of whether the value itself would match.
+     */
+    private fun checkComponentDefaultValueType(componentOptionality: PsiElement, holder: AnnotationHolder) {
+        val valueNotation = componentOptionality.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        val typeNotation = AsnComponentTypeSupport.governingTypeNotation(valueNotation) ?: return
+        checkValueMatchesType(typeNotation, valueNotation, holder)
+    }
+
+    /**
      * Checks that every `namedValue` of [namedValueList] has a unique name (X.680 clauses 25.8/26.6). The parser
      * accepts any number of named values with any name, a duplicate is a semantic error checked here, the same
      * pattern as [checkComponentTypeListDuplicates]/[checkNamedBitList].
      */
     private fun checkNamedValueListDuplicates(namedValueList: PsiElement, holder: AnnotationHolder) {
         val seenNames = mutableSetOf<String>()
-        for (namedValue in namedValueList.children.filter { it.node?.elementType == AsnTypes.NAMED_VALUE }) {
+        for (namedValue in AsnComponentTypeSupport.namedValuesOf(namedValueList)) {
             val ref = namedValue.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: continue
             if (!seenNames.add(ref.text)) {
                 holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.name.duplicate"))
@@ -181,6 +226,33 @@ class AsnAnnotator : Annotator, DumbAware {
                     .create()
             }
         }
+    }
+
+    /**
+     * Checks that [namedValueList] gives a value for every mandatory component (no `OPTIONAL`/`DEFAULT`) of the
+     * componentTypeList of its governing `SEQUENCE`/`SET` type notation (X.680 clauses 25.1/26.1: only
+     * `OPTIONAL`/`DEFAULT` components may be omitted from a value). Not checked for any other owning type: a
+     * `CHOICE` has no concept of a missing component ([AsnComponentTypeSupport.isOwnerSequenceOrSet]), and a
+     * mismatched owning type already gets its own diagnostic from [checkNamedValueRef]. Offers a quickfix that
+     * inserts every missing component with a placeholder value, recursing into a missing `SEQUENCE`/`SET`/
+     * `CHOICE` component's own mandatory sub-components ([AsnAddMissingMandatoryComponentsFix]).
+     */
+    private fun checkMissingMandatoryComponents(namedValueList: PsiElement, holder: AnnotationHolder) {
+        val componentTypeList = AsnComponentTypeSupport.ownerComponentTypeListOfNamedValueList(namedValueList) ?: return
+        if (!AsnComponentTypeSupport.isOwnerSequenceOrSet(componentTypeList)) return
+        val presentNames = AsnComponentTypeSupport.namedValuesOf(namedValueList)
+            .mapNotNull { it.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi?.text }
+            .toSet()
+        val missing = AsnComponentTypeSupport.componentTypesOf(componentTypeList)
+            .filter { AsnComponentTypeSupport.isMandatory(it) && AsnComponentTypeSupport.nameOf(it) !in presentNames }
+        if (missing.isEmpty()) return
+        val names = missing.mapNotNull { AsnComponentTypeSupport.nameOf(it) }
+        holder.newAnnotation(
+            HighlightSeverity.ERROR,
+            PluginBundle.message("annotator.named-value-list.missing-mandatory", names.joinToString(", ")),
+        ).range(namedValueList)
+            .withFix(AsnAddMissingMandatoryComponentsFix(namedValueList, missing))
+            .create()
     }
 
     /**
@@ -265,8 +337,9 @@ class AsnAnnotator : Annotator, DumbAware {
 
     /**
      * Checks that [valueNotation] matches the value category of [typeNotation] ([AsnBuiltinType.valueCategory]).
-     * Reused both for a value assignment's own top level value and, recursively, for a `namedValue`/`choiceValue`
-     * inside a `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
+     * Reused for a value assignment's own top level value, a component's own `DEFAULT` value
+     * ([checkComponentDefaultValueType]) and, recursively, for a `namedValue`/`choiceValue` inside a
+     * `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
      * `namedValueRef`/`choiceValueRef` resolved to ([checkNamedValueRef]/[checkChoiceValueRef]). A type that is
      * not a builtin type, or a builtin type without a value category (e.g. `SET`/`SEQUENCE`(`OF`)), is not
      * checked: its value is accepted as written. A missing value is not checked either, it is already reported
@@ -274,10 +347,14 @@ class AsnAnnotator : Annotator, DumbAware {
      */
     private fun checkValueMatchesType(typeNotation: PsiElement, valueNotation: PsiElement, holder: AnnotationHolder) {
         val category = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))?.valueCategory ?: return
-        // BIT STRING accepts both its simple literal form ('101'B) and the named bit list form ({ urgent, active }).
+        // BIT STRING accepts its simple literal form ('101'B), the named bit list form ({ urgent, active }) and
+        // the empty form ({ }, X.680 clause 22.9) - parsed, like every other empty "{ }", as an empty
+        // NAMED_VALUE_LIST rather than NAMED_BIT_VALUE_LIST (isNamedValueListStart, AsnParserUtil, can only tell
+        // the two apart once the declared type is known, which is exactly what happens right here).
         if (category == AsnValueCategory.BIT_STRING) {
             if (valueNotation.node?.findChildByType(AsnTypes.BINARY_VALUE) != null ||
-                valueNotation.node?.findChildByType(AsnTypes.NAMED_BIT_VALUE_LIST) != null
+                valueNotation.node?.findChildByType(AsnTypes.NAMED_BIT_VALUE_LIST) != null ||
+                isEmptyNamedValueList(valueNotation)
             ) {
                 return
             }
@@ -304,6 +381,16 @@ class AsnAnnotator : Annotator, DumbAware {
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
             .create()
+    }
+
+    /**
+     * Whether [valueNotation] is a `namedValueList` with no `namedValue` at all - the parsed shape of a literal
+     * `{ }` (`isNamedValueListStart`, `AsnParserUtil`), reused here to also accept `BIT STRING`'s own empty value
+     * form, see [checkValueMatchesType].
+     */
+    private fun isEmptyNamedValueList(valueNotation: PsiElement): Boolean {
+        val namedValueList = valueNotation.node?.findChildByType(AsnTypes.NAMED_VALUE_LIST)?.psi ?: return false
+        return AsnComponentTypeSupport.namedValuesOf(namedValueList).isEmpty()
     }
 
     private fun containsOwnReference(valueNotation: PsiElement): Boolean =
