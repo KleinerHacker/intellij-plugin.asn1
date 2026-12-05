@@ -38,8 +38,10 @@ name  type  ::=  value
 `OCTET STRING` is checked and structured by the parser; a value that does not match the declared type is
 reported as an error. The value of every other type is accepted without checks, see
 [Builtin Types](builtin-types.md) for the current state. Two value assignments with the same name in one module
-are reported as an error, on every declaration after the first one. Type assignments (`Name ::= Type`) and
-exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
+are reported as an error, on every declaration after the first one. A value assignment that no reference in the
+module ever uses (see [Builtin Types](builtin-types.md) for the equivalent check on a named bit, enumeration item
+or `SEQUENCE`/`SET`/`CHOICE` component) is reported too, with a quickfix that removes it. Type assignments
+(`Name ::= Type`) and exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
 
 ## Object Identifier
 

@@ -58,6 +58,10 @@ class AsnColorSettingsPage : ColorSettingsPage {
             PluginBundle.message("color-settings.unresolved-reference"),
             AsnSyntaxHighlighter.UNRESOLVED_REFERENCE,
         ),
+        AttributesDescriptor(
+            PluginBundle.message("color-settings.unused-declaration"),
+            AsnSyntaxHighlighter.UNUSED_DECLARATION,
+        ),
     )
 
     override fun getColorDescriptors(): Array<ColorDescriptor> = ColorDescriptor.EMPTY_ARRAY
@@ -73,7 +77,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
             <value>greeting</value> <builtin>UTF8String</builtin> ::= <string>"Hello, </string><escape>""</escape><string>Quoted</string><escape>""</escape><string> World"</string>
             <value>flag</value> <builtin>BOOLEAN</builtin> ::= TRUE
-            <value>flags</value> <builtin>BIT STRING</builtin> { urgent(0)<comma>,</comma> active(1) } ::= { urgent<comma>,</comma> <unresolved>unknown</unresolved> }
+            <value>flags</value> <builtin>BIT STRING</builtin> { urgent(0)<comma>,</comma> <unused>active</unused>(1) } ::= { urgent<comma>,</comma> <unresolved>unknown</unresolved> }
 
             END
         """.trimIndent()
@@ -87,6 +91,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "escape" to AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
             "comma" to AsnSyntaxHighlighter.COMMA,
             "unresolved" to AsnSyntaxHighlighter.UNRESOLVED_REFERENCE,
+            "unused" to AsnSyntaxHighlighter.UNUSED_DECLARATION,
         )
     }
 }

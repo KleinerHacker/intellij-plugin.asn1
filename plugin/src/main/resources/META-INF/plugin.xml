@@ -92,6 +92,9 @@
                 with a quickfix that inserts a placeholder value for every missing component, recursing into a
                 missing nested <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> component's own
                 mandatory sub-components.</li>
+            <li><b>Unused declarations</b> &mdash; a value assignment, named bit, enumeration item or
+                <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> component with no usage referencing it
+                anywhere in its own scope is shown struck through, with a quickfix that removes it.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>

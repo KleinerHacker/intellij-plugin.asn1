@@ -36,6 +36,13 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
             .mapNotNull { it.description }
     }
 
+    private fun weakWarnings(text: String): List<String> {
+        myFixture.configureByText("test.asn", text)
+        return myFixture.doHighlighting()
+            .filter { it.severity == HighlightSeverity.WEAK_WARNING }
+            .mapNotNull { it.description }
+    }
+
     /**
      * Use case: the module name of a module definition.
      * Expected: it is colored as module name, other upper case words are not.
@@ -125,7 +132,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * not colored as keyword.
      */
     fun testNamedBitListDoesNotGetKeywordColor() {
-        val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { urgent(0) } ::= '0'B END")
+        val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { urgent(0) } ::= { urgent } END")
         assertSame(AsnSyntaxHighlighter.KEYWORD, colors["BIT"])
         assertSame(AsnSyntaxHighlighter.KEYWORD, colors["STRING"])
         assertNull(colors["urgent"])
@@ -287,7 +294,13 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the annotator does not fail on any of these inputs.
      */
     fun testIncompleteTextDoesNotFail() {
-        listOf("", "M", "M DEFINITIONS", "M DEFINITIONS EXPLICIT", "{", "( ) }", "/* open").forEach {
+        listOf(
+            "", "M", "M DEFINITIONS", "M DEFINITIONS EXPLICIT", "{", "( ) }", "/* open",
+            "M DEFINITIONS ::= BEGIN x BIT STRING {",
+            "M DEFINITIONS ::= BEGIN x ENUMERATED { a",
+            "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER",
+            "M DEFINITIONS ::= BEGIN a INTEGER ::=",
+        ).forEach {
             myFixture.configureByText("test.asn", it)
             assertNotNull(myFixture.doHighlighting())
         }
@@ -684,5 +697,70 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
             2,
             errors(text).count { it == PluginBundle.message("annotator.value-assignment.name.duplicate") },
         )
+    }
+
+    /**
+     * Use case: a module body declaring a value assignment that is referenced as a named bit's bit position
+     * elsewhere in the same module, and one that is never referenced at all.
+     * Expected: the referenced value assignment is not reported as unused, the unreferenced one is.
+     */
+    fun testUnusedValueAssignmentIsReported() {
+        assertFalse(
+            weakWarnings("M DEFINITIONS ::= BEGIN maxBit INTEGER ::= 3 x BIT STRING { a(maxBit) } ::= '0'B END")
+                .contains(PluginBundle.message("annotator.value-assignment.unused", "maxBit")),
+        )
+        assertTrue(
+            weakWarnings("M DEFINITIONS ::= BEGIN unused INTEGER ::= 3 x BIT STRING { a(0) } ::= '0'B END")
+                .contains(PluginBundle.message("annotator.value-assignment.unused", "unused")),
+        )
+    }
+
+    /**
+     * Use case: a named bit list with one bit chosen in the value assignment's own value, and one that is never
+     * chosen anywhere.
+     * Expected: the chosen named bit is not reported as unused, the unchosen one is.
+     */
+    fun testUnusedNamedBitIsReported() {
+        val text = "M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(1) } ::= { a } END"
+        assertFalse(weakWarnings(text).contains(PluginBundle.message("annotator.named-bit.unused", "a")))
+        assertTrue(weakWarnings(text).contains(PluginBundle.message("annotator.named-bit.unused", "b")))
+    }
+
+    /**
+     * Use case: an enumeration item list with one item chosen as the value assignment's own value, and one that
+     * is never chosen anywhere.
+     * Expected: the chosen item is not reported as unused, the unchosen one is.
+     */
+    fun testUnusedEnumerationItemIsReported() {
+        val text = "M DEFINITIONS ::= BEGIN x ENUMERATED { yes, no } ::= yes END"
+        assertFalse(weakWarnings(text).contains(PluginBundle.message("annotator.enumeration-item.unused", "yes")))
+        assertTrue(weakWarnings(text).contains(PluginBundle.message("annotator.enumeration-item.unused", "no")))
+    }
+
+    /**
+     * Use case: a `SEQUENCE` component referenced by a `namedValueRef` in its value, and one that is never given
+     * a value at all (left `OPTIONAL` so it is not also reported as a missing mandatory component); a `CHOICE`
+     * alternative chosen by a `choiceValueRef`, and one that is never chosen.
+     * Expected: the referenced component/alternative is not reported as unused, the unreferenced one is.
+     */
+    fun testUnusedComponentTypeIsReported() {
+        val sequenceText = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER OPTIONAL } ::= { a -1 } END"
+        assertFalse(weakWarnings(sequenceText).contains(PluginBundle.message("annotator.component-type.unused", "a")))
+        assertTrue(weakWarnings(sequenceText).contains(PluginBundle.message("annotator.component-type.unused", "b")))
+
+        val choiceText = "M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER, b BOOLEAN } ::= a: 1 END"
+        assertFalse(weakWarnings(choiceText).contains(PluginBundle.message("annotator.component-type.unused", "a")))
+        assertTrue(weakWarnings(choiceText).contains(PluginBundle.message("annotator.component-type.unused", "b")))
+    }
+
+    /**
+     * Use case: a `SEQUENCE` component declared inside a nested `SEQUENCE` whose own `DEFAULT` value already
+     * gives every inner component a value, so the value assignment's own top level value can stay empty (`{ }`).
+     * Expected: the inner component is not reported as unused, since its usage sits inside the outer component's
+     * own `DEFAULT` value, which the unused check must scan in addition to the top level value.
+     */
+    fun testUnusedComponentTypeNotReportedWhenUsedInNestedDefaultValue() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { inner SEQUENCE { a INTEGER } DEFAULT { a -1 } } ::= { } END"
+        assertFalse(weakWarnings(text).contains(PluginBundle.message("annotator.component-type.unused", "a")))
     }
 }

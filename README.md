@@ -49,6 +49,8 @@ IDEs.
   the declared component list, with reference resolution, rename support and completion of the declared names
 * A missing mandatory `SEQUENCE`/`SET` component is reported, with a quickfix that inserts placeholder values for
   every missing component, recursing into nested structures
+* An unused value assignment, named bit, enumeration item or `SEQUENCE`/`SET`/`CHOICE` component is reported, with
+  a quickfix that removes it
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -57,7 +59,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-04
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-05
 
 ### File Types
 
@@ -93,6 +95,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | `SEQUENCE`/`SET`/`CHOICE` component list, written inline (declaration, nesting, `OPTIONAL`/`DEFAULT`) | Implemented |
 | Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Implemented |
 | Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
+| Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
 | `SEQUENCE OF`/`SET OF` (type and value)                     | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 

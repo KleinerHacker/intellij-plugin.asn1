@@ -22,9 +22,11 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
+import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnAddMissingMandatoryComponentsFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
@@ -73,19 +75,31 @@ class AsnAnnotator : Annotator, DumbAware {
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
-            AsnTypes.MODULE_BODY -> checkModuleBodyDuplicates(element, holder)
+            AsnTypes.MODULE_BODY -> {
+                checkModuleBodyDuplicates(element, holder)
+                checkUnusedValueAssignments(element, holder)
+            }
             AsnTypes.TYPE_NOTATION -> {
                 checkBuiltinType(element, holder)
                 checkEnumeratedHasItemList(element, holder)
                 checkChoiceHasComponents(element, holder)
             }
             AsnTypes.VALUE_ASSIGNMENT -> checkValueAssignmentType(element, holder)
-            AsnTypes.NAMED_BIT_LIST -> checkNamedBitList(element, holder)
+            AsnTypes.NAMED_BIT_LIST -> {
+                checkNamedBitList(element, holder)
+                checkUnusedNamedBits(element, holder)
+            }
             AsnTypes.NAMED_BIT_VALUE_REF -> checkNamedBitValueRef(element, holder)
-            AsnTypes.ENUMERATION_ITEM_LIST -> checkEnumerationItemList(element, holder)
+            AsnTypes.ENUMERATION_ITEM_LIST -> {
+                checkEnumerationItemList(element, holder)
+                checkUnusedEnumerationItems(element, holder)
+            }
             AsnTypes.ENUMERATED_VALUE_REF -> checkEnumeratedValueRef(element, holder)
             AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
-            AsnTypes.COMPONENT_TYPE_LIST -> checkComponentTypeListDuplicates(element, holder)
+            AsnTypes.COMPONENT_TYPE_LIST -> {
+                checkComponentTypeListDuplicates(element, holder)
+                checkUnusedComponentTypes(element, holder)
+            }
             AsnTypes.COMPONENT_OPTIONALITY -> {
                 checkOptionalityNotAllowedInChoice(element, holder)
                 checkComponentDefaultValueType(element, holder)
@@ -164,8 +178,31 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
-     * Checks that every component of [componentTypeList] has a unique name. The parser accepts any number of
-     * components with any name, a duplicate is a semantic error checked here.
+     * Checks that every `valueAssignment` of [moduleBody] is referenced by at least one `definedValue` somewhere
+     * in the same module (X.680 clause 13.9: a `DefinedValue` is the only way to use a value assignment by name,
+     * e.g. as a bit position, an object identifier arc number, or a component's `DEFAULT`). An assignment with no
+     * such usage is reported as unused, with a quickfix that removes it ([AsnRemoveUnusedDeclarationFix]).
+     */
+    private fun checkUnusedValueAssignments(moduleBody: PsiElement, holder: AnnotationHolder) {
+        val valueAssignments = AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)
+        if (valueAssignments.isEmpty()) return
+        val usedAssignments = definedValuesOf(moduleBody).mapNotNull { AsnDefinedValueReference(it).resolve() }.toSet()
+        for (valueAssignment in valueAssignments) {
+            if (valueAssignment in usedAssignments) continue
+            val nameElement = valueAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
+            holder.newAnnotation(
+                HighlightSeverity.WEAK_WARNING,
+                PluginBundle.message("annotator.value-assignment.unused", nameElement.text),
+            ).range(nameElement)
+                .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
+                .withFix(AsnRemoveUnusedDeclarationFix(valueAssignment))
+                .create()
+        }
+    }
+
+    /**
+     * Checks that every `componentType` of [componentTypeList] has a unique name. The parser accepts any number
+     * of components with any name, a duplicate is a semantic error checked here.
      */
     private fun checkComponentTypeListDuplicates(componentTypeList: PsiElement, holder: AnnotationHolder) {
         val seenNames = mutableSetOf<String>()
@@ -177,6 +214,37 @@ class AsnAnnotator : Annotator, DumbAware {
                     PluginBundle.message("annotator.component-type.name.duplicate"),
                 ).range(nameElement).create()
             }
+        }
+    }
+
+    /**
+     * Checks that every `componentType` of [componentTypeList] (a `SEQUENCE`/`SET` field or a `CHOICE`
+     * alternative, X.680 clauses 25.8/26.6/29.6) is referenced by at least one `namedValueRef`/`choiceValueRef`
+     * within the component's own governing value assignment ([enclosingValueAssignment]): the only scope such a
+     * reference can ever resolve into, since the owning type notation is written inline exactly once. A component
+     * with no such usage is reported as unused, with a quickfix that removes it ([AsnRemoveUnusedDeclarationFix]).
+     */
+    private fun checkUnusedComponentTypes(componentTypeList: PsiElement, holder: AnnotationHolder) {
+        val componentTypes = AsnComponentTypeSupport.componentTypesOf(componentTypeList)
+        if (componentTypes.isEmpty()) return
+        val scope = enclosingValueAssignment(componentTypeList) ?: return
+        val usedComponents = mutableSetOf<PsiElement>()
+        for (namedValueRef in elementsOfType(scope, AsnTypes.NAMED_VALUE_REF)) {
+            AsnNamedValueReference(namedValueRef).resolve()?.let(usedComponents::add)
+        }
+        for (choiceValueRef in elementsOfType(scope, AsnTypes.CHOICE_VALUE_REF)) {
+            AsnChoiceValueReference(choiceValueRef).resolve()?.let(usedComponents::add)
+        }
+        for (componentType in componentTypes) {
+            if (componentType in usedComponents) continue
+            val nameElement = componentType.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
+            holder.newAnnotation(
+                HighlightSeverity.WEAK_WARNING,
+                PluginBundle.message("annotator.component-type.unused", nameElement.text),
+            ).range(nameElement)
+                .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
+                .withFix(AsnRemoveUnusedDeclarationFix(componentType))
+                .create()
         }
     }
 
@@ -401,6 +469,33 @@ class AsnAnnotator : Annotator, DumbAware {
         }.isNotEmpty()
 
     /**
+     * Every descendant of [scope] whose own element type is exactly [elementType], e.g. every `definedValue` or
+     * `namedValueRef` usage site in a module/value assignment, reused by the `checkUnusedXxx` methods to find
+     * every usage site that could resolve to one of their declarations.
+     */
+    private fun elementsOfType(scope: PsiElement, elementType: IElementType): List<PsiElement> =
+        PsiTreeUtil.collectElements(scope) { it.node?.elementType == elementType }.toList()
+
+    /**
+     * Every `definedValue` inside [scope], see [elementsOfType].
+     */
+    private fun definedValuesOf(scope: PsiElement): List<PsiElement> = elementsOfType(scope, AsnTypes.DEFINED_VALUE)
+
+    /**
+     * The nearest ancestor `valueAssignment` of [element], or `null` if [element] is not inside one. Since every
+     * type notation in this grammar is written inline exactly once (there are no named type references yet), the
+     * enclosing `valueAssignment` is also the widest scope any usage site reference into [element]'s own
+     * declaration can ever resolve from, reused by the `checkUnusedXxx` methods below.
+     */
+    private fun enclosingValueAssignment(element: PsiElement): PsiElement? {
+        var current: PsiElement? = element
+        while (current != null && current.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
+            current = current.parent
+        }
+        return current
+    }
+
+    /**
      * A token with no construct of its own: either directly below the file (`junkToken`, text in front of or
      * between modules) or directly below a module's body (`assignmentJunk`, a token that cannot start a value
      * assignment, e.g. a stray `,`). Both grammar rules are private and unpinned, so such a token is accepted by
@@ -490,6 +585,33 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
+     * Checks that every `namedBit` of [namedBitList] is referenced by at least one `namedBitValueRef` within the
+     * named bit's own governing value assignment ([enclosingValueAssignment]): the only scope such a reference
+     * can ever resolve from, since the owning `BIT STRING` type notation is written inline exactly once. A named
+     * bit with no such usage is reported as unused, with a quickfix that removes it
+     * ([AsnRemoveUnusedDeclarationFix]).
+     */
+    private fun checkUnusedNamedBits(namedBitList: PsiElement, holder: AnnotationHolder) {
+        val namedBits = AsnNamedBitSupport.namedBitsOf(namedBitList)
+        if (namedBits.isEmpty()) return
+        val scope = enclosingValueAssignment(namedBitList) ?: return
+        val usedBits = elementsOfType(scope, AsnTypes.NAMED_BIT_VALUE_REF)
+            .mapNotNull { AsnNamedBitValueReference(it).resolve() }
+            .toSet()
+        for (namedBit in namedBits) {
+            if (namedBit in usedBits) continue
+            val nameElement = namedBit.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
+            holder.newAnnotation(
+                HighlightSeverity.WEAK_WARNING,
+                PluginBundle.message("annotator.named-bit.unused", nameElement.text),
+            ).range(nameElement)
+                .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
+                .withFix(AsnRemoveUnusedDeclarationFix(namedBit))
+                .create()
+        }
+    }
+
+    /**
      * Checks a usage site reference to a named bit (`{ urgent, active }`): an unresolved name (not declared in
      * the named bit list of the value's own type notation) is shown in red letters, like an unresolved symbol;
      * a name that resolves but whose own type notation is not a `BIT STRING` is a real error, shown with the
@@ -542,6 +664,33 @@ class AsnAnnotator : Annotator, DumbAware {
                     PluginBundle.message("annotator.enumeration-item.value.duplicate"),
                 ).range(valueElement).create()
             }
+        }
+    }
+
+    /**
+     * Checks that every `enumerationItem` of [enumerationItemList] is referenced by at least one
+     * `enumeratedValueRef` within the item's own governing value assignment ([enclosingValueAssignment]): the
+     * only scope such a reference can ever resolve from, since the owning `ENUMERATED` type notation is written
+     * inline exactly once. An item with no such usage is reported as unused, with a quickfix that removes it
+     * ([AsnRemoveUnusedDeclarationFix]).
+     */
+    private fun checkUnusedEnumerationItems(enumerationItemList: PsiElement, holder: AnnotationHolder) {
+        val items = AsnEnumerationSupport.enumerationItemsOf(enumerationItemList)
+        if (items.isEmpty()) return
+        val scope = enclosingValueAssignment(enumerationItemList) ?: return
+        val usedItems = elementsOfType(scope, AsnTypes.ENUMERATED_VALUE_REF)
+            .mapNotNull { AsnEnumeratedValueReference(it).resolve() }
+            .toSet()
+        for (item in items) {
+            if (item in usedItems) continue
+            val nameElement = item.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
+            holder.newAnnotation(
+                HighlightSeverity.WEAK_WARNING,
+                PluginBundle.message("annotator.enumeration-item.unused", nameElement.text),
+            ).range(nameElement)
+                .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
+                .withFix(AsnRemoveUnusedDeclarationFix(item))
+                .create()
         }
     }
 

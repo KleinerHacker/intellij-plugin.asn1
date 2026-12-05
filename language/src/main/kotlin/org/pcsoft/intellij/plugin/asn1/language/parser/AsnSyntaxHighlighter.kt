@@ -151,6 +151,15 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         @JvmField
         val UNRESOLVED_REFERENCE: TextAttributesKey = createTextAttributesKey("ASN1_UNRESOLVED_REFERENCE")
 
+        /**
+         * An unused declaration, e.g. a `namedBit`, `enumerationItem`, `componentType` or `valueAssignment` with
+         * no usage site referencing it (set by the annotator). Its own default (grey, struck through, the same
+         * way Java shows an unused symbol) is bundled in `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`, not
+         * inherited from another key's fallback chain, for the same reason as [UNRESOLVED_REFERENCE].
+         */
+        @JvmField
+        val UNUSED_DECLARATION: TextAttributesKey = createTextAttributesKey("ASN1_UNUSED_DECLARATION")
+
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)

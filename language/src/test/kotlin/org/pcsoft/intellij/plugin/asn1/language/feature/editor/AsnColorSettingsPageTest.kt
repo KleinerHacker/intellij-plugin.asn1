@@ -46,7 +46,7 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
                 AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT, AsnSyntaxHighlighter.BRACES,
                 AsnSyntaxHighlighter.COMMA, AsnSyntaxHighlighter.MODULE_NAME,
                 AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
-                AsnSyntaxHighlighter.UNRESOLVED_REFERENCE,
+                AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, AsnSyntaxHighlighter.UNUSED_DECLARATION,
             ),
             keys,
         )

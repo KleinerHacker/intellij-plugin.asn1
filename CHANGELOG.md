@@ -111,6 +111,10 @@
   feature), and typing either one over a text selection wraps the selection in a pair of that quote instead of
   replacing it. The auto-close check only looks ahead on the same line, so an already complete, unrelated string
   or bit/octet string value further down in the file is never mistaken for the terminator of the one just opened.
+- **Unused declaration check.** A value assignment, named bit, enumeration item or `SEQUENCE`/`SET`/`CHOICE`
+  component that is never referenced anywhere in its own scope is now reported, with a weak warning and a struck
+  through look. A quickfix removes the unused declaration, together with whichever neighboring comma separated it
+  from the rest of its list, so no dangling or doubled comma is left behind.
 
 ### Fixed
 

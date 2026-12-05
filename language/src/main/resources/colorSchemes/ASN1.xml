@@ -17,4 +17,10 @@
             <option name="FOREGROUND" value="cc0000"/>
         </value>
     </option>
+    <option name="ASN1_UNUSED_DECLARATION">
+        <value>
+            <option name="FOREGROUND" value="808080"/>
+            <option name="STRIKEOUT" value="true"/>
+        </value>
+    </option>
 </attributes>

@@ -92,6 +92,8 @@ Each name in such a value list resolves to its declaration in the named bit list
   with no value of their own, indistinguishable by token shape alone from `OBJECT IDENTIFIER`'s own bare name
   form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead, the same pre-existing behavior as
   for a single bare name with no comma at all.
+* A named bit that no named bit value in the same value assignment's own value ever uses is reported too, with a
+  quickfix that removes it, together with whichever neighboring comma separated it from the rest of the list.
 
 ## `ENUMERATED` Enumeration Items
 
@@ -122,6 +124,9 @@ notation:
   `ENUMERATED` without one, and an empty `{ }`, are both reported as an error.
 * A missing or superfluous `,` between two enumeration items, or a superfluous one directly in front of the
   closing `}`, is reported the same way as for the named bit list above, instead of ending the list early.
+* An enumeration item that no enumerated value in the same value assignment's own value ever uses is reported
+  too, with a quickfix that removes it, together with whichever neighboring comma separated it from the rest of
+  the list.
 
 ## `SEQUENCE`, `SET` and `CHOICE` Components
 
@@ -154,6 +159,9 @@ contact CHOICE {
 * A missing or superfluous `,` between two components, or a superfluous one directly in front of the closing
   `}`, is reported the same way as for the other braced lists above, instead of ending the component list
   early and scattering everything behind it into unrelated errors.
+* A component that no `namedValue`/`choiceValue` anywhere in the same value assignment ever uses - including
+  inside a nested component's own `DEFAULT` value - is reported too, with a quickfix that removes it, together
+  with whichever neighboring comma separated it from the rest of the list.
 * `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
 
 ### `SEQUENCE`/`SET`/`CHOICE` Values
