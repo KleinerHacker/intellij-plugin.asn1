@@ -199,4 +199,53 @@ class AsnObjIdCompletionTest : BasePlatformTestCase() {
         assertFalse(items.any { it.contains("(") })
         assertContainsElements(items, "urgent")
     }
+
+    /**
+     * Use case: completion inside the braces of a `CHOICE` value's chosen alternative, whose own declared type is
+     * `SEQUENCE`, not `OBJECT IDENTIFIER`. The completion dummy identifier can make the parser fall back to the
+     * tolerant `objectIdentifierValue` structure for these braces, which must not be mistaken for an actual object
+     * identifier value just because the open brace is not directly behind `::=` but behind a chosen alternative's
+     * `:`.
+     * Expected: no object identifier arc is offered; only the names of the chosen alternative's own component
+     * list are.
+     */
+    fun testNotOfferedInsideChoiceValueBraces() {
+        val items = complete(
+            "M DEFINITIONS ::= BEGIN contact CHOICE { address SEQUENCE { street UTF8String } } ::= " +
+                "address: { <caret> } END",
+        )
+        assertDoesntContain(items, rootArcs)
+        assertFalse(items.any { it.contains("(") })
+        assertContainsElements(items, "street")
+    }
+
+    /**
+     * Use case: completion inside the braces of a `SEQUENCE` component's own `DEFAULT` value, whose declared type
+     * is `SEQUENCE`, not `OBJECT IDENTIFIER`.
+     * Expected: no object identifier arc is offered; only the names of the nested component list are.
+     */
+    fun testNotOfferedInsideDefaultValueBraces() {
+        val items = complete(
+            "M DEFINITIONS ::= BEGIN outer SEQUENCE { " +
+                "inner SEQUENCE { street UTF8String } DEFAULT { <caret> } } ::= { } END",
+        )
+        assertDoesntContain(items, rootArcs)
+        assertFalse(items.any { it.contains("(") })
+        assertContainsElements(items, "street")
+    }
+
+    /**
+     * Use case: completion inside the braces of a nested `SEQUENCE` value, written as a named value of an
+     * enclosing `SEQUENCE` value, whose declared type is `SEQUENCE`, not `OBJECT IDENTIFIER`.
+     * Expected: no object identifier arc is offered; only the names of the nested component list are.
+     */
+    fun testNotOfferedInsideNestedNamedValueBraces() {
+        val items = complete(
+            "M DEFINITIONS ::= BEGIN outer SEQUENCE { inner SEQUENCE { street UTF8String } } ::= " +
+                "{ inner { <caret> } } END",
+        )
+        assertDoesntContain(items, rootArcs)
+        assertFalse(items.any { it.contains("(") })
+        assertContainsElements(items, "street")
+    }
 }

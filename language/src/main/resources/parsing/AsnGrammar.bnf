@@ -51,6 +51,7 @@
     RPAREN         = ")"
     MINUS          = "-"
     COMMA          = ","
+    COLON          = ":"
 
     NUMBER          = "regexp:[0-9]+"
     REAL_NUMBER     = "regexp:[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?"
@@ -214,19 +215,25 @@ enumerationItem ::= IDENTIFIER (LPAREN enumerationValue RPAREN)?
 // The value of an enumeration item, either a literal number or a reference to an already defined value.
 enumerationValue ::= NUMBER | definedValue
 
-// Only these simple value notations are real structures for now; every other value (e.g. ENUMERATED, CHOICE,
-// SET/SEQUENCE(OF)) is a tolerant one-token placeholder without error. None of these rules are pinned: they are
-// short and, on a mismatch, backtrack cleanly into the next alternative or the placeholder. namedBitValueList is
-// tried before objectIdentifierValue: both start with LBRACE, but a plain identifier immediately followed by a
-// comma or the closing brace can never be part of an objIdComponents list (which never contains a comma), so the
-// stronger guard disambiguates the two without needing semantic knowledge of the declared type. objectIdentifierValue
-// is guarded by a lookahead on its own LBRACE: its recoverWhile fires on every call, even one that immediately
-// fails for lack of "{", silently eating the following token before reporting failure; the guard stops that
-// alternative from being probed at all unless "{" is actually next. stringValue and binaryValue are guarded the
-// same way on their own STRING_START resp. BINARY_START, for the same reason.
-valueNotation ::= (&namedBitValueListGuard namedBitValueList) | (&LBRACE objectIdentifierValue) | numberValue
-                 | (&STRING_START stringValue) | booleanValue | nullValue | (&BINARY_START binaryValue)
-                 | enumeratedValueRef | valuePlaceholder
+// Only these simple value notations are real structures for now; every other value (e.g. SET/SEQUENCE(OF), the
+// remaining structured types) is a tolerant one-token placeholder without error. None of these rules are pinned
+// (namedValueList/choiceValue excepted, see below): they are short and, on a mismatch, backtrack cleanly into
+// the next alternative or the placeholder. namedBitValueList is tried before objectIdentifierValue: both start
+// with LBRACE, but a plain identifier immediately followed by a comma or the closing brace can never be part of
+// an objIdComponents list (which never contains a comma), so the stronger guard disambiguates the two without
+// needing semantic knowledge of the declared type. namedValueList (X.680 clauses 25.8/26.6, a SEQUENCE/SET
+// value) shares that same brace syntax again; isNamedValueListStart (AsnParserUtil) disambiguates it from
+// objectIdentifierValue the same way, via isNamedValueListStart's own forward scan rather than a plain guard
+// rule (see there). objectIdentifierValue is guarded by a lookahead on its own LBRACE: its recoverWhile fires on
+// every call, even one that immediately fails for lack of "{", silently eating the following token before
+// reporting failure; the guard stops that alternative from being probed at all unless "{" is actually next.
+// stringValue and binaryValue are guarded the same way on their own STRING_START resp. BINARY_START, for the
+// same reason. choiceValue (X.680 clause 29.6, a CHOICE value, "identifier: value") is tried before
+// enumeratedValueRef: both start with a bare IDENTIFIER, but only choiceValue is ever followed by a COLON.
+valueNotation ::= (&namedBitValueListGuard namedBitValueList) | (&<<isNamedValueListStart>> namedValueList)
+                 | (&LBRACE objectIdentifierValue) | numberValue | (&STRING_START stringValue) | booleanValue
+                 | nullValue | (&BINARY_START binaryValue) | (&choiceValueGuard choiceValue) | enumeratedValueRef
+                 | valuePlaceholder
 
 // X.680 clause 20: an integer or real number value, optionally negative.
 numberValue ::= MINUS? (REAL_NUMBER | NUMBER)
@@ -259,6 +266,37 @@ namedBitValueList ::= LBRACE namedBitValueRef (COMMA namedBitValueRef)* RBRACE {
 // renames this reference against that declaration.
 namedBitValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRefMixin" }
 
+// X.680 clauses 25.8/26.6: a SEQUENCE/SET value as a list of named values, one per present component, e.g.
+// { name "Max", age 42 }. Reused for both types since their value syntax is identical, the same way
+// componentTypeList is reused for their type notation; which components are actually expected is a semantic
+// question, checked by the annotator against the declared componentTypeList. Pinned on LBRACE like
+// namedBitList/componentTypeList: once isNamedValueListStart has committed to this branch, whatever is missing
+// behind it is reported as an error rather than treated as unrelated junk.
+namedValueList ::= LBRACE (namedValue (COMMA namedValue)*)? RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+
+// A single named value: the name of a declared component and its value, which may itself recurse into any value
+// notation, including a nested namedValueList/choiceValue. Pinned on the reference: once a name is seen, a
+// missing value is reported right there instead of silently backtracking the whole namedValueList.
+namedValue ::= namedValueRef valueNotation { pin=2 }
+
+// A reference to a component declared in the componentTypeList of the value's own (SEQUENCE/SET) type notation.
+// The mixin resolves and renames this reference against that declaration.
+namedValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRefMixin" }
+
+// X.680 clause 29.6: a CHOICE value, e.g. telephone: "0123456789". Pinned on the COLON: once seen, a missing
+// value is reported right there instead of silently backtracking the whole choiceValue. extraRoot=true so it
+// can be parsed directly as its own root in tests, the same way namedValueList/componentTypeList can.
+choiceValue ::= choiceValueRef COLON valueNotation { pin=2 extraRoot=true }
+
+// A reference to a component declared in the componentTypeList of the value's own (CHOICE) type notation. The
+// mixin resolves and renames this reference against that declaration.
+choiceValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnChoiceValueRefMixin" }
+
+// choiceValue and enumeratedValueRef both start with a bare IDENTIFIER; only a COLON right behind it ever
+// belongs to choiceValue, so this two token lookahead disambiguates them without needing semantic knowledge of
+// the declared type.
+private choiceValueGuard ::= IDENTIFIER COLON
+
 // X.680 clause 20: an ENUMERATED value given as the name of one of its enumeration items, e.g. `no`. A reference
 // to a name declared in the enumeration item list of the value's own type notation. The mixin resolves and
 // renames this reference against that declaration.
@@ -274,7 +312,7 @@ private valuePlaceholder ::= valuePlaceholderToken
 
 private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY
                     | IMPLIED | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD
-                    | ASSIGN | LPAREN | RPAREN | MINUS | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT
+                    | ASSIGN | LPAREN | RPAREN | MINUS | COLON | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT
                     | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END | UPPER_REFERENCE
                     | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
 
@@ -282,7 +320,7 @@ private assignmentJunk ::= bodyToken
 
 private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED
                     | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | ASSIGN
-                    | LBRACE | RBRACE | LPAREN | RPAREN | MINUS | COMMA | NUMBER | REAL_NUMBER | STRING_START
+                    | LBRACE | RBRACE | LPAREN | RPAREN | MINUS | COMMA | COLON | NUMBER | REAL_NUMBER | STRING_START
                     | STRING_TEXT | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END
                     | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
 

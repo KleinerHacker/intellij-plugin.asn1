@@ -124,6 +124,8 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   ")"                { return RPAREN; }
   "-"                { return MINUS; }
   ","                { return COMMA; }
+  // X.680 clause 29.6: separates a CHOICE value's chosen alternative from its value, e.g. telephone: "...".
+  ":"                { return COLON; }
 
   {REAL_NUMBER}      { return REAL_NUMBER; }
   {NUMBER}           { return NUMBER; }

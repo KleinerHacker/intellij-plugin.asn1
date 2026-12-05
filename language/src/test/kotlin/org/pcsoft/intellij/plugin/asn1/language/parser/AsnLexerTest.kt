@@ -129,7 +129,6 @@ class AsnLexerTest : BasePlatformTestCase() {
      */
     fun testBadAndOtherCharacters() {
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "::"), lex("::"))
-        assertEquals(listOf(AsnTypes.OTHER_SYMBOL to ":"), lex(":"))
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "§"), lex("§"))
         assertEquals(
             listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "|"),
@@ -147,6 +146,21 @@ class AsnLexerTest : BasePlatformTestCase() {
             listOf(AsnTypes.IDENTIFIER to "a", AsnTypes.COMMA to ",", AsnTypes.IDENTIFIER to "b"),
             lex("a,b"),
         )
+    }
+
+    /**
+     * Use case: the colon separating a `CHOICE` value's chosen alternative from its value.
+     * Expected: the colon gets its own token type, distinct from the other ASCII punctuation (`OTHER_SYMBOL`)
+     * and from `::=`/`::`, which still take priority as the longer match.
+     */
+    fun testColon() {
+        assertEquals(listOf(AsnTypes.COLON to ":"), lex(":"))
+        assertEquals(
+            listOf(AsnTypes.IDENTIFIER to "a", AsnTypes.COLON to ":", AsnTypes.IDENTIFIER to "b"),
+            lex("a:b"),
+        )
+        assertEquals(listOf(AsnTypes.ASSIGN to "::="), lex("::="))
+        assertEquals(listOf(AsnTypes.BAD_CHARACTER to "::"), lex("::"))
     }
 
     /**

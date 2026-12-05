@@ -46,6 +46,7 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
      */
     fun testOtherTokens() {
         assertEquals(listOf(AsnSyntaxHighlighter.ASSIGNMENT), highlighter.getTokenHighlights(AsnTypes.ASSIGN).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.ASSIGNMENT), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.NUMBER).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.LINE_COMMENT), highlighter.getTokenHighlights(AsnTypes.LINE_COMMENT).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BLOCK_COMMENT), highlighter.getTokenHighlights(AsnTypes.BLOCK_COMMENT).toList())

@@ -43,6 +43,8 @@ IDEs.
   reference resolution, rename support and completion of the declared names
 * `SEQUENCE`, `SET` and `CHOICE` component list (`{ name UTF8String, age INTEGER OPTIONAL }`), written inline on
   a value assignment, with a component's type recursing into any other builtin type
+* Values of `SEQUENCE`/`SET` (`{ name "Max", age 42 }`) and `CHOICE` (`telephone: "0123456789"`), checked against
+  the declared component list, with reference resolution, rename support and completion of the declared names
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -85,9 +87,14 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | `BIT STRING` named bit list (declaration, named bit value, reference, rename, completion) | Implemented |
 | `ENUMERATED` enumeration item list (declaration, enumerated value, reference, rename, completion) | Implemented |
 | `SEQUENCE`/`SET`/`CHOICE` component list, written inline (declaration, nesting, `OPTIONAL`/`DEFAULT`) | Implemented |
-| `SEQUENCE OF`/`SET OF`                                      | Planned     |
-| Value of `CHOICE`/`SET`/`SEQUENCE`(`OF`)                    | Planned     |
+| Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Partial     |
+| `SEQUENCE OF`/`SET OF` (type and value)                     | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
+
+*Deliberately not implemented: a missing mandatory `SEQUENCE`/`SET` component (no value, no `OPTIONAL`/`DEFAULT`)
+is not reported (no exhaustiveness check); a single named value with no comma whose own value is itself a bare
+number or identifier stays ambiguous with `OBJECT IDENTIFIER` and resolves as that instead, see
+[Builtin Types](https://kleinerhacker.github.io/intellij-plugin.asn1/builtin-types/).*
 
 ### Object Identifier Value (X.680, clause 32)
 

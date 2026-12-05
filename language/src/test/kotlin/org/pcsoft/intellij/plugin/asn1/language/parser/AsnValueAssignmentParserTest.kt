@@ -213,4 +213,54 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
         assertEquals(2, count(file2, AsnTypes.VALUE_ASSIGNMENT))
         assertEquals(1, count(file2, AsnTypes.COMPONENT_TYPE))
     }
+
+    /**
+     * Use case: a SEQUENCE/SET value with more than one named value, so a comma sits at the outer brace level.
+     * Expected: `isNamedValueListStart` recognises the comma unambiguously; the value parses as `namedValueList`,
+     * never as `objectIdentifierValue`, even though the first entry's own value is a bare number (which alone
+     * would be ambiguous, see [testSingleAmbiguousEntryFallsBackToObjectIdentifier]).
+     */
+    fun testNamedValueListChosenWithComma() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: a SEQUENCE value with a single named value whose own value is a bare number, with no comma to
+     * disambiguate it.
+     * Expected: this stays indistinguishable from two bare `objIdComponents` by token type alone (clause
+     * 32's `ObjIdComponentsList` never contains a comma either), a deliberate, documented limitation; the value
+     * parses as `objectIdentifierValue`, not `namedValueList`.
+     */
+    fun testSingleAmbiguousEntryFallsBackToObjectIdentifier() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER } ::= { a 1 } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(0, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(1, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: a SEQUENCE value with a single named value whose own value is a string, which can never be part
+     * of an `objIdComponents` list.
+     * Expected: unambiguous even with a single entry; the value parses as `namedValueList`.
+     */
+    fun testSingleUnambiguousEntryChosenAsNamedValueList() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a UTF8String } ::= { a \"Max\" } END"
+        assertValid(text)
+        assertEquals(1, count(parse(text), AsnTypes.NAMED_VALUE_LIST))
+    }
+
+    /**
+     * Use case: a CHOICE value choosing one of its alternatives.
+     * Expected: the value parses as `choiceValue`, not as a bare `enumeratedValueRef`.
+     */
+    fun testChoiceValueChosenWithColon() {
+        val text = "M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: 1 END"
+        assertValid(text)
+        assertEquals(1, count(parse(text), AsnTypes.CHOICE_VALUE))
+    }
 }

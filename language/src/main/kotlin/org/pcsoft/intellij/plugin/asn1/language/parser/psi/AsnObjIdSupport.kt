@@ -17,6 +17,8 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
@@ -77,8 +79,9 @@ object AsnObjIdSupport {
         // A definitive identifier (module header) is always an object identifier, no declared type to check. An
         // object identifier value reused as the value of a value assignment is, structurally, also the tolerant
         // fallback the parser picks for braces it cannot otherwise classify (e.g. a BIT STRING named bit value
-        // list while a completion dummy identifier is typed) - the concretely declared type decides whether arcs
-        // actually apply here, not just the fact that something parsed as OBJECT_IDENTIFIER_VALUE.
+        // list, or a SEQUENCE/SET named value list/CHOICE value, while a completion dummy identifier is typed) -
+        // the concretely declared type decides whether arcs actually apply here, not just the fact that something
+        // parsed as OBJECT_IDENTIFIER_VALUE.
         if (openType == AsnTypes.OBJECT_IDENTIFIER_VALUE && !isDeclaredObjectIdentifierType(open)) return null
 
         tokens.reverse()
@@ -152,20 +155,50 @@ object AsnObjIdSupport {
     }
 
     /**
-     * Whether [openBrace] (an `LBRACE` already known to be the `{` of an `objectIdentifierValue`) is actually the
-     * value of a value assignment whose own declared type is `OBJECT IDENTIFIER` or `RELATIVE-OID`. `true` for a
-     * brace that is not the value of any value assignment at all (e.g. reused in a test, parsed on its own),
-     * so only a definitely different declared type excludes it.
+     * Whether [openBrace] (an `LBRACE` already known to be the `{` of an `objectIdentifierValue`) is actually
+     * written where an `OBJECT IDENTIFIER`/`RELATIVE-OID` value is expected: directly behind the `::=` of a value
+     * assignment, behind the `DEFAULT` of a component, behind the `:` of a chosen `CHOICE` alternative, or behind
+     * the name of an enclosing `SEQUENCE`/`SET` value's own component - the same governing-context search
+     * [AsnComponentTypeSupport.governingTypeNotation] uses on an intact tree, done here at leaf level instead,
+     * since the completion dummy identifier can make the real parser classify this very brace as
+     * `OBJECT_IDENTIFIER_VALUE` even though it governs a `SEQUENCE`/`SET`/`CHOICE` value instead (that tolerant
+     * fallback does not know or care about the declared type). `true` for a brace whose governing context cannot
+     * be resolved at all (e.g. reused in a test, parsed on its own, or discarded by error recovery), so only a
+     * definitely different declared type excludes it.
      */
     private fun isDeclaredObjectIdentifierType(openBrace: PsiElement): Boolean {
         val before = prevSignificant(openBrace)
-        if (typeOf(before) != AsnTypes.ASSIGN) return true
+        val typeNotation = when (typeOf(before)) {
+            AsnTypes.ASSIGN -> {
+                var valueAssignment: PsiElement? = before
+                while (valueAssignment != null && valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
+                    valueAssignment = valueAssignment.parent
+                }
+                valueAssignment?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            }
 
-        var valueAssignment: PsiElement? = before
-        while (valueAssignment != null && valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
-            valueAssignment = valueAssignment.parent
-        }
-        val typeNotation = valueAssignment?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return true
+            AsnTypes.DEFAULT_KEYWORD -> {
+                val componentType = before?.parent?.parent
+                componentType?.takeIf { it.node?.elementType == AsnTypes.COMPONENT_TYPE }
+                    ?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            }
+
+            AsnTypes.COLON -> {
+                val choiceValueRef = before?.parent?.takeIf { it.node?.elementType == AsnTypes.CHOICE_VALUE }
+                    ?.node?.findChildByType(AsnTypes.CHOICE_VALUE_REF)?.psi
+                choiceValueRef?.let { AsnChoiceValueReference(it).resolve() }
+                    ?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            }
+
+            AsnTypes.IDENTIFIER -> {
+                val namedValueRef = before?.parent?.takeIf { it.node?.elementType == AsnTypes.NAMED_VALUE_REF }
+                namedValueRef?.let { AsnNamedValueReference(it).resolve() }
+                    ?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            }
+
+            else -> null
+        } ?: return true
+
         val declaredType = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return true
         return declaredType == AsnBuiltinType.OBJECT_IDENTIFIER || declaredType == AsnBuiltinType.RELATIVE_OID
     }
