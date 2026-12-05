@@ -185,4 +185,18 @@ class AsnObjIdCompletionTest : BasePlatformTestCase() {
             complete("$it<caret>")
         }
     }
+
+    /**
+     * Use case: completion inside the braces of a value whose declared type is `BIT STRING`, not
+     * `OBJECT IDENTIFIER` or `RELATIVE-OID`. The completion dummy identifier can make the parser fall back to the
+     * tolerant `objectIdentifierValue` structure for these braces, which must not be mistaken for an actual object
+     * identifier value just because of that structural shape.
+     * Expected: no object identifier arc is offered; only the names of the value's own named bit list are.
+     */
+    fun testNotOfferedInsideBitStringNamedBitValue() {
+        val items = complete("M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0) } ::= { <caret> } END")
+        assertDoesntContain(items, rootArcs)
+        assertFalse(items.any { it.contains("(") })
+        assertContainsElements(items, "urgent")
+    }
 }

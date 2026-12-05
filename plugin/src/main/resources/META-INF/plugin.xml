@@ -53,6 +53,21 @@
             <li><b>Builtin type completion</b> &mdash; the builtin types (<code>BOOLEAN</code>, <code>INTEGER</code>,
                 <code>OBJECT IDENTIFIER</code>, ...) of a value assignment, highlighted as keywords, and the
                 <code>TRUE</code>/<code>FALSE</code>/<code>NULL</code> literal values.</li>
+            <li><b><code>BIT STRING</code> named bits</b> &mdash; the named bit list of a <code>BIT STRING</code>
+                type (<code>{ urgent(0), active(1) }</code>) and its named bit values
+                (<code>{ urgent, active }</code>), with reference resolution, rename support and completion of the
+                declared names; an unresolved name is shown in red, a reference on a type that is not
+                <code>BIT STRING</code> is reported as an error.</li>
+            <li><b>Defined value references</b> &mdash; a bit position or object identifier arc number given by
+                name (<code>urgent(x)</code>, <code>arc(some-value)</code>) resolves to the <code>INTEGER</code>
+                value assignment it names, with completion behind the opening <code>(</code> and rename support;
+                an unresolved name is shown in red, a name resolving to a value assignment of another type is
+                reported as an error.</li>
+            <li><b><code>ENUMERATED</code> enumeration items</b> &mdash; the enumeration item list of an
+                <code>ENUMERATED</code> type (<code>{ yes, no }</code>, <code>{ yes(1), no(2) }</code>), written
+                inline on a value assignment, and its enumerated values (<code>no</code>), with reference
+                resolution, rename support and completion of the declared names; an unresolved name is shown in
+                red, a reference on a type that is not <code>ENUMERATED</code> is reported as an error.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>

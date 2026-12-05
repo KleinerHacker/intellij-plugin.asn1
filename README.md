@@ -35,6 +35,12 @@ IDEs.
   number, string, `BOOLEAN`, `NULL` and simple bit/octet string values
 * Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) of a value assignment, and of
   the `TRUE`/`FALSE`/`NULL` literal values
+* `BIT STRING` named bit list (`{ urgent(0), active(1) }`) and named bit values (`{ urgent, active }`), with
+  reference resolution, rename support and completion of the declared names
+* Defined value references (`urgent(x)`, `arc(some-value)`) resolving a bit position or object identifier arc
+  number by name to its `INTEGER` value assignment, with rename support
+* `ENUMERATED` enumeration item list (`{ yes, no }`, `{ yes(1), no(2) }`) and enumerated values (`no`), with
+  reference resolution, rename support and completion of the declared names
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -43,7 +49,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-11-25
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-04
 
 ### File Types
 
@@ -74,7 +80,9 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Value of string types (`UTF8String`, ...)                 | Implemented |
 | Value of `BOOLEAN` and `NULL`                              | Implemented |
 | Value of `BIT STRING`/`OCTET STRING` (simple literal form) | Implemented |
-| Value of any other type (`ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`), ...) | Planned     |
+| `BIT STRING` named bit list (declaration, named bit value, reference, rename, completion) | Implemented |
+| `ENUMERATED` enumeration item list (declaration, enumerated value, reference, rename, completion) | Implemented |
+| Value of any other type (`CHOICE`, `SET`/`SEQUENCE`(`OF`), ...) | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 
 ### Object Identifier Value (X.680, clause 32)

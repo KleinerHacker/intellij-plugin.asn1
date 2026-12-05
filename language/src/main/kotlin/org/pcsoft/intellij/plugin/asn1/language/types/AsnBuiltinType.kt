@@ -26,7 +26,9 @@ enum class AsnValueCategory {
     BOOLEAN,
     NULL,
     BINARY,
+    BIT_STRING,
     OBJECT_IDENTIFIER,
+    ENUMERATED,
 }
 
 /**
@@ -91,8 +93,10 @@ enum class AsnBuiltinType(val phrase: String) {
 
             BOOLEAN -> AsnValueCategory.BOOLEAN
             NULL -> AsnValueCategory.NULL
-            BIT_STRING, OCTET_STRING -> AsnValueCategory.BINARY
+            BIT_STRING -> AsnValueCategory.BIT_STRING
+            OCTET_STRING -> AsnValueCategory.BINARY
             OBJECT_IDENTIFIER -> AsnValueCategory.OBJECT_IDENTIFIER
+            ENUMERATED -> AsnValueCategory.ENUMERATED
             else -> null
         }
 
@@ -105,11 +109,19 @@ enum class AsnBuiltinType(val phrase: String) {
 
         /**
          * The phrase a `typeNotation` PSI element [typeNotation] is written with, e.g. `"OBJECT IDENTIFIER"`:
-         * every non whitespace, non comment child joined with a single space.
+         * every non whitespace, non comment, leaf child joined with a single space. A structural child such as
+         * the optional named bit list is not a leaf and is therefore excluded, it is no part of the phrase itself.
          */
         fun phraseOf(typeNotation: PsiElement): String =
+            typeTokensOf(typeNotation).joinToString(" ") { it.text }
+
+        /**
+         * Every leaf token of [typeNotation] that is part of the type's own phrase (e.g. `BIT`, `STRING`), in
+         * order. Used both to build the phrase and to highlight exactly these tokens as a keyword.
+         */
+        fun typeTokensOf(typeNotation: PsiElement): List<PsiElement> =
             generateSequence(typeNotation.firstChild) { it.nextSibling }
-                .filter { it !is PsiWhiteSpace && it !is PsiComment }
-                .joinToString(" ") { it.text }
+                .filter { it !is PsiWhiteSpace && it !is PsiComment && it.firstChild == null }
+                .toList()
     }
 }
