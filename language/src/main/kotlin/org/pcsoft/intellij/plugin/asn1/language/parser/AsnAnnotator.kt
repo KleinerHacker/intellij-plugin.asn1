@@ -24,6 +24,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnAddMissingMandatoryComponentsFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
@@ -87,7 +88,10 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkOptionalityNotAllowedInChoice(element, holder)
                 checkComponentDefaultValueType(element, holder)
             }
-            AsnTypes.NAMED_VALUE_LIST -> checkNamedValueListDuplicates(element, holder)
+            AsnTypes.NAMED_VALUE_LIST -> {
+                checkNamedValueListDuplicates(element, holder)
+                checkMissingMandatoryComponents(element, holder)
+            }
             AsnTypes.NAMED_VALUE -> checkNamedValue(element, holder)
             AsnTypes.NAMED_VALUE_REF -> checkNamedValueRef(element, holder)
             AsnTypes.CHOICE_VALUE -> checkChoiceValue(element, holder)
@@ -192,7 +196,7 @@ class AsnAnnotator : Annotator, DumbAware {
      */
     private fun checkNamedValueListDuplicates(namedValueList: PsiElement, holder: AnnotationHolder) {
         val seenNames = mutableSetOf<String>()
-        for (namedValue in namedValueList.children.filter { it.node?.elementType == AsnTypes.NAMED_VALUE }) {
+        for (namedValue in AsnComponentTypeSupport.namedValuesOf(namedValueList)) {
             val ref = namedValue.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: continue
             if (!seenNames.add(ref.text)) {
                 holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.name.duplicate"))
@@ -200,6 +204,33 @@ class AsnAnnotator : Annotator, DumbAware {
                     .create()
             }
         }
+    }
+
+    /**
+     * Checks that [namedValueList] gives a value for every mandatory component (no `OPTIONAL`/`DEFAULT`) of the
+     * componentTypeList of its governing `SEQUENCE`/`SET` type notation (X.680 clauses 25.1/26.1: only
+     * `OPTIONAL`/`DEFAULT` components may be omitted from a value). Not checked for any other owning type: a
+     * `CHOICE` has no concept of a missing component ([AsnComponentTypeSupport.isOwnerSequenceOrSet]), and a
+     * mismatched owning type already gets its own diagnostic from [checkNamedValueRef]. Offers a quickfix that
+     * inserts every missing component with a placeholder value, recursing into a missing `SEQUENCE`/`SET`/
+     * `CHOICE` component's own mandatory sub-components ([AsnAddMissingMandatoryComponentsFix]).
+     */
+    private fun checkMissingMandatoryComponents(namedValueList: PsiElement, holder: AnnotationHolder) {
+        val componentTypeList = AsnComponentTypeSupport.ownerComponentTypeListOfNamedValueList(namedValueList) ?: return
+        if (!AsnComponentTypeSupport.isOwnerSequenceOrSet(componentTypeList)) return
+        val presentNames = AsnComponentTypeSupport.namedValuesOf(namedValueList)
+            .mapNotNull { it.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi?.text }
+            .toSet()
+        val missing = AsnComponentTypeSupport.componentTypesOf(componentTypeList)
+            .filter { AsnComponentTypeSupport.isMandatory(it) && AsnComponentTypeSupport.nameOf(it) !in presentNames }
+        if (missing.isEmpty()) return
+        val names = missing.mapNotNull { AsnComponentTypeSupport.nameOf(it) }
+        holder.newAnnotation(
+            HighlightSeverity.ERROR,
+            PluginBundle.message("annotator.named-value-list.missing-mandatory", names.joinToString(", ")),
+        ).range(namedValueList)
+            .withFix(AsnAddMissingMandatoryComponentsFix(namedValueList, missing))
+            .create()
     }
 
     /**
@@ -337,7 +368,7 @@ class AsnAnnotator : Annotator, DumbAware {
      */
     private fun isEmptyNamedValueList(valueNotation: PsiElement): Boolean {
         val namedValueList = valueNotation.node?.findChildByType(AsnTypes.NAMED_VALUE_LIST)?.psi ?: return false
-        return namedValueList.children.none { it.node?.elementType == AsnTypes.NAMED_VALUE }
+        return AsnComponentTypeSupport.namedValuesOf(namedValueList).isEmpty()
     }
 
     private fun containsOwnReference(valueNotation: PsiElement): Boolean =

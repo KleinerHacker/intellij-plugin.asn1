@@ -45,6 +45,8 @@ IDEs.
   a value assignment, with a component's type recursing into any other builtin type
 * Values of `SEQUENCE`/`SET` (`{ name "Max", age 42 }`) and `CHOICE` (`telephone: "0123456789"`), checked against
   the declared component list, with reference resolution, rename support and completion of the declared names
+* A missing mandatory `SEQUENCE`/`SET` component is reported, with a quickfix that inserts placeholder values for
+  every missing component, recursing into nested structures
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -87,13 +89,13 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | `BIT STRING` named bit list (declaration, named bit value, reference, rename, completion) | Implemented |
 | `ENUMERATED` enumeration item list (declaration, enumerated value, reference, rename, completion) | Implemented |
 | `SEQUENCE`/`SET`/`CHOICE` component list, written inline (declaration, nesting, `OPTIONAL`/`DEFAULT`) | Implemented |
-| Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Partial     |
+| Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Implemented |
+| Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
 | `SEQUENCE OF`/`SET OF` (type and value)                     | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 
-*Deliberately not implemented: a missing mandatory `SEQUENCE`/`SET` component (no value, no `OPTIONAL`/`DEFAULT`)
-is not reported (no exhaustiveness check); a single named value with no comma whose own value is itself a bare
-number or identifier stays ambiguous with `OBJECT IDENTIFIER` and resolves as that instead, see
+*A single named value with no comma whose own value is itself a bare number or identifier stays ambiguous with
+`OBJECT IDENTIFIER` and resolves as that instead, see
 [Builtin Types](https://kleinerhacker.github.io/intellij-plugin.asn1/builtin-types/).*
 
 ### Object Identifier Value (X.680, clause 32)

@@ -98,6 +98,12 @@
   caret inside an already typed name instead of at an empty insertion point. It also no longer offers object
   identifier arcs inside these braces, which could happen because the completion dummy identifier makes the
   parser fall back to the same tolerant structure an actual `OBJECT IDENTIFIER` value uses.
+- **Missing mandatory `SEQUENCE`/`SET` component check.** A `SEQUENCE`/`SET` value that omits a component with
+  no `OPTIONAL`/`DEFAULT` (ITU-T X.680 clauses 25.1/26.1) is now reported, by name, on its `namedValueList`. A
+  quickfix inserts a placeholder value for every missing component, recursing into a missing nested
+  `SEQUENCE`/`SET`/`CHOICE` component so its own mandatory sub-components are filled in completely by the same
+  fix application. A component for which no valid placeholder can be formed (an `ENUMERATED` with no declared
+  item) is skipped and stays reported for a follow-up fix.
 
 ### Fixed
 

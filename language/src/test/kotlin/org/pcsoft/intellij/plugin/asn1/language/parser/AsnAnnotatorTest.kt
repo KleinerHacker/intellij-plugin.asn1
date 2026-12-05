@@ -611,4 +611,40 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         )
         assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: 1 END").contains(message))
     }
+
+    /**
+     * Use case: a `SEQUENCE`/`SET` value missing one or more mandatory components (no `OPTIONAL`/`DEFAULT`,
+     * X.680 clauses 25.1/26.1), one giving every mandatory component a value, and one omitting only an
+     * `OPTIONAL`/`DEFAULT` component.
+     * Expected: the missing mandatory component(s) are reported by name, in declaration order; a value giving
+     * every mandatory component, or omitting only an optional/default one, is not reported at all.
+     */
+    fun testMissingMandatoryComponentIsReported() {
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a -1 } END")
+                .contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+        )
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER, b INTEGER } ::= { } END")
+                .contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "a, b")),
+        )
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END").isEmpty())
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER OPTIONAL } ::= { a -1 } END").isEmpty(),
+        )
+    }
+
+    /**
+     * Use case: a `SEQUENCE` whose only component is itself a nested `SEQUENCE` with a mandatory component that
+     * is missing from the inner value, while the outer value does give its own (only) component a value.
+     * Expected: the missing mandatory component is reported on the inner `namedValueList`, independently of the
+     * outer one.
+     */
+    fun testMissingMandatoryComponentInNestedSequenceIsReportedSeparately() {
+        val text = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { inner SEQUENCE { a INTEGER, b INTEGER } } ::= { inner { a -1 } } END"
+        assertTrue(
+            errors(text).contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+        )
+    }
 }

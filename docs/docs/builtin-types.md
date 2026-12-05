@@ -161,11 +161,15 @@ value's own type notation, the same reference pattern as a named bit or enumerat
 * Since the value notation lists only the components actually present (clauses 25.8/26.6), a `SEQUENCE`/`SET`
   whose components are all `OPTIONAL`/`DEFAULT` and omitted - including one with no components at all - is a
   literal empty brace pair, `{ }`; this is accepted, not reported as a mismatch.
+* A `SEQUENCE`/`SET` value missing a mandatory component (no value, and neither `OPTIONAL` nor `DEFAULT` declared
+  for it) is reported by name on the `namedValueList`, with a quickfix that inserts a placeholder value for every
+  missing component. A missing component that is itself a `SEQUENCE`/`SET`/`CHOICE` is filled in recursively -
+  its own missing mandatory components get a placeholder too, in the same quickfix application. A component for
+  which no valid placeholder can be formed (an `ENUMERATED` with no declared item) is skipped; it stays reported
+  for a follow-up fix.
 
-Two things are deliberately **not** checked, noted here rather than left silent:
+One thing is deliberately **not** checked, noted here rather than left silent:
 
-* A missing mandatory component (no value, and neither `OPTIONAL` nor `DEFAULT` declared for it) is not reported;
-  there is no exhaustiveness check.
 * A named value list with a single entry and no comma, whose own value is itself a bare number or identifier
   (e.g. `{ age 42 }`), is indistinguishable by token shape alone from an `OBJECT IDENTIFIER` value (clause 32's
   `ObjIdComponentsList`, which never contains a comma either) and is parsed as that instead. Two or more entries,

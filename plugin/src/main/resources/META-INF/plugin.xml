@@ -84,6 +84,11 @@
                 component list and the chosen component's own type, with reference resolution, rename support and
                 completion of the declared names; an unresolved name is shown in red, a reference on a type that
                 does not match is reported as an error.</li>
+            <li><b>Missing mandatory <code>SEQUENCE</code>/<code>SET</code> components</b> &mdash; a component
+                with no value and neither <code>OPTIONAL</code> nor <code>DEFAULT</code> is reported by name,
+                with a quickfix that inserts a placeholder value for every missing component, recursing into a
+                missing nested <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> component's own
+                mandatory sub-components.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>
