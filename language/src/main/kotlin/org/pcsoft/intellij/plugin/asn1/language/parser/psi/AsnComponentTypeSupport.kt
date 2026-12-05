@@ -1,0 +1,115 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser.psi
+
+import com.intellij.psi.PsiElement
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+
+/**
+ * Null-safe PSI queries around structured type components (X.680 clauses 25, 26, 29, e.g.
+ * `SEQUENCE { name UTF8String, age INTEGER OPTIONAL }`). Works on incomplete trees: every query answers `null` or
+ * an empty list instead of failing when the expected structure is not there.
+ */
+object AsnComponentTypeSupport {
+    /**
+     * Whether the `typeNotation` that owns [componentTypeList] is written as the builtin type `CHOICE`.
+     */
+    fun isOwnerChoice(componentTypeList: PsiElement): Boolean =
+        AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(componentTypeList.parent ?: return false)) == AsnBuiltinType.CHOICE
+
+    /**
+     * Whether the `typeNotation` that owns [componentTypeList] is written as the builtin type `SEQUENCE` or `SET`
+     * (X.680 clauses 25.8/26.6 give both the same named value list syntax).
+     */
+    fun isOwnerSequenceOrSet(componentTypeList: PsiElement): Boolean {
+        val type = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(componentTypeList.parent ?: return false))
+        return type == AsnBuiltinType.SEQUENCE || type == AsnBuiltinType.SET
+    }
+
+    /**
+     * Every `componentType` declared directly inside [componentTypeList], in order.
+     */
+    fun componentTypesOf(componentTypeList: PsiElement): List<PsiElement> =
+        componentTypeList.children.filter { it.node?.elementType == AsnTypes.COMPONENT_TYPE }
+
+    /**
+     * The declared name of [componentType] (its leading `IDENTIFIER`), or `null` if it is missing (incomplete
+     * input).
+     */
+    fun nameOf(componentType: PsiElement): String? =
+        componentType.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi?.text
+
+    /**
+     * The `componentType` declared inside [componentTypeList] whose name equals [name], or `null` if there is
+     * none.
+     */
+    fun componentTypeByName(componentTypeList: PsiElement, name: String): PsiElement? =
+        componentTypesOf(componentTypeList).firstOrNull { nameOf(it) == name }
+
+    /**
+     * The `typeNotation` that a `valueNotation` [valueNotation] is itself a value of, found by its exact
+     * grammatical position rather than a search for the nearest enclosing `valueAssignment`, since a
+     * `namedValue`/`choiceValue` may recurse arbitrarily deep into a nested `namedValueList`/`choiceValue` of its
+     * own: a top level value's type sits right next to it in its `valueAssignment`, a `DEFAULT` value's type is
+     * its own `componentType`'s type, and a `namedValue`/`choiceValue`'s own value is typed by whichever
+     * `componentType` its `namedValueRef`/`choiceValueRef` resolves to - so resolving that reference is itself
+     * part of finding the answer. Returns `null` if [valueNotation] is not in one of these positions, or the
+     * reference it would need to resolve does not resolve.
+     */
+    fun governingTypeNotation(valueNotation: PsiElement): PsiElement? {
+        val parent = valueNotation.parent ?: return null
+        return when (parent.node?.elementType) {
+            AsnTypes.VALUE_ASSIGNMENT -> parent.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            AsnTypes.COMPONENT_OPTIONALITY ->
+                parent.parent?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+
+            AsnTypes.NAMED_VALUE -> {
+                val ref = parent.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: return null
+                AsnNamedValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            }
+
+            AsnTypes.CHOICE_VALUE -> {
+                val ref = parent.node?.findChildByType(AsnTypes.CHOICE_VALUE_REF)?.psi ?: return null
+                AsnChoiceValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+            }
+
+            else -> null
+        }
+    }
+
+    /**
+     * The `componentTypeList` that a `namedValueRef` [namedValueRef] (`{ name "Max", age 42 }`'s "name"/"age")
+     * must resolve its name against: the one belonging to the governing type notation of the `namedValueList` it
+     * is declared in, found via [governingTypeNotation].
+     */
+    fun ownerComponentTypeListOfNamedValueRef(namedValueRef: PsiElement): PsiElement? {
+        val namedValueList = namedValueRef.parent?.parent ?: return null
+        val valueNotation = namedValueList.parent ?: return null
+        val typeNotation = governingTypeNotation(valueNotation) ?: return null
+        return typeNotation.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
+    }
+
+    /**
+     * The `componentTypeList` that a `choiceValueRef` [choiceValueRef] (`telephone: "..."`'s "telephone") must
+     * resolve its name against: the one belonging to the governing type notation of the `choiceValue` it is
+     * declared in, found via [governingTypeNotation].
+     */
+    fun ownerComponentTypeListOfChoiceValueRef(choiceValueRef: PsiElement): PsiElement? {
+        val choiceValue = choiceValueRef.parent ?: return null
+        val valueNotation = choiceValue.parent ?: return null
+        val typeNotation = governingTypeNotation(valueNotation) ?: return null
+        return typeNotation.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
+    }
+}

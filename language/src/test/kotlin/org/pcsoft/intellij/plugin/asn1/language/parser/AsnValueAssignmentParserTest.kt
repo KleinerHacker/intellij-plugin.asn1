@@ -187,4 +187,80 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
         assertValid("M DEFINITIONS ::= BEGIN x OCTET STRING ::= 'A0'H END")
         assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END"), AsnTypes.BINARY_VALUE))
     }
+
+    /**
+     * Use case: a `SEQUENCE` component has a `DEFAULT` without a value, directly followed by the comma to the
+     * next component or the closing brace of the component list - and the module continues with a second,
+     * well-formed value assignment behind it.
+     * Expected: the missing value is reported as a single, local error; it must not swallow the comma/brace as a
+     * bogus value and desync everything behind it - the second value assignment still parses as its own, error
+     * free `VALUE_ASSIGNMENT`.
+     */
+    fun testIncompleteDefaultDoesNotDesyncFollowingAssignment() {
+        val commaText = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { age INTEGER DEFAULT, name UTF8String } ::= 1 " +
+            "y INTEGER ::= 2 END"
+        val file = parse(commaText)
+        assertEquals(commaText, file.text)
+        assertEquals(2, count(file, AsnTypes.VALUE_ASSIGNMENT))
+        assertEquals(2, count(file, AsnTypes.COMPONENT_TYPE))
+
+        val braceText = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { age INTEGER DEFAULT } ::= 1 " +
+            "y INTEGER ::= 2 END"
+        val file2 = parse(braceText)
+        assertEquals(braceText, file2.text)
+        assertEquals(2, count(file2, AsnTypes.VALUE_ASSIGNMENT))
+        assertEquals(1, count(file2, AsnTypes.COMPONENT_TYPE))
+    }
+
+    /**
+     * Use case: a SEQUENCE/SET value with more than one named value, so a comma sits at the outer brace level.
+     * Expected: `isNamedValueListStart` recognises the comma unambiguously; the value parses as `namedValueList`,
+     * never as `objectIdentifierValue`, even though the first entry's own value is a bare number (which alone
+     * would be ambiguous, see [testSingleAmbiguousEntryFallsBackToObjectIdentifier]).
+     */
+    fun testNamedValueListChosenWithComma() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: a SEQUENCE value with a single named value whose own value is a bare number, with no comma to
+     * disambiguate it.
+     * Expected: this stays indistinguishable from two bare `objIdComponents` by token type alone (clause
+     * 32's `ObjIdComponentsList` never contains a comma either), a deliberate, documented limitation; the value
+     * parses as `objectIdentifierValue`, not `namedValueList`.
+     */
+    fun testSingleAmbiguousEntryFallsBackToObjectIdentifier() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER } ::= { a 1 } END"
+        assertValid(text)
+        val file = parse(text)
+        assertEquals(0, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(1, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+    }
+
+    /**
+     * Use case: a SEQUENCE value with a single named value whose own value is a string, which can never be part
+     * of an `objIdComponents` list.
+     * Expected: unambiguous even with a single entry; the value parses as `namedValueList`.
+     */
+    fun testSingleUnambiguousEntryChosenAsNamedValueList() {
+        val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a UTF8String } ::= { a \"Max\" } END"
+        assertValid(text)
+        assertEquals(1, count(parse(text), AsnTypes.NAMED_VALUE_LIST))
+    }
+
+    /**
+     * Use case: a CHOICE value choosing one of its alternatives.
+     * Expected: the value parses as `choiceValue`, not as a bare `enumeratedValueRef`.
+     */
+    fun testChoiceValueChosenWithColon() {
+        val text = "M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: 1 END"
+        assertValid(text)
+        assertEquals(1, count(parse(text), AsnTypes.CHOICE_VALUE))
+    }
 }

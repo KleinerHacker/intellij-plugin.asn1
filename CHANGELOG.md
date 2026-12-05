@@ -71,3 +71,30 @@
 - **New file icon.** The icon of ASN.1 files has been redesigned.
 - **New plugin logo.** The plugin icon, the readme and the documentation use the new ASN.1 logo; the documentation
   colour scheme (light and dark mode) follows the logo.
+- **`SEQUENCE`, `SET` and `CHOICE` components.** These types may now declare their component list
+  (`{ name UTF8String, age INTEGER OPTIONAL }`, ITU-T X.680 clauses 25, 26, 29), written inline on a value
+  assignment. A component's type is a full type notation of its own and may recurse into any other builtin type,
+  including a nested `SEQUENCE`, `SET` or `CHOICE`. A component may be marked `OPTIONAL` or given a `DEFAULT`
+  value, both highlighted as keywords and offered by completion directly behind a `SEQUENCE`/`SET` component's
+  type (never for `CHOICE`); both are reported as an error on a `CHOICE` component, which clause 29.1 forbids
+  entirely. A duplicate component name is reported as an error, as is a `CHOICE` without at least one component
+  (clause 29.1 requires one unconditionally, unlike `SEQUENCE`/`SET`, whose component list may be absent or
+  empty). A `DEFAULT` without a value no longer swallows the comma or closing brace behind it into a bogus value,
+  which used to desync the rest of the component list and everything after it; the missing value is now reported
+  as a single, local error instead. `SEQUENCE OF`/`SET OF` are not supported yet.
+- **`SEQUENCE`, `SET` and `CHOICE` values.** The value of a `SEQUENCE`/`SET` is now a named value list
+  (`{ name "Max", age 42 }`, ITU-T X.680 clauses 25.8/26.6), and the value of a `CHOICE` is now its chosen
+  alternative (`telephone: "0123456789"`, clause 29.6), instead of only the tolerant placeholder. Each name
+  resolves to its declaration in the component list of the value's own type notation, offers completion of the
+  declared names and supports rename refactoring, the same reference pattern as a named bit or enumerated value.
+  An unresolved name is shown in red letters; a named value list or chosen alternative written on a type other
+  than the one it requires is reported as an error, as is a resolved name's own value not matching that
+  component's declared type (checked recursively, so a nested `SEQUENCE`/`SET`/`CHOICE` value is checked the
+  same way). Two things are deliberately not checked: a missing mandatory component (no `OPTIONAL`/`DEFAULT`) is
+  not reported, and a single named value with no comma whose own value is itself a bare number or identifier
+  stays ambiguous with an `OBJECT IDENTIFIER` value and is parsed as that instead, both documented in the
+  "Builtin Types" page. Completion inside these braces (and the equivalent named bit, defined value and
+  enumerated value completions above) no longer offers every declared name twice when retriggered with the
+  caret inside an already typed name instead of at an empty insertion point. It also no longer offers object
+  identifier arcs inside these braces, which could happen because the completion dummy identifier makes the
+  parser fall back to the same tolerant structure an actual `OBJECT IDENTIFIER` value uses.

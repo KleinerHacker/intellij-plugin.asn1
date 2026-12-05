@@ -29,6 +29,8 @@ enum class AsnValueCategory {
     BIT_STRING,
     OBJECT_IDENTIFIER,
     ENUMERATED,
+    NAMED_VALUE_LIST,
+    CHOICE,
 }
 
 /**
@@ -97,6 +99,8 @@ enum class AsnBuiltinType(val phrase: String) {
             OCTET_STRING -> AsnValueCategory.BINARY
             OBJECT_IDENTIFIER -> AsnValueCategory.OBJECT_IDENTIFIER
             ENUMERATED -> AsnValueCategory.ENUMERATED
+            SEQUENCE, SET -> AsnValueCategory.NAMED_VALUE_LIST
+            CHOICE -> AsnValueCategory.CHOICE
             else -> null
         }
 

@@ -331,4 +331,204 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
             assertFalse("NULL offered in: $text", items.contains("NULL"))
         }
     }
+
+    /**
+     * Use case: completion directly behind the complete type notation of a `SEQUENCE`/`SET` component.
+     * Expected: `OPTIONAL` and `DEFAULT` are both offered.
+     */
+    fun testOptionalAndDefaultOfferedBehindSequenceOrSetComponent() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { age INTEGER <caret> } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x SET { age INTEGER <caret> } ::= 1 END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertTrue("OPTIONAL missing in: $text", items.contains("OPTIONAL"))
+            assertTrue("DEFAULT missing in: $text", items.contains("DEFAULT"))
+        }
+    }
+
+    /**
+     * Use case: completion directly behind the complete type notation of a `CHOICE` component, which X.680
+     * clause 29.1 forbids `OPTIONAL`/`DEFAULT` on entirely.
+     * Expected: neither is offered.
+     */
+    fun testOptionalAndDefaultNotOfferedBehindChoiceComponent() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN x CHOICE { age INTEGER <caret> } ::= 1 END")
+        assertFalse(items.contains("OPTIONAL"))
+        assertFalse(items.contains("DEFAULT"))
+    }
+
+    /**
+     * Use case: completion at positions that are not directly behind a component's type notation: inside the
+     * component list braces, behind the component's name, and outside of any `SEQUENCE`/`SET`/`CHOICE` at all.
+     * Expected: neither `OPTIONAL` nor `DEFAULT` is offered.
+     */
+    fun testOptionalAndDefaultNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { <caret>age INTEGER } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { age <caret>INTEGER } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x INTEGER <caret> END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("OPTIONAL offered in: $text", items.contains("OPTIONAL"))
+            assertFalse("DEFAULT offered in: $text", items.contains("DEFAULT"))
+        }
+    }
+
+    /**
+     * Use case: completion behind a nested component's own type, e.g. the inner `SEQUENCE` of a `CHOICE`
+     * component.
+     * Expected: `OPTIONAL`/`DEFAULT` are offered for the nested `SEQUENCE`'s component, not forbidden just
+     * because the outer type is a `CHOICE`.
+     */
+    fun testOptionalAndDefaultOfferedBehindNestedSequenceComponent() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN x CHOICE { a SEQUENCE { b INTEGER <caret> } } ::= 1 END",
+        )
+        assertTrue(items.contains("OPTIONAL"))
+        assertTrue(items.contains("DEFAULT"))
+    }
+
+    /**
+     * Use case: completion inside the open braces of a `SEQUENCE`/`SET` value.
+     * Expected: the declared component names are offered.
+     */
+    fun testNamedValueRefOfferedInsideSequenceValueBraces() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, <caret> } END",
+        )
+        assertTrue(items.contains("b"))
+    }
+
+    /**
+     * Use case: completion inside the open braces of a component's own `DEFAULT` value, a nested
+     * `SEQUENCE`/`SET` value.
+     * Expected: the declared component names of that nested type are offered.
+     */
+    fun testNamedValueRefOfferedInsideDefaultValueBraces() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN " +
+                "x SEQUENCE { addr SEQUENCE { street UTF8String, zip UTF8String } DEFAULT { <caret> } } ::= 1 END",
+        )
+        assertTrue(items.contains("street"))
+        assertTrue(items.contains("zip"))
+    }
+
+    /**
+     * Use case: completion inside the open braces of a named value's own value, itself a nested
+     * `SEQUENCE`/`SET` value.
+     * Expected: the declared component names of that nested type are offered, resolved via the enclosing named
+     * value's own name.
+     */
+    fun testNamedValueRefOfferedInsideNestedNamedValueBraces() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN " +
+                "x SEQUENCE { addr SEQUENCE { street UTF8String, zip UTF8String } } ::= { addr { <caret> } } END",
+        )
+        assertTrue(items.contains("street"))
+        assertTrue(items.contains("zip"))
+    }
+
+    /**
+     * Use case: completion inside the open braces of a chosen `CHOICE` alternative's own value, itself a nested
+     * `SEQUENCE`/`SET` value.
+     * Expected: the declared component names of that nested type are offered, resolved via the enclosing
+     * `choiceValueRef`'s own name.
+     */
+    fun testNamedValueRefOfferedInsideChoiceValueBraces() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN " +
+                "x CHOICE { telephone NumericString, address SEQUENCE { street UTF8String, zip NumericString } } " +
+                "::= address: { <caret> } END",
+        )
+        assertTrue(items.contains("street"))
+        assertTrue(items.contains("zip"))
+    }
+
+    /**
+     * Use case: completion inside the braces of a `SEQUENCE`'s own type definition (its componentTypeList, not a
+     * value), and inside an unrelated `OBJECT IDENTIFIER` value.
+     * Expected: no component name is offered at either position.
+     */
+    fun testNamedValueRefNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { <caret>a INTEGER, b INTEGER } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER ::= { iso <caret> } END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("a offered in: $text", items.contains("a"))
+            assertFalse("b offered in: $text", items.contains("b"))
+        }
+    }
+
+    /**
+     * Use case: completion directly behind the `::=` of a `CHOICE` value assignment.
+     * Expected: the declared alternative names are offered.
+     */
+    fun testChoiceValueRefOfferedBehindAssign() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN x CHOICE { telephone NumericString, email IA5String } ::= <caret> END",
+        )
+        assertTrue(items.contains("telephone"))
+        assertTrue(items.contains("email"))
+    }
+
+    /**
+     * Use case: completion behind the `::=` of a value assignment whose type is not `CHOICE`.
+     * Expected: no alternative name is offered.
+     */
+    fun testChoiceValueRefNotOfferedForOtherTypes() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN x SEQUENCE { telephone NumericString } ::= <caret> END")
+        assertFalse(items.contains("telephone"))
+    }
+
+    /**
+     * Use case: completion is re-triggered with the caret inside an already typed component name, instead of at
+     * an insertion point with nothing typed yet (e.g. the caret in `{ stre<caret>et "", zip "1" }`). In that case
+     * the completion system's dummy identifier merges with the already typed prefix into a single, well formed
+     * `IDENTIFIER` token, which makes the real parser build a proper `namedValueRef` PSI element around the
+     * caret - complete with its own contributed reference (`AsnNamedValueReference`) - instead of discarding it
+     * during error recovery as it would for an empty prefix. Before the fix, `NamedValueRefProvider`'s own leaf
+     * level backward scan and that reference's own platform-driven `getVariants()` completion both fired for the
+     * exact same position, offering every declared name twice. The loop stops one character short of the full
+     * word: at that exact point the typed prefix already equals the only matching candidate with nothing left to
+     * insert, which makes the test fixture finish the completion immediately without any lookup at all - an
+     * unrelated, degenerate edge of the test harness, not a position this duplicate bug (or its fix) affects.
+     * Expected: every declared component name is offered exactly once, no matter where inside the word the caret
+     * sits (start through one before the end).
+     */
+    fun testNamedValueRefNotDuplicatedWhenCaretIsInsideExistingIdentifier() {
+        val word = "street"
+        for (splitAt in 0 until word.length) {
+            val before = word.substring(0, splitAt)
+            val after = word.substring(splitAt)
+            val text = "Mod DEFINITIONS ::= BEGIN " +
+                "x CHOICE { telephone NumericString, address SEQUENCE { street UTF8String, zip NumericString } } " +
+                "::= address: { $before<caret>$after \"\", zip \"1\" } END"
+            val items = complete(text)
+            assertEquals("street offered more than once at splitAt=$splitAt in: $text", 1, items.count { it == "street" })
+        }
+    }
+
+    /**
+     * Use case: completion is re-triggered with the caret inside an already typed alternative name directly
+     * behind the `::=` of a `CHOICE` value assignment (e.g. `::= tel<caret>ephone`), the same scenario as
+     * [testNamedValueRefNotDuplicatedWhenCaretIsInsideExistingIdentifier] but for `ChoiceValueRefProvider` and
+     * its own `choiceValueRef`/`AsnChoiceValueReference` pairing. The loop stops one character short of the full
+     * word for the same reason as that test: the harness's own degenerate "nothing left to insert" edge, not the
+     * duplicate bug.
+     * Expected: every declared alternative name is offered exactly once, no matter where inside the word the
+     * caret sits (start through one before the end).
+     */
+    fun testChoiceValueRefNotDuplicatedWhenCaretIsInsideExistingIdentifier() {
+        val word = "telephone"
+        for (splitAt in 0 until word.length) {
+            val before = word.substring(0, splitAt)
+            val after = word.substring(splitAt)
+            val text = "Mod DEFINITIONS ::= BEGIN " +
+                "x CHOICE { telephone NumericString, email IA5String } ::= $before<caret>$after END"
+            val items = complete(text)
+            assertEquals("telephone offered more than once at splitAt=$splitAt in: $text", 1, items.count { it == "telephone" })
+        }
+    }
 }

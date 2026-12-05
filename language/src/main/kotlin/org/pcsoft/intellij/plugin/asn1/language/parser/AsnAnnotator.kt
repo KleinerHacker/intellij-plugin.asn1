@@ -24,9 +24,12 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
@@ -71,13 +74,21 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.TYPE_NOTATION -> {
                 checkBuiltinType(element, holder)
                 checkEnumeratedHasItemList(element, holder)
+                checkChoiceHasComponents(element, holder)
             }
-            AsnTypes.VALUE_ASSIGNMENT -> checkValueType(element, holder)
+            AsnTypes.VALUE_ASSIGNMENT -> checkValueAssignmentType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> checkNamedBitList(element, holder)
             AsnTypes.NAMED_BIT_VALUE_REF -> checkNamedBitValueRef(element, holder)
             AsnTypes.ENUMERATION_ITEM_LIST -> checkEnumerationItemList(element, holder)
             AsnTypes.ENUMERATED_VALUE_REF -> checkEnumeratedValueRef(element, holder)
             AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
+            AsnTypes.COMPONENT_TYPE_LIST -> checkComponentTypeListDuplicates(element, holder)
+            AsnTypes.COMPONENT_OPTIONALITY -> checkOptionalityNotAllowedInChoice(element, holder)
+            AsnTypes.NAMED_VALUE_LIST -> checkNamedValueListDuplicates(element, holder)
+            AsnTypes.NAMED_VALUE -> checkNamedValue(element, holder)
+            AsnTypes.NAMED_VALUE_REF -> checkNamedValueRef(element, holder)
+            AsnTypes.CHOICE_VALUE -> checkChoiceValue(element, holder)
+            AsnTypes.CHOICE_VALUE_REF -> checkChoiceValueRef(element, holder)
         }
     }
 
@@ -107,14 +118,161 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
-     * Checks that the value of a value assignment matches the value category of its builtin type
-     * ([AsnBuiltinType.valueCategory]). A type that is not a builtin type, or a builtin type without a value
-     * category (e.g. `CHOICE`, `SET`/`SEQUENCE`(`OF`)), is not checked: its value is accepted as written. A
-     * missing value is not checked either, it is already reported as a pinned parser error.
+     * Checks that a `CHOICE` type notation declares at least one component. X.680 clause 29.1 defines
+     * `AlternativeTypeLists` as at least one `NamedType`, the same unconditional requirement as `ENUMERATED`'s
+     * enumeration item list ([checkEnumeratedHasItemList]); unlike `SEQUENCE`/`SET`, whose component list may be
+     * absent or empty.
      */
-    private fun checkValueType(valueAssignment: PsiElement, holder: AnnotationHolder) {
+    private fun checkChoiceHasComponents(typeNotation: PsiElement, holder: AnnotationHolder) {
+        if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) != AsnBuiltinType.CHOICE) return
+        val componentTypeList = typeNotation.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
+        if (componentTypeList != null && AsnComponentTypeSupport.componentTypesOf(componentTypeList).isNotEmpty()) {
+            return
+        }
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.component-type.choice-empty"))
+            .range(typeNotation)
+            .create()
+    }
+
+    /**
+     * Checks that every component of [componentTypeList] has a unique name. The parser accepts any number of
+     * components with any name, a duplicate is a semantic error checked here.
+     */
+    private fun checkComponentTypeListDuplicates(componentTypeList: PsiElement, holder: AnnotationHolder) {
+        val seenNames = mutableSetOf<String>()
+        for (componentType in AsnComponentTypeSupport.componentTypesOf(componentTypeList)) {
+            val nameElement = componentType.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
+            if (nameElement != null && !seenNames.add(nameElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    PluginBundle.message("annotator.component-type.name.duplicate"),
+                ).range(nameElement).create()
+            }
+        }
+    }
+
+    /**
+     * Checks that `OPTIONAL`/`DEFAULT` (`componentOptionality`) is not used on a component of a `CHOICE` type.
+     * X.680 clause 29.1's `NamedType` carries no `ComponentTypeOptionality`, unlike `SEQUENCE`/`SET`'s
+     * `ComponentType` (clause 25.1), which allows it.
+     */
+    private fun checkOptionalityNotAllowedInChoice(componentOptionality: PsiElement, holder: AnnotationHolder) {
+        val componentTypeList = componentOptionality.parent?.parent ?: return
+        if (componentTypeList.node?.elementType != AsnTypes.COMPONENT_TYPE_LIST) return
+        if (!AsnComponentTypeSupport.isOwnerChoice(componentTypeList)) return
+        holder.newAnnotation(
+            HighlightSeverity.ERROR,
+            PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice"),
+        ).range(componentOptionality).create()
+    }
+
+    /**
+     * Checks that every `namedValue` of [namedValueList] has a unique name (X.680 clauses 25.8/26.6). The parser
+     * accepts any number of named values with any name, a duplicate is a semantic error checked here, the same
+     * pattern as [checkComponentTypeListDuplicates]/[checkNamedBitList].
+     */
+    private fun checkNamedValueListDuplicates(namedValueList: PsiElement, holder: AnnotationHolder) {
+        val seenNames = mutableSetOf<String>()
+        for (namedValue in namedValueList.children.filter { it.node?.elementType == AsnTypes.NAMED_VALUE }) {
+            val ref = namedValue.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: continue
+            if (!seenNames.add(ref.text)) {
+                holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.name.duplicate"))
+                    .range(ref)
+                    .create()
+            }
+        }
+    }
+
+    /**
+     * Checks a usage site reference to a named value (`{ name "Max", age 42 }`'s "name"/"age", X.680 clauses
+     * 25.8/26.6): an unresolved name (not declared in the componentTypeList of the value's own type notation) is
+     * shown in red letters, like an unresolved symbol; a name that resolves but whose own type notation is not
+     * `SEQUENCE`/`SET` is a real error, shown with the default error underline. The resolved name's own value is
+     * checked separately, by [checkNamedValue]: the platform only allows an annotation's range to lie inside the
+     * element currently being annotated, and the value notation here is a sibling of this reference, not a sub
+     * range of it.
+     */
+    private fun checkNamedValueRef(namedValueRef: PsiElement, holder: AnnotationHolder) {
+        val reference = AsnNamedValueReference(namedValueRef)
+        if (!reference.isOwnerSequenceOrSet()) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.wrong-kind"))
+                .range(namedValueRef)
+                .create()
+            return
+        }
+        if (reference.resolve() == null) {
+            color(namedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        }
+    }
+
+    /**
+     * Checks that a `namedValue`'s own value matches its resolved component's declared type, the same check
+     * [checkValueMatchesType] applies to a value assignment's top level value - dispatched on the whole
+     * `namedValue` (not the `namedValueRef`, see [checkNamedValueRef]) so the annotation's range, the value
+     * notation, lies inside the element actually being annotated.
+     */
+    private fun checkNamedValue(namedValue: PsiElement, holder: AnnotationHolder) {
+        val namedValueRef = namedValue.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: return
+        val componentType = AsnNamedValueReference(namedValueRef).resolve() ?: return
+        val componentTypeNotation = componentType.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
+        val valueNotation = namedValue.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        checkValueMatchesType(componentTypeNotation, valueNotation, holder)
+    }
+
+    /**
+     * Checks a usage site reference to a chosen `CHOICE` alternative (`telephone: "0123456789"`'s "telephone",
+     * X.680 clause 29.6): an unresolved name (not declared in the componentTypeList of the value's own type
+     * notation) is shown in red letters, like an unresolved symbol; a name that resolves but whose own type
+     * notation is not `CHOICE` is a real error, shown with the default error underline. The resolved name's own
+     * value is checked separately, by [checkChoiceValue], for the same reason as [checkNamedValueRef]/
+     * [checkNamedValue].
+     */
+    private fun checkChoiceValueRef(choiceValueRef: PsiElement, holder: AnnotationHolder) {
+        val reference = AsnChoiceValueReference(choiceValueRef)
+        if (!reference.isOwnerChoice()) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.choice-value.wrong-kind"))
+                .range(choiceValueRef)
+                .create()
+            return
+        }
+        if (reference.resolve() == null) {
+            color(choiceValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        }
+    }
+
+    /**
+     * Checks that a `choiceValue`'s own value matches its resolved alternative's declared type, the same check
+     * [checkValueMatchesType] applies to a value assignment's top level value - dispatched on the whole
+     * `choiceValue` (not the `choiceValueRef`, see [checkChoiceValueRef]) so the annotation's range, the value
+     * notation, lies inside the element actually being annotated.
+     */
+    private fun checkChoiceValue(choiceValue: PsiElement, holder: AnnotationHolder) {
+        val choiceValueRef = choiceValue.node?.findChildByType(AsnTypes.CHOICE_VALUE_REF)?.psi ?: return
+        val componentType = AsnChoiceValueReference(choiceValueRef).resolve() ?: return
+        val componentTypeNotation = componentType.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
+        val valueNotation = choiceValue.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        checkValueMatchesType(componentTypeNotation, valueNotation, holder)
+    }
+
+    /**
+     * Checks that the value of [valueAssignment] matches the value category of its declared type.
+     */
+    private fun checkValueAssignmentType(valueAssignment: PsiElement, holder: AnnotationHolder) {
         val typeNotation = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
         val valueNotation = valueAssignment.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        checkValueMatchesType(typeNotation, valueNotation, holder)
+    }
+
+    /**
+     * Checks that [valueNotation] matches the value category of [typeNotation] ([AsnBuiltinType.valueCategory]).
+     * Reused both for a value assignment's own top level value and, recursively, for a `namedValue`/`choiceValue`
+     * inside a `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
+     * `namedValueRef`/`choiceValueRef` resolved to ([checkNamedValueRef]/[checkChoiceValueRef]). A type that is
+     * not a builtin type, or a builtin type without a value category (e.g. `SET`/`SEQUENCE`(`OF`)), is not
+     * checked: its value is accepted as written. A missing value is not checked either, it is already reported
+     * as a pinned parser error.
+     */
+    private fun checkValueMatchesType(typeNotation: PsiElement, valueNotation: PsiElement, holder: AnnotationHolder) {
         val category = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))?.valueCategory ?: return
         // BIT STRING accepts both its simple literal form ('101'B) and the named bit list form ({ urgent, active }).
         if (category == AsnValueCategory.BIT_STRING) {
@@ -132,12 +290,14 @@ class AsnAnnotator : Annotator, DumbAware {
                 AsnValueCategory.BINARY -> AsnTypes.BINARY_VALUE
                 AsnValueCategory.OBJECT_IDENTIFIER -> AsnTypes.OBJECT_IDENTIFIER_VALUE
                 AsnValueCategory.ENUMERATED -> AsnTypes.ENUMERATED_VALUE_REF
+                AsnValueCategory.NAMED_VALUE_LIST -> AsnTypes.NAMED_VALUE_LIST
+                AsnValueCategory.CHOICE -> AsnTypes.CHOICE_VALUE
                 AsnValueCategory.BIT_STRING -> return // unreachable, handled above
             }
             if (valueNotation.node?.findChildByType(expectedChildType) != null) return
         }
-        // A value containing a reference of its own (definedValue, namedBitValueRef, enumeratedValueRef) already
-        // gets a more precise diagnostic from checkDefinedValue/checkNamedBitValueRef/checkEnumeratedValueRef;
+        // A value containing a reference of its own (definedValue, namedBitValueRef, enumeratedValueRef,
+        // namedValueRef, choiceValueRef) already gets a more precise diagnostic from the matching checkXxx method;
         // reporting the whole value as a mismatch on top of that would wrongly underline a reference that is
         // merely unresolved, not of the wrong kind.
         if (containsOwnReference(valueNotation)) return
@@ -149,7 +309,8 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun containsOwnReference(valueNotation: PsiElement): Boolean =
         PsiTreeUtil.collectElements(valueNotation) {
             it.node?.elementType == AsnTypes.DEFINED_VALUE || it.node?.elementType == AsnTypes.NAMED_BIT_VALUE_REF ||
-                    it.node?.elementType == AsnTypes.ENUMERATED_VALUE_REF
+                    it.node?.elementType == AsnTypes.ENUMERATED_VALUE_REF || it.node?.elementType == AsnTypes.NAMED_VALUE_REF ||
+                    it.node?.elementType == AsnTypes.CHOICE_VALUE_REF
         }.isNotEmpty()
 
     /**

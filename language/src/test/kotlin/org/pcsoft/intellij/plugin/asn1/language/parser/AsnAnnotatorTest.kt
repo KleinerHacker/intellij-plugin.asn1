@@ -170,12 +170,14 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a builtin type without a value category (e.g. `CHOICE`) and a user defined type.
-     * Expected: no type mismatch is reported, any placeholder value is accepted.
+     * Use case: a builtin type without a value category (e.g. `SEQUENCE OF`) and a user defined type.
+     * Expected: no type mismatch is reported, any placeholder value is accepted. `CHOICE`/`SET`/`SEQUENCE` are
+     * no longer examples of this: they have a real value category now, see [AsnAnnotatorTest] value notation
+     * tests further below.
      */
     fun testToleratedTypesReportNoValueMismatch() {
         val message = PluginBundle.message("annotator.value.type-mismatch")
-        assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE OF ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x MyOwnType ::= \"abc\" END").contains(message))
     }
 
@@ -415,5 +417,150 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     fun testUnresolvedEnumeratedValueIsColored() {
         val colors = colored("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= unknown END")
         assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["unknown"])
+    }
+
+    /**
+     * Use case: `OPTIONAL` and `DEFAULT` used on a component of a `CHOICE` type (X.680 clause 29.1 allows
+     * neither).
+     * Expected: both are reported as an error.
+     */
+    fun testOptionalityNotAllowedInChoiceIsReported() {
+        val message = PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER OPTIONAL } ::= 1 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER DEFAULT 1 } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: `OPTIONAL` and `DEFAULT` used on a component of a `SEQUENCE`/`SET` type (X.680 clause 25.1
+     * allows both).
+     * Expected: neither is reported as an error.
+     */
+    fun testOptionalityAllowedInSequenceAndSet() {
+        val message = PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER DEFAULT 1 } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a `CHOICE` type with no component list at all, and one with an empty component list (`{ }`);
+     * X.680 clause 29.1 requires at least one alternative unconditionally.
+     * Expected: both are reported as an error, a `CHOICE` with at least one component is not.
+     */
+    fun testEmptyChoiceIsReported() {
+        val message = PluginBundle.message("annotator.component-type.choice-empty")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE ::= 1 END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { } ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a `SEQUENCE`/`SET` type with no component list at all, and one with an empty component list
+     * (`{ }`) - unlike `CHOICE`, genuinely optional.
+     * Expected: neither is reported as an error.
+     */
+    fun testEmptySequenceAndSetAreNotReported() {
+        val message = PluginBundle.message("annotator.component-type.choice-empty")
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { } ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { } ::= 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a component list with a name declared twice.
+     * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
+     */
+    fun testDuplicateComponentNameIsReported() {
+        val message = PluginBundle.message("annotator.component-type.name.duplicate")
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, a UTF8String } ::= 1 END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b UTF8String } ::= 1 END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a `SEQUENCE` containing a `CHOICE` component, which itself contains a nested `SEQUENCE`
+     * component - a component's type recurses back into `typeNotation`.
+     * Expected: no error is reported for this valid, nested structure.
+     */
+    fun testNestedStructuredTypesReportNoError() {
+        val text = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { a CHOICE { b SEQUENCE { c INTEGER, e INTEGER } } } ::= { a b: { c 1, e 2 } } END"
+        assertTrue(errors(text).isEmpty())
+    }
+
+    /**
+     * Use case: a `namedValue` name (X.680 clauses 25.8/26.6) that is not declared in the componentTypeList of
+     * the value's own `SEQUENCE`/`SET` type.
+     * Expected: it is shown in red letters, like an unresolved symbol; a declared name is not.
+     */
+    fun testUnresolvedNamedValueIsUnresolvedReference() {
+        val colors = colored("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, zzz 2 } END")
+        assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["zzz"])
+        assertNotSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["a"])
+    }
+
+    /**
+     * Use case: a `namedValueList` with a name declared twice.
+     * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
+     */
+    fun testDuplicateNamedValueNameIsReported() {
+        val message = PluginBundle.message("annotator.named-value.name.duplicate")
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, a 2 } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END").contains(message),
+        )
+    }
+
+    /**
+     * Use case: a value shaped like a `namedValueList` (`{ name value, name value }`) on a type that is neither
+     * `SEQUENCE` nor `SET` - `isNamedValueListStart` only looks at the shape of the value, not the declared type.
+     * Expected: reported as an error.
+     */
+    fun testNamedValueWrongKindIsReported() {
+        val message = PluginBundle.message("annotator.named-value.wrong-kind")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= { a 1, b 2 } END").contains(message))
+    }
+
+    /**
+     * Use case: a `choiceValueRef` name (X.680 clause 29.6) that is not declared in the componentTypeList of the
+     * value's own `CHOICE` type.
+     * Expected: it is shown in red letters, like an unresolved symbol.
+     */
+    fun testUnresolvedChoiceValueIsUnresolvedReference() {
+        val colors = colored("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= zzz: 1 END")
+        assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["zzz"])
+    }
+
+    /**
+     * Use case: a value shaped like a `choiceValue` (`identifier: value`) on a type that is not `CHOICE` -
+     * `choiceValueGuard` only looks at the shape of the value, not the declared type.
+     * Expected: reported as an error.
+     */
+    fun testChoiceValueWrongKindIsReported() {
+        val message = PluginBundle.message("annotator.choice-value.wrong-kind")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= a: 1 END").contains(message))
+    }
+
+    /**
+     * Use case: a `namedValue`/`choiceValue` whose name resolves, but whose own value does not match the
+     * resolved component's declared type.
+     * Expected: the type mismatch is reported on each one's own value, the same check as a value assignment's
+     * top level value; a matching value is not reported.
+     */
+    fun testNamedValueAndChoiceValueTypeMismatchIsReported() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a \"text\", b 2 } END")
+                .contains(message),
+        )
+        assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: \"text\" END").contains(message))
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END").contains(message),
+        )
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= a: 1 END").contains(message))
     }
 }

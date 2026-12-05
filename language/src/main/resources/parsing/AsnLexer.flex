@@ -109,6 +109,12 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   "TRUE"             { return TRUE; }
   "FALSE"            { return FALSE; }
   "NULL"             { return NULL_KEYWORD; }
+  // X.680 clause 25.1: a SEQUENCE/SET component is either mandatory, OPTIONAL, or carries a DEFAULT value. Both
+  // are dedicated tokens, unlike e.g. SEQUENCE/SET/CHOICE themselves (see AsnParserUtil.isStructuredKeyword): a
+  // component's type is parsed through the same greedy "one or more UPPER_REFERENCE" phrase as every other
+  // builtin type, so OPTIONAL/DEFAULT must stop that phrase rather than being swallowed into it.
+  "OPTIONAL"         { return OPTIONAL_KEYWORD; }
+  "DEFAULT"          { return DEFAULT_KEYWORD; }
 
   "::="              { return ASSIGN; }
   "::"               { return BAD_CHARACTER; }
@@ -118,6 +124,8 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   ")"                { return RPAREN; }
   "-"                { return MINUS; }
   ","                { return COMMA; }
+  // X.680 clause 29.6: separates a CHOICE value's chosen alternative from its value, e.g. telephone: "...".
+  ":"                { return COLON; }
 
   {REAL_NUMBER}      { return REAL_NUMBER; }
   {NUMBER}           { return NUMBER; }

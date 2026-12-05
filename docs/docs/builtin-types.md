@@ -8,11 +8,12 @@ It documents the plugin's behaviour, not the ASN.1 standard itself: see
 [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) for the precise semantics of every type. `OBJECT IDENTIFIER`,
 the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, `BIT STRING`/`OCTET STRING`,
 either as the simple literal form (`'...'B`/`'...'H`) or, for `BIT STRING`, as the list of its set named bits
-(`{ urgent, active }`, see below), and `ENUMERATED`, as the name of one of its enumeration items (`no`, see below),
-have a real, checked value notation; a value that does not match is reported as an error. The value of every other
-type (e.g. `CHOICE`, `SET`/`SEQUENCE`(`OF`)) is accepted as written, without any check. A type that is not in this
-list (a user defined type or a class reference) is accepted the same way syntactically, but is not highlighted as a
-keyword and its value is never checked.
+(`{ urgent, active }`, see below), `ENUMERATED`, as the name of one of its enumeration items (`no`, see below), and
+`SEQUENCE`/`SET`/`CHOICE`, as a named value list resp. a chosen alternative (see below), have a real, checked
+value notation; a value that does not match is reported as an error. The value of every other type (e.g.
+`SET`/`SEQUENCE`(`OF`)) is accepted as written, without any check. A type that is not in this list (a user
+defined type or a class reference) is accepted the same way syntactically, but is not highlighted as a keyword
+and its value is never checked.
 
 | Type                | Example                                                       | Value checked |
 |----------------------|------------------------------------------------------------------|:---:|
@@ -25,11 +26,11 @@ keyword and its value is never checked.
 | `NULL`               | `nothing NULL ::= NULL`                                         | Yes |
 | `OBJECT IDENTIFIER`  | `myOid OBJECT IDENTIFIER ::= { iso(1) member-body(2) 276 }`    | Yes |
 | `RELATIVE-OID`       | `relOid RELATIVE-OID ::= { 2 276 }`                             | No  |
-| `SEQUENCE`           | `person SEQUENCE ::= { name "Max", age 42 }`                    | No  |
+| `SEQUENCE`           | `person SEQUENCE ::= { name "Max", age 42 }`                    | Yes |
 | `SEQUENCE OF`        | `numbers SEQUENCE OF ::= { 1, 2, 3 }`                           | No  |
-| `SET`                | `person SET ::= { name "Max", age 42 }`                         | No  |
+| `SET`                | `person SET ::= { name "Max", age 42 }`                         | Yes |
 | `SET OF`             | `numbers SET OF ::= { 1, 2, 3 }`                                | No  |
-| `CHOICE`             | `option CHOICE ::= choiceName: 42`                              | No  |
+| `CHOICE`             | `option CHOICE ::= choiceName: 42`                              | Yes |
 | `EXTERNAL`           | `ext EXTERNAL ::= { identification oid:{1 2 3}, data-value '00'H }` | No  |
 | `EMBEDDED PDV`       | `pdv EMBEDDED PDV ::= { identification fixed, data-value '00'H }`  | No  |
 | `CHARACTER STRING`   | `cs CHARACTER STRING ::= { identification fixed, string-value "abc" }` | No  |
@@ -108,6 +109,60 @@ notation:
 * Unlike `BIT STRING`'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
   requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
   `ENUMERATED` without one, and an empty `{ }`, are both reported as an error.
+
+## `SEQUENCE`, `SET` and `CHOICE` Components
+
+`SEQUENCE`, `SET` and `CHOICE` may declare their component list directly after the type (ITU-T X.680, clauses
+25, 26, 29), written inline on a value assignment:
+
+```asn1
+person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, status UTF8String DEFAULT "active" } ::= { name "Max", age 42 }
+option CHOICE { telephone NumericString, email IA5String } ::= telephone: "0123456789"
+```
+
+A component's own type is a full type notation of its own, so it may be any builtin type, including a nested
+`SEQUENCE`, `SET` or `CHOICE`:
+
+```asn1
+contact CHOICE {
+    telephone NumericString,
+    address SEQUENCE { street UTF8String, zip NumericString }
+} ::= address: { street "Main St", zip "12345" }
+```
+
+* A component may be marked `OPTIONAL` or given a `DEFAULT` value (clause 25.1); both are only valid for
+  `SEQUENCE`/`SET` components, never for `CHOICE` (clause 29.1), reported as an error otherwise.
+* A duplicate component name is reported as an error.
+* Unlike `SEQUENCE`/`SET`, whose component list may be absent or empty (`{ }`), `CHOICE` requires at least one
+  component unconditionally (clause 29.1); a `CHOICE` without one, or with an empty `{ }`, is reported as an
+  error.
+* `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
+
+### `SEQUENCE`/`SET`/`CHOICE` Values
+
+The value of a `SEQUENCE`/`SET` is a named value list (clauses 25.8/26.6), one named value per present component;
+the value of a `CHOICE` is its chosen alternative's name, a colon, and that alternative's own value (clause
+29.6), as shown in the examples above. Each name resolves to its declaration in the component list of the
+value's own type notation, the same reference pattern as a named bit or enumerated value:
+
+* **Navigate to declaration / find usages** work on the declared names.
+* **Rename refactoring** on a declared name renames every usage along with it.
+* **Completion** inside the named value list's braces, resp. directly behind `::=` for a `CHOICE`, offers exactly
+  the names declared for that value's own type.
+* A name that is not declared is shown in red letters, like an unresolved symbol; a named value list or a chosen
+  alternative written on a type other than the one it requires is reported as an error.
+* A resolved name's own value is in turn checked against that component's declared type, recursively - e.g.
+  `{ age "not a number" }` is reported as an error if `age` is declared `INTEGER`.
+
+Two things are deliberately **not** checked, noted here rather than left silent:
+
+* A missing mandatory component (no value, and neither `OPTIONAL` nor `DEFAULT` declared for it) is not reported;
+  there is no exhaustiveness check.
+* A named value list with a single entry and no comma, whose own value is itself a bare number or identifier
+  (e.g. `{ age 42 }`), is indistinguishable by token shape alone from an `OBJECT IDENTIFIER` value (clause 32's
+  `ObjIdComponentsList`, which never contains a comma either) and is parsed as that instead. Two or more entries,
+  or a single entry whose value is anything else (a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a
+  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list.
 
 ## Defined Value References
 

@@ -33,10 +33,10 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
         AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS,
-        AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD ->
+        AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD ->
             KEYWORD_KEYS
 
-        AsnTypes.ASSIGN -> ASSIGNMENT_KEYS
+        AsnTypes.ASSIGN, AsnTypes.COLON -> ASSIGNMENT_KEYS
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
         AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END,
         AsnTypes.BINARY_START, AsnTypes.BINARY_TEXT, AsnTypes.BINARY_END ->
