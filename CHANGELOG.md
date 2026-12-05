@@ -107,9 +107,17 @@
 - **Duplicate value assignment name check.** A module body (ITU-T X.680 clause 16.2) that declares two value
   assignments with the same name is now reported, by name, on every repeated declaration; the first declaration
   of a name is left unreported.
+- **Quote handling.** Typing `"` or `'` now inserts its matching partner automatically (the "Insert pair quote"
+  feature), and typing either one over a text selection wraps the selection in a pair of that quote instead of
+  replacing it. The auto-close check only looks ahead on the same line, so an already complete, unrelated string
+  or bit/octet string value further down in the file is never mistaken for the terminator of the one just opened.
 
 ### Fixed
 
+- **Stray token inside a module body reported.** A token that cannot start a value assignment (e.g. a stray `,`)
+  used to be silently accepted inside a module body, the same leniency the parser already needs to recover from
+  one broken value assignment without losing the rest of the file. It is now reported as an unexpected token, the
+  same diagnostic already shown for a stray token in front of or between modules.
 - **`DEFAULT` value type check.** A component's `DEFAULT` value (`status UTF8String DEFAULT "active"`, ITU-T
   X.680 clauses 25.1/26.1) is now checked against its own declared type, the same check already applied to a
   value assignment's top level value and to a `namedValue`/`choiceValue` inside a `SEQUENCE`/`SET`/`CHOICE`

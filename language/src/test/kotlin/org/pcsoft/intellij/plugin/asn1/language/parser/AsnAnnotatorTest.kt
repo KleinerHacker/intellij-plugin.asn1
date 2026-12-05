@@ -41,10 +41,10 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: it is colored as module name, other upper case words are not.
      */
     fun testModuleNameIsColored() {
-        val colors = colored("My-Module DEFINITIONS XER INSTRUCTIONS ::= BEGIN Other ::= 1 END")
+        val colors = colored("My-Module DEFINITIONS XER INSTRUCTIONS ::= BEGIN other OTHER-TYPE ::= 1 END")
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, colors["My-Module"])
         assertNull(colors["XER"])
-        assertNull(colors["Other"])
+        assertNull(colors["OTHER-TYPE"])
     }
 
     /**
@@ -268,6 +268,18 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         assertEquals(listOf(message), errors("1 M DEFINITIONS ::= BEGIN END"))
         assertEquals(listOf(message), errors("A DEFINITIONS ::= BEGIN END ) B DEFINITIONS ::= BEGIN END"))
         assertFalse(errors("A DEFINITIONS ::= BEGIN END B DEFINITIONS ::= BEGIN END").contains(message))
+    }
+
+    /**
+     * Use case: a single stray token inside a module body, between two value assignments or in front of the
+     * first one, e.g. a stray `,` (the parser accepts it leniently as `assignmentJunk`, so one is needed here).
+     * Expected: it is reported as unexpected token, the value assignments themselves are not.
+     */
+    fun testStrayTokenInModuleBodyIsReported() {
+        val message = PluginBundle.message("annotator.unexpected-token")
+        assertEquals(listOf(message), errors("M DEFINITIONS ::= BEGIN , END"))
+        assertEquals(listOf(message), errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 , b INTEGER ::= 2 END"))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 b INTEGER ::= 2 END").contains(message))
     }
 
     /**

@@ -401,14 +401,19 @@ class AsnAnnotator : Annotator, DumbAware {
         }.isNotEmpty()
 
     /**
-     * A token directly below the file is a token that belongs to no module (text in front of or between modules).
+     * A token with no construct of its own: either directly below the file (`junkToken`, text in front of or
+     * between modules) or directly below a module's body (`assignmentJunk`, a token that cannot start a value
+     * assignment, e.g. a stray `,`). Both grammar rules are private and unpinned, so such a token is accepted by
+     * the parser without an error of its own; this is where that leniency gets its diagnostic.
      */
-    private fun isStrayToken(element: PsiElement): Boolean =
-        element.parent is PsiFile &&
-                element.firstChild == null &&
+    private fun isStrayToken(element: PsiElement): Boolean {
+        val parent = element.parent ?: return false
+        if (parent !is PsiFile && parent.node?.elementType != AsnTypes.MODULE_BODY) return false
+        return element.firstChild == null &&
                 element !is PsiWhiteSpace &&
                 element !is PsiComment &&
                 element !is PsiErrorElement
+    }
 
     private fun color(element: PsiElement, holder: AnnotationHolder, key: TextAttributesKey) {
         holder.newSilentAnnotation(HighlightSeverity.INFORMATION)

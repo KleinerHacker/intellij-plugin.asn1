@@ -39,6 +39,8 @@
                 and object identifier arcs, with a color settings page. Strings highlight their escaped quote
                 (<code>""</code>) separately from their plain text.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code> and <code>( )</code>.</li>
+            <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
+                automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
             <li><b>Completion</b> &mdash; the tag default <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code>
                 and <code>AUTOMATIC TAGS</code>, and the module keywords <code>DEFINITIONS</code>,
                 <code>BEGIN</code> and <code>END</code>.</li>

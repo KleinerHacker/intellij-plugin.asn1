@@ -13,6 +13,10 @@ ASN.1 Syntax Parser Plugin for IntelliJ
 
 * NEVER decompile or reflect depending third party class
   * If this is required, ask the user first
+* NEVER read, extract or unzip the content of a JAR (including a `-sources.jar`) to look up a third party API
+  * This applies regardless of intent (e.g. "just reading the source", "not decompiling") - it is FORBIDDEN
+* For third party / platform API (e.g. IntelliJ Platform SDK) research: ALWAYS use web search / web fetch instead
+  * NEVER search the local Gradle/Maven cache or any local JAR for this purpose
 
 ## Console / CLI Output
 

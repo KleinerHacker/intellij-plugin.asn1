@@ -26,8 +26,9 @@ module header:
 
 - **File types** — `.asn` and `.asn1` files are recognised and shown with a dedicated icon
 - **Module definition** — parsing of the module header including the object identifier, syntax highlighting,
-  brace matching and completion of the tag default (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), of the module keywords
-  `DEFINITIONS`, `BEGIN` and `END` and of the known object identifier arcs
+  brace matching, quote handling (auto-close and surround selection for `"`/`'`) and completion of the tag default
+  (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), of the module keywords `DEFINITIONS`, `BEGIN` and `END` and
+  of the known object identifier arcs
 
 See [File Types](file-types.md) and [Module Definition](module-definition.md) for details. The full list of supported features is kept in the
 [README](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status).
