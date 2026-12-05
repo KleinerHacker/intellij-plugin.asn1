@@ -93,6 +93,33 @@ class AsnComponentTypeListTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a component's `DEFAULT` without a value, directly followed by the comma that separates it from
+     * the next component (X.680 clause 25.1 requires a value; the comma must not be swallowed as if it were one).
+     * Expected: exactly one error (the missing value), and the second component still parses normally behind
+     * the comma.
+     */
+    fun testIncompleteDefaultBeforeComma() {
+        val text = "{ age INTEGER DEFAULT, name UTF8String }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(2, count(node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(1, errors(node))
+    }
+
+    /**
+     * Use case: a component's `DEFAULT` without a value, directly followed by the closing brace of the
+     * component list.
+     * Expected: exactly one error (the missing value), and the list still closes cleanly at that brace.
+     */
+    fun testIncompleteDefaultBeforeClosingBrace() {
+        val text = "{ age INTEGER DEFAULT }"
+        val node = parseValue(text)
+        assertEquals(text, node.text)
+        assertEquals(1, count(node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(1, errors(node))
+    }
+
+    /**
      * Use case: every prefix of a complete component list, typed character by character.
      * Expected: no exception, the tree covers exactly that prefix.
      */

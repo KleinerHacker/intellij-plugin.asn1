@@ -75,7 +75,11 @@
   (`{ name UTF8String, age INTEGER OPTIONAL }`, ITU-T X.680 clauses 25, 26, 29), written inline on a value
   assignment. A component's type is a full type notation of its own and may recurse into any other builtin type,
   including a nested `SEQUENCE`, `SET` or `CHOICE`. A component may be marked `OPTIONAL` or given a `DEFAULT`
-  value; both are reported as an error on a `CHOICE` component, which clause 29.1 forbids entirely. A duplicate
-  component name is reported as an error, as is a `CHOICE` without at least one component (clause 29.1 requires
-  one unconditionally, unlike `SEQUENCE`/`SET`, whose component list may be absent or empty). The value of these
-  types is not checked yet, and `SEQUENCE OF`/`SET OF` are not supported yet.
+  value, both highlighted as keywords and offered by completion directly behind a `SEQUENCE`/`SET` component's
+  type (never for `CHOICE`); both are reported as an error on a `CHOICE` component, which clause 29.1 forbids
+  entirely. A duplicate component name is reported as an error, as is a `CHOICE` without at least one component
+  (clause 29.1 requires one unconditionally, unlike `SEQUENCE`/`SET`, whose component list may be absent or
+  empty). A `DEFAULT` without a value no longer swallows the comma or closing brace behind it into a bogus value,
+  which used to desync the rest of the component list and everything after it; the missing value is now reported
+  as a single, local error instead. The value of these types is not checked yet, and `SEQUENCE OF`/`SET OF` are
+  not supported yet.

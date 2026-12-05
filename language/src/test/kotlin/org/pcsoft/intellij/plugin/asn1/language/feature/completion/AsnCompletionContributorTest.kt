@@ -331,4 +331,61 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
             assertFalse("NULL offered in: $text", items.contains("NULL"))
         }
     }
+
+    /**
+     * Use case: completion directly behind the complete type notation of a `SEQUENCE`/`SET` component.
+     * Expected: `OPTIONAL` and `DEFAULT` are both offered.
+     */
+    fun testOptionalAndDefaultOfferedBehindSequenceOrSetComponent() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { age INTEGER <caret> } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x SET { age INTEGER <caret> } ::= 1 END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertTrue("OPTIONAL missing in: $text", items.contains("OPTIONAL"))
+            assertTrue("DEFAULT missing in: $text", items.contains("DEFAULT"))
+        }
+    }
+
+    /**
+     * Use case: completion directly behind the complete type notation of a `CHOICE` component, which X.680
+     * clause 29.1 forbids `OPTIONAL`/`DEFAULT` on entirely.
+     * Expected: neither is offered.
+     */
+    fun testOptionalAndDefaultNotOfferedBehindChoiceComponent() {
+        val items = complete("Mod DEFINITIONS ::= BEGIN x CHOICE { age INTEGER <caret> } ::= 1 END")
+        assertFalse(items.contains("OPTIONAL"))
+        assertFalse(items.contains("DEFAULT"))
+    }
+
+    /**
+     * Use case: completion at positions that are not directly behind a component's type notation: inside the
+     * component list braces, behind the component's name, and outside of any `SEQUENCE`/`SET`/`CHOICE` at all.
+     * Expected: neither `OPTIONAL` nor `DEFAULT` is offered.
+     */
+    fun testOptionalAndDefaultNotOfferedAtOtherPositions() {
+        listOf(
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { <caret>age INTEGER } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x SEQUENCE { age <caret>INTEGER } ::= 1 END",
+            "Mod DEFINITIONS ::= BEGIN x INTEGER <caret> END",
+        ).forEach { text ->
+            val items = complete(text)
+            assertFalse("OPTIONAL offered in: $text", items.contains("OPTIONAL"))
+            assertFalse("DEFAULT offered in: $text", items.contains("DEFAULT"))
+        }
+    }
+
+    /**
+     * Use case: completion behind a nested component's own type, e.g. the inner `SEQUENCE` of a `CHOICE`
+     * component.
+     * Expected: `OPTIONAL`/`DEFAULT` are offered for the nested `SEQUENCE`'s component, not forbidden just
+     * because the outer type is a `CHOICE`.
+     */
+    fun testOptionalAndDefaultOfferedBehindNestedSequenceComponent() {
+        val items = complete(
+            "Mod DEFINITIONS ::= BEGIN x CHOICE { a SEQUENCE { b INTEGER <caret> } } ::= 1 END",
+        )
+        assertTrue(items.contains("OPTIONAL"))
+        assertTrue(items.contains("DEFAULT"))
+    }
 }

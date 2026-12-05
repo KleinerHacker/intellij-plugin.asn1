@@ -28,13 +28,14 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     private val highlighter = AsnSyntaxHighlighter()
 
     /**
-     * Use case: the keywords of the module header.
+     * Use case: the keywords of the module header, and `OPTIONAL`/`DEFAULT` of a `SEQUENCE`/`SET` component.
      * Expected: they get the keyword key, which falls back to the standard keyword color.
      */
     fun testKeywords() {
         listOf(
             AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
             AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS,
+            AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD,
         ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(it).toList()) }
         assertSame(DefaultLanguageHighlighterColors.KEYWORD, AsnSyntaxHighlighter.KEYWORD.fallbackAttributeKey)
     }

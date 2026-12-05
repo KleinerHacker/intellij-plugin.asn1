@@ -115,8 +115,8 @@ notation:
 25, 26, 29), written inline on a value assignment:
 
 ```asn1
-person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, status UTF8String DEFAULT "active" } ::= 1
-option CHOICE { telephone NumericString, email IA5String } ::= 1
+person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, status UTF8String DEFAULT "active" } ::= { name "Max", age 42 }
+option CHOICE { telephone NumericString, email IA5String } ::= telephone: "0123456789"
 ```
 
 A component's own type is a full type notation of its own, so it may be any builtin type, including a nested
@@ -126,7 +126,7 @@ A component's own type is a full type notation of its own, so it may be any buil
 contact CHOICE {
     telephone NumericString,
     address SEQUENCE { street UTF8String, zip NumericString }
-} ::= 1
+} ::= address: { street "Main St", zip "12345" }
 ```
 
 * A component may be marked `OPTIONAL` or given a `DEFAULT` value (clause 25.1); both are only valid for

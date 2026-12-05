@@ -28,6 +28,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
@@ -40,8 +41,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
  * Completion of the ASN.1 language. Offers the tag default of a module header
  * (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), the structural keywords of a module definition
  * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, the known arcs inside an
- * object identifier, the builtin types of a value assignment's type notation, and the literal value of a
- * `BOOLEAN` or `NULL` value assignment.
+ * object identifier, the builtin types of a value assignment's type notation, the literal value of a
+ * `BOOLEAN` or `NULL` value assignment, and `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type.
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -84,6 +85,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             EnumeratedValueProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            ComponentOptionalityProvider,
         )
     }
 
@@ -420,6 +426,53 @@ class AsnCompletionContributor : CompletionContributor() {
             for (name in AsnEnumerationSupport.enumerationItemsOf(enumerationItemList).mapNotNull { AsnEnumerationSupport.nameOf(it) }) {
                 result.addElement(LookupElementBuilder.create(name))
             }
+        }
+    }
+
+    /**
+     * Offers `OPTIONAL` and `DEFAULT` directly behind the complete type notation of a `SEQUENCE`/`SET` component
+     * (`age INTEGER <caret>`, ITU-T X.680 clause 25.1). Not offered for a `CHOICE` component, which clause 29.1
+     * forbids entirely (reported as an error by the annotator if written anyway).
+     */
+    object ComponentOptionalityProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            if (!isComponentOptionalityPosition(position)) return
+            for ((keyword, messageKey) in listOf(
+                "OPTIONAL" to "completion.keyword.optional",
+                "DEFAULT" to "completion.keyword.default",
+            )) {
+                result.addElement(
+                    LookupElementBuilder.create(keyword)
+                        .bold()
+                        .withTypeText(PluginBundle.message(messageKey), true),
+                )
+            }
+        }
+
+        /**
+         * Whether [position] directly follows the complete type notation of a component: the previous significant
+         * leaf ends a type notation - either the last word of its `typeNotationPhrase`, or the closing brace of its
+         * named bit list / enumeration item list / component type list - whose parent is a `componentType` whose
+         * owning component list does not belong to a `CHOICE`.
+         */
+        fun isComponentOptionalityPosition(position: PsiElement): Boolean {
+            val previous = previousSignificantLeaf(position) ?: return false
+            val typeNotation = when (previous.node?.elementType) {
+                AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD -> previous.parent
+                AsnTypes.RBRACE -> previous.parent?.parent
+                else -> null
+            } ?: return false
+            if (typeNotation.node?.elementType != AsnTypes.TYPE_NOTATION) return false
+            val componentType = typeNotation.parent ?: return false
+            if (componentType.node?.elementType != AsnTypes.COMPONENT_TYPE) return false
+            val componentTypeList = componentType.parent ?: return false
+            return !AsnComponentTypeSupport.isOwnerChoice(componentTypeList)
         }
     }
 }

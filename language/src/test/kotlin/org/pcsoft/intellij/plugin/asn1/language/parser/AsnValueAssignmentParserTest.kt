@@ -187,4 +187,30 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
         assertValid("M DEFINITIONS ::= BEGIN x OCTET STRING ::= 'A0'H END")
         assertEquals(1, count(parse("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101'B END"), AsnTypes.BINARY_VALUE))
     }
+
+    /**
+     * Use case: a `SEQUENCE` component has a `DEFAULT` without a value, directly followed by the comma to the
+     * next component or the closing brace of the component list - and the module continues with a second,
+     * well-formed value assignment behind it.
+     * Expected: the missing value is reported as a single, local error; it must not swallow the comma/brace as a
+     * bogus value and desync everything behind it - the second value assignment still parses as its own, error
+     * free `VALUE_ASSIGNMENT`.
+     */
+    fun testIncompleteDefaultDoesNotDesyncFollowingAssignment() {
+        val commaText = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { age INTEGER DEFAULT, name UTF8String } ::= 1 " +
+            "y INTEGER ::= 2 END"
+        val file = parse(commaText)
+        assertEquals(commaText, file.text)
+        assertEquals(2, count(file, AsnTypes.VALUE_ASSIGNMENT))
+        assertEquals(2, count(file, AsnTypes.COMPONENT_TYPE))
+
+        val braceText = "M DEFINITIONS ::= BEGIN " +
+            "x SEQUENCE { age INTEGER DEFAULT } ::= 1 " +
+            "y INTEGER ::= 2 END"
+        val file2 = parse(braceText)
+        assertEquals(braceText, file2.text)
+        assertEquals(2, count(file2, AsnTypes.VALUE_ASSIGNMENT))
+        assertEquals(1, count(file2, AsnTypes.COMPONENT_TYPE))
+    }
 }
