@@ -17,6 +17,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * Null-safe PSI queries around object identifiers. Works on incomplete trees: every query answers `false`
@@ -73,6 +74,12 @@ object AsnObjIdSupport {
         }
         val openType = open?.parent?.node?.elementType
         if (openType != AsnTypes.DEFINITIVE_IDENTIFIER && openType != AsnTypes.OBJECT_IDENTIFIER_VALUE) return null
+        // A definitive identifier (module header) is always an object identifier, no declared type to check. An
+        // object identifier value reused as the value of a value assignment is, structurally, also the tolerant
+        // fallback the parser picks for braces it cannot otherwise classify (e.g. a BIT STRING named bit value
+        // list while a completion dummy identifier is typed) - the concretely declared type decides whether arcs
+        // actually apply here, not just the fact that something parsed as OBJECT_IDENTIFIER_VALUE.
+        if (openType == AsnTypes.OBJECT_IDENTIFIER_VALUE && !isDeclaredObjectIdentifierType(open)) return null
 
         tokens.reverse()
         // A number that touches the position is the part of an arc number that is typed right now.
@@ -142,6 +149,25 @@ object AsnObjIdSupport {
         val context = arcContextBefore(start) ?: return null
         if (context.numberPrefix.isNotEmpty()) return null
         return context.path + (if (typeOf(leaf) == AsnTypes.NUMBER) leaf.text else start.text)
+    }
+
+    /**
+     * Whether [openBrace] (an `LBRACE` already known to be the `{` of an `objectIdentifierValue`) is actually the
+     * value of a value assignment whose own declared type is `OBJECT IDENTIFIER` or `RELATIVE-OID`. `true` for a
+     * brace that is not the value of any value assignment at all (e.g. reused in a test, parsed on its own),
+     * so only a definitely different declared type excludes it.
+     */
+    private fun isDeclaredObjectIdentifierType(openBrace: PsiElement): Boolean {
+        val before = prevSignificant(openBrace)
+        if (typeOf(before) != AsnTypes.ASSIGN) return true
+
+        var valueAssignment: PsiElement? = before
+        while (valueAssignment != null && valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
+            valueAssignment = valueAssignment.parent
+        }
+        val typeNotation = valueAssignment?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return true
+        val declaredType = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return true
+        return declaredType == AsnBuiltinType.OBJECT_IDENTIFIER || declaredType == AsnBuiltinType.RELATIVE_OID
     }
 
     private fun prevSignificant(element: PsiElement?): PsiElement? {

@@ -28,6 +28,8 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
@@ -66,6 +68,16 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             LiteralValueProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            NamedBitValueRefProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            DefinedValueProvider,
         )
     }
 
@@ -329,6 +341,51 @@ class AsnCompletionContributor : CompletionContributor() {
                 AsnBuiltinType.BOOLEAN -> BOOLEAN_LITERALS
                 AsnBuiltinType.NULL -> NULL_LITERALS
                 else -> emptyList()
+            }
+        }
+    }
+
+    /**
+     * Offers the names declared in the named bit list of the value's own type notation inside the braces of that
+     * value (`{ urgent, <caret> }`). Uses [AsnNamedBitSupport.namedBitListForValuePosition], a leaf level backward
+     * scan, instead of the PSI structure of the braces themselves: the completion system's dummy identifier may
+     * lex differently than real input (e.g. as `UPPER_REFERENCE` instead of `IDENTIFIER`), which can make the real
+     * parser choose a different, tolerant alternative for the enclosing braces.
+     */
+    object NamedBitValueRefProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val namedBitList = AsnNamedBitSupport.namedBitListForValuePosition(position) ?: return
+            for (name in AsnNamedBitSupport.namedBitsOf(namedBitList).mapNotNull { AsnNamedBitSupport.nameOf(it) }) {
+                result.addElement(LookupElementBuilder.create(name))
+            }
+        }
+    }
+
+    /**
+     * Offers the names of every `INTEGER` value assignment declared in the module at a `definedValue` position
+     * (X.680 clause 13.9, e.g. the "x" in `urgent(<caret>)` or `arc(<caret>)`): directly behind the opening `(`
+     * of a named bit's bit position or an object identifier's name-and-number form.
+     */
+    object DefinedValueProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            if (previousSignificantLeaf(position)?.node?.elementType != AsnTypes.LPAREN) return
+            val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
+            for (valueAssignment in AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)) {
+                if (!AsnDefinedValueSupport.isInteger(valueAssignment)) continue
+                val name = AsnDefinedValueSupport.nameOf(valueAssignment) ?: continue
+                result.addElement(LookupElementBuilder.create(name))
             }
         }
     }

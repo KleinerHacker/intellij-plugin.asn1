@@ -45,6 +45,7 @@
     LPAREN         = "("
     RPAREN         = ")"
     MINUS          = "-"
+    COMMA          = ","
 
     NUMBER          = "regexp:[0-9]+"
     REAL_NUMBER     = "regexp:[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?"
@@ -110,24 +111,47 @@ private assignment ::= valueAssignment | assignmentJunk
 
 // name typeNotation ::= valueNotation (X.680 16.2). Pinned at the literal "::=": pin only takes effect once the
 // pinned element itself has matched, so a bare "name Word" without "::=" still backtracks cleanly as unrelated
-// junk (e.g. a not yet supported type assignment), while a missing value behind a real "::=" is reported.
-valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 }
+// junk (e.g. a not yet supported type assignment), while a missing value behind a real "::=" is reported. The
+// mixin implements PsiNameIdentifierOwner so the name can be renamed and resolved to from a DefinedValue
+// (X.680 clause 13.9, e.g. the "x" in "name(x)").
+valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignmentNameOwner" }
 
 // A generic type reference, not a fixed keyword set, so a builtin type (e.g. "OBJECT IDENTIFIER", "INTEGER") and
 // later a user defined type or class reference are syntactically the same rule. Which phrase is a known builtin
 // type is a semantic question, answered by AsnBuiltinType, not by this grammar rule. NULL_KEYWORD is accepted here
 // too, since "NULL" is both the only builtin type written as a keyword and that keyword's own value notation.
-typeNotation ::= (UPPER_REFERENCE | NULL_KEYWORD)+
+// The optional namedBitList is X.680 clause 22.1's NamedBitList; which type it actually belongs to (BIT STRING)
+// is likewise a semantic question, not enforced here.
+typeNotation ::= (UPPER_REFERENCE | NULL_KEYWORD)+ namedBitList?
+
+// X.680 clause 22.1: the named bit list attached to a BIT STRING type, e.g. { urgent(0), active(1) }. Pinned on
+// LBRACE: once opened, whatever is missing behind it is reported as an error rather than treated as unrelated junk.
+namedBitList ::= LBRACE namedBit (COMMA namedBit)* RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+
+// IDENTIFIER and UPPER_REFERENCE are stop tokens too: a value assignment immediately following an unterminated
+// named bit list must not be swallowed as a dangling component.
+private namedBitListRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE)
+
+// A single named bit: a name and its bit position. The mixin implements PsiNameIdentifierOwner so the name can be
+// renamed and resolved to from a NamedBitList value (namedBitValueRef).
+namedBit ::= IDENTIFIER LPAREN bitNumber RPAREN { pin=2 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitNameOwner" }
+
+// The bit position, either a literal number or a reference to an already defined value.
+bitNumber ::= NUMBER | definedValue
 
 // Only these simple value notations are real structures for now; every other value (e.g. ENUMERATED, CHOICE,
 // SET/SEQUENCE(OF)) is a tolerant one-token placeholder without error. None of these rules are pinned: they are
-// short and, on a mismatch, backtrack cleanly into the next alternative or the placeholder. objectIdentifierValue
+// short and, on a mismatch, backtrack cleanly into the next alternative or the placeholder. namedBitValueList is
+// tried before objectIdentifierValue: both start with LBRACE, but a plain identifier immediately followed by a
+// comma or the closing brace can never be part of an objIdComponents list (which never contains a comma), so the
+// stronger guard disambiguates the two without needing semantic knowledge of the declared type. objectIdentifierValue
 // is guarded by a lookahead on its own LBRACE: its recoverWhile fires on every call, even one that immediately
 // fails for lack of "{", silently eating the following token before reporting failure; the guard stops that
 // alternative from being probed at all unless "{" is actually next. stringValue and binaryValue are guarded the
 // same way on their own STRING_START resp. BINARY_START, for the same reason.
-valueNotation ::= (&LBRACE objectIdentifierValue) | numberValue | (&STRING_START stringValue) | booleanValue
-                 | nullValue | (&BINARY_START binaryValue) | valuePlaceholder
+valueNotation ::= (&namedBitValueListGuard namedBitValueList) | (&LBRACE objectIdentifierValue) | numberValue
+                 | (&STRING_START stringValue) | booleanValue | nullValue | (&BINARY_START binaryValue)
+                 | valuePlaceholder
 
 // X.680 clause 20: an integer or real number value, optionally negative.
 numberValue ::= MINUS? (REAL_NUMBER | NUMBER)
@@ -146,9 +170,19 @@ booleanValue ::= TRUE | FALSE
 nullValue ::= NULL_KEYWORD
 
 // X.680 clause 22/23: the simple literal form of a bit string or an octet string value, e.g. '101'B or 'A0'H.
-// Named bits and other value notations of these types are not supported yet. The "B"/"H" suffix is not checked
-// against the declared type (BIT STRING vs. OCTET STRING); both share the same value notation.
+// Other value notations of these types are not supported yet. The "B"/"H" suffix is not checked against the
+// declared type (BIT STRING vs. OCTET STRING); both share the same value notation.
 binaryValue ::= BINARY_START BINARY_TEXT* BINARY_END { pin=1 }
+
+private namedBitValueListGuard ::= LBRACE IDENTIFIER (COMMA | RBRACE)
+
+// X.680 clause 22.4: a BIT STRING value given as the list of its set named bits, e.g. { urgent, active }. Reused
+// wherever such a value is needed, not tied to the module body, the same way objectIdentifierValue is.
+namedBitValueList ::= LBRACE namedBitValueRef (COMMA namedBitValueRef)* RBRACE { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
+
+// A reference to a named bit declared in the NamedBitList of the value's own type notation. The mixin resolves and
+// renames this reference against that declaration.
+namedBitValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRefMixin" }
 
 private valuePlaceholder ::= bodyToken
 
@@ -156,7 +190,7 @@ private assignmentJunk ::= bodyToken
 
 private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED
                     | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | ASSIGN | LBRACE | RBRACE | LPAREN | RPAREN
-                    | MINUS | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT | STRING_ESCAPE | STRING_END
+                    | MINUS | COMMA | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT | STRING_ESCAPE | STRING_END
                     | BINARY_START | BINARY_TEXT | BINARY_END | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL
                     | BAD_CHARACTER
 
@@ -191,7 +225,10 @@ nameAndNumberForm ::= nameForm LPAREN numberForm RPAREN { pin=2 }
 
 numberForm ::= NUMBER | definedValue
 
-definedValue ::= IDENTIFIER
+// X.680 clause 13.9: a reference, by name, to a value assigned elsewhere in the same module by a value
+// assignment (e.g. the "x" in "name(x)", used as a NamedBit's or a NumberForm's bit position). The mixin
+// resolves this reference against that value assignment.
+definedValue ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueMixin" }
 
 // Shared by the definitive identifier and the object identifier value.
 nameForm ::= IDENTIFIER

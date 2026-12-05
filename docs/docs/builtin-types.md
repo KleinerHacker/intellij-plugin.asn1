@@ -6,12 +6,12 @@ example value.
 
 It documents the plugin's behaviour, not the ASN.1 standard itself: see
 [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) for the precise semantics of every type. `OBJECT IDENTIFIER`,
-the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, and the simple literal form
-of `BIT STRING`/`OCTET STRING` (`'...'B`/`'...'H`) have a real, checked value notation; a value that does not
-match is reported as an error. The value of every other type (e.g. `ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`))
-is accepted as written, without any check. A type that is not in this list (a user defined type or a class
-reference) is accepted the same way syntactically, but is not highlighted as a keyword and its value is never
-checked.
+the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, and `BIT STRING`/`OCTET
+STRING`, either as the simple literal form (`'...'B`/`'...'H`) or, for `BIT STRING`, as the list of its set named
+bits (`{ urgent, active }`, see below), have a real, checked value notation; a value that does not match is
+reported as an error. The value of every other type (e.g. `ENUMERATED`, `CHOICE`, `SET`/`SEQUENCE`(`OF`)) is
+accepted as written, without any check. A type that is not in this list (a user defined type or a class reference)
+is accepted the same way syntactically, but is not highlighted as a keyword and its value is never checked.
 
 | Type                | Example                                                       | Value checked |
 |----------------------|------------------------------------------------------------------|:---:|
@@ -56,3 +56,52 @@ checked.
 Every type in this list is offered by completion directly behind the name of a value assignment, and while a
 multi word type (e.g. `OBJECT IDENTIFIER`) is still being typed. `TRUE`/`FALSE` are additionally offered behind
 the `::=` of a `BOOLEAN` value assignment, and `NULL` behind the `::=` of a `NULL` value assignment.
+
+## `BIT STRING` Named Bits
+
+A `BIT STRING` type may declare a named bit list directly after the type (ITU-T X.680, clause 22.1):
+
+```asn1
+Flags ::= BIT STRING { urgent(0), active(1), locked(7) }
+```
+
+The bit position in the parentheses is either a literal number or a reference to an already defined value. Its
+value may then be given as the list of its set named bits (clause 22.4), instead of the simple literal form:
+
+```asn1
+flags BIT STRING { urgent(0), active(1), locked(7) } ::= { urgent, active }
+```
+
+Each name in such a value list resolves to its declaration in the named bit list of the value's own type notation:
+
+* **Navigate to declaration / find usages** work on the declared names.
+* **Rename refactoring** on a declared name renames every usage along with it.
+* **Completion** inside the braces offers exactly the names declared for that value's own type.
+* A name that is not declared is shown in red letters, like an unresolved symbol.
+* A named bit value list written on a type other than `BIT STRING` is reported as an error.
+
+## Defined Value References
+
+The bit position in a named bit's parentheses, and likewise an object identifier's arc number, may be given by
+name instead of as a literal number (ITU-T X.680 clause 13.9, `DefinedValue`): a reference to an `INTEGER`
+value assignment declared anywhere else in the same module.
+
+```asn1
+maxBit INTEGER ::= 3
+flags BIT STRING { urgent(0), special(maxBit) } ::= '0'B
+
+myOid OBJECT IDENTIFIER ::= { iso(1) arc(maxBit) }
+```
+
+* **Completion** directly behind the opening `(` offers the names of every `INTEGER` value assignment in the
+  module.
+* **Rename refactoring** on the value assignment's name (`maxBit`) renames every such reference along with it.
+* A name that is not declared anywhere in the module is shown in red letters, like an unresolved symbol.
+* A name that resolves to a value assignment of a type other than `INTEGER` (e.g. `REAL` or a string type) is
+  reported as an error, per clauses 19.5/22.3/32.3. A reference that is merely unresolved never also gets this
+  error's underline, even if the surrounding value as a whole does not match its declared type either.
+
+The named bit list is only resolved against the type notation of the same value assignment; a `BIT STRING` type
+assignment referenced by name is not supported yet (type assignments themselves are not implemented, see the
+[Implementation Status](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status) in the
+readme).

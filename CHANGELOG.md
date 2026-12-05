@@ -46,6 +46,19 @@
 - **Tolerant module name casing.** A module name starting with a lowercase letter is still parsed as a complete
   module (ITU-T X.680 12.3 requires an uppercase start); the wrong case is reported as an error instead of
   breaking the whole module into unrelated junk.
+- **`BIT STRING` named bits.** A `BIT STRING` type may now declare a named bit list (`{ urgent(0), active(1) }`,
+  ITU-T X.680 22.1), and its value may be given as the list of its set named bits (`{ urgent, active }`, clause
+  22.4) instead of only the simple literal form. A named bit value resolves to its declaration, offers completion
+  of the declared names and supports rename refactoring. An unresolved name is shown in red letters; a named bit
+  value list on a type other than `BIT STRING` is reported as an error. The comma separating list entries gets
+  its own color, distinct from braces and the assignment operator.
+- **Defined value references.** A bit position given by name (e.g. the `x` in `BIT STRING { urgent(x) }`, ITU-T
+  X.680 clause 13.9) now resolves to the `INTEGER` value assignment it names, offers completion of the declared
+  `INTEGER` names directly behind the opening `(` and supports rename refactoring. An unresolved name is shown in
+  red letters, with its own dedicated, scheme-independent color so it is never mistaken for a keyword or another
+  role; a name that resolves to a value assignment of a type other than `INTEGER` is reported as an error, and a
+  reference that is merely unresolved never also gets that error's underline. This also applies to the equivalent
+  object identifier arc number (`arc(some-value)`).
 - **New file icon.** The icon of ASN.1 files has been redesigned.
 - **New plugin logo.** The plugin icon, the readme and the documentation use the new ASN.1 logo; the documentation
   colour scheme (light and dark mode) follows the logo.

@@ -172,4 +172,38 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
     fun testUnterminatedBinaryString() {
         assertParsesCompletely("M DEFINITIONS ::= BEGIN x BIT STRING ::= '101 END")
     }
+
+    /**
+     * Use case: the user types a `BIT STRING` value assignment with a named bit list on the type and a named bit
+     * value list character by character.
+     * Expected: every single prefix and suffix parses without exception.
+     */
+    fun testEveryPrefixAndSuffixOfNamedBitValueAssignment() {
+        val text = "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0), active(1) } ::= { urgent, active } END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: a named bit list or a named bit value list that is missing its closing brace, a bit number, or
+     * the whole list.
+     * Expected: no exception, the whole text is covered.
+     */
+    fun testIncompleteNamedBitList() {
+        listOf(
+            "M DEFINITIONS ::= BEGIN flags BIT STRING {",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0)",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0), ",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0) } ::=",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0) } ::= {",
+            "M DEFINITIONS ::= BEGIN flags BIT STRING { urgent(0) } ::= { urgent,",
+        ).forEach { assertParsesCompletely(it) }
+    }
 }
