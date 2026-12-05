@@ -83,7 +83,10 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.ENUMERATED_VALUE_REF -> checkEnumeratedValueRef(element, holder)
             AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
             AsnTypes.COMPONENT_TYPE_LIST -> checkComponentTypeListDuplicates(element, holder)
-            AsnTypes.COMPONENT_OPTIONALITY -> checkOptionalityNotAllowedInChoice(element, holder)
+            AsnTypes.COMPONENT_OPTIONALITY -> {
+                checkOptionalityNotAllowedInChoice(element, holder)
+                checkComponentDefaultValueType(element, holder)
+            }
             AsnTypes.NAMED_VALUE_LIST -> checkNamedValueListDuplicates(element, holder)
             AsnTypes.NAMED_VALUE -> checkNamedValue(element, holder)
             AsnTypes.NAMED_VALUE_REF -> checkNamedValueRef(element, holder)
@@ -164,6 +167,22 @@ class AsnAnnotator : Annotator, DumbAware {
             HighlightSeverity.ERROR,
             PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice"),
         ).range(componentOptionality).create()
+    }
+
+    /**
+     * Checks that a `DEFAULT` value given on a component matches that component's own declared type (X.680
+     * clauses 25.1/26.1: a `ComponentType` is either mandatory, `OPTIONAL`, or carries a `DEFAULT` value of its
+     * own type), the same check [checkValueMatchesType] applies to a value assignment's top level value.
+     * Dispatched on the whole `componentOptionality` so [AsnComponentTypeSupport.governingTypeNotation] can reach
+     * the owning `componentType`'s type notation. `OPTIONAL` has no value notation child and is silently
+     * skipped. A `CHOICE` component's `DEFAULT` is already reported separately by
+     * [checkOptionalityNotAllowedInChoice]; checking its value here too is harmless, not redundant noise, since
+     * clause 29.1 forbids the whole construct regardless of whether the value itself would match.
+     */
+    private fun checkComponentDefaultValueType(componentOptionality: PsiElement, holder: AnnotationHolder) {
+        val valueNotation = componentOptionality.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        val typeNotation = AsnComponentTypeSupport.governingTypeNotation(valueNotation) ?: return
+        checkValueMatchesType(typeNotation, valueNotation, holder)
     }
 
     /**
@@ -265,8 +284,9 @@ class AsnAnnotator : Annotator, DumbAware {
 
     /**
      * Checks that [valueNotation] matches the value category of [typeNotation] ([AsnBuiltinType.valueCategory]).
-     * Reused both for a value assignment's own top level value and, recursively, for a `namedValue`/`choiceValue`
-     * inside a `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
+     * Reused for a value assignment's own top level value, a component's own `DEFAULT` value
+     * ([checkComponentDefaultValueType]) and, recursively, for a `namedValue`/`choiceValue` inside a
+     * `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
      * `namedValueRef`/`choiceValueRef` resolved to ([checkNamedValueRef]/[checkChoiceValueRef]). A type that is
      * not a builtin type, or a builtin type without a value category (e.g. `SET`/`SEQUENCE`(`OF`)), is not
      * checked: its value is accepted as written. A missing value is not checked either, it is already reported

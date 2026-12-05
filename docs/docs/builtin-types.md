@@ -132,6 +132,8 @@ contact CHOICE {
 
 * A component may be marked `OPTIONAL` or given a `DEFAULT` value (clause 25.1); both are only valid for
   `SEQUENCE`/`SET` components, never for `CHOICE` (clause 29.1), reported as an error otherwise.
+* A `DEFAULT` value is checked against its own component's declared type, the same check described below for
+  `SEQUENCE`/`SET`/`CHOICE` values - e.g. `status UTF8String DEFAULT 42` is reported as an error.
 * A duplicate component name is reported as an error.
 * Unlike `SEQUENCE`/`SET`, whose component list may be absent or empty (`{ }`), `CHOICE` requires at least one
   component unconditionally (clause 29.1); a `CHOICE` without one, or with an empty `{ }`, is reported as an

@@ -98,3 +98,11 @@
   caret inside an already typed name instead of at an empty insertion point. It also no longer offers object
   identifier arcs inside these braces, which could happen because the completion dummy identifier makes the
   parser fall back to the same tolerant structure an actual `OBJECT IDENTIFIER` value uses.
+
+### Fixed
+
+- **`DEFAULT` value type check.** A component's `DEFAULT` value (`status UTF8String DEFAULT "active"`, ITU-T
+  X.680 clauses 25.1/26.1) is now checked against its own declared type, the same check already applied to a
+  value assignment's top level value and to a `namedValue`/`choiceValue` inside a `SEQUENCE`/`SET`/`CHOICE`
+  value; a mismatch, e.g. `status UTF8String DEFAULT 42`, is now reported as an error instead of being silently
+  accepted.

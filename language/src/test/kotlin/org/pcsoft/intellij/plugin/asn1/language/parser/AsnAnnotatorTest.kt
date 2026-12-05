@@ -442,6 +442,37 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a `DEFAULT` value given on a `SEQUENCE`/`SET` component whose value does not match the
+     * component's own declared type (X.680 clauses 25.1/26.1 require a `DEFAULT` value to be a value of the
+     * component type), and one whose value matches it. The top level value of each case gives its one component
+     * a value of its own (`-1`/`TRUE`, both unambiguous `namedValueList` entries per `isNamedValueListStart`,
+     * see [AsnParserUtil.isNamedValueListStart]) so the test exercises only the `DEFAULT` value's own check,
+     * never the ambiguous empty `{ }` case covered separately by [testEmptySequenceAndSetAreNotReported].
+     * Expected: the mismatch is reported on the `DEFAULT` value, the same check as a value assignment's top
+     * level value; a matching value is not reported. `OPTIONAL`, which carries no value at all, is not reported
+     * either.
+     */
+    fun testComponentDefaultValueTypeMismatchIsReported() {
+        val message = PluginBundle.message("annotator.value.type-mismatch")
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER DEFAULT \"text\" } ::= { a -1 } END")
+                .contains(message),
+        )
+        assertTrue(
+            errors("M DEFINITIONS ::= BEGIN x SET { a BOOLEAN DEFAULT 1 } ::= { a TRUE } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER DEFAULT 1 } ::= { a -1 } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SET { a BOOLEAN DEFAULT TRUE } ::= { a TRUE } END").contains(message),
+        )
+        assertFalse(
+            errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { a -1 } END").contains(message),
+        )
+    }
+
+    /**
      * Use case: a `CHOICE` type with no component list at all, and one with an empty component list (`{ }`);
      * X.680 clause 29.1 requires at least one alternative unconditionally.
      * Expected: both are reported as an error, a `CHOICE` with at least one component is not.
