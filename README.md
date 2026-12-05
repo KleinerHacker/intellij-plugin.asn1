@@ -37,6 +37,8 @@ IDEs.
   the `TRUE`/`FALSE`/`NULL` literal values
 * `BIT STRING` named bit list (`{ urgent(0), active(1) }`) and named bit values (`{ urgent, active }`), with
   reference resolution, rename support and completion of the declared names
+* Defined value references (`urgent(x)`, `arc(some-value)`) resolving a bit position or object identifier arc
+  number by name to its `INTEGER` value assignment, with rename support
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility

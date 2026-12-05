@@ -58,6 +58,11 @@
                 (<code>{ urgent, active }</code>), with reference resolution, rename support and completion of the
                 declared names; an unresolved name is shown in red, a reference on a type that is not
                 <code>BIT STRING</code> is reported as an error.</li>
+            <li><b>Defined value references</b> &mdash; a bit position or object identifier arc number given by
+                name (<code>urgent(x)</code>, <code>arc(some-value)</code>) resolves to the <code>INTEGER</code>
+                value assignment it names, with completion behind the opening <code>(</code> and rename support;
+                an unresolved name is shown in red, a name resolving to a value assignment of another type is
+                reported as an error.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>

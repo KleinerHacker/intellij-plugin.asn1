@@ -30,6 +30,8 @@
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnAnnotator"/>
         <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
+        <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
+        <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>
 
         <lang.braceMatcher language="ASN.1"
                            implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnBraceMatcher"/>

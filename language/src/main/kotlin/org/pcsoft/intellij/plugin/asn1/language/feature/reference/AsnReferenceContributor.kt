@@ -18,18 +18,26 @@ import com.intellij.psi.PsiReferenceContributor
 import com.intellij.psi.PsiReferenceProvider
 import com.intellij.psi.PsiReferenceRegistrar
 import com.intellij.util.ProcessingContext
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
 
 /**
- * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef`.
+ * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef` and [AsnDefinedValueReference] to every
+ * `definedValue`.
  */
 class AsnReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
         registrar.registerReferenceProvider(psiElement(AsnNamedBitValueRef::class.java), NamedBitValueRefProvider)
+        registrar.registerReferenceProvider(psiElement(AsnDefinedValue::class.java), DefinedValueProvider)
     }
 
     private object NamedBitValueRefProvider : PsiReferenceProvider() {
         override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
             arrayOf(AsnNamedBitValueReference(element))
+    }
+
+    private object DefinedValueProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnDefinedValueReference(element))
     }
 }

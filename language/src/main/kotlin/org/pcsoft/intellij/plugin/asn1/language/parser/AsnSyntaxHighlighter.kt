@@ -142,16 +142,14 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_BAD_CHARACTER", HighlighterColors.BAD_CHARACTER)
 
         /**
-         * An unresolved reference, e.g. a `namedBitValueRef` whose name is not declared in its named bit list (set
-         * by the annotator). Falls back to the color scheme's "invalid string escape" key, which every standard
-         * scheme already shows as plain red letters without an error underline, the same way Java shows an
-         * unresolved symbol.
+         * An unresolved reference, e.g. a `namedBitValueRef` or `definedValue` whose name cannot be resolved (set
+         * by the annotator). Its own default (plain red letters, no underline, the same way Java shows an
+         * unresolved symbol) is bundled in `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`, not inherited from another
+         * key's fallback chain, so it can never end up looking like an unrelated key (e.g. a keyword) depending on
+         * what the active scheme does or does not define for that other key.
          */
         @JvmField
-        val UNRESOLVED_REFERENCE: TextAttributesKey = createTextAttributesKey(
-            "ASN1_UNRESOLVED_REFERENCE",
-            DefaultLanguageHighlighterColors.INVALID_STRING_ESCAPE,
-        )
+        val UNRESOLVED_REFERENCE: TextAttributesKey = createTextAttributesKey("ASN1_UNRESOLVED_REFERENCE")
 
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)

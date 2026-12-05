@@ -22,7 +22,9 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
+import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
@@ -68,6 +70,7 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.VALUE_ASSIGNMENT -> checkValueType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> checkNamedBitList(element, holder)
             AsnTypes.NAMED_BIT_VALUE_REF -> checkNamedBitValueRef(element, holder)
+            AsnTypes.DEFINED_VALUE -> checkDefinedValue(element, holder)
         }
     }
 
@@ -112,10 +115,19 @@ class AsnAnnotator : Annotator, DumbAware {
             }
             if (valueNotation.node?.findChildByType(expectedChildType) != null) return
         }
+        // A value containing a reference of its own (definedValue, namedBitValueRef) already gets a more precise
+        // diagnostic from checkDefinedValue/checkNamedBitValueRef; reporting the whole value as a mismatch on top
+        // of that would wrongly underline a reference that is merely unresolved, not of the wrong kind.
+        if (containsOwnReference(valueNotation)) return
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
             .create()
     }
+
+    private fun containsOwnReference(valueNotation: PsiElement): Boolean =
+        PsiTreeUtil.collectElements(valueNotation) {
+            it.node?.elementType == AsnTypes.DEFINED_VALUE || it.node?.elementType == AsnTypes.NAMED_BIT_VALUE_REF
+        }.isNotEmpty()
 
     /**
      * A token directly below the file is a token that belongs to no module (text in front of or between modules).
@@ -217,6 +229,25 @@ class AsnAnnotator : Annotator, DumbAware {
         }
         if (reference.resolve() == null) {
             color(namedBitValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        }
+    }
+
+    /**
+     * Checks a `definedValue` (X.680 clause 13.9, e.g. the "x" in "name(x)"): an unresolved name (no value
+     * assignment of that name in the same module) is shown in red letters, like an unresolved symbol; a name
+     * that resolves but whose own declared type is not `INTEGER` is a real error, shown with the default error
+     * underline (clauses 19.5/22.3/32.3 require the referenced value to be of type `INTEGER`).
+     */
+    private fun checkDefinedValue(definedValue: PsiElement, holder: AnnotationHolder) {
+        val reference = AsnDefinedValueReference(definedValue)
+        if (reference.resolve() == null) {
+            color(definedValue, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+            return
+        }
+        if (!reference.isTargetInteger()) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.defined-value.wrong-kind"))
+                .range(definedValue)
+                .create()
         }
     }
 }

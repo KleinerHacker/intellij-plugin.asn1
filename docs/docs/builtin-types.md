@@ -80,6 +80,27 @@ Each name in such a value list resolves to its declaration in the named bit list
 * A name that is not declared is shown in red letters, like an unresolved symbol.
 * A named bit value list written on a type other than `BIT STRING` is reported as an error.
 
+## Defined Value References
+
+The bit position in a named bit's parentheses, and likewise an object identifier's arc number, may be given by
+name instead of as a literal number (ITU-T X.680 clause 13.9, `DefinedValue`): a reference to an `INTEGER`
+value assignment declared anywhere else in the same module.
+
+```asn1
+maxBit INTEGER ::= 3
+flags BIT STRING { urgent(0), special(maxBit) } ::= '0'B
+
+myOid OBJECT IDENTIFIER ::= { iso(1) arc(maxBit) }
+```
+
+* **Completion** directly behind the opening `(` offers the names of every `INTEGER` value assignment in the
+  module.
+* **Rename refactoring** on the value assignment's name (`maxBit`) renames every such reference along with it.
+* A name that is not declared anywhere in the module is shown in red letters, like an unresolved symbol.
+* A name that resolves to a value assignment of a type other than `INTEGER` (e.g. `REAL` or a string type) is
+  reported as an error, per clauses 19.5/22.3/32.3. A reference that is merely unresolved never also gets this
+  error's underline, even if the surrounding value as a whole does not match its declared type either.
+
 The named bit list is only resolved against the type notation of the same value assignment; a `BIT STRING` type
 assignment referenced by name is not supported yet (type assignments themselves are not implemented, see the
 [Implementation Status](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status) in the
