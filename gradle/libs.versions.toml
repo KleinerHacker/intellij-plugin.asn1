@@ -1,7 +1,7 @@
 [versions]
 junit = "4.13.2"
 jackson = "2.23.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 json-schema-validator = "1.5.6"
 changelog = "2.5.0"
 foojay-resolver = "1.0.0"
