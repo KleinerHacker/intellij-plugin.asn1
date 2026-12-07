@@ -31,6 +31,7 @@ enum class AsnValueCategory {
     ENUMERATED,
     NAMED_VALUE_LIST,
     CHOICE,
+    VALUE_LIST,
 }
 
 /**
@@ -101,8 +102,15 @@ enum class AsnBuiltinType(val phrase: String) {
             ENUMERATED -> AsnValueCategory.ENUMERATED
             SEQUENCE, SET -> AsnValueCategory.NAMED_VALUE_LIST
             CHOICE -> AsnValueCategory.CHOICE
+            SEQUENCE_OF, SET_OF -> AsnValueCategory.VALUE_LIST
             else -> null
         }
+
+    /**
+     * Whether this is `SEQUENCE OF` or `SET OF`, whose element type follows the type phrase.
+     */
+    val isCollection: Boolean
+        get() = this == SEQUENCE_OF || this == SET_OF
 
     /**
      * Whether a value declared as [actual] may be used where a value of this type is required: both are the same
@@ -133,7 +141,8 @@ enum class AsnBuiltinType(val phrase: String) {
          */
         fun typeTokensOf(typeNotation: PsiElement): List<PsiElement> =
             generateSequence(typeNotation.firstChild) { it.nextSibling }
-                .filter { it !is PsiWhiteSpace && it !is PsiComment && it.firstChild == null }
+                // An empty leaf is the error of a missing part, e.g. of the element type behind "SEQUENCE OF".
+                .filter { it !is PsiWhiteSpace && it !is PsiComment && it.firstChild == null && it.textLength > 0 }
                 .toList()
     }
 }

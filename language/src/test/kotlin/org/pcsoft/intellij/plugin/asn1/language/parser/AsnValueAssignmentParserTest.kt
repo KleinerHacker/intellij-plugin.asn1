@@ -76,13 +76,14 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
 
     /**
      * Use case: a value assignment of every builtin type other than `OBJECT IDENTIFIER`, with a value that is not
-     * an object identifier structure.
+     * an object identifier structure. `SEQUENCE OF`/`SET OF` are given their element type.
      * Expected: no error element; the value is accepted as a tolerant placeholder.
      */
     fun testNonObjectIdentifierTypesAreTolerant() {
         for (type in AsnBuiltinType.entries) {
             if (type == AsnBuiltinType.OBJECT_IDENTIFIER) continue
-            assertValid("M DEFINITIONS ::= BEGIN x ${type.phrase} ::= 1 END")
+            val notation = if (type.isCollection) "${type.phrase} INTEGER" else type.phrase
+            assertValid("M DEFINITIONS ::= BEGIN x $notation ::= 1 END")
         }
     }
 

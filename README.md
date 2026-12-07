@@ -48,6 +48,8 @@ IDEs.
 * Completion of values wherever they are written, including `DEFAULT` and nested values
 * `SEQUENCE`, `SET` and `CHOICE` component list (`{ name UTF8String, age INTEGER OPTIONAL }`), written inline on
   a value assignment, with a component's type recursing into any other builtin type
+* `SEQUENCE OF`/`SET OF` with any element type, also nested or named (`SET OF port INTEGER`), and their value lists
+  (`{ 1, 2 }`), with checks, reference resolution and completion of the elements
 * Values of `SEQUENCE`/`SET` (`{ name "Max", age 42 }`) and `CHOICE` (`telephone: "0123456789"`), checked against
   the declared component list, with reference resolution, rename support and completion of the declared names
 * A missing mandatory `SEQUENCE`/`SET` component is reported, with a quickfix that inserts placeholder values for
@@ -101,7 +103,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Implemented |
 | Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
 | Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
-| `SEQUENCE OF`/`SET OF` (type and value)                     | Planned     |
+| `SEQUENCE OF`/`SET OF` (element type, named element, value list, checks, completion) | Implemented |
+| Constraints, e.g. `SIZE`                                   | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 
 ### Object Identifier Value (X.680, clause 32)

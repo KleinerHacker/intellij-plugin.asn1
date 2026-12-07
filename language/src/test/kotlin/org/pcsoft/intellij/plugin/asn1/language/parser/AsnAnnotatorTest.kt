@@ -177,14 +177,14 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a builtin type without a value category (e.g. `SEQUENCE OF`) and a user defined type.
+     * Use case: a builtin type without a value category (e.g. `EXTERNAL`) and a user defined type.
      * Expected: no type mismatch is reported, any placeholder value is accepted. `CHOICE`/`SET`/`SEQUENCE` are
      * no longer examples of this: they have a real value category now, see [AsnAnnotatorTest] value notation
      * tests further below.
      */
     fun testToleratedTypesReportNoValueMismatch() {
         val message = PluginBundle.message("annotator.value.type-mismatch")
-        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE OF ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x EXTERNAL ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x MyOwnType ::= \"abc\" END").contains(message))
     }
 

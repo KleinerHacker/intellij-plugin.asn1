@@ -14,6 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
@@ -26,6 +27,28 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
  * accept or reject a comma, never tolerate a missing one or flag a superfluous one on its own.
  */
 object AsnParserUtil : GeneratedParserUtilBase() {
+    /**
+     * Whether the current token starts `SEQUENCE OF` or `SET OF` (X.680 clauses 25, 27). Used as a zero width guard
+     * in front of `typeNotation`'s `collectionTypeNotation` branch.
+     */
+    @JvmStatic
+    fun isCollectionKeyword(builder: PsiBuilder, level: Int): Boolean =
+        builder.tokenText in COLLECTION_KEYWORDS && builder.lookAhead(1) == AsnTypes.OF_KEYWORD
+
+    private val COLLECTION_KEYWORDS = setOf("SEQUENCE", "SET")
+
+    /**
+     * Whether the current `{` opens the value of a `SEQUENCE OF`/`SET OF`. Its braces can look like every other braced
+     * value (`{ a, b }` like named bits, `{ 80 }` like an `OBJECT IDENTIFIER`), so only the declared type decides
+     * ([AsnExpectedTypeScanner]).
+     */
+    @JvmStatic
+    fun isValueListStart(builder: PsiBuilder, level: Int): Boolean =
+        builder.tokenType == AsnTypes.LBRACE && expectedBuiltinType(builder)?.isCollection == true
+
+    private fun expectedBuiltinType(builder: PsiBuilder): AsnBuiltinType? =
+        AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(builder))?.builtinType
+
     /**
      * Whether the current token is the literal word `ENUMERATED` (X.680 clause 20). Used as a zero width guard
      * (`&<<isEnumeratedKeyword>>`) in front of `typeNotation`'s `enumeratedTypeNotation` branch, so it never
@@ -79,7 +102,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     }
 
     private fun isSequenceOrSetExpected(builder: PsiBuilder): Boolean {
-        val type = AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(builder))?.builtinType
+        val type = expectedBuiltinType(builder)
         return type == AsnBuiltinType.SEQUENCE || type == AsnBuiltinType.SET
     }
 
@@ -152,10 +175,24 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * already been seen is covered there.
      */
     @JvmStatic
-    fun listSeparator(builder: PsiBuilder, level: Int): Boolean {
+    fun listSeparator(builder: PsiBuilder, level: Int): Boolean = separator(builder) { it == AsnTypes.IDENTIFIER }
+
+    /**
+     * [listSeparator] for a `valueList`, whose elements are values of any kind, so a missing `,` is recognised in
+     * front of every token that can start a value.
+     */
+    @JvmStatic
+    fun valueSeparator(builder: PsiBuilder, level: Int): Boolean = separator(builder) { it in VALUE_START_TOKENS }
+
+    private val VALUE_START_TOKENS = setOf(
+        AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS, AsnTypes.STRING_START,
+        AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.LBRACE,
+    )
+
+    private fun separator(builder: PsiBuilder, startsEntry: (IElementType?) -> Boolean): Boolean {
         if (builder.tokenType == AsnTypes.COMMA) {
             builder.advanceLexer()
-        } else if (builder.tokenType == AsnTypes.IDENTIFIER) {
+        } else if (startsEntry(builder.tokenType)) {
             builder.error(PluginBundle.message("parser.list.separator-missing"))
         } else {
             return false

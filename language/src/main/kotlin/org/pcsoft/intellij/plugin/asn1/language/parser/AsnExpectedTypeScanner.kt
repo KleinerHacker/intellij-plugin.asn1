@@ -90,19 +90,30 @@ class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>) {
  *
  * @property builtinType The builtin type, or `null` if the type is not a builtin type.
  * @property declaredNames The names declared in the braces of the type: components, enumeration items or named bits.
+ * @property elementName The name of the element type of a `SEQUENCE OF`/`SET OF`, if it has one.
+ * @property elementType The element type of a `SEQUENCE OF`/`SET OF`.
  */
-class AsnExpectedType(val builtinType: AsnBuiltinType?, val declaredNames: List<String>)
+class AsnExpectedType(
+    val builtinType: AsnBuiltinType?,
+    val declaredNames: List<String>,
+    val elementName: String? = null,
+    val elementType: AsnExpectedType? = null,
+)
 
 /**
  * Determines the type expected at a value position from the tokens in front of it, the token level counterpart of
  * `AsnComponentTypeSupport.governingTypeNotation`. A value follows `::=` or `DEFAULT`, which name the type directly,
- * or a component name or `alternative:` inside another value, whose type is looked up in the type of that value.
- * Anything incomplete or unexpected yields `null`.
+ * or a component name or `alternative:` inside another value, whose type is looked up in the type of that value, or
+ * it is an element of a `SEQUENCE OF`/`SET OF` value, behind its `{` or a `,`. Anything incomplete or unexpected
+ * yields `null`.
  */
 object AsnExpectedTypeScanner {
-    private class ScannedType(val words: List<String>, val list: Int?) {
-        val builtinType: AsnBuiltinType? = AsnBuiltinType.ofPhrase(words.joinToString(" "))
-    }
+    private class ScannedType(
+        val builtinType: AsnBuiltinType?,
+        val list: Int?,
+        val elementName: String? = null,
+        val element: ScannedType? = null,
+    )
 
     private val TYPE_WORDS = setOf(AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD)
     private val COMPONENT_OWNERS = setOf(AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET, AsnBuiltinType.CHOICE)
@@ -112,16 +123,18 @@ object AsnExpectedTypeScanner {
      * `null` if that is not a value position or the type cannot be determined.
      */
     fun typeOfValueAt(tokens: AsnPrecedingTokens, valueStart: Int = 0): AsnExpectedType? {
-        val path = ArrayList<String>()
+        // From the value outwards: a name per component or alternative, null per unnamed list element.
+        val path = ArrayList<String?>()
         var start = valueStart
         while (true) {
             val before = start + 1
             when (tokens.typeAt(before)) {
                 AsnTypes.ASSIGN, AsnTypes.DEFAULT_KEYWORD -> {
                     var type = typeEndingBefore(tokens, before) ?: return null
-                    for (name in path.asReversed()) type = componentType(tokens, type, name) ?: return null
-                    val names = entries(tokens, type).mapNotNull { tokens[it]?.text }.toList()
-                    return AsnExpectedType(type.builtinType, names)
+                    for (name in path.asReversed()) {
+                        type = (if (name == null) type.element else memberType(tokens, type, name)) ?: return null
+                    }
+                    return expectedType(tokens, type)
                 }
 
                 AsnTypes.COLON -> {
@@ -132,9 +145,28 @@ object AsnExpectedTypeScanner {
 
                 AsnTypes.IDENTIFIER -> {
                     val separator = tokens.typeAt(before + 1)
-                    if (separator != AsnTypes.LBRACE && separator != AsnTypes.COMMA) return null
+                    // A "}" is an entry whose "," is still missing.
+                    if (separator != AsnTypes.LBRACE && separator != AsnTypes.COMMA && separator != AsnTypes.RBRACE) {
+                        return null
+                    }
                     path.add(tokens[before]?.text ?: return null)
                     start = enclosingBrace(tokens, before) ?: return null
+                }
+
+                AsnTypes.LBRACE -> {
+                    path.add(null)
+                    start = before
+                }
+
+                AsnTypes.COMMA -> {
+                    path.add(null)
+                    start = enclosingBrace(tokens, before) ?: return null
+                }
+
+                // The previous list element has no "," behind it yet; its braces are skipped as a whole.
+                AsnTypes.RBRACE -> {
+                    path.add(null)
+                    start = enclosingBrace(tokens, start) ?: return null
                 }
 
                 else -> return null
@@ -160,31 +192,64 @@ object AsnExpectedTypeScanner {
         }
     }
 
+    private fun expectedType(tokens: AsnPrecedingTokens, type: ScannedType): AsnExpectedType = AsnExpectedType(
+        type.builtinType,
+        entries(tokens, type).mapNotNull { tokens[it]?.text }.toList(),
+        type.elementName,
+        type.element?.let { expectedType(tokens, it) },
+    )
+
+    /** The type notation whose last token is the one in front of [anchor]. */
     private fun typeEndingBefore(tokens: AsnPrecedingTokens, anchor: Int): ScannedType? {
         var distance = anchor + 1
-        var list: Int? = null
         if (tokens.typeAt(distance) == AsnTypes.RBRACE) {
-            list = enclosingBrace(tokens, distance) ?: return null
-            distance = list + 1
+            distance = (enclosingBrace(tokens, distance) ?: return null) + 1
         }
-        val words = ArrayList<String>()
-        while (tokens.typeAt(distance) in TYPE_WORDS) {
-            words.add(tokens[distance]?.text ?: break)
-            distance++
-        }
-        return if (words.isEmpty()) null else ScannedType(words.asReversed(), list)
+        while (isPartOfTypePhrase(tokens, distance)) distance++
+        return typeStartingAt(tokens, distance - 1)
     }
 
-    private fun componentType(tokens: AsnPrecedingTokens, owner: ScannedType, name: String): ScannedType? {
-        if (owner.builtinType !in COMPONENT_OWNERS) return null
-        var distance = (entries(tokens, owner).firstOrNull { tokens[it]?.text == name } ?: return null) - 1
+    private fun isPartOfTypePhrase(tokens: AsnPrecedingTokens, distance: Int): Boolean {
+        val type = tokens.typeAt(distance)
+        return type in TYPE_WORDS || type == AsnTypes.OF_KEYWORD ||
+                // The name of a list element type, "SET OF port INTEGER"
+                (type == AsnTypes.IDENTIFIER && tokens.typeAt(distance + 1) == AsnTypes.OF_KEYWORD)
+    }
+
+    /** The type notation that starts at distance [start], read towards the position. */
+    private fun typeStartingAt(tokens: AsnPrecedingTokens, start: Int): ScannedType? {
+        var distance = start
         val words = ArrayList<String>()
         while (tokens.typeAt(distance) in TYPE_WORDS) {
             words.add(tokens[distance]?.text ?: break)
             distance--
         }
         if (words.isEmpty()) return null
-        return ScannedType(words, distance.takeIf { tokens.typeAt(it) == AsnTypes.LBRACE })
+        if (tokens.typeAt(distance) != AsnTypes.OF_KEYWORD) {
+            val list = distance.takeIf { tokens.typeAt(it) == AsnTypes.LBRACE }
+            return ScannedType(AsnBuiltinType.ofPhrase(words.joinToString(" ")), list)
+        }
+        words.add(tokens[distance]?.text ?: return null)
+        distance--
+        var elementName: String? = null
+        if (tokens.typeAt(distance) == AsnTypes.IDENTIFIER) {
+            elementName = tokens[distance]?.text
+            distance--
+        }
+        return ScannedType(
+            AsnBuiltinType.ofPhrase(words.joinToString(" ")),
+            null,
+            elementName,
+            typeStartingAt(tokens, distance),
+        )
+    }
+
+    /** The type of the component, alternative or named list element [name] of [owner]. */
+    private fun memberType(tokens: AsnPrecedingTokens, owner: ScannedType, name: String): ScannedType? {
+        if (owner.builtinType?.isCollection == true) return owner.element?.takeIf { owner.elementName == name }
+        if (owner.builtinType !in COMPONENT_OWNERS) return null
+        val nameDistance = entries(tokens, owner).firstOrNull { tokens[it]?.text == name } ?: return null
+        return typeStartingAt(tokens, nameDistance - 1)
     }
 
     /** The distances of the names that start an entry of the braces of [type]. */

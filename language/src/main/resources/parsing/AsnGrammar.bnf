@@ -43,6 +43,7 @@
     NULL_KEYWORD   = "NULL"
     OPTIONAL_KEYWORD = "OPTIONAL"
     DEFAULT_KEYWORD  = "DEFAULT"
+    OF_KEYWORD       = "OF"
 
     ASSIGN         = "::="
     LBRACE         = "{"
@@ -139,8 +140,24 @@ valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 mixin="
 // BIT STRING's namedBitList/ENUMERATED's enumerationItemList again share brace syntax that token types alone
 // cannot always tell apart. isStructuredKeyword (AsnParserUtil) picks the branch the same way isEnumeratedKeyword
 // does, on the type's own leading word.
-typeNotation ::= (&<<isEnumeratedKeyword>> enumeratedTypeNotation) | (&<<isStructuredKeyword>> structuredTypeNotation)
+//
+// X.680 clauses 25/27: SEQUENCE OF and SET OF are followed by their element type, which is simply typeNotation again,
+// so every type, including a further collection, may be an element. It is tried first, since its leading word is also
+// a structured keyword.
+typeNotation ::= (&<<isCollectionKeyword>> collectionTypeNotation)
+                | (&<<isEnumeratedKeyword>> enumeratedTypeNotation) | (&<<isStructuredKeyword>> structuredTypeNotation)
                 | genericTypeNotation
+
+// Pinned on OF: a missing element type is reported right there.
+private collectionTypeNotation ::= UPPER_REFERENCE OF_KEYWORD elementDeclaration { pin=2 }
+
+private elementDeclaration ::= namedType | typeNotation
+
+// X.680 clauses 25/27 "SEQUENCE OF NamedType", e.g. "SET OF port INTEGER". Unlike componentType it has no
+// OPTIONAL/DEFAULT: those behind it belong to the component that has the collection type. The name is declared and
+// renamed like a component name.
+namedType ::= IDENTIFIER typeNotation
+    { pin=1 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeNameOwner" }
 
 private typeNotationPhrase ::= (UPPER_REFERENCE | NULL_KEYWORD)+
 
@@ -198,7 +215,9 @@ namedBitList ::= LBRACE namedBit (<<listSeparator>> namedBit)* <<noTrailingComma
 // guard of their own, so when the following "{" is genuinely absent, recovery still runs from the current
 // position - without these three, it would silently eat the comma or OPTIONAL/DEFAULT right behind a
 // componentType's type notation into a bogus error inside that type notation, desyncing the rest of the list.
-private namedBitListRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
+// LBRACE is a stop token for the same reason: inside a value list, a "{" behind a closed list is the next element,
+// whose missing comma is reported by valueSeparator.
+private namedBitListRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
                                  | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD)
 
 // A single named bit: a name and its bit position. The mixin implements PsiNameIdentifierOwner so the name can be
@@ -223,8 +242,9 @@ enumerationItem ::= IDENTIFIER (LPAREN enumerationValue RPAREN)?
 // The value of an enumeration item, either a literal number or a reference to an already defined value.
 enumerationValue ::= NUMBER | definedValue
 
-// Only these simple value notations are real structures for now; every other value (e.g. SET/SEQUENCE(OF), the
-// remaining structured types) is a tolerant one-token placeholder without error. None of these rules are pinned
+// Only these value notations are real structures for now; every other value (e.g. of a character range or a time
+// type) is a tolerant one-token placeholder without error. valueList is tried first and only where the declared type
+// is a SEQUENCE OF/SET OF (isValueListStart), since its braces can look like every other braced value. None of these rules are pinned
 // (namedValueList/choiceValue excepted, see below): they are short and, on a mismatch, backtrack cleanly into
 // the next alternative or the placeholder. namedBitValueList is tried before objectIdentifierValue: both start
 // with LBRACE, but a plain identifier immediately followed by a comma or the closing brace can never be part of
@@ -238,10 +258,27 @@ enumerationValue ::= NUMBER | definedValue
 // stringValue and binaryValue are guarded the same way on their own STRING_START resp. BINARY_START, for the
 // same reason. choiceValue (X.680 clause 29.6, a CHOICE value, "identifier: value") is tried before
 // enumeratedValueRef: both start with a bare IDENTIFIER, but only choiceValue is ever followed by a COLON.
-valueNotation ::= (&namedBitValueListGuard namedBitValueList) | (&<<isNamedValueListStart>> namedValueList)
+valueNotation ::= (&<<isValueListStart>> valueList) | (&namedBitValueListGuard namedBitValueList)
+                 | (&<<isNamedValueListStart>> namedValueList)
                  | (&LBRACE objectIdentifierValue) | numberValue | (&STRING_START stringValue) | booleanValue
                  | nullValue | (&BINARY_START binaryValue) | (&choiceValueGuard choiceValue) | enumeratedValueRef
                  | valuePlaceholder
+
+// X.680 clauses 25/27: the value of a SEQUENCE OF/SET OF, e.g. { 1, 2 } or, for a named element type,
+// { port 80, port 443 }. Every element is an ordinary valueNotation again, so lists nest to any depth. Separator and
+// trailing comma tolerance as described above componentTypeList, except that a missing "," is recognised in front of
+// every kind of value.
+valueList ::= LBRACE (valueListEntry (<<valueSeparator>> valueListEntry)*)? <<noTrailingComma>> RBRACE
+    { pin=1 recoverWhile=valueListRecover extraRoot=true }
+
+private valueListEntry ::= (&namedEntryGuard namedValue) | valueNotation
+
+// A name that is neither the whole element (a value reference) nor a chosen alternative.
+private namedEntryGuard ::= IDENTIFIER !(COMMA | RBRACE | COLON)
+
+private valueListRecover ::= !(RBRACE | LBRACE | COMMA | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER
+                              | UPPER_REFERENCE | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | NUMBER | REAL_NUMBER | MINUS
+                              | STRING_START | BINARY_START | TRUE | FALSE | NULL_KEYWORD)
 
 // X.680 clause 20: an integer or real number value, optionally negative.
 numberValue ::= MINUS? (REAL_NUMBER | NUMBER)
@@ -323,7 +360,7 @@ enumeratedValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.langu
 private valuePlaceholder ::= valuePlaceholderToken
 
 private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY
-                    | IMPLIED | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD
+                    | IMPLIED | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | OF_KEYWORD
                     | ASSIGN | LPAREN | RPAREN | MINUS | COLON | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT
                     | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END | UPPER_REFERENCE
                     | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
@@ -331,7 +368,7 @@ private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AU
 private assignmentJunk ::= bodyToken
 
 private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED
-                    | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | ASSIGN
+                    | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | OF_KEYWORD | ASSIGN
                     | LBRACE | RBRACE | LPAREN | RPAREN | MINUS | COMMA | COLON | NUMBER | REAL_NUMBER | STRING_START
                     | STRING_TEXT | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END
                     | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
@@ -360,8 +397,8 @@ objectIdentifierValue ::= LBRACE objIdComponents+ RBRACE { pin=1 recoverWhile=ob
 // (outside the module header), such a token right behind a closed value is the start of the next assignment, not
 // a dangling component to skip over. COMMA is a stop token because the value may be an entry of a surrounding list
 // (a component's DEFAULT or a named value): the comma behind it belongs to that list.
-private objectIdentifierValueRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
-                                          | COMMA)
+private objectIdentifierValueRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER
+                                          | UPPER_REFERENCE | COMMA)
 
 objIdComponents ::= nameAndNumberForm | nameForm | numberForm
 

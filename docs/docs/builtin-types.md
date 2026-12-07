@@ -9,9 +9,9 @@ It documents the plugin's behaviour, not the ASN.1 standard itself: see
 the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, `BIT STRING`/`OCTET STRING`,
 either as the simple literal form (`'...'B`/`'...'H`) or, for `BIT STRING`, as the list of its set named bits
 (`{ urgent, active }`, see below), `ENUMERATED`, as the name of one of its enumeration items (`no`, see below), and
-`SEQUENCE`/`SET`/`CHOICE`, as a named value list resp. a chosen alternative (see below), have a real, checked
-value notation; a value that does not match is reported as an error. The value of every other type (e.g.
-`SET`/`SEQUENCE`(`OF`)) is accepted as written, without any check. A type that is not in this list (a user
+`SEQUENCE`/`SET`/`CHOICE`, as a named value list resp. a chosen alternative, and `SEQUENCE OF`/`SET OF`, as a list
+of element values (see below), have a real, checked value notation; a value that does not match is reported as an
+error. The value of every other type (e.g. `EXTERNAL` or `DATE`) is accepted as written, without any check. A type that is not in this list (a user
 defined type or a class reference) is accepted the same way syntactically, but is not highlighted as a keyword
 and its value is never checked.
 
@@ -27,9 +27,9 @@ and its value is never checked.
 | `OBJECT IDENTIFIER`  | `myOid OBJECT IDENTIFIER ::= { iso(1) member-body(2) 276 }`    | Yes |
 | `RELATIVE-OID`       | `relOid RELATIVE-OID ::= { 2 276 }`                             | No  |
 | `SEQUENCE`           | `person SEQUENCE ::= { name "Max", age 42 }`                    | Yes |
-| `SEQUENCE OF`        | `numbers SEQUENCE OF ::= { 1, 2, 3 }`                           | No  |
+| `SEQUENCE OF`        | `numbers SEQUENCE OF INTEGER ::= { 1, 2, 3 }`                   | Yes |
 | `SET`                | `person SET ::= { name "Max", age 42 }`                         | Yes |
-| `SET OF`             | `numbers SET OF ::= { 1, 2, 3 }`                                | No  |
+| `SET OF`             | `names SET OF UTF8String ::= { "a", "b" }`                      | Yes |
 | `CHOICE`             | `option CHOICE ::= choiceName: 42`                              | Yes |
 | `EXTERNAL`           | `ext EXTERNAL ::= { identification oid:{1 2 3}, data-value '00'H }` | No  |
 | `EMBEDDED PDV`       | `pdv EMBEDDED PDV ::= { identification fixed, data-value '00'H }`  | No  |
@@ -161,7 +161,7 @@ contact CHOICE {
 * A component that no `namedValue`/`choiceValue` anywhere in the same value assignment ever uses - including
   inside a nested component's own `DEFAULT` value - is reported too, with a quickfix that removes it, together
   with whichever neighboring comma separated it from the rest of the list.
-* `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
+* A standalone type assignment (`Name ::= Type`) is not supported yet.
 
 ### `SEQUENCE`/`SET`/`CHOICE` Values
 
@@ -192,6 +192,28 @@ value's own type notation, the same reference pattern as a named bit or enumerat
 
 Braces with a single entry whose value is a bare number or name (`{ age 42 }`, `{ state busy }`) look exactly like
 an `OBJECT IDENTIFIER` value. The declared type decides: for a `SEQUENCE`/`SET` they are a named value list.
+
+## `SEQUENCE OF` and `SET OF`
+
+Both are followed by their element type (ITU-T X.680, clauses 25 and 27), which is any type notation: a simple type, a
+type with its own list (`SEQUENCE`, `SET`, `CHOICE`, `ENUMERATED`, `BIT STRING`) or a further collection. The element
+may have a name, which is then written in front of the element values:
+
+```asn1
+matrix SEQUENCE OF SEQUENCE OF INTEGER ::= { { 1, 2 }, { 3 }, { } }
+people SET OF SEQUENCE { name UTF8String, age INTEGER OPTIONAL } ::= { { name "Max" }, { name "Eve", age 42 } }
+ports SET OF port INTEGER ::= { port 80, port 443 }
+```
+
+* Every element is checked against the element type, with everything that applies to a value of that type: type
+  mismatches, missing mandatory components, references, navigation, rename and completion.
+* The declared type decides what the braces mean: for a collection of `INTEGER`, `{ low, high }` are two value
+  references rather than named bits, and `{ 80 }` is a list with one element rather than an object identifier.
+* A name in front of an element whose type has no name is reported as an error, a name other than the declared one is
+  shown in red letters.
+* A missing or superfluous `,` is reported as for the other lists.
+* A referenced list has to have a compatible element type.
+* Size constraints (`SEQUENCE SIZE (1..10) OF INTEGER`) are not supported yet.
 
 ## Value References
 

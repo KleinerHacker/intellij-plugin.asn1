@@ -115,6 +115,9 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   // builtin type, so OPTIONAL/DEFAULT must stop that phrase rather than being swallowed into it.
   "OPTIONAL"         { return OPTIONAL_KEYWORD; }
   "DEFAULT"          { return DEFAULT_KEYWORD; }
+  // X.680 clauses 25/27: "SEQUENCE OF" and "SET OF". A dedicated token, so it ends the type phrase in front of it and
+  // the element type behind it is parsed as an ordinary type notation.
+  "OF"               { return OF_KEYWORD; }
 
   "::="              { return ASSIGN; }
   "::"               { return BAD_CHARACTER; }

@@ -31,6 +31,7 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedTypeScanner
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnPrecedingTokens
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
@@ -255,8 +256,8 @@ class AsnCompletionContributor : CompletionContributor() {
 
     /**
      * Offers every builtin type ([AsnBuiltinType]) at the position where the type notation of a value assignment
-     * starts or continues: directly behind the name (`myOid <caret>`) or while a multi-word type is still being
-     * typed (`myOid OBJECT <caret>`).
+     * starts or continues: directly behind the name (`myOid <caret>`), while a multi-word type is still being
+     * typed (`myOid OBJECT <caret>`) or where the element type of a collection is due (`SEQUENCE OF <caret>`).
      */
     object BuiltinTypeProvider : CompletionProvider<CompletionParameters>() {
         override fun addCompletions(
@@ -289,18 +290,19 @@ class AsnCompletionContributor : CompletionContributor() {
             val type = previous.node?.elementType
             val parentType = previous.parent?.node?.elementType
             if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_NOTATION &&
-                parentType != AsnTypes.MODULE_BODY
+                parentType != AsnTypes.NAMED_TYPE && parentType != AsnTypes.MODULE_BODY
             ) {
                 return false
             }
             return when (type) {
-                AsnTypes.IDENTIFIER -> true
+                AsnTypes.IDENTIFIER, AsnTypes.OF_KEYWORD -> true
                 AsnTypes.UPPER_REFERENCE -> {
                     // A loose UPPER_REFERENCE only continues a type if it directly follows the value's name or
                     // another word of the type, not if it is unrelated junk (e.g. a not yet supported type
                     // assignment `Name ::= ...`).
                     val beforeType = previousSignificantLeaf(previous)?.node?.elementType
-                    beforeType == AsnTypes.IDENTIFIER || beforeType == AsnTypes.UPPER_REFERENCE
+                    beforeType == AsnTypes.IDENTIFIER || beforeType == AsnTypes.UPPER_REFERENCE ||
+                            beforeType == AsnTypes.OF_KEYWORD
                 }
 
                 else -> false
@@ -370,12 +372,19 @@ class AsnCompletionContributor : CompletionContributor() {
          */
         fun isComponentOptionalityPosition(position: PsiElement): Boolean {
             val previous = previousSignificantLeaf(position) ?: return false
-            val typeNotation = when (previous.node?.elementType) {
+            var typeNotation = when (previous.node?.elementType) {
                 AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD -> previous.parent
                 AsnTypes.RBRACE -> previous.parent?.parent
                 else -> null
             } ?: return false
             if (typeNotation.node?.elementType != AsnTypes.TYPE_NOTATION) return false
+            // The element type of a SEQUENCE OF/SET OF ends the component's type just as well.
+            while (true) {
+                val outer = typeNotation.parent ?: return false
+                val outerType = outer.node?.elementType
+                if (outerType != AsnTypes.TYPE_NOTATION && outerType != AsnTypes.NAMED_TYPE) break
+                typeNotation = outer
+            }
             val componentType = typeNotation.parent ?: return false
             if (componentType.node?.elementType != AsnTypes.COMPONENT_TYPE) return false
             val componentTypeList = componentType.parent ?: return false
@@ -385,10 +394,12 @@ class AsnCompletionContributor : CompletionContributor() {
 
     /**
      * Offers what may be written at a value position, wherever it is: behind `::=` and `DEFAULT`, behind a component
-     * name or `alternative:` inside another value, and for a new entry inside braces. The expected type comes from
+     * name or `alternative:` inside another value, and for a new entry inside braces, including the elements of a
+     * `SEQUENCE OF`/`SET OF`. The expected type comes from
      * [AsnExpectedTypeScanner], which works on tokens and therefore also on the broken tree around the caret.
      *
-     * * New entry in braces: the component names of a `SEQUENCE`/`SET`, the named bits of a `BIT STRING`.
+     * * New entry in braces: the component names of a `SEQUENCE`/`SET`, the named bits of a `BIT STRING`, the element
+     *   name of a `SEQUENCE OF`/`SET OF` with a named element, otherwise the values of its element type.
      * * Value: enumeration items, `CHOICE` alternatives, `TRUE`/`FALSE`/`NULL` and the names of the value
      *   assignments of the module whose type fits.
      *
@@ -409,9 +420,9 @@ class AsnCompletionContributor : CompletionContributor() {
             if (position is PsiComment) return
             val tokens = AsnPrecedingTokens.of(position)
             val elements = when (tokens.typeAt(1)) {
-                AsnTypes.LBRACE -> entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, 1))
+                AsnTypes.LBRACE -> entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, 1), position)
                 AsnTypes.COMMA -> AsnExpectedTypeScanner.enclosingBrace(tokens, 1)
-                    ?.let { entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, it)) }
+                    ?.let { entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, it), position) }
                     .orEmpty()
 
                 else -> AsnExpectedTypeScanner.typeOfValueAt(tokens)?.let { valuesOf(it, position) }.orEmpty()
@@ -421,11 +432,17 @@ class AsnCompletionContributor : CompletionContributor() {
             result.stopHere()
         }
 
-        private fun entriesOf(type: AsnExpectedType?): List<LookupElementBuilder> = when (type?.builtinType) {
-            AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET, AsnBuiltinType.BIT_STRING ->
-                type.declaredNames.distinct().map { LookupElementBuilder.create(it) }
+        private fun entriesOf(type: AsnExpectedType?, position: PsiElement): List<LookupElementBuilder> {
+            if (type?.builtinType?.isCollection == true) {
+                type.elementName?.let { return listOf(LookupElementBuilder.create(it)) }
+                return type.elementType?.let { valuesOf(it, position) }.orEmpty()
+            }
+            return when (type?.builtinType) {
+                AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET, AsnBuiltinType.BIT_STRING ->
+                    type.declaredNames.distinct().map { LookupElementBuilder.create(it) }
 
-            else -> emptyList()
+                else -> emptyList()
+            }
         }
 
         private fun valuesOf(type: AsnExpectedType, position: PsiElement): List<LookupElementBuilder> {
@@ -447,22 +464,35 @@ class AsnCompletionContributor : CompletionContributor() {
         }
 
         /**
-         * The names of the value assignments of the module that may be used where [type] is expected. For
-         * enumerations and structured types the declared names have to be the same as well. The assignment being
-         * written at [position] is not offered.
+         * The names of the value assignments of the module that may be used where [type] is expected ([fits]). The
+         * assignment being written at [position] is not offered.
          */
         private fun valueReferences(type: AsnExpectedType, position: PsiElement): List<String> {
-            val expected = type.builtinType ?: return emptyList()
+            if (type.builtinType == null) return emptyList()
             val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return emptyList()
             return AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)
                 .filterNot { PsiTreeUtil.isAncestor(it, position, false) }
                 .filter { valueAssignment ->
                     val typeNotation = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-                    val actual = typeNotation?.let { AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(it)) }
-                    actual != null && expected.isAssignableFrom(actual) &&
-                            (expected !in COMPARED_BY_NAMES || declaredNamesOf(typeNotation) == type.declaredNames)
+                    typeNotation != null && fits(type, typeNotation)
                 }
                 .mapNotNull { AsnDefinedValueSupport.nameOf(it) }
+        }
+
+        /**
+         * Whether a value declared as [typeNotation] may be used where [expected] is required. For enumerations and
+         * structured types the declared names have to be the same as well, for collections the element types fit.
+         */
+        private fun fits(expected: AsnExpectedType, typeNotation: PsiElement): Boolean {
+            val builtinType = expected.builtinType ?: return false
+            val actual = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return false
+            if (!builtinType.isAssignableFrom(actual)) return false
+            if (builtinType.isCollection) {
+                val expectedElement = expected.elementType ?: return false
+                val actualElement = AsnCollectionTypeSupport.elementTypeNotationOf(typeNotation) ?: return false
+                return fits(expectedElement, actualElement)
+            }
+            return builtinType !in COMPARED_BY_NAMES || declaredNamesOf(typeNotation) == expected.declaredNames
         }
 
         private fun declaredNamesOf(typeNotation: PsiElement): List<String> =

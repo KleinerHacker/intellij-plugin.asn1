@@ -76,9 +76,10 @@ object AsnComponentTypeSupport {
      * grammatical position rather than a search for the nearest enclosing `valueAssignment`, since a
      * `namedValue`/`choiceValue` may recurse arbitrarily deep into a nested `namedValueList`/`choiceValue` of its
      * own: a top level value's type sits right next to it in its `valueAssignment`, a `DEFAULT` value's type is
-     * its own `componentType`'s type, and a `namedValue`/`choiceValue`'s own value is typed by whichever
+     * its own `componentType`'s type, a `namedValue`/`choiceValue`'s own value is typed by whichever
      * `componentType` its `namedValueRef`/`choiceValueRef` resolves to - so resolving that reference is itself
-     * part of finding the answer. Returns `null` if [valueNotation] is not in one of these positions, or the
+     * part of finding the answer - and an element of a `valueList`, named or not, has the element type of the
+     * list's `SEQUENCE OF`/`SET OF` type. Returns `null` if [valueNotation] is not in one of these positions, or the
      * reference it would need to resolve does not resolve.
      */
     fun governingTypeNotation(valueNotation: PsiElement): PsiElement? {
@@ -88,7 +89,13 @@ object AsnComponentTypeSupport {
             AsnTypes.COMPONENT_OPTIONALITY ->
                 parent.parent?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
 
+            AsnTypes.VALUE_LIST -> AsnCollectionTypeSupport.elementTypeNotationOfValueList(parent)
+
             AsnTypes.NAMED_VALUE -> {
+                val list = parent.parent
+                if (list?.node?.elementType == AsnTypes.VALUE_LIST) {
+                    return AsnCollectionTypeSupport.elementTypeNotationOfValueList(list)
+                }
                 val ref = parent.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: return null
                 AsnNamedValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
             }

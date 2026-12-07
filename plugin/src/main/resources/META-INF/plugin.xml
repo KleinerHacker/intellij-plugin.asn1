@@ -85,6 +85,9 @@
                 component name, an empty <code>CHOICE</code>, <code>OPTIONAL</code>/<code>DEFAULT</code> on a
                 <code>CHOICE</code> component, and a <code>DEFAULT</code> value not matching its own component's
                 declared type are reported as an error.</li>
+            <li><b><code>SEQUENCE OF</code> and <code>SET OF</code></b> &mdash; any element type, also nested or
+                named (<code>SET OF port INTEGER</code>), and their value lists (<code>{ 1, 2 }</code>), with checks,
+                reference resolution and completion of the elements.</li>
             <li><b><code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> values</b> &mdash; a named value
                 list (<code>{ name "Max", age 42 }</code>, or the empty <code>{ }</code> form when every
                 component is <code>OPTIONAL</code>/<code>DEFAULT</code> and omitted) for

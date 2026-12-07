@@ -125,20 +125,13 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
 
     /**
      * Use case: a new builtin type was added.
-     * Expected: every builtin type is used as a type in the sample. `SEQUENCE OF` and `SET OF` are followed by
-     * their element type, therefore only the start of the type phrase is compared for them.
+     * Expected: every builtin type is used as a type in the sample.
      */
     fun testCompleteFileUsesEveryBuiltinType() {
         val file = configureSample()
 
         val phrases = elementsOfType(file, AsnTypes.TYPE_NOTATION).map { AsnBuiltinType.phraseOf(it) }.toSet()
-        val missing = AsnBuiltinType.entries.filter { type ->
-            if (type == AsnBuiltinType.SEQUENCE_OF || type == AsnBuiltinType.SET_OF) {
-                phrases.none { it.startsWith("${type.phrase} ") }
-            } else {
-                type.phrase !in phrases
-            }
-        }
+        val missing = AsnBuiltinType.entries.filter { it.phrase !in phrases }
         assertEquals(emptyList<AsnBuiltinType>(), missing)
     }
 

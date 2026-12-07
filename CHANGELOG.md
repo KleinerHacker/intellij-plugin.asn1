@@ -6,6 +6,10 @@
 
 ### Added
 
+- **`SEQUENCE OF` and `SET OF`.** Both are now parsed with their element type, which may be any type, including a
+  further collection, and may have a name (`SET OF port INTEGER`). Their value is a list of element values
+  (`{ 1, 2 }`, `{ port 80 }`), checked against the element type, with references, rename and completion. Size
+  constraints are not supported yet.
 - **ASN.1 file type.** Files with the extensions `.asn` and `.asn1` are recognised as ASN.1 files and shown with
   a dedicated icon.
 - **Module definition.** The module header (`Name { object identifier } DEFINITIONS ... ::= BEGIN ... END`) is
@@ -81,7 +85,7 @@
   (clause 29.1 requires one unconditionally, unlike `SEQUENCE`/`SET`, whose component list may be absent or
   empty). A `DEFAULT` without a value no longer swallows the comma or closing brace behind it into a bogus value,
   which used to desync the rest of the component list and everything after it; the missing value is now reported
-  as a single, local error instead. `SEQUENCE OF`/`SET OF` are not supported yet.
+  as a single, local error instead.
 - **`SEQUENCE`, `SET` and `CHOICE` values.** The value of a `SEQUENCE`/`SET` is now a named value list
   (`{ name "Max", age 42 }`, ITU-T X.680 clauses 25.8/26.6), and the value of a `CHOICE` is now its chosen
   alternative (`telephone: "0123456789"`, clause 29.6), instead of only the tolerant placeholder. Each name
