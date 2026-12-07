@@ -15,20 +15,32 @@ package org.pcsoft.intellij.plugin.asn1.language.feature.reference
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiReferenceBase
 import com.intellij.psi.impl.source.tree.LeafPsiElement
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.IncorrectOperationException
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
- * Resolves an `enumeratedValueRef` (`x ENUMERATED { yes, no } ::= no`) to the `enumerationItem` of the same name
- * declared in the enumeration item list of the value's own type notation. Works on incomplete trees: a missing or
- * non matching enumeration item list simply resolves to `null` instead of failing.
+ * Resolves an `enumeratedValueRef`, a value written as a bare name. If the value's own type is `ENUMERATED`, the
+ * name is first looked up in its enumeration item list (`x ENUMERATED { yes, no } ::= no`). Otherwise, or if there
+ * is no such item, the name is a value reference (X.680 clause 14, e.g. `DEFAULT maxAge`) to a value assignment of
+ * the same module; a value assignment never resolves to itself. The grammar cannot tell both apart. Works on
+ * incomplete trees: anything missing simply resolves to `null` instead of failing.
  */
 class AsnEnumeratedValueReference(element: PsiElement) :
     PsiReferenceBase<PsiElement>(element, element.textRange.shiftLeft(element.textRange.startOffset)) {
-    override fun resolve(): PsiElement? {
+    override fun resolve(): PsiElement? = resolveEnumerationItem() ?: resolveValueAssignment()
+
+    private fun resolveEnumerationItem(): PsiElement? {
         val enumerationItemList = AsnEnumerationSupport.ownerEnumerationItemList(element) ?: return null
         return AsnEnumerationSupport.enumerationItemByName(enumerationItemList, element.text)
+    }
+
+    private fun resolveValueAssignment(): PsiElement? {
+        val moduleBody = AsnDefinedValueSupport.ownerModuleBody(element) ?: return null
+        return AsnDefinedValueSupport.valueAssignmentByName(moduleBody, element.text)
+            ?.takeUnless { PsiTreeUtil.isAncestor(it, element, false) }
     }
 
     override fun getVariants(): Array<Any> {
@@ -39,8 +51,8 @@ class AsnEnumeratedValueReference(element: PsiElement) :
     }
 
     /**
-     * Whether the enumeration item list this reference points into actually belongs to an `ENUMERATED` type, as
-     * opposed to some other, unrelated type that merely happens to be referenced this way.
+     * Whether the value this reference is written as belongs to an `ENUMERATED` type, as opposed to some other type,
+     * for which the name can only be a value reference.
      */
     fun isOwnerEnumerated(): Boolean = AsnEnumerationSupport.isOwnerEnumerated(element)
 

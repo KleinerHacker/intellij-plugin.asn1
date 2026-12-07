@@ -21,27 +21,22 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
  */
 object AsnEnumerationSupport {
     /**
-     * The `typeNotation` of the `valueAssignment` that [element] is written in, or `null` if [element] is not
-     * inside a value assignment.
+     * The `typeNotation` governing the value that [element] is written in
+     * ([AsnComponentTypeSupport.governingTypeNotationOfReference]), or `null` if it cannot be determined.
      */
-    fun ownerTypeNotation(element: PsiElement): PsiElement? {
-        var current: PsiElement? = element
-        while (current != null && current.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
-            current = current.parent
-        }
-        return current?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-    }
+    fun ownerTypeNotation(element: PsiElement): PsiElement? =
+        AsnComponentTypeSupport.governingTypeNotationOfReference(element)
 
     /**
-     * The `enumerationItemList` of the `typeNotation` of the `valueAssignment` that [element] is written in, or
-     * `null` if [element] is not inside a value assignment or that assignment's type has no enumeration item list.
+     * The `enumerationItemList` of the [ownerTypeNotation] of [element], or `null` if there is no such type or it
+     * has no enumeration item list.
      */
     fun ownerEnumerationItemList(element: PsiElement): PsiElement? =
         ownerTypeNotation(element)?.node?.findChildByType(AsnTypes.ENUMERATION_ITEM_LIST)?.psi
 
     /**
-     * Whether the `typeNotation` of the `valueAssignment` that [element] is written in is written as the builtin
-     * type `ENUMERATED`, regardless of whether it actually declares an enumeration item list.
+     * Whether the [ownerTypeNotation] of [element] is written as the builtin type `ENUMERATED`, regardless of
+     * whether it actually declares an enumeration item list.
      */
     fun isOwnerEnumerated(element: PsiElement): Boolean {
         val typeNotation = ownerTypeNotation(element) ?: return false

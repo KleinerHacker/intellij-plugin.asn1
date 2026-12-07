@@ -425,13 +425,17 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: an enumerated value used on a type that is not `ENUMERATED`.
-     * Expected: it is reported as the wrong kind of reference, with the default error underline.
+     * Use case: a bare name value referencing a value assignment of an incompatible type, compared with an
+     * enumeration item and a value reference of a fitting type.
+     * Expected: only the incompatible reference is reported, with the default error underline.
      */
-    fun testEnumeratedValueRefOnWrongTypeIsReported() {
-        val message = PluginBundle.message("annotator.enumeration-item.wrong-kind")
-        assertTrue(errors("M DEFINITIONS ::= BEGIN x OCTET STRING ::= a END").contains(message))
+    fun testValueReferenceOfWrongTypeIsReported() {
+        val message = PluginBundle.message("annotator.value-reference.wrong-kind")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN a BOOLEAN ::= TRUE x OCTET STRING ::= a END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 x ENUMERATED { b } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= a END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 x INTEGER ::= a END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN a IA5String ::= \"a\" x UTF8String ::= a END").contains(message))
     }
 
     /**

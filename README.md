@@ -43,6 +43,9 @@ IDEs.
   number by name to its `INTEGER` value assignment, with rename support
 * `ENUMERATED` enumeration item list (`{ yes, no }`, `{ yes(1), no(2) }`) and enumerated values (`no`), with
   reference resolution, rename support and completion of the declared names
+* A value may name another value of the module (`DEFAULT maxAge`), with a type check, reference resolution,
+  rename support and completion
+* Completion of values wherever they are written, including `DEFAULT` and nested values
 * `SEQUENCE`, `SET` and `CHOICE` component list (`{ name UTF8String, age INTEGER OPTIONAL }`), written inline on
   a value assignment, with a component's type recursing into any other builtin type
 * Values of `SEQUENCE`/`SET` (`{ name "Max", age 42 }`) and `CHOICE` (`telephone: "0123456789"`), checked against
@@ -92,16 +95,14 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Value of `BIT STRING`/`OCTET STRING` (simple literal form) | Implemented |
 | `BIT STRING` named bit list (declaration, named bit value, reference, rename, completion) | Implemented |
 | `ENUMERATED` enumeration item list (declaration, enumerated value, reference, rename, completion) | Implemented |
+| Value references (`DEFAULT maxAge`): type check, reference, rename, completion | Implemented |
+| Value completion in `DEFAULT` and nested values | Implemented |
 | `SEQUENCE`/`SET`/`CHOICE` component list, written inline (declaration, nesting, `OPTIONAL`/`DEFAULT`) | Implemented |
 | Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Implemented |
 | Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
 | Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
 | `SEQUENCE OF`/`SET OF` (type and value)                     | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
-
-*A single named value with no comma whose own value is itself a bare number or identifier stays ambiguous with
-`OBJECT IDENTIFIER` and resolves as that instead, see
-[Builtin Types](https://kleinerhacker.github.io/intellij-plugin.asn1/builtin-types/).*
 
 ### Object Identifier Value (X.680, clause 32)
 

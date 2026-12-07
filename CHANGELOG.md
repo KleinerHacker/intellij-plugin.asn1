@@ -90,10 +90,7 @@
   An unresolved name is shown in red letters; a named value list or chosen alternative written on a type other
   than the one it requires is reported as an error, as is a resolved name's own value not matching that
   component's declared type (checked recursively, so a nested `SEQUENCE`/`SET`/`CHOICE` value is checked the
-  same way). Two things are deliberately not checked: a missing mandatory component (no `OPTIONAL`/`DEFAULT`) is
-  not reported, and a single named value with no comma whose own value is itself a bare number or identifier
-  stays ambiguous with an `OBJECT IDENTIFIER` value and is parsed as that instead, both documented in the
-  "Builtin Types" page. Completion inside these braces (and the equivalent named bit, defined value and
+  same way). Completion inside these braces (and the equivalent named bit, defined value and
   enumerated value completions above) no longer offers every declared name twice when retriggered with the
   caret inside an already typed name instead of at an empty insertion point. It also no longer offers object
   identifier arcs inside these braces, which could happen because the completion dummy identifier makes the
@@ -147,3 +144,12 @@
 - **`,` behind an `OBJECT IDENTIFIER` value in a list.** An `OBJECT IDENTIFIER` value used as a component's
   `DEFAULT` (`oid OBJECT IDENTIFIER DEFAULT { 1 2 },`) or inside a `SEQUENCE`/`SET` value used to swallow the
   following `,`, so a valid list was reported as an error.
+- **Enumeration items and named bits in nested values.** Used as a `DEFAULT` or inside a `SEQUENCE`/`SET`/`CHOICE`
+  value, they are now resolved against the type of their own component instead of being reported as an error.
+- **Value references.** A value naming another value of the module (`DEFAULT maxAge`) is no longer reported as a
+  misplaced enumeration item. It resolves to that value, supports rename, counts as its usage, and a value of
+  another type is reported as an error.
+- **Single named value read as `OBJECT IDENTIFIER`.** `{ state busy }` or `{ age 42 }` as the value of a
+  `SEQUENCE`/`SET` is now read as a named value list, decided by the declared type.
+- **Completion of values everywhere.** Enumeration items, named bits, `CHOICE` alternatives, `TRUE`/`FALSE`/`NULL`
+  and the names of fitting values are offered in `DEFAULT` and nested values too, not only behind `::=`.

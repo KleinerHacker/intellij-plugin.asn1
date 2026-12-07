@@ -90,8 +90,7 @@ Each name in such a value list resolves to its declaration in the named bit list
   every one of several such commas in a row gets its own diagnostic. A *missing* `,` between two entries of a
   named bit value list is the one case this does not cover: unlike the declaration, its entries are bare names
   with no value of their own, indistinguishable by token shape alone from `OBJECT IDENTIFIER`'s own bare name
-  form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead, the same pre-existing behavior as
-  for a single bare name with no comma at all.
+  form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead.
 * A named bit that no named bit value in the same value assignment's own value ever uses is reported too, with a
   quickfix that removes it, together with whichever neighboring comma separated it from the rest of the list.
 
@@ -117,7 +116,7 @@ notation:
 * **Rename refactoring** on a declared name renames every usage along with it.
 * **Completion** directly behind `::=` offers exactly the names declared for that value's own type.
 * A name that is not declared is shown in red letters, like an unresolved symbol.
-* An enumerated value written on a type other than `ENUMERATED` is reported as an error.
+* On a type other than `ENUMERATED`, a bare name is read as a [value reference](#value-references).
 * A duplicate item name, or the same explicit value assigned twice, is reported as an error.
 * Unlike `BIT STRING`'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
   requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
@@ -191,15 +190,25 @@ value's own type notation, the same reference pattern as a named bit or enumerat
 * A missing or superfluous `,` between two named values, or a superfluous one directly in front of the closing
   `}`, is reported the same way as for the component list above, instead of ending the named value list early.
 
-One thing is deliberately **not** checked, noted here rather than left silent:
+Braces with a single entry whose value is a bare number or name (`{ age 42 }`, `{ state busy }`) look exactly like
+an `OBJECT IDENTIFIER` value. The declared type decides: for a `SEQUENCE`/`SET` they are a named value list.
 
-* A named value list with a single entry and no comma, whose own value is itself a bare number or identifier
-  (e.g. `{ age 42 }`), is indistinguishable by token shape alone from an `OBJECT IDENTIFIER` value (clause 32's
-  `ObjIdComponentsList`, which never contains a comma either) and is parsed as that instead. Two or more entries,
-  or a single entry whose value is anything else (a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a
-  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list. A literal empty
-  `{ }` is unambiguous too, the other way around: clause 32's `ObjIdComponentsList` requires at least one
-  component, so an empty brace pair can never be an `OBJECT IDENTIFIER` value in the first place.
+## Value References
+
+Wherever a value is expected, including a `DEFAULT` and the entries of a nested value, the name of another value
+assignment of the same module may be written instead:
+
+```asn1
+maxAge INTEGER ::= 99
+person SEQUENCE { age INTEGER DEFAULT maxAge, limit INTEGER } ::= { age maxAge, limit 1 }
+```
+
+Completion offers the values of a fitting type, and likewise enumeration items, named bits, `CHOICE` alternatives
+and `TRUE`/`FALSE`/`NULL` in `DEFAULT` and nested positions.
+
+Enumeration items and named bits are resolved against the type of their own component. An enumeration item takes
+precedence over a value of the same name. A name declared nowhere is shown in red, a referenced value of another
+type is reported as an error, and navigation and rename work as for other names.
 
 ## Defined Value References
 

@@ -85,6 +85,35 @@ DEFINITIONS
         address { street "Main Street", number 7 }
     }
 
+    -- Value references instead of literal values
+    defaultLevel INTEGER ::= 3
+    levelCopy INTEGER ::= defaultLevel
+    colourCopy ENUMERATED { red, green, blue } ::= colour
+
+    -- Enumeration items, named bits and value references in DEFAULT and nested values
+    settings SEQUENCE {
+        mode ENUMERATED { off, on } DEFAULT off,
+        flags BIT STRING { read(0), write(1) } DEFAULT { read, write },
+        level INTEGER DEFAULT defaultLevel,
+        current ENUMERATED { low, high },
+        rights BIT STRING { execute(0), browse(1) },
+        limit INTEGER,
+        pick CHOICE { state ENUMERATED { idle, busy }, mask BIT STRING { top(0) } }
+    } ::= {
+        current high,
+        rights { execute, browse },
+        limit defaultLevel,
+        pick state: busy
+    }
+
+    -- Single entries that only the declared type tells apart from an OBJECT IDENTIFIER value
+    singleName SEQUENCE { state ENUMERATED { idle, busy } } ::= { state busy }
+    singleNumber SET { count INTEGER } ::= { count 42 }
+    singleNested SEQUENCE {
+        inner SEQUENCE { count INTEGER },
+        preset SEQUENCE { size INTEGER } DEFAULT { size 1 }
+    } ::= { inner { count defaultLevel } }
+
     -- SET, also empty
     options SET { verbose BOOLEAN, retries INTEGER } ::= { verbose TRUE, retries 3 }
     emptySequence SEQUENCE { } ::= { }

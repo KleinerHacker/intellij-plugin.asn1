@@ -477,9 +477,12 @@ class AsnAnnotator : Annotator, DumbAware {
         PsiTreeUtil.collectElements(scope) { it.node?.elementType == elementType }.toList()
 
     /**
-     * Every `definedValue` inside [scope], see [elementsOfType].
+     * Every usage site of a value assignment inside [scope]: each `definedValue`, and each bare name value that
+     * resolves to a value assignment rather than to an enumeration item ([AsnEnumeratedValueReference]).
      */
-    private fun definedValuesOf(scope: PsiElement): List<PsiElement> = elementsOfType(scope, AsnTypes.DEFINED_VALUE)
+    private fun definedValuesOf(scope: PsiElement): List<PsiElement> =
+        elementsOfType(scope, AsnTypes.DEFINED_VALUE) + elementsOfType(scope, AsnTypes.ENUMERATED_VALUE_REF)
+            .filter { AsnEnumeratedValueReference(it).resolve()?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT }
 
     /**
      * The nearest ancestor `valueAssignment` of [element], or `null` if [element] is not inside one. Since every
@@ -615,9 +618,10 @@ class AsnAnnotator : Annotator, DumbAware {
      * Checks a usage site reference to a named bit (`{ urgent, active }`): an unresolved name (not declared in
      * the named bit list of the value's own type notation) is shown in red letters, like an unresolved symbol;
      * a name that resolves but whose own type notation is not a `BIT STRING` is a real error, shown with the
-     * default error underline.
+     * default error underline. Nothing is checked if the value's type cannot be determined.
      */
     private fun checkNamedBitValueRef(namedBitValueRef: PsiElement, holder: AnnotationHolder) {
+        if (AsnNamedBitSupport.ownerTypeNotation(namedBitValueRef) == null) return
         val reference = AsnNamedBitValueReference(namedBitValueRef)
         if (!reference.isOwnerBitString()) {
             holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.wrong-kind"))
@@ -695,22 +699,35 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
-     * Checks a usage site reference to an enumeration item (`x ENUMERATED { yes, no } ::= no`): an unresolved name
-     * (not declared in the enumeration item list of the value's own type notation) is shown in red letters, like
-     * an unresolved symbol; a name that resolves but whose own type notation is not `ENUMERATED` is a real error,
-     * shown with the default error underline.
+     * Checks a value written as a bare name (`x ENUMERATED { yes, no } ::= no`, `DEFAULT maxAge`): a name that is
+     * neither an enumeration item of the value's own type nor a value assignment of the module is shown in red
+     * letters, like an unresolved symbol; a value reference whose own type does not fit the expected type is a real
+     * error, shown with the default error underline. Nothing is checked if the expected type cannot be determined.
      */
     private fun checkEnumeratedValueRef(enumeratedValueRef: PsiElement, holder: AnnotationHolder) {
-        val reference = AsnEnumeratedValueReference(enumeratedValueRef)
-        if (!reference.isOwnerEnumerated()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.wrong-kind"))
-                .range(enumeratedValueRef)
-                .create()
+        val expectedType = AsnEnumerationSupport.ownerTypeNotation(enumeratedValueRef) ?: return
+        val target = AsnEnumeratedValueReference(enumeratedValueRef).resolve()
+        if (target == null) {
+            color(enumeratedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
             return
         }
-        if (reference.resolve() == null) {
-            color(enumeratedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
-        }
+        if (target.node?.elementType != AsnTypes.VALUE_ASSIGNMENT || isCompatibleValue(expectedType, target)) return
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value-reference.wrong-kind"))
+            .range(enumeratedValueRef)
+            .create()
+    }
+
+    /**
+     * Whether the value of [valueAssignment] may be used where a value of [expectedType] is required: both have the
+     * same builtin type, or both are character string types. A type that is not a builtin type, or one whose values
+     * are not checked ([AsnBuiltinType.valueCategory]), is accepted.
+     */
+    private fun isCompatibleValue(expectedType: PsiElement, valueAssignment: PsiElement): Boolean {
+        val expected = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(expectedType)) ?: return true
+        if (expected.valueCategory == null) return true
+        val actualType = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return true
+        val actual = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(actualType)) ?: return true
+        return expected.isAssignableFrom(actual)
     }
 
     /**

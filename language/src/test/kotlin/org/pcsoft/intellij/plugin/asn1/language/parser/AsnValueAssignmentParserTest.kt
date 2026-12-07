@@ -230,17 +230,15 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
 
     /**
      * Use case: a SEQUENCE value with a single named value whose own value is a bare number, with no comma to
-     * disambiguate it.
-     * Expected: this stays indistinguishable from two bare `objIdComponents` by token type alone (clause
-     * 32's `ObjIdComponentsList` never contains a comma either), a deliberate, documented limitation; the value
-     * parses as `objectIdentifierValue`, not `namedValueList`.
+     * disambiguate it from two bare `objIdComponents` by token type alone.
+     * Expected: the declared type decides; the value parses as `namedValueList`, not `objectIdentifierValue`.
      */
-    fun testSingleAmbiguousEntryFallsBackToObjectIdentifier() {
+    fun testSingleAmbiguousEntryIsDecidedByDeclaredType() {
         val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER } ::= { a 1 } END"
         assertValid(text)
         val file = parse(text)
-        assertEquals(0, count(file, AsnTypes.NAMED_VALUE_LIST))
-        assertEquals(1, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
     }
 
     /**

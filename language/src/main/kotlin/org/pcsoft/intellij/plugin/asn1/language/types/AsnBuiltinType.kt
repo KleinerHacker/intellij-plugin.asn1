@@ -104,6 +104,14 @@ enum class AsnBuiltinType(val phrase: String) {
             else -> null
         }
 
+    /**
+     * Whether a value declared as [actual] may be used where a value of this type is required: both are the same
+     * type, or both are character string types.
+     */
+    fun isAssignableFrom(actual: AsnBuiltinType): Boolean =
+        actual == this ||
+                (valueCategory == AsnValueCategory.STRING && actual.valueCategory == AsnValueCategory.STRING)
+
     companion object {
         /**
          * The builtin type whose [phrase] equals [text], or `null` if [text] is not a builtin type (a user

@@ -16,6 +16,7 @@ import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * `parserUtilClass` of `AsnGrammar.bnf`: extends [GeneratedParserUtilBase] (inheriting every standard helper the
@@ -64,23 +65,31 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * means is for the declared type to decide, checked once it is known - by [AsnAnnotator.checkValueMatchesType],
      * not here.
      *
-     * For a non-empty `{ }`, `ObjIdComponentsList` never contains a comma, so a comma anywhere at the outer
-     * brace level is an unambiguous signal that this is a named value list instead - found by a bounded forward
-     * scan that tracks brace depth. A single entry with no comma stays ambiguous when its own value is itself a
-     * bare NUMBER (indistinguishable from two bare ObjIdComponents) and is left as `OBJECT IDENTIFIER`, the same
-     * behavior as before this predicate existed. Every other kind of first value is unambiguous even for a
-     * single entry: a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a negative number or a nested
-     * `{` can never be an ObjIdComponent at all; a bare IDENTIFIER immediately followed by `:` is a nested
-     * `choiceValue` (`name1 name2: value`), which ObjIdComponents can never contain either (nameAndNumberForm
-     * needs `(`, not `:`, after its name) - only a bare IDENTIFIER NOT followed by `:` stays genuinely ambiguous,
-     * since that alone is indistinguishable from a second bare ObjIdComponent.
+     * For a non-empty `{ }`, the shape of the tokens decides where it can ([hasNamedValueListShape]). Where it
+     * cannot (a single entry whose value is a bare number or name, e.g. `{ age 42 }`, looks like two
+     * ObjIdComponents), the declared type in front of the value decides ([AsnExpectedTypeScanner]). If that type is
+     * unknown too, the braces are left as `OBJECT IDENTIFIER`.
      */
     @JvmStatic
     fun isNamedValueListStart(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType != AsnTypes.LBRACE) return false
         if (builder.lookAhead(1) == AsnTypes.RBRACE) return true
         if (builder.lookAhead(1) != AsnTypes.IDENTIFIER) return false
+        return hasNamedValueListShape(builder) || isSequenceOrSetExpected(builder)
+    }
 
+    private fun isSequenceOrSetExpected(builder: PsiBuilder): Boolean {
+        val type = AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(builder))?.builtinType
+        return type == AsnBuiltinType.SEQUENCE || type == AsnBuiltinType.SET
+    }
+
+    /**
+     * Whether the braces can only be a named value list: `ObjIdComponentsList` never contains a comma, so a comma
+     * at the outer brace level is unambiguous, found by a bounded forward scan that tracks brace depth. So is a
+     * first value that can never be an ObjIdComponent: a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal,
+     * a negative number, a nested `{` or a `choiceValue` (`name1 name2: value`).
+     */
+    private fun hasNamedValueListShape(builder: PsiBuilder): Boolean {
         var depth = 1
         var step = 2
         while (step <= MAX_NAMED_VALUE_LIST_LOOKAHEAD) {

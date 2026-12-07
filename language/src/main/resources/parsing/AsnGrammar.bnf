@@ -232,7 +232,7 @@ enumerationValue ::= NUMBER | definedValue
 // needing semantic knowledge of the declared type. namedValueList (X.680 clauses 25.8/26.6, a SEQUENCE/SET
 // value) shares that same brace syntax again; isNamedValueListStart (AsnParserUtil) disambiguates it from
 // objectIdentifierValue the same way, via isNamedValueListStart's own forward scan rather than a plain guard
-// rule (see there). objectIdentifierValue is guarded by a lookahead on its own LBRACE: its recoverWhile fires on
+// rule, and falls back to the declared type where the tokens alone cannot decide (see there). objectIdentifierValue is guarded by a lookahead on its own LBRACE: its recoverWhile fires on
 // every call, even one that immediately fails for lack of "{", silently eating the following token before
 // reporting failure; the guard stops that alternative from being probed at all unless "{" is actually next.
 // stringValue and binaryValue are guarded the same way on their own STRING_START resp. BINARY_START, for the

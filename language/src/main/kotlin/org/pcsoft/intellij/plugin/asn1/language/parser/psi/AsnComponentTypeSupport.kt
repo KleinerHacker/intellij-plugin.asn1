@@ -103,6 +103,18 @@ object AsnComponentTypeSupport {
     }
 
     /**
+     * The `typeNotation` governing a reference [reference] written somewhere inside a value (an enumeration item, a
+     * named bit or a value reference): the [governingTypeNotation] of the innermost `valueNotation` around it, so a
+     * reference in a `DEFAULT` or in a nested value is typed by its component, not by the value assignment. `null`
+     * if there is no such `valueNotation` or its type cannot be determined.
+     */
+    fun governingTypeNotationOfReference(reference: PsiElement): PsiElement? {
+        val valueNotation = generateSequence(reference.parent) { it.parent }
+            .firstOrNull { it.node?.elementType == AsnTypes.VALUE_NOTATION } ?: return null
+        return governingTypeNotation(valueNotation)
+    }
+
+    /**
      * The `componentTypeList` that a `namedValueList` [namedValueList] (`{ name "Max", age 42 }`) must resolve
      * its names against: the one belonging to the governing type notation of the `valueNotation` it is written
      * in, found via [governingTypeNotation].

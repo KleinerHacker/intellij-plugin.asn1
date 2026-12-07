@@ -71,7 +71,13 @@
                 <code>ENUMERATED</code> type (<code>{ yes, no }</code>, <code>{ yes(1), no(2) }</code>), written
                 inline on a value assignment, and its enumerated values (<code>no</code>), with reference
                 resolution, rename support and completion of the declared names; an unresolved name is shown in
-                red, a reference on a type that is not <code>ENUMERATED</code> is reported as an error.</li>
+                red.</li>
+            <li><b>Value references</b> &mdash; a value may name another value of the module
+                (<code>DEFAULT maxAge</code>), with reference resolution and rename support; a referenced value
+                of another type is reported as an error.</li>
+            <li><b>Value completion</b> &mdash; values, enumeration items, named bits, alternatives and
+                literals are offered wherever a value is written, including <code>DEFAULT</code> and nested
+                values.</li>
             <li><b><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> components</b> &mdash; the
                 component list of these types (<code>{ name UTF8String, age INTEGER OPTIONAL }</code>), written
                 inline on a value assignment, with a component's type recursing into any other builtin type,
