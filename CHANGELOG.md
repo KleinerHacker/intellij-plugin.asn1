@@ -144,3 +144,6 @@
   own diagnostic. A *missing* `,` in a named bit value list is not covered: its entries are bare names with no
   value of their own, indistinguishable from `OBJECT IDENTIFIER`'s own bare name form, so it stays ambiguous
   and is parsed as `OBJECT IDENTIFIER` instead, unchanged from before.
+- **`,` behind an `OBJECT IDENTIFIER` value in a list.** An `OBJECT IDENTIFIER` value used as a component's
+  `DEFAULT` (`oid OBJECT IDENTIFIER DEFAULT { 1 2 },`) or inside a `SEQUENCE`/`SET` value used to swallow the
+  following `,`, so a valid list was reported as an error.

@@ -358,8 +358,10 @@ objectIdentifierValue ::= LBRACE objIdComponents+ RBRACE { pin=1 recoverWhile=ob
 
 // IDENTIFIER and UPPER_REFERENCE are also stop tokens: once this value is reused as part of a value assignment
 // (outside the module header), such a token right behind a closed value is the start of the next assignment, not
-// a dangling component to skip over.
-private objectIdentifierValueRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE)
+// a dangling component to skip over. COMMA is a stop token because the value may be an entry of a surrounding list
+// (a component's DEFAULT or a named value): the comma behind it belongs to that list.
+private objectIdentifierValueRecover ::= !(RBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
+                                          | COMMA)
 
 objIdComponents ::= nameAndNumberForm | nameForm | numberForm
 

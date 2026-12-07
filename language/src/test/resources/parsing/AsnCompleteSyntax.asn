@@ -1,0 +1,126 @@
+/*
+ * Reference sample containing every ASN.1 construct supported by the plugin, checked by AsnCompleteSyntaxTest.
+ * Whenever new syntax is supported, it has to be added here.
+ * /* Block comments may be nested. */
+ */
+
+-- Module with object identifier and all header defaults
+Complete-Module { iso(1) identified-organization(3) dod 6 }
+DEFINITIONS
+    XER INSTRUCTIONS
+    AUTOMATIC TAGS
+    EXTENSIBILITY IMPLIED
+::= BEGIN
+
+    -- Integer, real, boolean and null values --
+    zero INTEGER ::= 0
+    positive INTEGER ::= 42
+    negative INTEGER ::= -42
+    ratio REAL ::= 3.14
+    tiny REAL ::= -1.5e-3
+    huge REAL ::= 6.02E+23
+    yes BOOLEAN ::= TRUE
+    no BOOLEAN ::= FALSE
+    nothing NULL ::= NULL
+
+    -- Character string values
+    utf8Text UTF8String ::= "He said ""hello"" -- no comment /* here */"
+    emptyText UTF8String ::= ""
+    multiLineText UTF8String ::= "first line
+        second line"
+    numericText NumericString ::= "0123"
+    printableText PrintableString ::= "printable"
+    teletexText TeletexString ::= "teletex"
+    videotexText VideotexString ::= "videotex"
+    ia5Text IA5String ::= "ia5"
+    graphicText GraphicString ::= "graphic"
+    visibleText VisibleString ::= "visible"
+    generalText GeneralString ::= "general"
+    universalText UniversalString ::= "universal"
+    bmpText BMPString ::= "bmp"
+    descriptor ObjectDescriptor ::= "descriptor"
+
+    -- Bit string and octet string values
+    bits BIT STRING ::= '101001'B
+    octets OCTET STRING ::= 'CAFE'H
+
+    -- Named bits, with a literal and a referenced bit number
+    activeBit INTEGER ::= 1
+    status BIT STRING { urgent(0), active(activeBit) } ::= { urgent, active }
+    noStatus BIT STRING { hidden(0) } ::= { }
+
+    -- Enumerations, with automatic, literal and referenced values
+    blueValue INTEGER ::= 5
+    colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
+
+    -- Object identifier values
+    countryArc INTEGER ::= 840
+    namedOid OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(countryArc) 113549 }
+    numericOid OBJECT IDENTIFIER ::= { 1 3 6 1 }
+    nameOid OBJECT IDENTIFIER ::= { iso standard 8571 }
+
+    -- SEQUENCE with every optionality, every kind of DEFAULT value and nested structured types
+    person SEQUENCE {
+        name UTF8String,
+        age INTEGER OPTIONAL,
+        height REAL DEFAULT -1.0,
+        level INTEGER DEFAULT 1,
+        married BOOLEAN DEFAULT FALSE,
+        title UTF8String DEFAULT "none",
+        marker NULL DEFAULT NULL,
+        key OCTET STRING DEFAULT 'FF'H,
+        mask BIT STRING DEFAULT '1'B,
+        oid OBJECT IDENTIFIER DEFAULT { 1 2 },
+        position SEQUENCE { x INTEGER, y INTEGER } DEFAULT { x 0, y 0 },
+        contact CHOICE { mail IA5String, phone NumericString } DEFAULT phone: "0",
+        address SEQUENCE {
+            street UTF8String,
+            number INTEGER
+        }
+    } ::= {
+        name "Max",
+        age 42,
+        position { x 1, y -1 },
+        contact mail: "max@example.org",
+        address { street "Main Street", number 7 }
+    }
+
+    -- SET, also empty
+    options SET { verbose BOOLEAN, retries INTEGER } ::= { verbose TRUE, retries 3 }
+    emptySequence SEQUENCE { } ::= { }
+    emptySet SET { } ::= { }
+
+    -- CHOICE, also nested
+    shape CHOICE {
+        circle INTEGER,
+        polygon CHOICE { triangle NULL, square INTEGER }
+    } ::= polygon: square: 4
+
+    -- Every builtin type without a supported value notation, plus the remaining ones as component types
+    catalogue SEQUENCE {
+        flag BOOLEAN OPTIONAL,
+        relative RELATIVE-OID OPTIONAL,
+        numbers SEQUENCE OF INTEGER OPTIONAL,
+        names SET OF UTF8String OPTIONAL,
+        external EXTERNAL OPTIONAL,
+        embedded EMBEDDED PDV OPTIONAL,
+        characters CHARACTER STRING OPTIONAL,
+        generalized GeneralizedTime OPTIONAL,
+        utc UTCTime OPTIONAL,
+        date DATE OPTIONAL,
+        timeOfDay TIME-OF-DAY OPTIONAL,
+        dateTime DATE-TIME OPTIONAL,
+        duration DURATION OPTIONAL,
+        iri OID-IRI OPTIONAL,
+        relativeIri RELATIVE-OID-IRI OPTIONAL,
+        kind ENUMERATED { small, large } OPTIONAL,
+        rights BIT STRING { read(0), write(1) } OPTIONAL
+    } ::= { }
+
+END
+
+Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
+    answer INTEGER ::= 42
+END
+
+Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END
