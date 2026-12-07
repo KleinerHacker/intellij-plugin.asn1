@@ -6,6 +6,9 @@
 
 ### Added
 
+- **Commenting.** The marked lines can be commented and uncommented with *Comment with Line Comment*, and a
+  selection with *Comment with Block Comment*. Lines get `--`; a line which contains `--` already is wrapped in
+  `/* */`, because an ASN.1 line comment ends at the next `--`.
 - **`SEQUENCE OF` and `SET OF`.** Both are now parsed with their element type, which may be any type, including a
   further collection, and may have a name (`SET OF port INTEGER`). Their value is a list of element values
   (`{ 1, 2 }`, `{ port 80 }`), checked against the element type, with references, rename and completion. Size

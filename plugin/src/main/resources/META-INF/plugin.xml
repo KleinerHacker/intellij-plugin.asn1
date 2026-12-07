@@ -41,6 +41,9 @@
             <li><b>Brace matching</b> &mdash; <code>{ }</code> and <code>( )</code>.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
+            <li><b>Commenting</b> &mdash; comment and uncomment the marked lines with <code>--</code> or a selection
+                with <code>/* */</code>; a line which contains <code>--</code> already is wrapped in
+                <code>/* */</code>, so no part of it turns back into code.</li>
             <li><b>Completion</b> &mdash; the tag default <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code>
                 and <code>AUTOMATIC TAGS</code>, and the module keywords <code>DEFINITIONS</code>,
                 <code>BEGIN</code> and <code>END</code>.</li>

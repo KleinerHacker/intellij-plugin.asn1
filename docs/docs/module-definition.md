@@ -111,6 +111,17 @@ The arcs come from the registry file `oid/oid-registry.yaml` inside the plugin (
 is NOT complete, since most arcs are assigned by their owners. Nothing is offered below an arc that the registry does
 not know.
 
+## Commenting
+
+| Action                                     | Result                                          |
+|--------------------------------------------|-------------------------------------------------|
+| *Comment with Line Comment* (`Ctrl+/`)     | Comments or uncomments the marked lines         |
+| *Comment with Block Comment* (`Ctrl+Shift+/`) | Wraps the selection in `/* */` or unwraps it |
+
+A line gets the prefix `--`. An ASN.1 line comment ends at the next `--` (ITU-T X.680, clause 12.6), so a line which
+contains `--` already, for example a trailing comment, is wrapped in `/* */` instead. Uncommenting removes either
+form, including the closing marker of a `-- text --` comment.
+
 ## Incomplete Text
 
 The editor copes with incomplete text at any time while typing: what is missing is reported as error, the rest of

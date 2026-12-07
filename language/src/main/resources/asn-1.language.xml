@@ -39,6 +39,9 @@
         <lang.quoteHandler language="ASN.1"
                            implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnQuoteHandler"/>
 
+        <lang.commenter language="ASN.1"
+                        implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnCommenter"/>
+
         <completion.contributor language="ASN.1"
                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnCompletionContributor"/>
 

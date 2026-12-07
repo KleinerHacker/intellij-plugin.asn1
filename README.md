@@ -27,6 +27,7 @@ IDEs.
 * Parsing of the module header (module name, object identifier, encoding, tag and extension defaults)
 * Syntax highlighting, color settings page, brace matching and quote handling (auto-close and surround selection
   for `"`/`'`)
+* Commenting and uncommenting of the marked lines (`--`) or of a selection (`/* */`)
 * Completion of the tag default (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`)
 * Completion of the module keywords `DEFINITIONS`, `BEGIN` and `END`
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
@@ -64,7 +65,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-05
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-07
 
 ### File Types
 
@@ -122,6 +123,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Syntax highlighting and color settings page                 | Implemented |
 | Brace matching                                              | Implemented |
 | Quote handling (auto-close, surround selection for `"`/`'`) | Implemented |
+| Commenting with line and block comments                     | Implemented |
 | Completion of the tag default                               | Implemented |
 | Completion of `DEFINITIONS`, `BEGIN` and `END`              | Implemented |
 | Completion of known object identifier arcs                  | Partial     |
