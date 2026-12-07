@@ -6,6 +6,9 @@
 
 ### Added
 
+- **Highlighting of names.** Component names of `SEQUENCE`, `SET` and `CHOICE` types (and the element name of
+  `SEQUENCE OF` / `SET OF`) are shown like fields, enumeration items and named bits like constants. References are
+  shown like what they refer to, references to value assignments like static fields.
 - **Commenting.** The marked lines can be commented and uncommented with *Comment with Line Comment*, and a
   selection with *Comment with Block Comment*. Lines get `--`; a line which contains `--` already is wrapped in
   `/* */`, because an ASN.1 line comment ends at the next `--`.

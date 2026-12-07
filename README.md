@@ -27,6 +27,8 @@ IDEs.
 * Parsing of the module header (module name, object identifier, encoding, tag and extension defaults)
 * Syntax highlighting, color settings page, brace matching and quote handling (auto-close and surround selection
   for `"`/`'`)
+* Highlighting of component names like fields, enumeration items and named bits like constants and value
+  assignments like static fields, in declarations and references
 * Commenting and uncommenting of the marked lines (`--`) or of a selection (`/* */`)
 * Completion of the tag default (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`)
 * Completion of the module keywords `DEFINITIONS`, `BEGIN` and `END`

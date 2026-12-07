@@ -37,7 +37,9 @@
                 tag and extension defaults is parsed; incomplete text is tolerated while typing.</li>
             <li><b>Syntax highlighting</b> &mdash; keywords, <code>::=</code>, numbers, comments, braces, module name
                 and object identifier arcs, with a color settings page. Strings highlight their escaped quote
-                (<code>""</code>) separately from their plain text.</li>
+                (<code>""</code>) separately from their plain text. Component names are shown like fields, enumeration
+                items and named bits like constants and value assignments like static fields, in declarations and
+                references.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code> and <code>( )</code>.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>

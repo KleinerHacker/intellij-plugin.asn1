@@ -73,7 +73,9 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 | Escaped quote (`""`) inside a string     | Valid string escape        |
 | Module name                              | Class name                 |
 | Arc names of an object identifier        | Instance field             |
-| Name of a value assignment               | Static field               |
+| Name of a value assignment, references   | Static field               |
+| Component names (`SEQUENCE`, `SET`, `CHOICE`, element of `SEQUENCE OF` / `SET OF`), references | Instance field |
+| Enumeration items, named bits, references | Constant                  |
 | Builtin type of a value assignment       | Keyword                    |
 | Comments                                 | Line / block comment       |
 | `{` `}` and `(` `)`                      | Braces                     |

@@ -53,6 +53,8 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(PluginBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),
         AttributesDescriptor(PluginBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
         AttributesDescriptor(PluginBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
+        AttributesDescriptor(PluginBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
+        AttributesDescriptor(PluginBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
         AttributesDescriptor(PluginBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
         AttributesDescriptor(
             PluginBundle.message("color-settings.unresolved-reference"),
@@ -77,7 +79,8 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
             <value>greeting</value> <builtin>UTF8String</builtin> ::= <string>"Hello, </string><escape>""</escape><string>Quoted</string><escape>""</escape><string> World"</string>
             <value>flag</value> <builtin>BOOLEAN</builtin> ::= TRUE
-            <value>flags</value> <builtin>BIT STRING</builtin> { urgent(0)<comma>,</comma> <unused>active</unused>(1) } ::= { urgent<comma>,</comma> <unresolved>unknown</unresolved> }
+            <value>flags</value> <builtin>BIT STRING</builtin> { <constant>urgent</constant>(0)<comma>,</comma> <unused>active</unused>(1) } ::= { <constant>urgent</constant><comma>,</comma> <unresolved>unknown</unresolved> }
+            <value>person</value> <builtin>SEQUENCE</builtin> { <field>admin</field> <builtin>BOOLEAN</builtin> } ::= { <field>admin</field> <value>flag</value> }
 
             END
         """.trimIndent()
@@ -86,6 +89,8 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "module" to AsnSyntaxHighlighter.MODULE_NAME,
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
+            "field" to AsnSyntaxHighlighter.FIELD_NAME,
+            "constant" to AsnSyntaxHighlighter.CONSTANT_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,
             "string" to AsnSyntaxHighlighter.STRING,
             "escape" to AsnSyntaxHighlighter.VALID_STRING_ESCAPE,

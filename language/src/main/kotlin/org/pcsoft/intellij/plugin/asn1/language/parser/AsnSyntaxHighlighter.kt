@@ -115,12 +115,28 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_OID_ARC_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
 
         /**
-         * The name of a value assignment, e.g. `myOid` in `myOid OBJECT IDENTIFIER ::= { ... }` (set by the
-         * annotator).
+         * The name of a value assignment, e.g. `myOid` in `myOid OBJECT IDENTIFIER ::= { ... }`, and every
+         * reference to it (set by the annotators).
          */
         @JvmField
         val VALUE_NAME: TextAttributesKey =
             createTextAttributesKey("ASN1_VALUE_NAME", DefaultLanguageHighlighterColors.STATIC_FIELD)
+
+        /**
+         * The name of a component of a `SEQUENCE`, `SET` or `CHOICE` type or of the element of a `SEQUENCE OF`/
+         * `SET OF` type, and every reference to it (set by the [AsnNameHighlightingAnnotator]).
+         */
+        @JvmField
+        val FIELD_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_FIELD_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
+
+        /**
+         * The name of an enumeration item or of a named bit / named number, and every reference to it (set by the
+         * [AsnNameHighlightingAnnotator]).
+         */
+        @JvmField
+        val CONSTANT_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_CONSTANT_NAME", DefaultLanguageHighlighterColors.CONSTANT)
 
         /**
          * String, bit string and octet string literals, e.g. `"Hello"`, `'101'B` or `'A0'H`.

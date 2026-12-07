@@ -135,7 +135,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { urgent(0) } ::= { urgent } END")
         assertSame(AsnSyntaxHighlighter.KEYWORD, colors["BIT"])
         assertSame(AsnSyntaxHighlighter.KEYWORD, colors["STRING"])
-        assertNull(colors["urgent"])
+        assertSame(AsnSyntaxHighlighter.CONSTANT_NAME, colors["urgent"])
     }
 
     /**
@@ -340,12 +340,12 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
 
     /**
      * Use case: a named bit value that is not declared in the named bit list of its own type, and one that is.
-     * Expected: the unresolved name is colored as an unresolved reference, the resolved one is not.
+     * Expected: the unresolved name is colored as an unresolved reference, the resolved one as a constant.
      */
     fun testUnresolvedNamedBitValueIsColored() {
         val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { a(0) } ::= { a, unknown } END")
         assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["unknown"])
-        assertNull(colors["a"])
+        assertSame(AsnSyntaxHighlighter.CONSTANT_NAME, colors["a"])
     }
 
     /**
