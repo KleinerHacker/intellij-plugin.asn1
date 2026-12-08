@@ -286,10 +286,9 @@ class AsnCompletionContributor : CompletionContributor() {
 
         /**
          * Whether [position] lies at the start or in the middle of a type notation: the previous significant leaf
-         * is the name of a value assignment, or an already typed word of its type notation. `::=` is not typed
-         * yet while this is checked, so `valueAssignment` has not matched and its pinned error has not committed:
-         * the name and the type words parsed so far are still loose tokens directly under the module body (or,
-         * once `::=` exists, properly wrapped in `VALUE_ASSIGNMENT`/`TYPE_NOTATION`), so both shapes are accepted.
+         * is the name of a value assignment, or an already typed word of its type notation. As long as no type has
+         * been typed, the name is still a loose token directly under the module body, otherwise name and type are
+         * wrapped in `VALUE_ASSIGNMENT`/`TYPE_NOTATION`, so both shapes are accepted.
          */
         fun isTypePosition(position: PsiElement): Boolean {
             if (AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(position)) != null) return false

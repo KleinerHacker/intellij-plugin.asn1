@@ -96,13 +96,13 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a name or a name with a type, but no `::=` at all.
-     * Expected: no error; the literal `::=` is the unambiguous signal of a value assignment, so without it the
-     * text is accepted as tolerant junk (it might as well be an unrelated, not yet supported construct).
+     * Use case: only a name, and a name with a type but no `::=`.
+     * Expected: a lone name is accepted as tolerant junk; with a type it is an unfinished value assignment, whose
+     * missing `::=` is reported.
      */
-    fun testNameWithoutAssignIsTolerant() {
+    fun testNameWithoutAssign() {
         assertValid("M DEFINITIONS ::= BEGIN x END")
-        assertValid("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER END")
+        assertBroken("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER END")
     }
 
     /**
@@ -121,6 +121,10 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
      */
     fun testUnsupportedBodyConstructsAreTolerant() {
         assertValid("M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a INTEGER } END")
+        assertValid(
+            "M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a INTEGER OPTIONAL, b BOOLEAN DEFAULT TRUE, " +
+                    "c INTEGER (0..9), d SEQUENCE OF e INTEGER, f [0] EXPLICIT INTEGER } END",
+        )
         assertValid("M DEFINITIONS ::= BEGIN ) ( END")
     }
 

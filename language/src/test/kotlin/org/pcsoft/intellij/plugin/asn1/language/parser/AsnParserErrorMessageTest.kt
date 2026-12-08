@@ -38,7 +38,6 @@ class AsnParserErrorMessageTest : BasePlatformTestCase() {
     fun testTokenNames() {
         assertEquals("OF", AsnTypes.OF_KEYWORD.toString())
         assertEquals("::=", AsnTypes.ASSIGN.toString())
-        assertEquals("operator '<'", AsnTypes.LESS.toString())
         assertEquals("\"", AsnTypes.STRING_END.toString())
         assertEquals("\"\"", AsnTypes.STRING_ESCAPE.toString())
         assertEquals("number", AsnTypes.NUMBER.toString())
@@ -75,6 +74,35 @@ class AsnParserErrorMessageTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the `::=` of a value assignment is not typed yet, in front of `END` and of the next assignment.
+     * Expected: only "'::=' expected", and the next assignment is parsed on its own.
+     */
+    fun testMissingAssignmentSignIsOneShortError() {
+        val expected = listOf("'::=' expected")
+        for (body in listOf(
+            "x INTEGER", "x OBJECT IDENTIFIER", "x INTEGER (0..9)", "x SEQUENCE { a INTEGER }",
+            "x SEQUENCE SIZE (1) OF INTEGER", "x INTEGER y BOOLEAN ::= TRUE", "x INTEGER 5",
+        )) {
+            assertEquals(body, expected, messages("M DEFINITIONS ::= BEGIN $body END").take(1))
+        }
+        assertEquals(expected, messages("M DEFINITIONS ::= BEGIN x INTEGER (0..9) y BOOLEAN ::= TRUE END"))
+        val assignments = PsiTreeUtil.collectElements(myFixture.file) {
+            it.node?.elementType == AsnTypes.VALUE_ASSIGNMENT
+        }
+        assertEquals(2, assignments.size)
+    }
+
+    /**
+     * Use case: an excluded or missing bound of a value range, with and without "<".
+     * Expected: no message names the optional "<".
+     */
+    fun testOptionalBoundMarkIsNeverNamed() {
+        assertEquals("<upper bound> expected", firstMessage("x INTEGER (1..) ::= 1"))
+        assertEquals("<upper bound> expected", firstMessage("x INTEGER (1..<) ::= 1"))
+        assertEquals("<upper bound> expected", firstMessage("x INTEGER (MIN<..) ::= 1"))
+    }
+
+    /**
      * Use case: the module is not closed.
      * Expected: the message does not enumerate every token that could stand in a module body.
      */
@@ -85,15 +113,17 @@ class AsnParserErrorMessageTest : BasePlatformTestCase() {
     /**
      * Use case: constraint examples and module headers are broken in every way: cut off after each character, each
      * token removed and a superfluous token inserted in front of each token.
-     * Expected: no message contains an internal name of a token or grammar rule, no message is quoted twice, and
-     * none enumerates more than [MAX_ALTERNATIVES] alternatives.
+     * Expected: no message contains an internal name of a token or grammar rule or the optional "<", no message is
+     * quoted twice, and none enumerates more than [MAX_ALTERNATIVES] alternatives.
      */
     fun testNoMessageIsInternalOrOverlong() {
         val offending = sortedSetOf<String>()
         for (input in brokenInputs()) {
             for (message in messages(input)) {
                 val alternatives = message.removeSuffix(" expected").split(", ", " or ")
-                if (INTERNAL_NAME.containsMatchIn(message) || "''" in message || alternatives.size > MAX_ALTERNATIVES) {
+                if (INTERNAL_NAME.containsMatchIn(message) || "''" in message || "<" in alternatives ||
+                    alternatives.size > MAX_ALTERNATIVES
+                ) {
                     offending += message
                 }
             }
@@ -121,7 +151,7 @@ class AsnParserErrorMessageTest : BasePlatformTestCase() {
     }
 
     private companion object {
-        const val MAX_ALTERNATIVES = 12
+        const val MAX_ALTERNATIVES = 9
 
         // Type names and constant names of tokens, and words that only name grammar rules.
         val INTERNAL_NAME = Regex(

@@ -34,10 +34,8 @@ class AsnTokenType(debugName: String) : IElementType(debugName, AsnLanguage) {
     }
 
     private companion object {
-        // The generated debug name of a token without a fixed text is its constant name. "<" is described too: the
-        // parser would take it for the start of a rule name and leave it unquoted.
+        // The generated debug name of a token without a fixed text is its constant name.
         val DESCRIPTION_KEYS: Map<String, String> = mapOf(
-            "<" to "parser.token.less",
             "NUMBER" to "parser.token.number",
             "REAL_NUMBER" to "parser.token.real-number",
             "IDENTIFIER" to "parser.token.identifier",

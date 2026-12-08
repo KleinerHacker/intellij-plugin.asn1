@@ -45,7 +45,7 @@
 
   // These take part in no error message: the catch-all token rules, otherwise "END expected" would list every token,
   // and the optional continuations of a complete constraint, which nobody is required to type.
-  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition")="consumeTokenFast"
+  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|openBoundMark|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition")="consumeTokenFast"
 
   psiClassPrefix="Asn"
   psiImplClassSuffix="Impl"
@@ -175,12 +175,13 @@ moduleBody ::= assignment*
 
 private assignment ::= valueAssignment | assignmentJunk
 
-// name typeNotation ::= valueNotation (X.680 16.2). Pinned at the literal "::=": pin only takes effect once the
-// pinned element itself has matched, so a bare "name Word" without "::=" still backtracks cleanly as unrelated
-// junk (e.g. a not yet supported type assignment), while a missing value behind a real "::=" is reported. The
-// mixin implements PsiNameIdentifierOwner so the name can be renamed and resolved to from a DefinedValue
-// (X.680 clause 13.9, e.g. the "x" in "name(x)").
-valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignmentNameOwner" }
+// name typeNotation ::= valueNotation (X.680 16.2). Pinned where "::=" follows the type or is evidently missing
+// (<<isBehindValueAssignmentType>>), so a missing "::=" is reported as just that, and the already typed type and its
+// constraints stay in the tree. Anything else, e.g. a component inside a not yet supported type assignment, still
+// backtracks as unrelated junk. <<assignedValue>> reports the missing "::=" itself, a generated message would list
+// everything that may continue the type as well. The mixin implements PsiNameIdentifierOwner so the name can be renamed and resolved
+// to from a DefinedValue (X.680 clause 13.9, e.g. the "x" in "name(x)").
+valueAssignment ::= IDENTIFIER typeNotation <<isBehindValueAssignmentType>> <<assignedValue valueNotation>> { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignmentNameOwner" }
 
 // A generic type reference, not a fixed keyword set, so a builtin type (e.g. "OBJECT IDENTIFIER", "INTEGER") and
 // later a user defined type or class reference are syntactically the same rule. Which phrase is a known builtin
@@ -510,7 +511,10 @@ private constraintValue ::= &constraintValueStart valueNotation
 private constraintValueStart ::= NUMBER | REAL_NUMBER | MINUS | STRING_START | BINARY_START | TRUE | FALSE
                                | NULL_KEYWORD | IDENTIFIER | LBRACE | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER
 
-valueRange ::= lowerEndpoint LESS? RANGE LESS? upperEndpoint { pin=3 }
+valueRange ::= lowerEndpoint openBoundMark? RANGE openBoundMark? upperEndpoint { pin=3 }
+
+// "<" excludes the bound next to it. Always optional, so no error message has to name it.
+private openBoundMark ::= LESS
 
 lowerEndpoint ::= MIN_KEYWORD | constraintValue
 

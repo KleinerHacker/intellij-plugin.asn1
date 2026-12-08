@@ -63,6 +63,36 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     private val COLLECTION_KEYWORDS = setOf("SEQUENCE", "SET")
 
     /**
+     * Whether the name and type just parsed belong to a value assignment: `::=` follows, or it is evidently missing,
+     * because the module ends here or a value or the next assignment follows. A `,` or `}` for example shows that
+     * they are something else, such as a component of a not yet supported type assignment.
+     */
+    @JvmStatic
+    fun isBehindValueAssignmentType(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        return type == null || type in TOKENS_BEHIND_ASSIGNMENT_TYPE
+    }
+
+    private val TOKENS_BEHIND_ASSIGNMENT_TYPE = setOf(
+        AsnTypes.ASSIGN, AsnTypes.END, AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS,
+        AsnTypes.STRING_START, AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE,
+    )
+
+    /**
+     * Parses the `::=` of a value assignment and the [value] behind it. A missing `::=` is reported on its own and
+     * nothing is consumed, so what follows, e.g. the next assignment, is not taken for the value.
+     */
+    @JvmStatic
+    fun assignedValue(builder: PsiBuilder, level: Int, value: Parser): Boolean {
+        if (builder.tokenType != AsnTypes.ASSIGN) {
+            builder.error(PluginBundle.message("parser.assignment.expected"))
+            return true
+        }
+        builder.advanceLexer()
+        return value.parse(builder, level)
+    }
+
+    /**
      * Consumes the `)` that closes a constraint. Anything unexpected in front of it is skipped as one error up to the
      * matching `)`. If there is none, the skipping ends in front of whatever ends the surrounding construct, so an
      * unfinished constraint does not swallow the rest of the file. Where something else is missing in front of the
