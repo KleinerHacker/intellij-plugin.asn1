@@ -1,0 +1,106 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.structure
+
+import com.intellij.lang.Language
+import com.intellij.psi.PsiElement
+import com.intellij.psi.tree.IElementType
+import com.intellij.ui.breadcrumbs.BreadcrumbsProvider
+import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+import javax.swing.Icon
+
+/**
+ * The breadcrumbs of ASN.1 files: the path from the module to the element at the caret.
+ *
+ * A crumb is shown for a module, a value assignment, a named component or element type, an enumeration item, a named
+ * bit, a named value, a chosen `CHOICE` alternative and an element of a value list (`[0]`). An element whose name is
+ * not typed yet gets no crumb. The icons are the ones of the structure view; enumeration items and named bits, which
+ * the structure view does not show, have none.
+ */
+class AsnBreadcrumbsProvider : BreadcrumbsProvider {
+    override fun getLanguages(): Array<Language> = arrayOf(AsnLanguage)
+
+    override fun acceptElement(element: PsiElement): Boolean = labelOf(element) != null
+
+    override fun getElementInfo(element: PsiElement): String = labelOf(element).orEmpty()
+
+    override fun getElementIcon(element: PsiElement): Icon? = kindOf(element)?.icon
+
+    /** The name together with the declared type, for the elements which declare one. */
+    override fun getElementTooltip(element: PsiElement): String? {
+        val label = labelOf(element) ?: return null
+        val type = element.child(AsnTypes.TYPE_NOTATION)?.let(AsnBuiltinType::phraseOf)
+        return if (type.isNullOrEmpty()) null else "$label : $type"
+    }
+
+    private fun labelOf(element: PsiElement): String? {
+        // An element of a value list is known by its position, even if it names the element type.
+        if (isInValueList(element)) return indexOf(element)?.let { "[$it]" }
+        return when (element.node?.elementType) {
+            AsnTypes.MODULE_DEFINITION -> element.child(AsnTypes.MODULE_IDENTIFIER)?.firstChild?.text
+            AsnTypes.VALUE_ASSIGNMENT, AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE, AsnTypes.ENUMERATION_ITEM,
+            AsnTypes.NAMED_BIT,
+                -> element.child(AsnTypes.IDENTIFIER)?.text
+
+            AsnTypes.NAMED_VALUE -> element.child(AsnTypes.NAMED_VALUE_REF)?.text
+            AsnTypes.CHOICE_VALUE -> element.child(AsnTypes.CHOICE_VALUE_REF)?.text
+            else -> null
+        }
+    }
+
+    private fun kindOf(element: PsiElement): AsnStructureKind? {
+        if (labelOf(element) == null) return null
+        val type = element.node?.elementType
+        if (isInValueList(element)) {
+            return kindOfValue(if (type == AsnTypes.VALUE_NOTATION) element else element.child(AsnTypes.VALUE_NOTATION))
+        }
+        return when (type) {
+            AsnTypes.MODULE_DEFINITION -> AsnStructureKind.MODULE
+            AsnTypes.VALUE_ASSIGNMENT -> kindOfType(element.child(AsnTypes.TYPE_NOTATION), AsnStructureKind.VALUE)
+            AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE ->
+                kindOfType(element.child(AsnTypes.TYPE_NOTATION), AsnStructureKind.COMPONENT)
+
+            AsnTypes.NAMED_VALUE, AsnTypes.CHOICE_VALUE -> kindOfValue(element.child(AsnTypes.VALUE_NOTATION))
+            else -> null
+        }
+    }
+
+    /** The kind of a part of a value, decided by the type the value belongs to. */
+    private fun kindOfValue(valueNotation: PsiElement?): AsnStructureKind = kindOfType(
+        valueNotation?.let(AsnComponentTypeSupport::governingTypeNotation),
+        AsnStructureKind.COMPONENT,
+    )
+
+    private fun kindOfType(typeNotation: PsiElement?, fallback: AsnStructureKind): AsnStructureKind =
+        structureKindOf(typeNotation?.let(AsnConstraintSupport::builtinTypeOf), fallback)
+
+    private fun isInValueList(element: PsiElement): Boolean =
+        element.parent?.node?.elementType == AsnTypes.VALUE_LIST
+
+    /** The position of [element] among the entries of its value list, or `null` if it is no entry. */
+    private fun indexOf(element: PsiElement): Int? {
+        if (!isEntry(element)) return null
+        return generateSequence(element.prevSibling) { it.prevSibling }.count(::isEntry)
+    }
+
+    private fun isEntry(element: PsiElement): Boolean {
+        val type = element.node?.elementType
+        return type == AsnTypes.VALUE_NOTATION || type == AsnTypes.NAMED_VALUE
+    }
+
+    private fun PsiElement.child(type: IElementType): PsiElement? = node?.findChildByType(type)?.psi
+}

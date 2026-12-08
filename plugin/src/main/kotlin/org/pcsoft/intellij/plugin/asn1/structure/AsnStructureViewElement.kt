@@ -20,9 +20,7 @@ import com.intellij.navigation.ItemPresentation
 import com.intellij.psi.NavigatablePsiElement
 import com.intellij.ui.JBColor
 import com.intellij.ui.SimpleTextAttributes
-import org.pcsoft.intellij.plugin.asn1.AsnPluginIcons
 import java.awt.Color
-import javax.swing.Icon
 
 /**
  * Shows [node] in the structure view.
@@ -44,7 +42,7 @@ class AsnStructureViewElement(
         val severity = problems.severityOf(node.ranges())
         val data = PresentationData()
         data.presentableText = parts.joinToString("") { it.text }
-        data.setIcon(iconOf(node.kind))
+        data.setIcon(node.kind.icon)
         parts.forEachIndexed { index, part ->
             // Only the leading part is underlined: the name, or the type of an unnamed element type.
             data.addText(part.text, attributesOf(part.kind, severity.takeIf { index == 0 }))
@@ -65,17 +63,6 @@ class AsnStructureViewElement(
 
     private fun navigationTarget(): NavigatablePsiElement? =
         (node.element as? NavigatablePsiElement)?.takeIf { it.isValid }
-
-    private fun iconOf(kind: AsnStructureKind): Icon = when (kind) {
-        AsnStructureKind.MODULE -> AsnPluginIcons.MODULE
-        AsnStructureKind.VALUE -> AsnPluginIcons.VALUE
-        AsnStructureKind.COMPONENT -> AsnPluginIcons.COMPONENT
-        AsnStructureKind.SEQUENCE -> AsnPluginIcons.SEQUENCE
-        AsnStructureKind.SET -> AsnPluginIcons.SET
-        AsnStructureKind.CHOICE -> AsnPluginIcons.CHOICE
-        AsnStructureKind.SEQUENCE_OF -> AsnPluginIcons.SEQUENCE_OF
-        AsnStructureKind.SET_OF -> AsnPluginIcons.SET_OF
-    }
 
     private fun attributesOf(kind: AsnStructurePartKind, severity: AsnStructureSeverity?): SimpleTextAttributes {
         val base = when (kind) {

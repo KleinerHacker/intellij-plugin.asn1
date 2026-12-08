@@ -6,6 +6,9 @@
 
 ### Added
 
+- **Breadcrumbs.** The breadcrumbs bar of the editor shows the path to the caret: module, value assignment,
+  components, enumeration items, named bits and the parts of a value, e.g. the element `[1]` of a list. The tooltip
+  of a declaration shows its type. The crumbs have the icons of the structure view.
 - **Structure view.** The structure view shows the modules, their value assignments and the components and elements
   of `SEQUENCE`, `SET`, `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons for light and dark themes and
   alphabetical sorting. `OPTIONAL`/`DEFAULT`, constraints, values and compact nested lists can be switched in the

@@ -93,14 +93,8 @@ class AsnStructureNode private constructor(
     val kind: AsnStructureKind
         get() = when {
             role == Role.FILE || role == Role.MODULE -> AsnStructureKind.MODULE
-            else -> when (builtinType()) {
-                AsnBuiltinType.SEQUENCE -> AsnStructureKind.SEQUENCE
-                AsnBuiltinType.SET -> AsnStructureKind.SET
-                AsnBuiltinType.CHOICE -> AsnStructureKind.CHOICE
-                AsnBuiltinType.SEQUENCE_OF -> AsnStructureKind.SEQUENCE_OF
-                AsnBuiltinType.SET_OF -> AsnStructureKind.SET_OF
-                else -> if (role == Role.ASSIGNMENT) AsnStructureKind.VALUE else AsnStructureKind.COMPONENT
-            }
+            role == Role.ASSIGNMENT -> structureKindOf(builtinType(), AsnStructureKind.VALUE)
+            else -> structureKindOf(builtinType(), AsnStructureKind.COMPONENT)
         }
 
     /** The parts of the label as far as [options] ask for them. Name and type are always part of it. */

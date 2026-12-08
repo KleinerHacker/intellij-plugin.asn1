@@ -37,6 +37,8 @@
             <li><b>Structure view</b> &mdash; modules, their value assignments and the components and elements of
                 structured types, with own icons, alphabetical sorting, switchable attributes, constraints, values
                 and compact nested lists, and marked errors and warnings.</li>
+            <li><b>Breadcrumbs</b> &mdash; the path from the module to the element at the caret, including
+                components, enumeration items, named bits and the parts of a value.</li>
         </ul>
 
         <h3>Language</h3>
@@ -137,5 +139,6 @@
     <extensions defaultExtensionNs="com.intellij">
         <lang.psiStructureViewFactory language="ASN.1"
                                       implementationClass="org.pcsoft.intellij.plugin.asn1.structure.AsnStructureViewFactory"/>
+        <breadcrumbsInfoProvider implementation="org.pcsoft.intellij.plugin.asn1.structure.AsnBreadcrumbsProvider"/>
     </extensions>
 </idea-plugin>

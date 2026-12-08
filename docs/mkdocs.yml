@@ -52,6 +52,7 @@ nav:
   - Builtin Types: builtin-types.md
   - Constraints: constraints.md
   - Structure View: structure-view.md
+  - Breadcrumbs: breadcrumbs.md
   - API Docs: dokka/html/index.html
   - Licences:
       - Overview: licensing.md

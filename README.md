@@ -69,6 +69,7 @@ IDEs.
 * Switchable details in the structure view: `OPTIONAL`/`DEFAULT` (on by default), constraints, values and compact
   nested lists (off by default)
 * Errors and warnings of the editor are marked in the structure view
+* Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
 
 ### IDE Compatibility
 
@@ -77,6 +78,14 @@ IDEs.
 ## Implementation Status
 
 Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-08
+
+### Breadcrumbs
+
+| Feature                                                          | Status      |
+|------------------------------------------------------------------|-------------|
+| Modules, value assignments and components, nested                | Implemented |
+| Enumeration items, named bits and parts of values                | Implemented |
+| Type assignments                                                 | Planned     |
 
 ### Structure View
 
