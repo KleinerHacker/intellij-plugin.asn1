@@ -14,7 +14,9 @@ package org.pcsoft.intellij.plugin.asn1.structure
 
 import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer
 import com.intellij.ide.structureView.ModelListener
+import com.intellij.ide.structureView.StructureViewModel
 import com.intellij.ide.structureView.StructureViewModelBase
+import com.intellij.ide.structureView.StructureViewTreeElement
 import com.intellij.ide.util.treeView.smartTree.Filter
 import com.intellij.ide.util.treeView.smartTree.Sorter
 import com.intellij.openapi.editor.Editor
@@ -37,7 +39,7 @@ class AsnStructureViewModel private constructor(
     file,
     editor,
     AsnStructureViewElement(AsnStructureNode.root(file), { AsnStructureViewOption.current(file.project) }, problems),
-) {
+), StructureViewModel.ElementInfoProvider {
     private val listeners = CopyOnWriteArrayList<ModelListener>()
 
     /**
@@ -65,6 +67,18 @@ class AsnStructureViewModel private constructor(
         super.removeModelListener(modelListener)
         listeners.remove(modelListener)
     }
+
+    /**
+     * Never forces an expand handle onto a node, so only a node with children gets one. Without an
+     * [StructureViewModel.ElementInfoProvider] the platform shows the handle on every node.
+     */
+    override fun isAlwaysShowsPlus(element: StructureViewTreeElement): Boolean = false
+
+    /**
+     * No node is a leaf for good: the switches of the view add and remove children, so the platform has to ask the
+     * node for them.
+     */
+    override fun isAlwaysLeaf(element: StructureViewTreeElement): Boolean = false
 
     override fun getSorters(): Array<Sorter> = arrayOf(Sorter.ALPHA_SORTER)
 

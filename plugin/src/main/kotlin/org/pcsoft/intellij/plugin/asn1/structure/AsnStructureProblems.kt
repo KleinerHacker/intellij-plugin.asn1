@@ -28,7 +28,11 @@ enum class AsnStructureSeverity { WARNING, ERROR }
  * out: they would mark almost every node.
  */
 class AsnStructureProblems(private val file: PsiFile) {
-    private class Problem(val highlighter: RangeHighlighter, val severity: AsnStructureSeverity)
+    /** Where a problem was and how severe it was at the time it was read. */
+    private data class Mark(val start: Int, val end: Int, val severity: AsnStructureSeverity)
+
+    /** A problem as it was read; its [highlighter] follows later edits and dies with the problem, [mark] does not. */
+    private class Problem(val highlighter: RangeHighlighter, val mark: Mark)
 
     @Volatile
     private var problems: List<Problem>? = null
@@ -37,20 +41,21 @@ class AsnStructureProblems(private val file: PsiFile) {
     fun severityOf(ranges: List<TextRange>): AsnStructureSeverity? =
         (problems ?: collect().also { problems = it })
             .filter { problem -> problem.highlighter.isValid && ranges.any { it.holds(problem.highlighter) } }
-            .maxOfOrNull { it.severity }
+            .maxOfOrNull { it.mark.severity }
 
     /** Reads the problems again and answers whether they differ from the ones known so far. */
     fun refresh(): Boolean {
-        val previous = signatureOf(problems.orEmpty())
+        val previous = problems.orEmpty()
         val current = collect()
         problems = current
-        return signatureOf(current) != previous
+        // By now the analysis has already disposed or moved the highlighters of problems which are gone, so what was
+        // recorded when they were read is compared. A disposed one counts as a change on its own: a node may have
+        // been shown without it in the meantime, even if an equal problem has taken its place.
+        return previous.any { !it.highlighter.isValid } || marksOf(previous) != marksOf(current)
     }
 
-    private fun signatureOf(problems: List<Problem>): List<Triple<Int, Int, AsnStructureSeverity>> =
-        problems.filter { it.highlighter.isValid }
-            .map { Triple(it.highlighter.startOffset, it.highlighter.endOffset, it.severity) }
-            .sortedWith(compareBy({ it.first }, { it.second }, { it.third }))
+    private fun marksOf(problems: List<Problem>): List<Mark> =
+        problems.map { it.mark }.sortedWith(compareBy({ it.start }, { it.end }, { it.severity }))
 
     private fun collect(): List<Problem> {
         if (!file.isValid) return emptyList()
@@ -58,11 +63,12 @@ class AsnStructureProblems(private val file: PsiFile) {
         val markup = DocumentMarkupModel.forDocument(document, file.project, false) ?: return emptyList()
         return markup.allHighlighters.mapNotNull { highlighter ->
             val severity = HighlightInfo.fromRangeHighlighter(highlighter)?.severity ?: return@mapNotNull null
-            when {
-                severity >= HighlightSeverity.ERROR -> Problem(highlighter, AsnStructureSeverity.ERROR)
-                severity >= HighlightSeverity.WARNING -> Problem(highlighter, AsnStructureSeverity.WARNING)
-                else -> null
+            val own = when {
+                severity >= HighlightSeverity.ERROR -> AsnStructureSeverity.ERROR
+                severity >= HighlightSeverity.WARNING -> AsnStructureSeverity.WARNING
+                else -> return@mapNotNull null
             }
+            Problem(highlighter, Mark(highlighter.startOffset, highlighter.endOffset, own))
         }
     }
 

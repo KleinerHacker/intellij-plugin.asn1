@@ -165,6 +165,39 @@ class AsnStructureViewTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the whole tree of the view is expanded, with a simple value, a structured type with a component and
+     * a structured type without any component.
+     * Expected: only the nodes which have children carry an expand handle, shown as `-` in the printed tree.
+     */
+    fun testOnlyNodesWithChildrenHaveAnExpandHandle() {
+        val file = myFixture.configureByText(
+            "t.asn",
+            "M DEFINITIONS ::= BEGIN\n" +
+                    "x INTEGER ::= 1\n" +
+                    "s SEQUENCE { a INTEGER } ::= { a 1 }\n" +
+                    "e SEQUENCE { } ::= { }\n" +
+                    "END",
+        )
+        val fileEditor = com.intellij.openapi.fileEditor.FileEditorManager.getInstance(project)
+            .getSelectedEditor(file.virtualFile)
+        val view = LanguageStructureViewBuilder.getInstance().getStructureViewBuilder(file)!!
+            .createStructureView(fileEditor, project)
+        Disposer.register(testRootDisposable, view)
+        val tree = com.intellij.util.ui.UIUtil.findComponentOfType(view.component, javax.swing.JTree::class.java)!!
+
+        com.intellij.testFramework.PlatformTestUtil.expandAll(tree)
+        com.intellij.testFramework.PlatformTestUtil.assertTreeEqual(
+            tree,
+            "-t.asn\n" +
+                    " -M\n" +
+                    "  x : INTEGER\n" +
+                    "  -s : SEQUENCE\n" +
+                    "   a : INTEGER\n" +
+                    "  e : SEQUENCE\n",
+        )
+    }
+
+    /**
      * Use case: the user selects a node of the view.
      * Expected: the editor jumps to the declaration.
      */

@@ -122,4 +122,68 @@ class AsnStructureProblemsTest : BasePlatformTestCase() {
         publisher.daemonFinished(emptyList())
         assertEquals(1, changes)
     }
+
+    /** The names of the module and the value assignments of [model] which are underlined. */
+    private fun markedNodes(model: AsnStructureViewModel): List<String> {
+        val module = model.root.children.single() as AsnStructureViewElement
+        return (listOf(module) + module.children.map { it as AsnStructureViewElement })
+            .filter { (it.presentation as PresentationData).coloredText.first().attributes.isWaved }
+            .map { it.node.name.orEmpty() }
+    }
+
+    /** Edits the open file, analyses it again and answers how often the view of [model] was asked to rebuild. */
+    private fun rebuildsAfter(model: AsnStructureViewModel, edit: () -> Unit): Int {
+        var rebuilds = 0
+        val listener = ModelListener { rebuilds++ }
+        model.addModelListener(listener)
+        edit()
+        myFixture.doHighlighting()
+        project.messageBus.syncPublisher(DaemonCodeAnalyzer.DAEMON_EVENT_TOPIC).daemonFinished(emptyList())
+        model.removeModelListener(listener)
+        return rebuilds
+    }
+
+    /**
+     * Use case: the user corrects a wrong value by typing while the view shows the error.
+     * Expected: the view is rebuilt, and neither the value assignment nor its module is marked any longer.
+     */
+    fun testViewIsRebuiltWhenAnErrorIsTypedAway() {
+        val file = highlighted("x INTEGER ::= <caret>TRUE")
+        val model = AsnStructureViewModel(file, null).also { Disposer.register(testRootDisposable, it) }
+        assertEquals(listOf("M", "x"), markedNodes(model))
+
+        val rebuilds = rebuildsAfter(model) {
+            val start = myFixture.editor.caretModel.offset
+            myFixture.editor.selectionModel.setSelection(start, start + "TRUE".length)
+            myFixture.type("1")
+        }
+
+        assertEquals(1, rebuilds)
+        assertEquals(emptyList<String>(), markedNodes(model))
+    }
+
+    /**
+     * Use case: the user enters a wrong value and takes it back with undo.
+     * Expected: the view is rebuilt both times, and the marks disappear with the undo.
+     */
+    fun testViewIsRebuiltWhenAnErrorIsUndone() {
+        val file = highlighted("x INTEGER ::= <caret>1")
+        val model = AsnStructureViewModel(file, null).also { Disposer.register(testRootDisposable, it) }
+        assertEquals(emptyList<String>(), markedNodes(model))
+
+        val rebuildsAfterError = rebuildsAfter(model) {
+            val start = myFixture.editor.caretModel.offset
+            com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project) {
+                myFixture.editor.document.replaceString(start, start + 1, "TRUE")
+            }
+        }
+        assertEquals(1, rebuildsAfterError)
+        assertEquals(listOf("M", "x"), markedNodes(model))
+
+        val rebuildsAfterUndo = rebuildsAfter(model) {
+            myFixture.performEditorAction(com.intellij.openapi.actionSystem.IdeActions.ACTION_UNDO)
+        }
+        assertEquals(1, rebuildsAfterUndo)
+        assertEquals(emptyList<String>(), markedNodes(model))
+    }
 }
