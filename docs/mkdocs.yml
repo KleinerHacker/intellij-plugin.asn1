@@ -53,6 +53,7 @@ nav:
   - Constraints: constraints.md
   - Structure View: structure-view.md
   - Breadcrumbs: breadcrumbs.md
+  - Sticky Lines: sticky-lines.md
   - API Docs: dokka/html/index.html
   - Licences:
       - Overview: licensing.md

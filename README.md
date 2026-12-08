@@ -70,6 +70,7 @@ IDEs.
   nested lists (off by default)
 * Errors and warnings of the editor are marked in the structure view
 * Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
+* Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and named values)
 
 ### IDE Compatibility
 
@@ -174,6 +175,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Completion of builtin types in a value assignment           | Implemented |
 | Quick documentation of known object identifier arcs         | Partial     |
 | Error tolerant parsing while typing                         | Implemented |
+| Sticky lines for modules, `SEQUENCE`, `SET` and `CHOICE`    | Implemented |
 | Further completion, navigation, refactoring, formatting     | Planned     |
 
 ## Getting Started (Development)

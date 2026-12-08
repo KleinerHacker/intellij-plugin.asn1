@@ -6,6 +6,9 @@
 
 ### Added
 
+- **Sticky lines.** While scrolling, the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and
+  named values) stay visible at the top of the editor, each level with its own line. Values without a name (a bare
+  `{ ... }`) are left out.
 - **Breadcrumbs.** The breadcrumbs bar of the editor shows the path to the caret: module, value assignment,
   components, enumeration items, named bits and the parts of a value, e.g. the element `[1]` of a list. The tooltip
   of a declaration shows its type. The crumbs have the icons of the structure view.

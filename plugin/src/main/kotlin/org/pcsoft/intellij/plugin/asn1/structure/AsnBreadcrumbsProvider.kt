@@ -17,6 +17,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.tree.IElementType
 import com.intellij.ui.breadcrumbs.BreadcrumbsProvider
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -24,17 +25,38 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import javax.swing.Icon
 
 /**
- * The breadcrumbs of ASN.1 files: the path from the module to the element at the caret.
+ * The breadcrumbs and sticky lines of ASN.1 files.
  *
- * A crumb is shown for a module, a value assignment, a named component or element type, an enumeration item, a named
- * bit, a named value, a chosen `CHOICE` alternative and an element of a value list (`[0]`). An element whose name is
- * not typed yet gets no crumb. The icons are the ones of the structure view; enumeration items and named bits, which
- * the structure view does not show, have none.
+ * The breadcrumbs show the path from the module to the element at the caret. A crumb is shown for a module, a value
+ * assignment, a named component or element type, an enumeration item, a named bit, a named value, a chosen `CHOICE`
+ * alternative and an element of a value list (`[0]`). An element whose name is not typed yet gets no crumb. The icons
+ * are the ones of the structure view; enumeration items and named bits, which the structure view does not show, have
+ * none.
+ *
+ * The sticky lines are a subset of the crumbs: the module and every named `SEQUENCE`, `SET` and `CHOICE`, see
+ * [acceptStickyElement].
  */
 class AsnBreadcrumbsProvider : BreadcrumbsProvider {
     override fun getLanguages(): Array<Language> = arrayOf(AsnLanguage)
 
     override fun acceptElement(element: PsiElement): Boolean = labelOf(element) != null
+
+    /**
+     * Whether the first line of [element] stays visible at the top of the editor while the rest of it is scrolled.
+     *
+     * This applies to a module and, at any depth, to a declaration or a named value of a `SEQUENCE`, `SET` or
+     * `CHOICE`. A declaration of a list of such structures (`SEQUENCE OF SET { ... }`) counts as well, because the
+     * element type has no line of its own. A value without a name of its own, a bare `{ ... }`, never counts.
+     */
+    override fun acceptStickyElement(element: PsiElement): Boolean {
+        // Only the unnamed element of a value list is a crumb of this type.
+        if (element.node?.elementType == AsnTypes.VALUE_NOTATION) return false
+        return when (kindOf(element)) {
+            AsnStructureKind.MODULE, AsnStructureKind.SEQUENCE, AsnStructureKind.SET, AsnStructureKind.CHOICE -> true
+            AsnStructureKind.SEQUENCE_OF, AsnStructureKind.SET_OF -> declaresListOfStructures(element)
+            AsnStructureKind.VALUE, AsnStructureKind.COMPONENT, null -> false
+        }
+    }
 
     override fun getElementInfo(element: PsiElement): String = labelOf(element).orEmpty()
 
@@ -79,6 +101,11 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
         }
     }
 
+    /** Whether [element] declares a list whose element type, at any depth, is a `SEQUENCE`, `SET` or `CHOICE`. */
+    private fun declaresListOfStructures(element: PsiElement): Boolean =
+        generateSequence(element.child(AsnTypes.TYPE_NOTATION), AsnCollectionTypeSupport::elementTypeNotationOf)
+            .any { AsnConstraintSupport.builtinTypeOf(it) in STRUCTURE_TYPES }
+
     /** The kind of a part of a value, decided by the type the value belongs to. */
     private fun kindOfValue(valueNotation: PsiElement?): AsnStructureKind = kindOfType(
         valueNotation?.let(AsnComponentTypeSupport::governingTypeNotation),
@@ -103,4 +130,8 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
     }
 
     private fun PsiElement.child(type: IElementType): PsiElement? = node?.findChildByType(type)?.psi
+
+    private companion object {
+        private val STRUCTURE_TYPES = setOf(AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET, AsnBuiltinType.CHOICE)
+    }
 }

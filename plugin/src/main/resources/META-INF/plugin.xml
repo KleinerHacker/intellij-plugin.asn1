@@ -39,6 +39,8 @@
                 and compact nested lists, and marked errors and warnings.</li>
             <li><b>Breadcrumbs</b> &mdash; the path from the module to the element at the caret, including
                 components, enumeration items, named bits and the parts of a value.</li>
+            <li><b>Sticky lines</b> &mdash; the module and every nested <code>SEQUENCE</code>, <code>SET</code> and
+                <code>CHOICE</code> with a name stay visible at the top of the editor while scrolling.</li>
         </ul>
 
         <h3>Language</h3>

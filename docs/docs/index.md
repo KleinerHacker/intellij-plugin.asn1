@@ -31,6 +31,8 @@ module header:
   of the known object identifier arcs
 - **Structure view** — modules, value assignments and the components and elements of structured types, with
   switchable details and marked errors, see [Structure View](structure-view.md)
+- **Sticky lines** — modules and nested, named `SEQUENCE`, `SET` and `CHOICE` blocks stay visible at the top of the
+  editor, see [Sticky Lines](sticky-lines.md)
 
 See [File Types](file-types.md) and [Module Definition](module-definition.md) for details. The full list of supported features is kept in the
 [README](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status).
