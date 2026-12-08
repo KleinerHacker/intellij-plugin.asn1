@@ -208,6 +208,7 @@ used.
 ```
 asn-1
 ├── buildSrc    Gradle convention plugins
+├── resources   Icons and localized texts shared by language and plugin
 ├── language    The ASN.1 language itself (never depends on plugin)
 ├── plugin      IDE specific extensions (settings, build, tool windows); depends on language
 ├── docs        MkDocs documentation

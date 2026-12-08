@@ -19,7 +19,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
@@ -95,13 +95,13 @@ class AsnCollectionTypeTest : BasePlatformTestCase() {
      * Expected: a type mismatch, or the missing mandatory component of a structured element.
      */
     fun testElementValuesAreChecked() {
-        val mismatch = PluginBundle.message("annotator.value.type-mismatch")
+        val mismatch = AsnBundle.message("annotator.value.type-mismatch")
         assertEquals(listOf(mismatch), errors("x SEQUENCE OF INTEGER ::= { 1, \"two\" }"))
         assertEquals(listOf(mismatch), errors("x SEQUENCE OF SEQUENCE OF BOOLEAN ::= { { TRUE, 1 } }"))
         assertEquals(listOf(mismatch), errors("x SEQUENCE OF INTEGER ::= 5"))
         assertEquals(listOf(mismatch), errors("x SET OF port INTEGER ::= { port TRUE }"))
         assertEquals(
-            listOf(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+            listOf(AsnBundle.message("annotator.named-value-list.missing-mandatory", "b")),
             errors("x SEQUENCE OF SEQUENCE { a INTEGER, b INTEGER } ::= { { a 1 } }"),
         )
     }
@@ -112,7 +112,7 @@ class AsnCollectionTypeTest : BasePlatformTestCase() {
      */
     fun testElementNames() {
         assertEquals(
-            listOf(PluginBundle.message("annotator.value-list.element-unnamed")),
+            listOf(AsnBundle.message("annotator.value-list.element-unnamed")),
             errors("x SEQUENCE OF INTEGER ::= { port 1 }"),
         )
         assertNoErrors("x SET OF port INTEGER ::= { prot 1 }")
@@ -140,7 +140,7 @@ class AsnCollectionTypeTest : BasePlatformTestCase() {
      * Expected: accepted for a compatible element type, an error otherwise.
      */
     fun testReferenceToCollectionValue() {
-        val wrongKind = PluginBundle.message("annotator.value-reference.wrong-kind")
+        val wrongKind = AsnBundle.message("annotator.value-reference.wrong-kind")
         assertNoErrors("a SEQUENCE OF IA5String ::= { } x SEQUENCE OF UTF8String ::= a")
         assertEquals(listOf(wrongKind), errors("a SEQUENCE OF INTEGER ::= { } x SEQUENCE OF BOOLEAN ::= a"))
         assertEquals(listOf(wrongKind), errors("a SET OF INTEGER ::= { } x SEQUENCE OF INTEGER ::= a"))
@@ -151,8 +151,8 @@ class AsnCollectionTypeTest : BasePlatformTestCase() {
      * Expected: one local error each, the following assignment stays intact.
      */
     fun testSeparators() {
-        val missing = PluginBundle.message("parser.list.separator-missing")
-        val extra = PluginBundle.message("parser.list.separator-extra")
+        val missing = AsnBundle.message("parser.list.separator-missing")
+        val extra = AsnBundle.message("parser.list.separator-extra")
         val next = " next INTEGER ::= 1"
         assertEquals(listOf(missing), errors("x SEQUENCE OF INTEGER ::= { 1 2 }$next"))
         assertEquals(listOf(missing), errors("x SEQUENCE OF UTF8String ::= { \"a\" \"b\" }$next"))

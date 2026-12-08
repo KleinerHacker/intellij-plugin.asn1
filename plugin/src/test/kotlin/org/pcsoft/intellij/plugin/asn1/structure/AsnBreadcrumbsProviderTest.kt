@@ -14,7 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.structure
 
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.AsnPluginIcons
+import org.pcsoft.intellij.plugin.asn1.AsnIcons
 import javax.swing.Icon
 
 /**
@@ -110,17 +110,17 @@ class AsnBreadcrumbsProviderTest : BasePlatformTestCase() {
     fun testIconsOfDeclarations() {
         assertIcons(
             module("a SEQUENCE { b SET { c CHOICE { d SEQUENCE OF e SET OF INTE<caret>GER } } } ::= {}"),
-            AsnPluginIcons.MODULE,
-            AsnPluginIcons.SEQUENCE,
-            AsnPluginIcons.SET,
-            AsnPluginIcons.CHOICE,
-            AsnPluginIcons.SEQUENCE_OF,
-            AsnPluginIcons.SET_OF,
+            AsnIcons.MODULE,
+            AsnIcons.SEQUENCE,
+            AsnIcons.SET,
+            AsnIcons.CHOICE,
+            AsnIcons.SEQUENCE_OF,
+            AsnIcons.SET_OF,
         )
-        assertIcons(module("v INTE<caret>GER ::= 1"), AsnPluginIcons.MODULE, AsnPluginIcons.VALUE)
+        assertIcons(module("v INTE<caret>GER ::= 1"), AsnIcons.MODULE, AsnIcons.VALUE)
         assertIcons(
             module("s SEQUENCE { f INTE<caret>GER } ::= {}"),
-            AsnPluginIcons.MODULE, AsnPluginIcons.SEQUENCE, AsnPluginIcons.COMPONENT,
+            AsnIcons.MODULE, AsnIcons.SEQUENCE, AsnIcons.COMPONENT,
         )
     }
 
@@ -131,15 +131,15 @@ class AsnBreadcrumbsProviderTest : BasePlatformTestCase() {
     fun testIconsOfValues() {
         assertIcons(
             module("p SEQUENCE { phone CHOICE { mobile UTF8String } } ::= { phone mobile: \"1<caret>\" }"),
-            AsnPluginIcons.MODULE, AsnPluginIcons.SEQUENCE, AsnPluginIcons.CHOICE, AsnPluginIcons.COMPONENT,
+            AsnIcons.MODULE, AsnIcons.SEQUENCE, AsnIcons.CHOICE, AsnIcons.COMPONENT,
         )
         assertIcons(
             module("l SEQUENCE OF SET { a INTEGER } ::= { { a <caret>1 } }"),
-            AsnPluginIcons.MODULE, AsnPluginIcons.SEQUENCE_OF, AsnPluginIcons.SET, AsnPluginIcons.COMPONENT,
+            AsnIcons.MODULE, AsnIcons.SEQUENCE_OF, AsnIcons.SET, AsnIcons.COMPONENT,
         )
         assertIcons(
             module("l SEQUENCE OF port INTEGER ::= { port <caret>80 }"),
-            AsnPluginIcons.MODULE, AsnPluginIcons.SEQUENCE_OF, AsnPluginIcons.COMPONENT,
+            AsnIcons.MODULE, AsnIcons.SEQUENCE_OF, AsnIcons.COMPONENT,
         )
     }
 
@@ -150,7 +150,7 @@ class AsnBreadcrumbsProviderTest : BasePlatformTestCase() {
     fun testNoIconForEnumerationItem() {
         assertIcons(
             module("e ENUMERATED { n<caret>o } ::= no"),
-            AsnPluginIcons.MODULE, AsnPluginIcons.VALUE, null,
+            AsnIcons.MODULE, AsnIcons.VALUE, null,
         )
     }
 

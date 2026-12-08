@@ -26,7 +26,7 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedTypeScanner
@@ -113,7 +113,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 result.addElement(
                     LookupElementBuilder.create(phrase)
                         .bold()
-                        .withTypeText(PluginBundle.message(messageKey), true),
+                        .withTypeText(AsnBundle.message(messageKey), true),
                 )
             }
         }
@@ -171,7 +171,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 result.addElement(
                     LookupElementBuilder.create(keyword)
                         .bold()
-                        .withTypeText(PluginBundle.message(messageKey), true),
+                        .withTypeText(AsnBundle.message(messageKey), true),
                 )
             }
         }
@@ -279,7 +279,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 result.addElement(
                     LookupElementBuilder.create(type.phrase)
                         .bold()
-                        .withTypeText(PluginBundle.message("completion.type.builtin"), true),
+                        .withTypeText(AsnBundle.message("completion.type.builtin"), true),
                 )
             }
         }
@@ -397,7 +397,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 result.addElement(
                     LookupElementBuilder.create(keyword)
                         .bold()
-                        .withTypeText(PluginBundle.message("completion.keyword.constraint"), true),
+                        .withTypeText(AsnBundle.message("completion.keyword.constraint"), true),
                 )
             }
         }
@@ -460,7 +460,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 result.addElement(
                     LookupElementBuilder.create(keyword)
                         .bold()
-                        .withTypeText(PluginBundle.message(messageKey), true),
+                        .withTypeText(AsnBundle.message(messageKey), true),
                 )
             }
         }
@@ -562,7 +562,7 @@ class AsnCompletionContributor : CompletionContributor() {
             }.map {
                 LookupElementBuilder.create(it)
                     .bold()
-                    .withTypeText(PluginBundle.message("completion.value.literal"), true)
+                    .withTypeText(AsnBundle.message("completion.value.literal"), true)
             }
             val declared = when (type.builtinType) {
                 AsnBuiltinType.ENUMERATED, AsnBuiltinType.CHOICE -> type.declaredNames

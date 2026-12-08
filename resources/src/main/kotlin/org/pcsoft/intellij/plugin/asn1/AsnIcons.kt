@@ -16,9 +16,13 @@ import com.intellij.openapi.util.IconLoader
 import javax.swing.Icon
 
 /**
- * Collection of all icons of the `plugin` module.
+ * Collection of all icons of the plugin.
  */
-object AsnPluginIcons {
+object AsnIcons {
+    /** Icon of ASN.1 files. */
+    @JvmField
+    val FILE: Icon = load("file-icon")
+
     /** Icon of a module definition. */
     @JvmField
     val MODULE: Icon = load("module")
@@ -51,5 +55,5 @@ object AsnPluginIcons {
     @JvmField
     val SET_OF: Icon = load("set-of")
 
-    private fun load(name: String): Icon = IconLoader.getIcon("/icons/asn1-$name.svg", AsnPluginIcons::class.java)
+    private fun load(name: String): Icon = IconLoader.getIcon("/icons/asn1-$name.svg", AsnIcons::class.java)
 }

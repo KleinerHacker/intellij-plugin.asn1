@@ -16,18 +16,27 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Tests for [AsnPluginIcons].
+ * Tests for [AsnIcons].
  */
-class AsnPluginIconsTest : BasePlatformTestCase() {
+class AsnIconsTest : BasePlatformTestCase() {
     private val names =
         listOf("module", "value", "component", "sequence", "set", "choice", "sequence-of", "set-of")
+
+    /**
+     * Use case: the file icon is requested by the platform for every ASN.1 file.
+     * Expected: the icon is loaded from the resources and has a positive size.
+     */
+    fun testFileIconIsLoaded() {
+        assertTrue(AsnIcons.FILE.iconWidth > 0)
+        assertTrue(AsnIcons.FILE.iconHeight > 0)
+    }
 
     /**
      * Use case: the structure view requests an icon for every kind of node.
      * Expected: all icons are loaded and have a positive size.
      */
     fun testIconsAreLoaded() {
-        with(AsnPluginIcons) {
+        with(AsnIcons) {
             listOf(MODULE, VALUE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF).forEach {
                 assertTrue(it.iconWidth > 0)
                 assertTrue(it.iconHeight > 0)
@@ -42,7 +51,7 @@ class AsnPluginIconsTest : BasePlatformTestCase() {
     fun testLightAndDarkVariants() {
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         names.flatMap { listOf("/icons/asn1-$it.svg", "/icons/asn1-${it}_dark.svg") }.forEach { path ->
-            val stream = AsnPluginIconsTest::class.java.getResourceAsStream(path)
+            val stream = AsnIconsTest::class.java.getResourceAsStream(path)
             assertNotNull("missing $path", stream)
             val root = stream!!.use { factory.newDocumentBuilder().parse(it).documentElement }
             assertEquals("svg", root.localName)

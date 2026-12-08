@@ -22,7 +22,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.psi.PsiElement
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.ui.SimpleTextAttributes
-import org.pcsoft.intellij.plugin.asn1.AsnPluginIcons
+import org.pcsoft.intellij.plugin.asn1.AsnIcons
 
 /**
  * Tests for the structure view of ASN.1 files as the platform uses it.
@@ -141,7 +141,7 @@ class AsnStructureViewTest : BasePlatformTestCase() {
             ),
             data.coloredText.map { it.attributes },
         )
-        assertSame(AsnPluginIcons.COMPONENT, data.getIcon(false))
+        assertSame(AsnIcons.COMPONENT, data.getIcon(false))
     }
 
     /**
@@ -154,11 +154,11 @@ class AsnStructureViewTest : BasePlatformTestCase() {
                     "f CHOICE { g INTEGER } ::= g: 1 h SEQUENCE OF INTEGER ::= { } i SET OF INTEGER ::= { }"
         )
         val moduleNode = model.root.childElements().single()
-        assertSame(AsnPluginIcons.MODULE, moduleNode.data().getIcon(false))
+        assertSame(AsnIcons.MODULE, moduleNode.data().getIcon(false))
         assertEquals(
             listOf(
-                AsnPluginIcons.VALUE, AsnPluginIcons.SEQUENCE, AsnPluginIcons.SET, AsnPluginIcons.CHOICE,
-                AsnPluginIcons.SEQUENCE_OF, AsnPluginIcons.SET_OF,
+                AsnIcons.VALUE, AsnIcons.SEQUENCE, AsnIcons.SET, AsnIcons.CHOICE,
+                AsnIcons.SEQUENCE_OF, AsnIcons.SET_OF,
             ),
             moduleNode.childElements().map { it.data().getIcon(false) },
         )

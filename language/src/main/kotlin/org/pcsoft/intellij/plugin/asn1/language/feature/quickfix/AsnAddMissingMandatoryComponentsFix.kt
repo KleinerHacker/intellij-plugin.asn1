@@ -18,7 +18,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefaultValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -41,7 +41,7 @@ class AsnAddMissingMandatoryComponentsFix(
     /**
      * The quickfix label, shown in the intention popup.
      */
-    override fun getText(): String = PluginBundle.message("quickfix.named-value-list.add-missing-mandatory")
+    override fun getText(): String = AsnBundle.message("quickfix.named-value-list.add-missing-mandatory")
 
     /**
      * The intention family name, identical to [getText] since this fix has no further grouping.

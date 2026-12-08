@@ -14,7 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language.feature.reference
 
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
@@ -75,7 +75,7 @@ class AsnNestedValueReferenceTest : BasePlatformTestCase() {
             "x SEQUENCE { a INTEGER DEFAULT limit, b INTEGER, c INTEGER } ::= { b limit, c 1 }"
 
         assertEquals(emptyList<String>(), errors(body))
-        val unused = PluginBundle.message("annotator.value-assignment.unused", "limit")
+        val unused = AsnBundle.message("annotator.value-assignment.unused", "limit")
         assertFalse(myFixture.doHighlighting().any { it.description == unused })
     }
 

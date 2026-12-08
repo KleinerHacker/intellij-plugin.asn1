@@ -13,7 +13,7 @@
 package org.pcsoft.intellij.plugin.asn1.language.parser.psi
 
 import com.intellij.psi.tree.IElementType
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 
 /**
@@ -29,7 +29,7 @@ class AsnTokenType(debugName: String) : IElementType(debugName, AsnLanguage) {
         return when (name) {
             "STRING_START", "STRING_END" -> "\""
             "STRING_ESCAPE" -> "\"\""
-            else -> DESCRIPTION_KEYS[name]?.let { PluginBundle.message(it) } ?: name
+            else -> DESCRIPTION_KEYS[name]?.let { AsnBundle.message(it) } ?: name
         }
     }
 

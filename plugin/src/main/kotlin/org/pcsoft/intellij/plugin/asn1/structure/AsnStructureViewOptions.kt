@@ -18,7 +18,7 @@ import com.intellij.ide.util.treeView.smartTree.ActionPresentationData
 import com.intellij.ide.util.treeView.smartTree.Filter
 import com.intellij.ide.util.treeView.smartTree.TreeElement
 import com.intellij.openapi.project.Project
-import org.pcsoft.intellij.plugin.asn1.AsnIdeBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 
 /**
  * The switches of the structure view's view options.
@@ -42,7 +42,7 @@ enum class AsnStructureViewOption(val id: String, private val textKey: String, v
 
     /** The label of the switch. */
     val text: String
-        get() = AsnIdeBundle.message(textKey)
+        get() = AsnBundle.message(textKey)
 
     /**
      * Whether the switch is on in [project]. The platform stores whether the action is active, which for a switch

@@ -10,20 +10,18 @@
  * See the License for the specific language governing permissions and limitations.
  */
 
-package org.pcsoft.intellij.plugin.asn1
+// :resources — the icons and localized texts shared by :language and :plugin. MUST NEVER depend on either of them.
+plugins {
+    id("asn1.platform-module")
+    id("org.jetbrains.dokka") version "2.3.0"
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
+}
 
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
-
-/**
- * Tests for [AsnIcons].
- */
-class AsnIconsTest : BasePlatformTestCase() {
-    /**
-     * Use case: the file icon is requested by the platform for every ASN.1 file.
-     * Expected: the icon is loaded from the resources and has a positive size.
-     */
-    fun testFileIconIsLoaded() {
-        assertTrue(AsnIcons.FILE.iconWidth > 0)
-        assertTrue(AsnIcons.FILE.iconHeight > 0)
+// Coverage is measured from `test` only, see :language/build.gradle.kts.
+kover {
+    currentProject {
+        instrumentation {
+            disabledForTestTasks.addAll("developerTest", "integrationTest")
+        }
     }
 }

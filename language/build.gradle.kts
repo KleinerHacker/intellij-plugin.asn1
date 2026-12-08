@@ -47,6 +47,16 @@ kover {
 }
 
 dependencies {
+    // Icons and localized texts, shared with :plugin. Declared in a configuration of its own which
+    // `implementation` extends, NOT in `implementation` directly: the IntelliJ Platform Gradle Plugin would request
+    // a different variant of the project than :plugin does, and the two cannot be resolved together.
+    val resourcesLibrary = configurations.create("resourcesLibrary") {
+        isCanBeConsumed = false
+        isCanBeResolved = false
+    }
+    configurations.implementation.get().extendsFrom(resourcesLibrary)
+    add(resourcesLibrary.name, project(":resources"))
+
     // Reads the object identifier registry (oid/oid-registry.yaml) into the Kotlin data classes.
     implementation(libs.jackson.yaml)
     implementation(libs.jackson.kotlin)

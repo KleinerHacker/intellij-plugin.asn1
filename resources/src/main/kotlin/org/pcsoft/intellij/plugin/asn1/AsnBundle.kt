@@ -12,16 +12,19 @@
 
 package org.pcsoft.intellij.plugin.asn1
 
-import com.intellij.openapi.util.IconLoader
-import javax.swing.Icon
+import com.intellij.DynamicBundle
+import org.jetbrains.annotations.PropertyKey
+
+private const val BUNDLE = "messages.AsnBundle"
 
 /**
- * Collection of all icons of the `language` module.
+ * Accessor for the plugin's localized messages. Use for any user-visible string that is produced from code
+ * (plugin.xml `%key%` placeholders are resolved by the platform on their own).
  */
-object AsnIcons {
+object AsnBundle : DynamicBundle(AsnBundle::class.java, BUNDLE) {
     /**
-     * Icon of ASN.1 files.
+     * Resolves the message for [key] and formats it with [params].
      */
-    @JvmField
-    val FILE: Icon = IconLoader.getIcon("/icons/asn1-file-icon.svg", AsnIcons::class.java)
+    fun message(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any): String =
+        getMessage(key, *params)
 }

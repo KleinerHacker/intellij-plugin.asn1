@@ -15,6 +15,7 @@
 // Root project: pure aggregator. It contains NO production code and NO plugin descriptor.
 //   • The publishable plugin lives in        :plugin
 //   • The ASN.1 language (lexer/parser/PSI/editor features) in   :language
+//   • The shared icons and texts in                              :resources
 //
 // The root only aggregates cross-module concerns: Dokka (over all modules), coverage merge, the docs
 // site (MkDocs/mike) and a convenience umbrella for source generation.
@@ -28,10 +29,12 @@ plugins {
 // Dokka MUST aggregate over all child modules from the root — otherwise the generated API docs would
 // only cover whichever single module applied Dokka. Every module applies Dokka; the root pulls them in.
 dependencies {
+    dokka(project(":resources"))
     dokka(project(":language"))
     dokka(project(":plugin"))
 
     // Merge coverage across all modules into one report.
+    kover(project(":resources"))
     kover(project(":language"))
     kover(project(":plugin"))
 }

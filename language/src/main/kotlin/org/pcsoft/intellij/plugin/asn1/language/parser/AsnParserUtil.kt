@@ -15,7 +15,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
 import com.intellij.psi.tree.IElementType
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
@@ -85,7 +85,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     @JvmStatic
     fun assignedValue(builder: PsiBuilder, level: Int, value: Parser): Boolean {
         if (builder.tokenType != AsnTypes.ASSIGN) {
-            builder.error(PluginBundle.message("parser.assignment.expected"))
+            builder.error(AsnBundle.message("parser.assignment.expected"))
             return true
         }
         builder.advanceLexer()
@@ -128,7 +128,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
             return true
         }
         val key = if (closed) "parser.constraint.unexpected" else "parser.constraint.unclosed"
-        marker.error(PluginBundle.message(key))
+        marker.error(AsnBundle.message(key))
         return true
     }
 
@@ -324,14 +324,14 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         if (builder.tokenType == AsnTypes.COMMA) {
             builder.advanceLexer()
         } else if (startsEntry(builder.tokenType)) {
-            builder.error(PluginBundle.message("parser.list.separator-missing"))
+            builder.error(AsnBundle.message("parser.list.separator-missing"))
         } else {
             return false
         }
         while (builder.tokenType == AsnTypes.COMMA) {
             val marker = builder.mark()
             builder.advanceLexer()
-            marker.error(PluginBundle.message("parser.list.separator-extra"))
+            marker.error(AsnBundle.message("parser.list.separator-extra"))
         }
         return true
     }
@@ -351,7 +351,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         while (builder.tokenType == AsnTypes.COMMA) {
             val marker = builder.mark()
             builder.advanceLexer()
-            marker.error(PluginBundle.message("parser.list.separator-extra"))
+            marker.error(AsnBundle.message("parser.list.separator-extra"))
         }
         return true
     }

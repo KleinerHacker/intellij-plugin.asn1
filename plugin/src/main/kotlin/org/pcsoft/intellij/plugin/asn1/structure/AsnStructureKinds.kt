@@ -12,21 +12,21 @@
 
 package org.pcsoft.intellij.plugin.asn1.structure
 
-import org.pcsoft.intellij.plugin.asn1.AsnPluginIcons
+import org.pcsoft.intellij.plugin.asn1.AsnIcons
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import javax.swing.Icon
 
 /** The icon of a node of this kind, shared by the structure view and the breadcrumbs. */
 val AsnStructureKind.icon: Icon
     get() = when (this) {
-        AsnStructureKind.MODULE -> AsnPluginIcons.MODULE
-        AsnStructureKind.VALUE -> AsnPluginIcons.VALUE
-        AsnStructureKind.COMPONENT -> AsnPluginIcons.COMPONENT
-        AsnStructureKind.SEQUENCE -> AsnPluginIcons.SEQUENCE
-        AsnStructureKind.SET -> AsnPluginIcons.SET
-        AsnStructureKind.CHOICE -> AsnPluginIcons.CHOICE
-        AsnStructureKind.SEQUENCE_OF -> AsnPluginIcons.SEQUENCE_OF
-        AsnStructureKind.SET_OF -> AsnPluginIcons.SET_OF
+        AsnStructureKind.MODULE -> AsnIcons.MODULE
+        AsnStructureKind.VALUE -> AsnIcons.VALUE
+        AsnStructureKind.COMPONENT -> AsnIcons.COMPONENT
+        AsnStructureKind.SEQUENCE -> AsnIcons.SEQUENCE
+        AsnStructureKind.SET -> AsnIcons.SET
+        AsnStructureKind.CHOICE -> AsnIcons.CHOICE
+        AsnStructureKind.SEQUENCE_OF -> AsnIcons.SEQUENCE_OF
+        AsnStructureKind.SET_OF -> AsnIcons.SET_OF
     }
 
 /** The kind of a node of the type [builtinType], or [fallback] if the type has no kind of its own. */
