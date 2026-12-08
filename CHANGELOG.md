@@ -6,6 +6,10 @@
 
 ### Added
 
+- **Structure view.** The structure view shows the modules, their value assignments and the components and elements
+  of `SEQUENCE`, `SET`, `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons for light and dark themes and
+  alphabetical sorting. `OPTIONAL`/`DEFAULT`, constraints, values and compact nested lists can be switched in the
+  view options. Errors and warnings of the editor are marked.
 - **Constraints.** Types can be restricted (ITU-T X.680, clauses 49 to 53), e.g. `INTEGER (0..9)`, `SIZE`, `FROM`,
   `PATTERN`, `WITH COMPONENTS`, `SETTINGS`, `CONTAINING` and `CONSTRAINED BY`, combined with `UNION`,
   `INTERSECTION` and `EXCEPT`. A constraint that does not fit its type, a wrong value inside a constraint and a value

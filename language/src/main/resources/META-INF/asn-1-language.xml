@@ -10,7 +10,7 @@
   ~ See the License for the specific language governing permissions and limitations.
   -->
 
-<!-- ASN.1 language content module descriptor (:language): language level registrations. Declared as content module in the main plugin.xml. -->
+<!-- ASN.1 language descriptor fragment (:language): language level registrations. Included in the main plugin.xml via xi:include. -->
 <idea-plugin>
     <extensions defaultExtensionNs="com.intellij">
         <applicationService

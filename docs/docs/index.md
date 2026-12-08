@@ -29,6 +29,8 @@ module header:
   brace matching, quote handling (auto-close and surround selection for `"`/`'`) and completion of the tag default
   (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), of the module keywords `DEFINITIONS`, `BEGIN` and `END` and
   of the known object identifier arcs
+- **Structure view** — modules, value assignments and the components and elements of structured types, with
+  switchable details and marked errors, see [Structure View](structure-view.md)
 
 See [File Types](file-types.md) and [Module Definition](module-definition.md) for details. The full list of supported features is kept in the
 [README](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status).

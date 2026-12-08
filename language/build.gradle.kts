@@ -14,7 +14,7 @@ import org.jetbrains.grammarkit.tasks.GenerateLexerTask
 import org.jetbrains.grammarkit.tasks.GenerateParserTask
 
 // :language — the ASN.1 language itself (lexer, parser, PSI, syntax highlighting and language related editor
-// features). MUST NEVER depend on :plugin. Carries its own content module descriptor (asn-1.language.xml).
+// features). MUST NEVER depend on :plugin. Carries its own descriptor fragment (META-INF/asn-1-language.xml).
 plugins {
     id("asn1.platform-module")
     alias(libs.plugins.grammarkit)

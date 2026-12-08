@@ -11,7 +11,8 @@
   -->
 
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
-<idea-plugin url="https://github.com/KleinerHacker/intellij-plugin.asn1">
+<idea-plugin url="https://github.com/KleinerHacker/intellij-plugin.asn1"
+             xmlns:xi="http://www.w3.org/2001/XInclude">
     <id>org.pcsoft.ij.plugin.asn-1</id>
     <name>ASN.1</name>
     <description><![CDATA[
@@ -29,6 +30,13 @@
         <ul>
             <li><b>ASN.1 module files</b> &mdash; <code>.asn</code> and <code>.asn1</code> files are recognised and
                 shown with a dedicated icon.</li>
+        </ul>
+
+        <h3>Navigation</h3>
+        <ul>
+            <li><b>Structure view</b> &mdash; modules, their value assignments and the components and elements of
+                structured types, with own icons, alphabetical sorting, switchable attributes, constraints, values
+                and compact nested lists, and marked errors and warnings.</li>
         </ul>
 
         <h3>Language</h3>
@@ -123,7 +131,11 @@
 
     <depends>com.intellij.modules.lang</depends>
 
-    <content>
-        <module name="asn-1.language"/>
-    </content>
+    <!-- The language registrations are part of this descriptor, so the whole plugin shares one class loader. -->
+    <xi:include href="/META-INF/asn-1-language.xml" xpointer="xpointer(/idea-plugin/*)"/>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <lang.psiStructureViewFactory language="ASN.1"
+                                      implementationClass="org.pcsoft.intellij.plugin.asn1.structure.AsnStructureViewFactory"/>
+    </extensions>
 </idea-plugin>

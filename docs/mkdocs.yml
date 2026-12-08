@@ -51,6 +51,7 @@ nav:
   - Module Definition: module-definition.md
   - Builtin Types: builtin-types.md
   - Constraints: constraints.md
+  - Structure View: structure-view.md
   - API Docs: dokka/html/index.html
   - Licences:
       - Overview: licensing.md

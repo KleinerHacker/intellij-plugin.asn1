@@ -1,0 +1,55 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1
+
+import com.intellij.openapi.util.IconLoader
+import javax.swing.Icon
+
+/**
+ * Collection of all icons of the `plugin` module.
+ */
+object AsnPluginIcons {
+    /** Icon of a module definition. */
+    @JvmField
+    val MODULE: Icon = load("module")
+
+    /** Icon of a value assignment of a simple type. */
+    @JvmField
+    val VALUE: Icon = load("value")
+
+    /** Icon of a component or element of a simple type. */
+    @JvmField
+    val COMPONENT: Icon = load("component")
+
+    /** Icon of a `SEQUENCE`. */
+    @JvmField
+    val SEQUENCE: Icon = load("sequence")
+
+    /** Icon of a `SET`. */
+    @JvmField
+    val SET: Icon = load("set")
+
+    /** Icon of a `CHOICE`. */
+    @JvmField
+    val CHOICE: Icon = load("choice")
+
+    /** Icon of a `SEQUENCE OF`. */
+    @JvmField
+    val SEQUENCE_OF: Icon = load("sequence-of")
+
+    /** Icon of a `SET OF`. */
+    @JvmField
+    val SET_OF: Icon = load("set-of")
+
+    private fun load(name: String): Icon = IconLoader.getIcon("/icons/asn1-$name.svg", AsnPluginIcons::class.java)
+}

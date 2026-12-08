@@ -64,6 +64,11 @@ IDEs.
 * Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
   reported
 * Error tolerant parsing: incomplete text never breaks the editor
+* Structure view with the modules, their value assignments and the components and elements of `SEQUENCE`, `SET`,
+  `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons for light and dark themes and alphabetical sorting
+* Switchable details in the structure view: `OPTIONAL`/`DEFAULT` (on by default), constraints, values and compact
+  nested lists (off by default)
+* Errors and warnings of the editor are marked in the structure view
 
 ### IDE Compatibility
 
@@ -72,6 +77,18 @@ IDEs.
 ## Implementation Status
 
 Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-08
+
+### Structure View
+
+| Feature                                                          | Status      |
+|------------------------------------------------------------------|-------------|
+| Modules and value assignments                                    | Implemented |
+| Components of `SEQUENCE`, `SET` and `CHOICE`, nested             | Implemented |
+| Element type and elements of `SEQUENCE OF` and `SET OF`          | Implemented |
+| View options (attributes, constraints, values, compact lists)    | Implemented |
+| Marked errors and warnings                                       | Implemented |
+| Enumeration items and named bits as nodes                        | Planned     |
+| Type assignments                                                 | Planned     |
 
 ### File Types
 

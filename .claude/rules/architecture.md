@@ -20,6 +20,7 @@ name: architecture
     * `types` - General types
     * `settings` - Settings features, settings pages, ...
     * `build` - Everything around building ASN.1, e.g. run config, building, ...
+    * `structure` - The structure view (module `plugin`)
 * The `*Icons` class collecting all icons of a module MUST ALWAYS reside on the package root level of that
   module, NOT in a specialised package
 * For any deviation the user MUST be asked

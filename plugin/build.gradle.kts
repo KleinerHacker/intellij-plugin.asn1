@@ -137,8 +137,18 @@ dependencies {
     }
 
     // Bundle the language module as a regular library into the plugin (one shared classloader). It ships
-    // its own content module descriptor (asn-1.language.xml) that the main plugin.xml declares via <content>.
-    implementation(project(":language"))
+    // its own descriptor fragment (META-INF/asn-1-language.xml) that the main plugin.xml pulls in via
+    // <xi:include>.
+    //
+    // Declared in a configuration of its own which `implementation` extends, NOT in `implementation` directly:
+    // since 2.14.0 the IntelliJ Platform Gradle Plugin packs every module project declared there into
+    // lib/modules/ of the distribution, where the main plugin.xml cannot see it.
+    val languageLibrary = configurations.create("languageLibrary") {
+        isCanBeConsumed = false
+        isCanBeResolved = false
+    }
+    configurations.implementation.get().extendsFrom(languageLibrary)
+    add(languageLibrary.name, project(":language"))
 }
 
 kover {
