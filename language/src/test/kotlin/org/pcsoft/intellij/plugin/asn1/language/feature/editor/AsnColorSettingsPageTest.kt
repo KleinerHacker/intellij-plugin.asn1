@@ -41,7 +41,8 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         val keys = page.attributeDescriptors.map { it.key }
         assertEquals(
             listOf(
-                AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.NUMBER,
+                AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.OPERATOR,
+                AsnSyntaxHighlighter.NUMBER,
                 AsnSyntaxHighlighter.STRING, AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
                 AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT, AsnSyntaxHighlighter.BRACES,
                 AsnSyntaxHighlighter.COMMA, AsnSyntaxHighlighter.MODULE_NAME,

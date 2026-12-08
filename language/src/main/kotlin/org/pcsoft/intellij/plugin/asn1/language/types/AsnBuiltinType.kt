@@ -74,6 +74,7 @@ enum class AsnBuiltinType(val phrase: String) {
     OBJECT_DESCRIPTOR("ObjectDescriptor"),
     GENERALIZED_TIME("GeneralizedTime"),
     UTC_TIME("UTCTime"),
+    TIME("TIME"),
     DATE("DATE"),
     TIME_OF_DAY("TIME-OF-DAY"),
     DATE_TIME("DATE-TIME"),
@@ -105,6 +106,18 @@ enum class AsnBuiltinType(val phrase: String) {
             SEQUENCE_OF, SET_OF -> AsnValueCategory.VALUE_LIST
             else -> null
         }
+
+    /**
+     * Whether this is a restricted character string type (X.680 clause 41).
+     */
+    val isRestrictedString: Boolean
+        get() = valueCategory == AsnValueCategory.STRING && this != OBJECT_DESCRIPTOR
+
+    /**
+     * Whether this is `TIME` or one of the types derived from it by subtyping (X.680 clause 38).
+     */
+    val isTimeType: Boolean
+        get() = this == TIME || this == DATE || this == TIME_OF_DAY || this == DATE_TIME || this == DURATION
 
     /**
      * Whether this is `SEQUENCE OF` or `SET OF`, whose element type follows the type phrase.

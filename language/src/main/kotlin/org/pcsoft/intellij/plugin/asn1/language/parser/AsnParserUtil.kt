@@ -28,14 +28,113 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
  */
 object AsnParserUtil : GeneratedParserUtilBase() {
     /**
-     * Whether the current token starts `SEQUENCE OF` or `SET OF` (X.680 clauses 25, 27). Used as a zero width guard
-     * in front of `typeNotation`'s `collectionTypeNotation` branch.
+     * Whether the current token starts `SEQUENCE OF` or `SET OF` (X.680 clauses 25, 27), possibly with a constraint
+     * of the collection in front of `OF` (clause 49.5). Used as a zero width guard in front of `typeNotation`'s
+     * `collectionTypeNotation` branch. `SIZE` behind `SEQUENCE`/`SET` only exists in this form, so it decides on its
+     * own, which reports a missing `OF`.
      */
     @JvmStatic
-    fun isCollectionKeyword(builder: PsiBuilder, level: Int): Boolean =
-        builder.tokenText in COLLECTION_KEYWORDS && builder.lookAhead(1) == AsnTypes.OF_KEYWORD
+    fun isCollectionKeyword(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenText !in COLLECTION_KEYWORDS) return false
+        return when (builder.lookAhead(1)) {
+            AsnTypes.OF_KEYWORD, AsnTypes.SIZE_KEYWORD -> true
+            AsnTypes.LPAREN -> isOfBehindParentheses(builder)
+            else -> false
+        }
+    }
+
+    private fun isOfBehindParentheses(builder: PsiBuilder): Boolean {
+        var depth = 0
+        var step = 1
+        while (step <= MAX_LOOKAHEAD) {
+            when (builder.lookAhead(step)) {
+                null, AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return false
+                AsnTypes.LPAREN -> depth++
+                AsnTypes.RPAREN -> {
+                    depth--
+                    if (depth == 0) return builder.lookAhead(step + 1) == AsnTypes.OF_KEYWORD
+                }
+            }
+            step++
+        }
+        return false
+    }
 
     private val COLLECTION_KEYWORDS = setOf("SEQUENCE", "SET")
+
+    /**
+     * Consumes the `)` that closes a constraint. Anything unexpected in front of it is skipped as one error up to the
+     * matching `)`. If there is none, the skipping ends in front of whatever ends the surrounding construct, so an
+     * unfinished constraint does not swallow the rest of the file. Where something else is missing in front of the
+     * `)` already, e.g. the upper end in `(1..`, only that is reported. Always returns `true`.
+     */
+    @JvmStatic
+    fun closeConstraint(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType == AsnTypes.RPAREN) {
+            builder.advanceLexer()
+            return true
+        }
+        val hasClosingParenthesis = hasClosingParenthesisAhead(builder)
+        val marker = builder.mark()
+        var parentheses = 0
+        var braces = 0
+        var closed = false
+        var skipped = false
+        while (!closed && !builder.eof()) {
+            val type = builder.tokenType
+            if (type in CONSTRAINT_HARD_STOPS) break
+            if (!hasClosingParenthesis && parentheses == 0 && braces == 0 && type in CONSTRAINT_LIST_STOPS) break
+            when (type) {
+                AsnTypes.LPAREN -> parentheses++
+                AsnTypes.LBRACE -> braces++
+                AsnTypes.RBRACE -> braces--
+                AsnTypes.RPAREN -> if (parentheses == 0) closed = true else parentheses--
+            }
+            builder.advanceLexer()
+            skipped = true
+        }
+        if (!skipped && AsnPrecedingTokens.of(builder).typeAt(1) in TOKENS_AWAITING_CONTENT) {
+            marker.drop()
+            return true
+        }
+        val key = if (closed) "parser.constraint.unexpected" else "parser.constraint.unclosed"
+        marker.error(PluginBundle.message(key))
+        return true
+    }
+
+    /** Whether the constraint the builder is in is closed later on, e.g. behind a superfluous "," as in `(1, 2)`. */
+    private fun hasClosingParenthesisAhead(builder: PsiBuilder): Boolean {
+        var parentheses = 0
+        var braces = 0
+        for (step in 0..MAX_LOOKAHEAD) {
+            val type = builder.lookAhead(step) ?: return false
+            if (type in CONSTRAINT_HARD_STOPS) return false
+            when (type) {
+                AsnTypes.LPAREN -> parentheses++
+                AsnTypes.RPAREN -> if (parentheses-- == 0) return true
+                AsnTypes.LBRACE -> braces++
+                AsnTypes.RBRACE -> if (braces-- == 0) return false
+            }
+        }
+        return false
+    }
+
+    // Behind each of these the parser requires something, whose absence it reports itself.
+    private val TOKENS_AWAITING_CONTENT = setOf(
+        AsnTypes.LPAREN, AsnTypes.RANGE, AsnTypes.LESS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.COMMA,
+        AsnTypes.COLON, AsnTypes.EXCLAMATION, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD,
+        AsnTypes.EXCEPT_KEYWORD, AsnTypes.ALL_KEYWORD, AsnTypes.SIZE_KEYWORD, AsnTypes.FROM_KEYWORD,
+        AsnTypes.PATTERN_KEYWORD, AsnTypes.SETTINGS_KEYWORD, AsnTypes.INCLUDES_KEYWORD, AsnTypes.WITH_KEYWORD,
+        AsnTypes.COMPONENT_KEYWORD, AsnTypes.COMPONENTS_KEYWORD, AsnTypes.CONTAINING_KEYWORD,
+        AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD, AsnTypes.CONSTRAINED_KEYWORD,
+    )
+
+    private val CONSTRAINT_HARD_STOPS = setOf(AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.DEFINITIONS)
+
+    private val CONSTRAINT_LIST_STOPS =
+        setOf(AsnTypes.COMMA, AsnTypes.RBRACE, AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD)
+
+    private const val MAX_LOOKAHEAD = 500
 
     /**
      * Whether the current `{` opens the value of a `SEQUENCE OF`/`SET OF`. Its braces can look like every other braced
@@ -139,7 +238,8 @@ object AsnParserUtil : GeneratedParserUtilBase() {
 
     private val UNAMBIGUOUS_NAMED_VALUE_START_TOKENS = setOf(
         AsnTypes.MINUS, AsnTypes.STRING_START, AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD,
-        AsnTypes.BINARY_START, AsnTypes.LBRACE,
+        AsnTypes.BINARY_START, AsnTypes.LBRACE, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY,
+        AsnTypes.NOT_A_NUMBER,
     )
 
     private const val MAX_NAMED_VALUE_LIST_LOOKAHEAD = 500
@@ -187,6 +287,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     private val VALUE_START_TOKENS = setOf(
         AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS, AsnTypes.STRING_START,
         AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.LBRACE,
+        AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER,
     )
 
     private fun separator(builder: PsiBuilder, startsEntry: (IElementType?) -> Boolean): Boolean {

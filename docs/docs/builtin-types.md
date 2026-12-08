@@ -48,6 +48,7 @@ and its value is never checked.
 | `ObjectDescriptor`   | `descr ObjectDescriptor ::= "A description"`                    | Yes |
 | `GeneralizedTime`    | `moment GeneralizedTime ::= "20261204120000Z"`                  | No  |
 | `UTCTime`            | `moment UTCTime ::= "261204120000Z"`                             | No  |
+| `TIME`               | `moment TIME ::= "2026-12-04T12:00:00"`                          | No  |
 | `DATE`               | `day DATE ::= "2026-12-04"`                                      | No  |
 | `TIME-OF-DAY`        | `time TIME-OF-DAY ::= "12:00:00"`                                | No  |
 | `DATE-TIME`          | `moment DATE-TIME ::= "2026-12-04T12:00:00"`                     | No  |
@@ -213,7 +214,8 @@ ports SET OF port INTEGER ::= { port 80, port 443 }
   shown in red letters.
 * A missing or superfluous `,` is reported as for the other lists.
 * A referenced list has to have a compatible element type.
-* Size constraints (`SEQUENCE SIZE (1..10) OF INTEGER`) are not supported yet.
+* The list and its elements can be restricted, e.g. `SEQUENCE SIZE (1..10) OF INTEGER (0..9)`, see
+  [Constraints](constraints.md).
 
 ## Value References
 

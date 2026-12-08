@@ -17,6 +17,36 @@
   parserUtilClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnParserUtil"
   extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
 
+  // The names parser errors use instead of the rule names, e.g. "<upper bound> expected".
+  name("typeNotation")="type"
+  name("containedSubtype")="type"
+  name("valueNotation")="value"
+  name("singleValue")="value"
+  name("constraintValue")="value"
+  name("numberValue")="number"
+  name("bitNumber")="number or value reference"
+  name("enumerationValue")="number or value reference"
+  name("numberForm")="number or value reference"
+  name("lowerEndpoint")="lower bound"
+  name("upperEndpoint")="upper bound"
+  name("elementSetSpec")="constraint element"
+  name("intersections")="constraint element"
+  name("intersectionElements")="constraint element"
+  name("componentOptionality")="OPTIONAL or DEFAULT"
+  name("presenceConstraint")="PRESENT or ABSENT or OPTIONAL"
+  name("componentTypeList")="component list"
+  name("enumerationItemList")="enumeration list"
+  name("multipleTypeConstraints")="component constraint list"
+  name("moduleIdentifier")="module name"
+  name("definitiveIdentifier")="object identifier"
+  name("objectIdentifierValue")="object identifier"
+  name("definitiveObjIdComponent")="object identifier arc"
+  name("objIdComponents")="object identifier arc"
+
+  // These take part in no error message: the catch-all token rules, otherwise "END expected" would list every token,
+  // and the optional continuations of a complete constraint, which nobody is required to type.
+  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition")="consumeTokenFast"
+
   psiClassPrefix="Asn"
   psiImplClassSuffix="Impl"
   psiPackage="org.pcsoft.intellij.plugin.asn1.language.parser.psi"
@@ -53,6 +83,35 @@
     MINUS          = "-"
     COMMA          = ","
     COLON          = ":"
+    SIZE_KEYWORD     = "SIZE"
+    FROM_KEYWORD     = "FROM"
+    PATTERN_KEYWORD  = "PATTERN"
+    SETTINGS_KEYWORD = "SETTINGS"
+    INCLUDES_KEYWORD = "INCLUDES"
+    WITH_KEYWORD     = "WITH"
+    COMPONENT_KEYWORD = "COMPONENT"
+    COMPONENTS_KEYWORD = "COMPONENTS"
+    PRESENT_KEYWORD  = "PRESENT"
+    ABSENT_KEYWORD   = "ABSENT"
+    MIN_KEYWORD      = "MIN"
+    MAX_KEYWORD      = "MAX"
+    UNION_KEYWORD    = "UNION"
+    INTERSECTION_KEYWORD = "INTERSECTION"
+    EXCEPT_KEYWORD   = "EXCEPT"
+    ALL_KEYWORD      = "ALL"
+    CONTAINING_KEYWORD = "CONTAINING"
+    ENCODED_KEYWORD  = "ENCODED"
+    BY_KEYWORD       = "BY"
+    CONSTRAINED_KEYWORD = "CONSTRAINED"
+    PLUS_INFINITY    = "PLUS-INFINITY"
+    MINUS_INFINITY   = "MINUS-INFINITY"
+    NOT_A_NUMBER     = "NOT-A-NUMBER"
+    ELLIPSIS         = "..."
+    RANGE            = ".."
+    PIPE             = "|"
+    CARET            = "^"
+    LESS             = "<"
+    EXCLAMATION      = "!"
 
     NUMBER          = "regexp:[0-9]+"
     REAL_NUMBER     = "regexp:[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?"
@@ -144,12 +203,20 @@ valueAssignment ::= IDENTIFIER typeNotation ASSIGN valueNotation { pin=3 mixin="
 // X.680 clauses 25/27: SEQUENCE OF and SET OF are followed by their element type, which is simply typeNotation again,
 // so every type, including a further collection, may be an element. It is tried first, since its leading word is also
 // a structured keyword.
-typeNotation ::= (&<<isCollectionKeyword>> collectionTypeNotation)
-                | (&<<isEnumeratedKeyword>> enumeratedTypeNotation) | (&<<isStructuredKeyword>> structuredTypeNotation)
-                | genericTypeNotation
+//
+// Any number of constraints may follow (X.680 clause 49). Behind a collection they are consumed by the element type,
+// as clause 49.2 requires; the constraint of the collection itself stands in front of OF (clause 49.5).
+typeNotation ::= typeBody constraint*
 
-// Pinned on OF: a missing element type is reported right there.
-private collectionTypeNotation ::= UPPER_REFERENCE OF_KEYWORD elementDeclaration { pin=2 }
+private typeBody ::= (&<<isCollectionKeyword>> collectionTypeNotation)
+                   | (&<<isEnumeratedKeyword>> enumeratedTypeNotation)
+                   | (&<<isStructuredKeyword>> structuredTypeNotation)
+                   | genericTypeNotation
+
+// Pinned right away, isCollectionKeyword has already decided: a missing OF or element type is reported right there.
+private collectionTypeNotation ::= UPPER_REFERENCE collectionConstraint? OF_KEYWORD elementDeclaration { pin=1 }
+
+private collectionConstraint ::= sizeConstraint | constraint
 
 private elementDeclaration ::= namedType | typeNotation
 
@@ -161,16 +228,17 @@ namedType ::= IDENTIFIER typeNotation
 
 private typeNotationPhrase ::= (UPPER_REFERENCE | NULL_KEYWORD)+
 
-private enumeratedTypeNotation ::= typeNotationPhrase enumerationItemList?
+// The lists are only tried in front of "{": their recoverWhile would otherwise run without a list and skip tokens.
+private enumeratedTypeNotation ::= typeNotationPhrase (&LBRACE enumerationItemList)?
 
-private genericTypeNotation ::= typeNotationPhrase namedBitList?
+private genericTypeNotation ::= typeNotationPhrase (&LBRACE namedBitList)?
 
 // X.680 clause 25 (SEQUENCE), clause 26 (SET), clause 29 (CHOICE): a structured type's component list, e.g.
 // "SEQUENCE { name UTF8String, age INTEGER OPTIONAL }". A component's own type recurses back into typeNotation,
 // so it may be any builtin type, including a nested SEQUENCE, SET or CHOICE. Whether CHOICE requires at least one
 // component, and whether OPTIONAL/DEFAULT is allowed at all (not for CHOICE, clause 29.1), is a semantic question
 // checked by the annotator, the same leniency as genericTypeNotation's optional namedBitList.
-private structuredTypeNotation ::= typeNotationPhrase componentTypeList?
+private structuredTypeNotation ::= typeNotationPhrase (&LBRACE componentTypeList)?
 
 // Pinned on LBRACE like namedBitList/enumerationItemList: once opened, whatever is missing behind it is reported
 // as an error rather than treated as unrelated junk. Unlike those two, the list itself may be empty ("{ }", a
@@ -218,7 +286,7 @@ namedBitList ::= LBRACE namedBit (<<listSeparator>> namedBit)* <<noTrailingComma
 // LBRACE is a stop token for the same reason: inside a value list, a "{" behind a closed list is the next element,
 // whose missing comma is reported by valueSeparator.
 private namedBitListRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
-                                 | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD)
+                                 | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | constraintFollower)
 
 // A single named bit: a name and its bit position. The mixin implements PsiNameIdentifierOwner so the name can be
 // renamed and resolved to from a NamedBitList value (namedBitValueRef).
@@ -278,10 +346,11 @@ private namedEntryGuard ::= IDENTIFIER !(COMMA | RBRACE | COLON)
 
 private valueListRecover ::= !(RBRACE | LBRACE | COMMA | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER
                               | UPPER_REFERENCE | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | NUMBER | REAL_NUMBER | MINUS
-                              | STRING_START | BINARY_START | TRUE | FALSE | NULL_KEYWORD)
+                              | STRING_START | BINARY_START | TRUE | FALSE | NULL_KEYWORD | PLUS_INFINITY | MINUS_INFINITY
+                              | NOT_A_NUMBER | constraintFollower)
 
-// X.680 clause 20: an integer or real number value, optionally negative.
-numberValue ::= MINUS? (REAL_NUMBER | NUMBER)
+// X.680 clauses 19 and 21: an integer or real number value, optionally negative, or a special real value.
+numberValue ::= (MINUS? (REAL_NUMBER | NUMBER)) | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER
 
 // X.680 clause 41: a character string value. STRING_TEXT (plain text) and STRING_ESCAPE (a doubled quote, the
 // only escape X.680 knows) may appear in any number and order; a missing STRING_END is reported as an error (the
@@ -364,6 +433,12 @@ private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AU
                     | ASSIGN | LPAREN | RPAREN | MINUS | COLON | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT
                     | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END | UPPER_REFERENCE
                     | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
+                    | SIZE_KEYWORD | FROM_KEYWORD | PATTERN_KEYWORD | SETTINGS_KEYWORD | INCLUDES_KEYWORD
+                    | WITH_KEYWORD | COMPONENT_KEYWORD | COMPONENTS_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD
+                    | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
+                    | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD | CONSTRAINED_KEYWORD
+                    | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
+                    | EXCLAMATION
 
 private assignmentJunk ::= bodyToken
 
@@ -372,8 +447,130 @@ private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TA
                     | LBRACE | RBRACE | LPAREN | RPAREN | MINUS | COMMA | COLON | NUMBER | REAL_NUMBER | STRING_START
                     | STRING_TEXT | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END
                     | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
+                    | SIZE_KEYWORD | FROM_KEYWORD | PATTERN_KEYWORD | SETTINGS_KEYWORD | INCLUDES_KEYWORD
+                    | WITH_KEYWORD | COMPONENT_KEYWORD | COMPONENTS_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD
+                    | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
+                    | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD | CONSTRAINED_KEYWORD
+                    | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
+                    | EXCLAMATION
 
 private headerRecover ::= !(DEFINITIONS | ASSIGN | BEGIN | END)
+
+// ---------------------------------------------------------------------------------------------------------
+// Constraints (ITU-T X.680, clauses 49 to 53, and X.682). Every kind of constraint is accepted behind every type;
+// whether it fits the type is checked by AsnConstraintAnnotator. Every constraint is pinned on its "(" and closed
+// by <<closeConstraint>>, which skips whatever cannot be parsed up to the matching ")", so a broken constraint
+// stays local.
+// ---------------------------------------------------------------------------------------------------------
+constraint ::= LPAREN constraintSpec exceptionSpec? <<closeConstraint>> { pin=1 }
+
+private constraintSpec ::= userDefinedConstraint | contentsConstraint | elementSetSpecs
+
+// X.680 clause 50: the root, optionally followed by the extension marker and the extension additions.
+private elementSetSpecs ::= elementSetSpec extensionPart?
+
+// Pinned on "...": a "," without it may be the one of the surrounding list, behind an unfinished constraint.
+private extensionPart ::= COMMA ELLIPSIS extensionAddition? { pin=2 }
+
+private extensionAddition ::= COMMA elementSetSpec { pin=1 }
+
+// Precedence from highest to lowest: EXCEPT, intersection, union.
+elementSetSpec ::= allExclusion | unions
+
+private allExclusion ::= ALL_KEYWORD exclusions { pin=1 }
+
+private unions ::= intersections unionTail*
+
+private unionTail ::= unionMark intersections { pin=1 }
+
+private unionMark ::= PIPE | UNION_KEYWORD
+
+intersections ::= intersectionElements intersectionTail*
+
+private intersectionTail ::= intersectionMark intersectionElements { pin=1 }
+
+private intersectionMark ::= CARET | INTERSECTION_KEYWORD
+
+intersectionElements ::= elements exclusions?
+
+exclusions ::= EXCEPT_KEYWORD elements { pin=1 }
+
+// X.680 clause 51. A value range is tried before a single value, both may start with a value.
+private elements ::= sizeConstraint | permittedAlphabet | patternConstraint | propertySettings | innerTypeConstraints
+                   | containedSubtype | valueRange | parenthesizedElements | singleValue
+
+parenthesizedElements ::= LPAREN elementSetSpec <<closeConstraint>> { pin=1 }
+
+singleValue ::= constraintValue
+
+// A value inside a constraint. Guarded by its first token, so the placeholder of valueNotation never swallows a
+// parenthesis or a separator of the constraint.
+private constraintValue ::= &constraintValueStart valueNotation
+
+private constraintValueStart ::= NUMBER | REAL_NUMBER | MINUS | STRING_START | BINARY_START | TRUE | FALSE
+                               | NULL_KEYWORD | IDENTIFIER | LBRACE | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER
+
+valueRange ::= lowerEndpoint LESS? RANGE LESS? upperEndpoint { pin=3 }
+
+lowerEndpoint ::= MIN_KEYWORD | constraintValue
+
+upperEndpoint ::= MAX_KEYWORD | constraintValue
+
+// "INCLUDES" may be omitted, except for the null type (clause 51.3.1), whose bare "NULL" is a single value.
+containedSubtype ::= includesSubtype | (&UPPER_REFERENCE typeNotation)
+
+private includesSubtype ::= INCLUDES_KEYWORD typeNotation { pin=1 }
+
+sizeConstraint ::= SIZE_KEYWORD constraint { pin=1 }
+
+permittedAlphabet ::= FROM_KEYWORD constraint { pin=1 }
+
+patternConstraint ::= PATTERN_KEYWORD constraintValue { pin=1 }
+
+propertySettings ::= SETTINGS_KEYWORD constraintValue { pin=1 }
+
+innerTypeConstraints ::= WITH_KEYWORD (singleTypeConstraint | multipleTypeConstraintsPart) { pin=1 }
+
+private singleTypeConstraint ::= COMPONENT_KEYWORD constraint { pin=1 }
+
+private multipleTypeConstraintsPart ::= COMPONENTS_KEYWORD multipleTypeConstraints { pin=1 }
+
+multipleTypeConstraints ::= LBRACE partialMarker? (namedConstraint (<<listSeparator>> namedConstraint)*)?
+    <<noTrailingComma>> RBRACE { pin=1 recoverWhile=namedBitListRecover }
+
+private partialMarker ::= ELLIPSIS COMMA { pin=1 }
+
+namedConstraint ::= constraintComponentRef constraint? presenceConstraint?
+
+// A reference to a component of the constrained type. The mixin resolves and renames this reference.
+constraintComponentRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintComponentRefMixin" }
+
+presenceConstraint ::= PRESENT_KEYWORD | ABSENT_KEYWORD | OPTIONAL_KEYWORD
+
+// X.682 clause 11: the content of a BIT STRING or OCTET STRING.
+contentsConstraint ::= containingClause | encodedByClause
+
+private containingClause ::= CONTAINING_KEYWORD typeNotation encodedByClause? { pin=1 }
+
+encodedByClause ::= ENCODED_KEYWORD BY_KEYWORD constraintValue { pin=1 }
+
+// X.682 clause 9: the parameters are free text for the reader, only their braces have to match.
+userDefinedConstraint ::= CONSTRAINED_KEYWORD BY_KEYWORD userDefinedParameters { pin=1 }
+
+private userDefinedParameters ::= LBRACE userDefinedPart* RBRACE { pin=1 }
+
+private userDefinedPart ::= userDefinedParameters | (!(RBRACE | ASSIGN | BEGIN | END) bodyToken)
+
+// X.680 clause 53.
+exceptionSpec ::= EXCLAMATION exceptionIdentification { pin=1 }
+
+private exceptionIdentification ::= typedException | constraintValue
+
+private typedException ::= typeNotation COLON constraintValue
+
+// What may legally follow a type or a value inside or behind a constraint: no list recovery may skip it.
+private constraintFollower ::= LPAREN | RPAREN | PIPE | CARET | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
+                             | RANGE | LESS | EXCLAMATION | ENCODED_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD | OF_KEYWORD
 
 // ---------------------------------------------------------------------------------------------------------
 // Definitive object identifier of a module identifier: { iso(1) identified-organization(3) 6 }
@@ -398,7 +595,7 @@ objectIdentifierValue ::= LBRACE objIdComponents+ RBRACE { pin=1 recoverWhile=ob
 // a dangling component to skip over. COMMA is a stop token because the value may be an entry of a surrounding list
 // (a component's DEFAULT or a named value): the comma behind it belongs to that list.
 private objectIdentifierValueRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER
-                                          | UPPER_REFERENCE | COMMA)
+                                          | UPPER_REFERENCE | COMMA | constraintFollower)
 
 objIdComponents ::= nameAndNumberForm | nameForm | numberForm
 

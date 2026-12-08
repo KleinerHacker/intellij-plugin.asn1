@@ -79,8 +79,9 @@ object AsnComponentTypeSupport {
      * its own `componentType`'s type, a `namedValue`/`choiceValue`'s own value is typed by whichever
      * `componentType` its `namedValueRef`/`choiceValueRef` resolves to - so resolving that reference is itself
      * part of finding the answer - and an element of a `valueList`, named or not, has the element type of the
-     * list's `SEQUENCE OF`/`SET OF` type. Returns `null` if [valueNotation] is not in one of these positions, or the
-     * reference it would need to resolve does not resolve.
+     * list's `SEQUENCE OF`/`SET OF` type. A value written in a constraint belongs to the constrained type
+     * ([AsnConstraintSupport.governorOfValue]). Returns `null` if [valueNotation] is not in one of these positions,
+     * the reference it would need to resolve does not resolve, or the type is only implied.
      */
     fun governingTypeNotation(valueNotation: PsiElement): PsiElement? {
         val parent = valueNotation.parent ?: return null
@@ -105,7 +106,7 @@ object AsnComponentTypeSupport {
                 AsnChoiceValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
             }
 
-            else -> null
+            else -> AsnConstraintSupport.governorOfValue(valueNotation)?.typeNotation
         }
     }
 

@@ -19,6 +19,7 @@ import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
@@ -36,6 +37,8 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
         val key = when (element.node?.elementType) {
             AsnTypes.IDENTIFIER -> keyOfDeclaration(element.parent)
             AsnTypes.NAMED_VALUE_REF -> keyOfDeclaration(AsnNamedValueReference(element).resolve())
+            AsnTypes.CONSTRAINT_COMPONENT_REF ->
+                keyOfDeclaration(AsnConstraintComponentReference(element).resolve())
             AsnTypes.CHOICE_VALUE_REF -> keyOfDeclaration(AsnChoiceValueReference(element).resolve())
             AsnTypes.NAMED_BIT_VALUE_REF -> keyOfDeclaration(AsnNamedBitValueReference(element).resolve())
             AsnTypes.ENUMERATED_VALUE_REF -> keyOfReference(AsnEnumeratedValueReference(element).resolve())

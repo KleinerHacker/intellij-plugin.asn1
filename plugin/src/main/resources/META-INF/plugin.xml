@@ -93,6 +93,13 @@
             <li><b><code>SEQUENCE OF</code> and <code>SET OF</code></b> &mdash; any element type, also nested or
                 named (<code>SET OF port INTEGER</code>), and their value lists (<code>{ 1, 2 }</code>), with checks,
                 reference resolution and completion of the elements.</li>
+            <li><b>Constraints</b> &mdash; every type can be restricted (<code>INTEGER (0..9)</code>,
+                <code>SIZE</code>, <code>FROM</code>, <code>PATTERN</code>, <code>WITH COMPONENTS</code>,
+                <code>SETTINGS</code>, <code>CONTAINING</code>, <code>CONSTRAINED BY</code>, set arithmetic and
+                extension marker), with highlighting and completion; a constraint that does not fit its type is
+                reported as an error.</li>
+            <li><b>Constraint checks</b> &mdash; values written in a constraint and values of a constrained type,
+                including <code>DEFAULT</code>, nested and referenced values, are checked.</li>
             <li><b><code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> values</b> &mdash; a named value
                 list (<code>{ name "Max", age 42 }</code>, or the empty <code>{ }</code> form when every
                 component is <code>OPTIONAL</code>/<code>DEFAULT</code> and omitted) for

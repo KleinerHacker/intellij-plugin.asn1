@@ -19,6 +19,7 @@ import com.intellij.psi.PsiReferenceProvider
 import com.intellij.psi.PsiReferenceRegistrar
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnChoiceValueRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintComponentRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumeratedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
@@ -27,7 +28,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRef
 /**
  * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef`, [AsnEnumeratedValueReference] to every
  * `enumeratedValueRef`, [AsnDefinedValueReference] to every `definedValue`, [AsnNamedValueReference] to every
- * `namedValueRef` and [AsnChoiceValueReference] to every `choiceValueRef`.
+ * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef` and [AsnConstraintComponentReference] to
+ * every `constraintComponentRef`.
  */
 class AsnReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
@@ -36,6 +38,15 @@ class AsnReferenceContributor : PsiReferenceContributor() {
         registrar.registerReferenceProvider(psiElement(AsnDefinedValue::class.java), DefinedValueProvider)
         registrar.registerReferenceProvider(psiElement(AsnNamedValueRef::class.java), NamedValueRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnChoiceValueRef::class.java), ChoiceValueRefProvider)
+        registrar.registerReferenceProvider(
+            psiElement(AsnConstraintComponentRef::class.java),
+            ConstraintComponentRefProvider,
+        )
+    }
+
+    private object ConstraintComponentRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnConstraintComponentReference(element))
     }
 
     private object NamedBitValueRefProvider : PsiReferenceProvider() {

@@ -152,6 +152,53 @@ DEFINITIONS
     masks SET OF BIT STRING { top(0), bottom(1) } ::= { { top, bottom }, { } }
     paths SEQUENCE OF OBJECT IDENTIFIER ::= { { 1 2 }, { iso standard } }
 
+    -- Constraints: single values, ranges and set arithmetic
+    limit INTEGER ::= 10
+    digit INTEGER (0..9) ::= 5
+    open INTEGER (MIN<..<limit | 20 UNION 30) ::= 30
+    positiveOnly INTEGER (1..MAX) ::= 1
+    filtered INTEGER ((0..100) ^ (0..50) EXCEPT 7) ::= 8
+    inverted INTEGER (ALL EXCEPT 0) ::= 1
+    narrowed INTEGER ((0..100) INTERSECTION (50..200)) ::= 60
+    serial INTEGER (0..100) (10..20) ::= 15
+    extensible INTEGER (1..4, ..., 10..12) ::= 11
+    excepted INTEGER (1..4, ... ! 5) ::= 2
+    typedException INTEGER (1..4 ! INTEGER : 3) ::= 2
+    included INTEGER (INCLUDES INTEGER (0..5) | INTEGER (10..15)) ::= 12
+    special REAL (MINUS-INFINITY..PLUS-INFINITY | NOT-A-NUMBER) ::= PLUS-INFINITY
+    smallest REAL ::= MINUS-INFINITY
+    notNumber REAL ::= NOT-A-NUMBER
+    chosenFlag BOOLEAN (TRUE) ::= TRUE
+    userReference INTEGER (SmallNumber) ::= 1
+
+    -- Size, permitted alphabet and pattern
+    nibble BIT STRING (SIZE (4)) ::= '1010'B
+    address OCTET STRING (SIZE (2 | 4)) ::= 'CAFE'H
+    code IA5String (SIZE (1..limit) ^ FROM ("A".."Z" | "-_")) ::= "AB-C"
+    phone NumericString (PATTERN "\d#3-?\d#(2,4)") ::= "123456"
+
+    -- Collections: the constraint of the list stands in front of OF, the one of the element behind it
+    pair SEQUENCE SIZE (2) OF INTEGER (0..9) ::= { 1, 2 }
+    few SET (SIZE (0..3)) OF UTF8String (SIZE (1..8)) ::= { "a", "b" }
+    evens SEQUENCE (WITH COMPONENT (0 | 2 | 4)) OF INTEGER ::= { 0, 4 }
+
+    -- Inner subtyping of structured types
+    partial SEQUENCE {
+        id INTEGER,
+        note UTF8String OPTIONAL,
+        tag IA5String OPTIONAL
+    } (WITH COMPONENTS { ..., id (0..9), note PRESENT, tag ABSENT }) ::= { id 1, note "x" }
+    full SET { id INTEGER, note UTF8String OPTIONAL } (WITH COMPONENTS { id, note OPTIONAL }) ::= { id 1 }
+    picked CHOICE { left INTEGER, right INTEGER } (WITH COMPONENTS { left PRESENT }) ::= left: 1
+
+    -- Time types
+    day TIME (SETTINGS "Basic=Date Date=YMD") ::= "2026-01-31"
+
+    -- Contents and user defined constraints
+    container OCTET STRING (CONTAINING INTEGER ENCODED BY { joint-iso-itu-t asn1(1) }) ::= '00'H
+    encoded BIT STRING (ENCODED BY { 2 1 1 }) ::= '0'B
+    custom OCTET STRING (CONSTRAINED BY { -- checked by the application -- { INTEGER : 1 } }) ::= 'FF'H
+
     -- SET, also empty
     options SET { verbose BOOLEAN, retries INTEGER } ::= { verbose TRUE, retries 3 }
     emptySequence SEQUENCE { } ::= { }

@@ -71,4 +71,16 @@ class AsnAddMissingMandatoryComponentsFixTest : BasePlatformTestCase() {
         )
         assertTrue(result.contains("{ pick a: 0 }"))
     }
+
+    /**
+     * Use case: missing components whose constraints exclude the usual placeholder.
+     * Expected: a value written in the constraint is inserted instead, a permitted usual placeholder stays.
+     */
+    fun testPlaceholderSatisfiesConstraint() {
+        val result = applyFirstFix(
+            "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER (5..9), b INTEGER (0..9), c UTF8String (\"on\" | \"off\") } " +
+                    "::= { } END",
+        )
+        assertTrue(result, result.contains("{ a 5, b 0, c \"on\" }"))
+    }
 }

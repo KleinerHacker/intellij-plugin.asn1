@@ -38,14 +38,15 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
 
 /**
  * Completion of the ASN.1 language. Offers the tag default of a module header
  * (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), the structural keywords of a module definition
  * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, the known arcs inside an
  * object identifier, the builtin types of a value assignment's type notation,
- * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, and everything that may be written at a value
- * position ([ValueProvider]).
+ * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, the keywords of constraints ([ConstraintProvider])
+ * and everything that may be written at a value position ([ValueProvider]).
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -68,6 +69,12 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             BuiltinTypeProvider,
+        )
+        // In front of the providers that stop the completion once they offered something.
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            ConstraintProvider,
         )
         extend(
             CompletionType.BASIC,
@@ -328,6 +335,8 @@ class AsnCompletionContributor : CompletionContributor() {
             val position = parameters.position
             if (position is PsiComment) return
             if (previousSignificantLeaf(position)?.node?.elementType != AsnTypes.LPAREN) return
+            // The "(" of a constraint is served by ValueProvider, whose values need not be integers.
+            if (AsnExpectedTypeScanner.constraintContextAt(AsnPrecedingTokens.of(position)) != null) return
             val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
             for (valueAssignment in AsnDefinedValueSupport.valueAssignmentsOf(moduleBody)) {
                 if (!AsnDefinedValueSupport.isInteger(valueAssignment)) continue
@@ -335,6 +344,99 @@ class AsnCompletionContributor : CompletionContributor() {
                 result.addElement(LookupElementBuilder.create(name))
             }
             result.stopHere()
+        }
+    }
+
+    /**
+     * Offers the keywords of constraints (X.680 clauses 49 to 51, X.682): at the start of a constraint element those
+     * that fit the constrained type, behind an element the set operators, behind `..` the open end `MAX`, behind
+     * `SEQUENCE`/`SET` the `SIZE` of the collection and inside `WITH COMPONENTS` the component names and presence
+     * constraints. Works on tokens, so it also serves an unfinished constraint.
+     */
+    object ConstraintProvider : CompletionProvider<CompletionParameters>() {
+        private val ELEMENT_KEYWORDS: List<Pair<String, AsnConstraintKind>> = listOf(
+            "SIZE" to AsnConstraintKind.SIZE,
+            "FROM" to AsnConstraintKind.PERMITTED_ALPHABET,
+            "PATTERN" to AsnConstraintKind.PATTERN,
+            "WITH COMPONENT" to AsnConstraintKind.SINGLE_INNER,
+            "WITH COMPONENTS" to AsnConstraintKind.MULTIPLE_INNER,
+            "SETTINGS" to AsnConstraintKind.SETTINGS,
+            "INCLUDES" to AsnConstraintKind.CONTAINED_SUBTYPE,
+            "MIN" to AsnConstraintKind.VALUE_RANGE,
+        )
+
+        // These may only be the whole constraint, not one element of a set.
+        private val WHOLE_CONSTRAINT_KEYWORDS: List<Pair<String, AsnConstraintKind>> = listOf(
+            "CONTAINING" to AsnConstraintKind.CONTENTS,
+            "ENCODED BY" to AsnConstraintKind.CONTENTS,
+            "CONSTRAINED BY" to AsnConstraintKind.USER_DEFINED,
+        )
+
+        private val SET_OPERATORS = listOf("UNION", "INTERSECTION", "EXCEPT")
+
+        private val ELEMENT_STARTS = setOf(
+            AsnTypes.LPAREN, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD,
+            AsnTypes.EXCEPT_KEYWORD, AsnTypes.COMMA,
+        )
+
+        private val ELEMENT_ENDS = setOf(
+            AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.STRING_END, AsnTypes.BINARY_END, AsnTypes.TRUE,
+            AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.MAX_KEYWORD, AsnTypes.RPAREN, AsnTypes.RBRACE,
+            AsnTypes.IDENTIFIER, AsnTypes.UPPER_REFERENCE, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY,
+        )
+
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val type = position.node?.elementType
+            if (type == AsnTypes.STRING_TEXT || type == AsnTypes.BINARY_TEXT) return
+            for (keyword in keywordsAt(AsnPrecedingTokens.of(position))) {
+                result.addElement(
+                    LookupElementBuilder.create(keyword)
+                        .bold()
+                        .withTypeText(PluginBundle.message("completion.keyword.constraint"), true),
+                )
+            }
+        }
+
+        private fun keywordsAt(tokens: AsnPrecedingTokens): List<String> {
+            val previous = tokens.typeAt(1) ?: return emptyList()
+            when (previous) {
+                AsnTypes.WITH_KEYWORD -> return listOf("COMPONENT", "COMPONENTS")
+                AsnTypes.ENCODED_KEYWORD, AsnTypes.CONSTRAINED_KEYWORD -> return listOf("BY")
+                AsnTypes.ALL_KEYWORD -> return listOf("EXCEPT")
+                AsnTypes.INCLUDES_KEYWORD, AsnTypes.CONTAINING_KEYWORD -> return AsnBuiltinType.entries.map { it.phrase }
+                AsnTypes.UPPER_REFERENCE -> if (tokens[1]?.text == "SEQUENCE" || tokens[1]?.text == "SET") {
+                    return listOf("SIZE")
+                }
+            }
+            val constraint = AsnExpectedTypeScanner.constraintContextAt(tokens) ?: return emptyList()
+            val opener = AsnExpectedTypeScanner.enclosingOpener(tokens, 0) ?: return emptyList()
+            if (tokens.typeAt(opener) == AsnTypes.LBRACE) {
+                if (tokens.typeAt(opener + 1) != AsnTypes.COMPONENTS_KEYWORD) return emptyList()
+                return when (previous) {
+                    AsnTypes.LBRACE, AsnTypes.COMMA -> constraint.type?.declaredNames.orEmpty()
+                    AsnTypes.IDENTIFIER, AsnTypes.RPAREN -> listOf("PRESENT", "ABSENT", "OPTIONAL")
+                    else -> emptyList()
+                }
+            }
+            if (previous == AsnTypes.RANGE || previous == AsnTypes.LESS && tokens.typeAt(2) == AsnTypes.RANGE) {
+                return listOf("MAX")
+            }
+            if (previous in ELEMENT_STARTS) {
+                val type = constraint.type?.builtinType
+                val candidates = ELEMENT_KEYWORDS +
+                        if (previous == AsnTypes.LPAREN) WHOLE_CONSTRAINT_KEYWORDS else emptyList()
+                val fitting = candidates
+                    .filter { (_, kind) -> type == null || kind.appliesTo(type, constraint.alphabet) }
+                    .map { it.first }
+                return if (previous == AsnTypes.LPAREN) fitting + "ALL EXCEPT" else fitting
+            }
+            return if (previous in ELEMENT_ENDS) SET_OPERATORS else emptyList()
         }
     }
 
@@ -371,6 +473,8 @@ class AsnCompletionContributor : CompletionContributor() {
          * owning component list does not belong to a `CHOICE`.
          */
         fun isComponentOptionalityPosition(position: PsiElement): Boolean {
+            // Behind a constraint the tree around the caret is broken, the tokens still tell.
+            if (AsnExpectedTypeScanner.isBehindConstrainedComponent(AsnPrecedingTokens.of(position))) return true
             val previous = previousSignificantLeaf(position) ?: return false
             var typeNotation = when (previous.node?.elementType) {
                 AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD -> previous.parent
@@ -421,9 +525,14 @@ class AsnCompletionContributor : CompletionContributor() {
             val tokens = AsnPrecedingTokens.of(position)
             val elements = when (tokens.typeAt(1)) {
                 AsnTypes.LBRACE -> entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, 1), position)
-                AsnTypes.COMMA -> AsnExpectedTypeScanner.enclosingBrace(tokens, 1)
-                    ?.let { entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, it), position) }
-                    .orEmpty()
+                AsnTypes.COMMA -> {
+                    val opener = AsnExpectedTypeScanner.enclosingOpener(tokens, 1)
+                    if (opener != null && tokens.typeAt(opener) == AsnTypes.LBRACE) {
+                        entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, opener), position)
+                    } else {
+                        AsnExpectedTypeScanner.typeOfValueAt(tokens)?.let { valuesOf(it, position) }.orEmpty()
+                    }
+                }
 
                 else -> AsnExpectedTypeScanner.typeOfValueAt(tokens)?.let { valuesOf(it, position) }.orEmpty()
             }
@@ -449,6 +558,7 @@ class AsnCompletionContributor : CompletionContributor() {
             val literals = when (type.builtinType) {
                 AsnBuiltinType.BOOLEAN -> listOf("TRUE", "FALSE")
                 AsnBuiltinType.NULL -> listOf("NULL")
+                AsnBuiltinType.REAL -> listOf("PLUS-INFINITY", "MINUS-INFINITY", "NOT-A-NUMBER")
                 else -> emptyList()
             }.map {
                 LookupElementBuilder.create(it)
@@ -496,7 +606,7 @@ class AsnCompletionContributor : CompletionContributor() {
         }
 
         private fun declaredNamesOf(typeNotation: PsiElement): List<String> =
-            typeNotation.children.firstOrNull()?.children
+            typeNotation.children.firstOrNull { it.node?.elementType != AsnTypes.CONSTRAINT }?.children
                 ?.mapNotNull { it.node?.findChildByType(AsnTypes.IDENTIFIER)?.text }
                 .orEmpty()
     }

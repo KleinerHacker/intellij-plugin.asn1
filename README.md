@@ -59,6 +59,10 @@ IDEs.
   every missing component, recursing into nested structures
 * An unused value assignment, named bit, enumeration item or `SEQUENCE`/`SET`/`CHOICE` component is reported, with
   a quickfix that removes it
+* Constraints behind every type (`INTEGER (0..9)`, `SIZE`, `FROM`, `PATTERN`, `WITH COMPONENTS`, `CONTAINING`,
+  set arithmetic, extension marker, ...), checked for whether they fit the type, with highlighting and completion
+* Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
+  reported
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -67,7 +71,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-07
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-08
 
 ### File Types
 
@@ -107,8 +111,20 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
 | Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
 | `SEQUENCE OF`/`SET OF` (element type, named element, value list, checks, completion) | Implemented |
-| Constraints, e.g. `SIZE`                                   | Planned     |
 | Type assignment (`Name ::= Type`)                          | Planned     |
+
+### Constraints (X.680, clauses 49 to 53; X.682)
+
+| Feature | Status |
+|---------|--------|
+| Single value, contained subtype, value range | Implemented |
+| `SIZE`, `FROM`, `PATTERN` | Implemented |
+| `WITH COMPONENT`, `WITH COMPONENTS` | Implemented |
+| Set arithmetic, serial constraints, extension marker, exception identification | Implemented |
+| `SETTINGS` and ranges of time types (not checked against values) | Partial |
+| `CONTAINING`, `ENCODED BY`, `CONSTRAINED BY` (not checked against values) | Partial |
+| References to user defined types inside constraints (not resolved) | Partial |
+| Table constraints (information object classes) | Planned |
 
 ### Object Identifier Value (X.680, clause 32)
 

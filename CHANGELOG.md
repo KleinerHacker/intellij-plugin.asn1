@@ -6,6 +6,15 @@
 
 ### Added
 
+- **Constraints.** Types can be restricted (ITU-T X.680, clauses 49 to 53), e.g. `INTEGER (0..9)`, `SIZE`, `FROM`,
+  `PATTERN`, `WITH COMPONENTS`, `SETTINGS`, `CONTAINING` and `CONSTRAINED BY`, combined with `UNION`,
+  `INTERSECTION` and `EXCEPT`. A constraint that does not fit its type, a wrong value inside a constraint and a value
+  violating a constraint are reported. The new keywords are highlighted and offered by completion.
+  The special real values `PLUS-INFINITY`, `MINUS-INFINITY` and `NOT-A-NUMBER` are supported; an `INTEGER` value
+  with a fraction or such a special value is reported.
+- **`TIME` type.** The builtin type `TIME` is recognised.
+- **Readable syntax errors.** Syntax errors name what is missing as it is written, e.g. `OF expected` or
+  `<upper bound> expected`.
 - **Highlighting of names.** Component names of `SEQUENCE`, `SET` and `CHOICE` types (and the element name of
   `SEQUENCE OF` / `SET OF`) are shown like fields, enumeration items and named bits like constants. References are
   shown like what they refer to, references to value assignments like static fields.
@@ -14,8 +23,7 @@
   `/* */`, because an ASN.1 line comment ends at the next `--`.
 - **`SEQUENCE OF` and `SET OF`.** Both are now parsed with their element type, which may be any type, including a
   further collection, and may have a name (`SET OF port INTEGER`). Their value is a list of element values
-  (`{ 1, 2 }`, `{ port 80 }`), checked against the element type, with references, rename and completion. Size
-  constraints are not supported yet.
+  (`{ 1, 2 }`, `{ port 80 }`), checked against the element type, with references, rename and completion.
 - **ASN.1 file type.** Files with the extensions `.asn` and `.asn1` are recognised as ASN.1 files and shown with
   a dedicated icon.
 - **Module definition.** The module header (`Name { object identifier } DEFINITIONS ... ::= BEGIN ... END`) is
