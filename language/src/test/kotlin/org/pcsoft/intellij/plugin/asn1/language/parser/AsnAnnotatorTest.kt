@@ -135,7 +135,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { urgent(0) } ::= { urgent } END")
         assertSame(AsnSyntaxHighlighter.KEYWORD, colors["BIT"])
         assertSame(AsnSyntaxHighlighter.KEYWORD, colors["STRING"])
-        assertNull(colors["urgent"])
+        assertSame(AsnSyntaxHighlighter.CONSTANT_NAME, colors["urgent"])
     }
 
     /**
@@ -177,14 +177,14 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a builtin type without a value category (e.g. `SEQUENCE OF`) and a user defined type.
+     * Use case: a builtin type without a value category (e.g. `EXTERNAL`) and a user defined type.
      * Expected: no type mismatch is reported, any placeholder value is accepted. `CHOICE`/`SET`/`SEQUENCE` are
      * no longer examples of this: they have a real value category now, see [AsnAnnotatorTest] value notation
      * tests further below.
      */
     fun testToleratedTypesReportNoValueMismatch() {
         val message = PluginBundle.message("annotator.value.type-mismatch")
-        assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE OF ::= 1 END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN x EXTERNAL ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x MyOwnType ::= \"abc\" END").contains(message))
     }
 
@@ -340,12 +340,12 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
 
     /**
      * Use case: a named bit value that is not declared in the named bit list of its own type, and one that is.
-     * Expected: the unresolved name is colored as an unresolved reference, the resolved one is not.
+     * Expected: the unresolved name is colored as an unresolved reference, the resolved one as a constant.
      */
     fun testUnresolvedNamedBitValueIsColored() {
         val colors = colored("M DEFINITIONS ::= BEGIN x BIT STRING { a(0) } ::= { a, unknown } END")
         assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["unknown"])
-        assertNull(colors["a"])
+        assertSame(AsnSyntaxHighlighter.CONSTANT_NAME, colors["a"])
     }
 
     /**
@@ -425,13 +425,17 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: an enumerated value used on a type that is not `ENUMERATED`.
-     * Expected: it is reported as the wrong kind of reference, with the default error underline.
+     * Use case: a bare name value referencing a value assignment of an incompatible type, compared with an
+     * enumeration item and a value reference of a fitting type.
+     * Expected: only the incompatible reference is reported, with the default error underline.
      */
-    fun testEnumeratedValueRefOnWrongTypeIsReported() {
-        val message = PluginBundle.message("annotator.enumeration-item.wrong-kind")
-        assertTrue(errors("M DEFINITIONS ::= BEGIN x OCTET STRING ::= a END").contains(message))
+    fun testValueReferenceOfWrongTypeIsReported() {
+        val message = PluginBundle.message("annotator.value-reference.wrong-kind")
+        assertTrue(errors("M DEFINITIONS ::= BEGIN a BOOLEAN ::= TRUE x OCTET STRING ::= a END").contains(message))
+        assertTrue(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 x ENUMERATED { b } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= a END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 x INTEGER ::= a END").contains(message))
+        assertFalse(errors("M DEFINITIONS ::= BEGIN a IA5String ::= \"a\" x UTF8String ::= a END").contains(message))
     }
 
     /**

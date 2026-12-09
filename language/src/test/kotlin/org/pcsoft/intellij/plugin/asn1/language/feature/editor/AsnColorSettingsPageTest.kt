@@ -41,11 +41,13 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         val keys = page.attributeDescriptors.map { it.key }
         assertEquals(
             listOf(
-                AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.NUMBER,
+                AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.OPERATOR,
+                AsnSyntaxHighlighter.NUMBER,
                 AsnSyntaxHighlighter.STRING, AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
                 AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT, AsnSyntaxHighlighter.BRACES,
                 AsnSyntaxHighlighter.COMMA, AsnSyntaxHighlighter.MODULE_NAME,
-                AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
+                AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME, AsnSyntaxHighlighter.FIELD_NAME,
+                AsnSyntaxHighlighter.CONSTANT_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
                 AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, AsnSyntaxHighlighter.UNUSED_DECLARATION,
             ),
             keys,
@@ -62,6 +64,8 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, tags["module"])
         assertSame(AsnSyntaxHighlighter.OID_ARC_NAME, tags["arc"])
         assertSame(AsnSyntaxHighlighter.VALUE_NAME, tags["value"])
+        assertSame(AsnSyntaxHighlighter.FIELD_NAME, tags["field"])
+        assertSame(AsnSyntaxHighlighter.CONSTANT_NAME, tags["constant"])
         assertSame(AsnSyntaxHighlighter.STRING, tags["string"])
         assertSame(AsnSyntaxHighlighter.VALID_STRING_ESCAPE, tags["escape"])
         tags.keys.forEach { assertTrue(page.demoText.contains("<$it>")) }

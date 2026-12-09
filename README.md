@@ -27,6 +27,9 @@ IDEs.
 * Parsing of the module header (module name, object identifier, encoding, tag and extension defaults)
 * Syntax highlighting, color settings page, brace matching and quote handling (auto-close and surround selection
   for `"`/`'`)
+* Highlighting of component names like fields, enumeration items and named bits like constants and value
+  assignments like static fields, in declarations and references
+* Commenting and uncommenting of the marked lines (`--`) or of a selection (`/* */`)
 * Completion of the tag default (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`)
 * Completion of the module keywords `DEFINITIONS`, `BEGIN` and `END`
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
@@ -43,14 +46,23 @@ IDEs.
   number by name to its `INTEGER` value assignment, with rename support
 * `ENUMERATED` enumeration item list (`{ yes, no }`, `{ yes(1), no(2) }`) and enumerated values (`no`), with
   reference resolution, rename support and completion of the declared names
+* A value may name another value of the module (`DEFAULT maxAge`), with a type check, reference resolution,
+  rename support and completion
+* Completion of values wherever they are written, including `DEFAULT` and nested values
 * `SEQUENCE`, `SET` and `CHOICE` component list (`{ name UTF8String, age INTEGER OPTIONAL }`), written inline on
   a value assignment, with a component's type recursing into any other builtin type
+* `SEQUENCE OF`/`SET OF` with any element type, also nested or named (`SET OF port INTEGER`), and their value lists
+  (`{ 1, 2 }`), with checks, reference resolution and completion of the elements
 * Values of `SEQUENCE`/`SET` (`{ name "Max", age 42 }`) and `CHOICE` (`telephone: "0123456789"`), checked against
   the declared component list, with reference resolution, rename support and completion of the declared names
 * A missing mandatory `SEQUENCE`/`SET` component is reported, with a quickfix that inserts placeholder values for
   every missing component, recursing into nested structures
 * An unused value assignment, named bit, enumeration item or `SEQUENCE`/`SET`/`CHOICE` component is reported, with
   a quickfix that removes it
+* Constraints behind every type (`INTEGER (0..9)`, `SIZE`, `FROM`, `PATTERN`, `WITH COMPONENTS`, `CONTAINING`,
+  set arithmetic, extension marker, ...), checked for whether they fit the type, with highlighting and completion
+* Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
+  reported
 * Error tolerant parsing: incomplete text never breaks the editor
 
 ### IDE Compatibility
@@ -59,7 +71,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-05
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-08
 
 ### File Types
 
@@ -92,16 +104,27 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Value of `BIT STRING`/`OCTET STRING` (simple literal form) | Implemented |
 | `BIT STRING` named bit list (declaration, named bit value, reference, rename, completion) | Implemented |
 | `ENUMERATED` enumeration item list (declaration, enumerated value, reference, rename, completion) | Implemented |
+| Value references (`DEFAULT maxAge`): type check, reference, rename, completion | Implemented |
+| Value completion in `DEFAULT` and nested values | Implemented |
 | `SEQUENCE`/`SET`/`CHOICE` component list, written inline (declaration, nesting, `OPTIONAL`/`DEFAULT`) | Implemented |
 | Value of `SEQUENCE`/`SET` (named value list) and `CHOICE` (chosen alternative), with reference, rename, completion | Implemented |
 | Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
 | Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
-| `SEQUENCE OF`/`SET OF` (type and value)                     | Planned     |
+| `SEQUENCE OF`/`SET OF` (element type, named element, value list, checks, completion) | Implemented |
 | Type assignment (`Name ::= Type`)                          | Planned     |
 
-*A single named value with no comma whose own value is itself a bare number or identifier stays ambiguous with
-`OBJECT IDENTIFIER` and resolves as that instead, see
-[Builtin Types](https://kleinerhacker.github.io/intellij-plugin.asn1/builtin-types/).*
+### Constraints (X.680, clauses 49 to 53; X.682)
+
+| Feature | Status |
+|---------|--------|
+| Single value, contained subtype, value range | Implemented |
+| `SIZE`, `FROM`, `PATTERN` | Implemented |
+| `WITH COMPONENT`, `WITH COMPONENTS` | Implemented |
+| Set arithmetic, serial constraints, extension marker, exception identification | Implemented |
+| `SETTINGS` and ranges of time types (not checked against values) | Partial |
+| `CONTAINING`, `ENCODED BY`, `CONSTRAINED BY` (not checked against values) | Partial |
+| References to user defined types inside constraints (not resolved) | Partial |
+| Table constraints (information object classes) | Planned |
 
 ### Object Identifier Value (X.680, clause 32)
 
@@ -118,6 +141,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Syntax highlighting and color settings page                 | Implemented |
 | Brace matching                                              | Implemented |
 | Quote handling (auto-close, surround selection for `"`/`'`) | Implemented |
+| Commenting with line and block comments                     | Implemented |
 | Completion of the tag default                               | Implemented |
 | Completion of `DEFINITIONS`, `BEGIN` and `END`              | Implemented |
 | Completion of known object identifier arcs                  | Partial     |

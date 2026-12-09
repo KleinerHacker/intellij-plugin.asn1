@@ -31,6 +31,7 @@ enum class AsnValueCategory {
     ENUMERATED,
     NAMED_VALUE_LIST,
     CHOICE,
+    VALUE_LIST,
 }
 
 /**
@@ -73,6 +74,7 @@ enum class AsnBuiltinType(val phrase: String) {
     OBJECT_DESCRIPTOR("ObjectDescriptor"),
     GENERALIZED_TIME("GeneralizedTime"),
     UTC_TIME("UTCTime"),
+    TIME("TIME"),
     DATE("DATE"),
     TIME_OF_DAY("TIME-OF-DAY"),
     DATE_TIME("DATE-TIME"),
@@ -101,8 +103,35 @@ enum class AsnBuiltinType(val phrase: String) {
             ENUMERATED -> AsnValueCategory.ENUMERATED
             SEQUENCE, SET -> AsnValueCategory.NAMED_VALUE_LIST
             CHOICE -> AsnValueCategory.CHOICE
+            SEQUENCE_OF, SET_OF -> AsnValueCategory.VALUE_LIST
             else -> null
         }
+
+    /**
+     * Whether this is a restricted character string type (X.680 clause 41).
+     */
+    val isRestrictedString: Boolean
+        get() = valueCategory == AsnValueCategory.STRING && this != OBJECT_DESCRIPTOR
+
+    /**
+     * Whether this is `TIME` or one of the types derived from it by subtyping (X.680 clause 38).
+     */
+    val isTimeType: Boolean
+        get() = this == TIME || this == DATE || this == TIME_OF_DAY || this == DATE_TIME || this == DURATION
+
+    /**
+     * Whether this is `SEQUENCE OF` or `SET OF`, whose element type follows the type phrase.
+     */
+    val isCollection: Boolean
+        get() = this == SEQUENCE_OF || this == SET_OF
+
+    /**
+     * Whether a value declared as [actual] may be used where a value of this type is required: both are the same
+     * type, or both are character string types.
+     */
+    fun isAssignableFrom(actual: AsnBuiltinType): Boolean =
+        actual == this ||
+                (valueCategory == AsnValueCategory.STRING && actual.valueCategory == AsnValueCategory.STRING)
 
     companion object {
         /**
@@ -125,7 +154,8 @@ enum class AsnBuiltinType(val phrase: String) {
          */
         fun typeTokensOf(typeNotation: PsiElement): List<PsiElement> =
             generateSequence(typeNotation.firstChild) { it.nextSibling }
-                .filter { it !is PsiWhiteSpace && it !is PsiComment && it.firstChild == null }
+                // An empty leaf is the error of a missing part, e.g. of the element type behind "SEQUENCE OF".
+                .filter { it !is PsiWhiteSpace && it !is PsiComment && it.firstChild == null && it.textLength > 0 }
                 .toList()
     }
 }

@@ -1,0 +1,229 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser
+
+import com.intellij.lang.annotation.AnnotationHolder
+import com.intellij.lang.annotation.Annotator
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.project.DumbAware
+import com.intellij.psi.PsiElement
+import com.intellij.psi.util.PsiTreeUtil
+import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintEvaluator
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnGovernor
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPattern
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPatternTranslator
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueEvaluator
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintResult
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnTimeSettings
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnValue
+
+/**
+ * Checks constraints (X.680 clauses 49 to 53): whether each of them fits its type, whether the values written in it
+ * are correct, and whether the values of a constrained type satisfy it. Works on incomplete trees; whatever cannot be
+ * determined is not reported.
+ */
+class AsnConstraintAnnotator : Annotator, DumbAware {
+    override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        checkApplicable(element, holder)
+        when (element.node?.elementType) {
+            AsnTypes.VALUE_NOTATION -> checkValue(element, holder)
+            AsnTypes.VALUE_RANGE -> checkRange(element, holder)
+            AsnTypes.CONTAINED_SUBTYPE -> checkContainedSubtype(element, holder)
+            AsnTypes.MULTIPLE_TYPE_CONSTRAINTS -> checkComponentConstraints(element, holder)
+            AsnTypes.PATTERN_CONSTRAINT -> checkPattern(element, holder)
+            AsnTypes.PROPERTY_SETTINGS -> checkSettings(element, holder)
+        }
+    }
+
+    private fun error(holder: AnnotationHolder, element: PsiElement, key: String, vararg parameters: Any) {
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message(key, *parameters))
+            .range(element)
+            .create()
+    }
+
+    private fun checkApplicable(element: PsiElement, holder: AnnotationHolder) {
+        if (AsnConstraintSupport.isApplicable(element)) return
+        val kind = AsnConstraintSupport.kindOf(element) ?: return
+        if (AsnConstraintSupport.isInAlphabet(element)) {
+            error(holder, element, "annotator.constraint.not-in-alphabet", kind.label)
+            return
+        }
+        val type = AsnConstraintSupport.governorOfElement(element)?.builtinType ?: return
+        error(holder, element, "annotator.constraint.not-applicable", kind.label, type.phrase)
+    }
+
+    private fun checkValue(valueNotation: PsiElement, holder: AnnotationHolder) {
+        val governor = AsnConstraintSupport.governorOfValue(valueNotation)
+        if (governor != null) {
+            checkConstraintValue(valueNotation, governor, holder)
+            return
+        }
+        val typeNotation = AsnComponentTypeSupport.governingTypeNotation(valueNotation) ?: return
+        checkAssignedValue(valueNotation, AsnConstraintSupport.governorOfType(typeNotation), holder)
+    }
+
+    /** Checks a value of a constrained type against every constraint of that type. */
+    private fun checkAssignedValue(valueNotation: PsiElement, governor: AsnGovernor, holder: AnnotationHolder) {
+        val typeNotation = governor.typeNotation ?: return
+        val constraints = AsnConstraintSupport.constraintsOf(typeNotation)
+        if (constraints.isEmpty()) return
+        val value = AsnValueEvaluator.evaluate(valueNotation, governor) ?: return
+        val results = constraints.map { it to AsnConstraintEvaluator.evaluate(value, it, governor) }
+        val violated = results.firstOrNull { it.second == AsnConstraintResult.VIOLATED }
+        if (violated != null) {
+            error(holder, valueNotation, "annotator.constraint.violated", violated.first.text)
+            return
+        }
+        val outside = results.firstOrNull { it.second == AsnConstraintResult.OUTSIDE_ROOT } ?: return
+        holder.newAnnotation(
+            HighlightSeverity.WARNING,
+            PluginBundle.message("annotator.constraint.outside-root", outside.first.text),
+        ).range(valueNotation).create()
+    }
+
+    /**
+     * Checks a value written as part of a constraint: its form, that a size is not negative and that it is part of
+     * the type as restricted by the constraints applied before. Skipped inside a constraint that does not fit its
+     * type, which is reported already.
+     */
+    private fun checkConstraintValue(valueNotation: PsiElement, governor: AsnGovernor, holder: AnnotationHolder) {
+        val inapplicable = generateSequence(valueNotation.parent) { it.parent }
+            .takeWhile { it.node?.elementType != AsnTypes.TYPE_NOTATION }
+            .any { !AsnConstraintSupport.isApplicable(it) }
+        if (inapplicable) return
+        val type = governor.builtinType ?: return
+        if (AsnValueTypeSupport.isMismatch(type, valueNotation)) {
+            error(holder, valueNotation, "annotator.constraint.value.type-mismatch", type.phrase)
+            return
+        }
+        val item = valueNotation.parent ?: return
+        val itemType = item.node?.elementType
+        if (itemType != AsnTypes.SINGLE_VALUE && itemType != AsnTypes.LOWER_ENDPOINT &&
+            itemType != AsnTypes.UPPER_ENDPOINT
+        ) {
+            return
+        }
+        if (AsnConstraintSupport.isInAlphabet(item)) return
+        val constraint = AsnConstraintSupport.enclosingConstraint(item) ?: return
+        val value = AsnValueEvaluator.evaluate(valueNotation, governor) ?: return
+        if (constraint.parent?.node?.elementType == AsnTypes.SIZE_CONSTRAINT) {
+            if (value is AsnValue.Numeric && value.rank == 0 && value.value.signum() < 0) {
+                error(holder, valueNotation, "annotator.constraint.size.negative")
+            }
+            return
+        }
+        val typeNotation = constraint.parent?.takeIf { it.node?.elementType == AsnTypes.TYPE_NOTATION } ?: return
+        val excluded = AsnConstraintSupport.constraintsOf(typeNotation)
+            .takeWhile { it != constraint }
+            .any { AsnConstraintEvaluator.evaluate(value, it, governor) == AsnConstraintResult.VIOLATED }
+        if (excluded) error(holder, valueNotation, "annotator.constraint.value.not-in-parent")
+    }
+
+    private fun checkRange(range: PsiElement, holder: AnnotationHolder) {
+        if (!AsnConstraintSupport.isApplicable(range)) return
+        val governor = AsnConstraintSupport.governorOfElement(range) ?: return
+        val bounds = AsnConstraintEvaluator.boundsOf(range, governor) ?: return
+        var lower = bounds.lower
+        var upper = bounds.upper
+        if (AsnConstraintSupport.isInAlphabet(range)) {
+            for (bound in listOfNotNull(lower, upper)) {
+                if (bound is AsnValue.Text && AsnConstraintEvaluator.codePointOf(bound) == null) {
+                    error(holder, range, "annotator.constraint.range.not-a-character")
+                    return
+                }
+            }
+            lower = (lower as? AsnValue.Text)?.let(AsnConstraintEvaluator::codePointOf)
+            upper = (upper as? AsnValue.Text)?.let(AsnConstraintEvaluator::codePointOf)
+        }
+        if (lower !is AsnValue.Numeric || upper !is AsnValue.Numeric) return
+        val comparison = lower.compareTo(upper)
+        if (comparison > 0 || (comparison == 0 && (bounds.lowerOpen || bounds.upperOpen))) {
+            error(holder, range, "annotator.constraint.range.empty")
+        }
+    }
+
+    private fun checkContainedSubtype(containedSubtype: PsiElement, holder: AnnotationHolder) {
+        if (!AsnConstraintSupport.isApplicable(containedSubtype)) return
+        val parent = AsnConstraintSupport.governorOfElement(containedSubtype)?.builtinType ?: return
+        val typeNotation = containedSubtype.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
+        val type = AsnConstraintSupport.builtinTypeOf(typeNotation) ?: return
+        if (type != parent) {
+            error(holder, typeNotation, "annotator.constraint.contained.type-mismatch", parent.phrase)
+        }
+    }
+
+    /** Checks the names and presence constraints of a `WITH COMPONENTS` list (clause 51.8). */
+    private fun checkComponentConstraints(list: PsiElement, holder: AnnotationHolder) {
+        val governor = AsnConstraintSupport.governorOfElement(list) ?: return
+        val type = governor.builtinType
+        if (type != AsnBuiltinType.SEQUENCE && type != AsnBuiltinType.SET && type != AsnBuiltinType.CHOICE) return
+        val componentTypeList = AsnConstraintSupport.componentTypeListOf(list) ?: return
+        val declared = AsnComponentTypeSupport.componentTypesOf(componentTypeList)
+        val seen = mutableSetOf<String>()
+        var lastIndex = -1
+        var presentCount = 0
+        for (namedConstraint in list.children.filter { it.node?.elementType == AsnTypes.NAMED_CONSTRAINT }) {
+            val ref = namedConstraint.node?.findChildByType(AsnTypes.CONSTRAINT_COMPONENT_REF)?.psi ?: continue
+            val index = declared.indexOfFirst { AsnComponentTypeSupport.nameOf(it) == ref.text }
+            if (index < 0) {
+                error(holder, ref, "annotator.constraint.component.unknown", ref.text)
+                continue
+            }
+            if (!seen.add(ref.text)) {
+                error(holder, ref, "annotator.constraint.component.duplicate")
+            } else if (type == AsnBuiltinType.SEQUENCE && index < lastIndex) {
+                error(holder, ref, "annotator.constraint.component.order")
+            }
+            lastIndex = maxOf(lastIndex, index)
+
+            val presence =
+                namedConstraint.node?.findChildByType(AsnTypes.PRESENCE_CONSTRAINT)?.psi ?: continue
+            val keyword = presence.firstChild?.node?.elementType
+            if (type == AsnBuiltinType.CHOICE) {
+                if (keyword == AsnTypes.OPTIONAL_KEYWORD) {
+                    error(holder, presence, "annotator.constraint.presence.optional-in-choice")
+                } else if (keyword == AsnTypes.PRESENT_KEYWORD && ++presentCount > 1) {
+                    error(holder, presence, "annotator.constraint.presence.second-present")
+                }
+            } else if (!AsnConstraintEvaluator.isOptional(declared[index])) {
+                error(holder, presence, "annotator.constraint.presence.not-optional")
+            }
+        }
+    }
+
+    private fun stringBehind(element: PsiElement): String? {
+        val valueNotation = element.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return null
+        if (PsiTreeUtil.hasErrorElements(valueNotation)) return null
+        val governor = AsnConstraintSupport.governorOfValue(valueNotation) ?: return null
+        return (AsnValueEvaluator.evaluate(valueNotation, governor) as? AsnValue.Text)?.value
+    }
+
+    private fun checkPattern(patternConstraint: PsiElement, holder: AnnotationHolder) {
+        val pattern = stringBehind(patternConstraint) ?: return
+        if (AsnPatternTranslator.translate(pattern) == AsnPattern.Invalid) {
+            error(holder, patternConstraint, "annotator.constraint.pattern.invalid")
+        }
+    }
+
+    private fun checkSettings(propertySettings: PsiElement, holder: AnnotationHolder) {
+        val settings = stringBehind(propertySettings) ?: return
+        val invalid = AsnTimeSettings.firstInvalidPart(settings) ?: return
+        error(holder, propertySettings, "annotator.constraint.settings.invalid", invalid)
+    }
+}

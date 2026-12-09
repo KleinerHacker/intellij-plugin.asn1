@@ -131,9 +131,50 @@ class AsnLexerTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "::"), lex("::"))
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "§"), lex("§"))
         assertEquals(
-            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "|"),
-            lex("; |"),
+            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "["),
+            lex("; ["),
         )
+    }
+
+    /**
+     * Use case: the keywords of constraints and the special real values.
+     * Expected: each gets its own token type, a longer name starting with a keyword stays a reference.
+     */
+    fun testConstraintKeywords() {
+        assertEquals(
+            listOf(
+                AsnTypes.SIZE_KEYWORD, AsnTypes.FROM_KEYWORD, AsnTypes.PATTERN_KEYWORD, AsnTypes.SETTINGS_KEYWORD,
+                AsnTypes.INCLUDES_KEYWORD, AsnTypes.WITH_KEYWORD, AsnTypes.COMPONENT_KEYWORD,
+                AsnTypes.COMPONENTS_KEYWORD, AsnTypes.PRESENT_KEYWORD, AsnTypes.ABSENT_KEYWORD,
+                AsnTypes.MIN_KEYWORD, AsnTypes.MAX_KEYWORD, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD,
+                AsnTypes.EXCEPT_KEYWORD, AsnTypes.ALL_KEYWORD, AsnTypes.CONTAINING_KEYWORD, AsnTypes.ENCODED_KEYWORD,
+                AsnTypes.BY_KEYWORD, AsnTypes.CONSTRAINED_KEYWORD,
+            ),
+            types(
+                "SIZE FROM PATTERN SETTINGS INCLUDES WITH COMPONENT COMPONENTS PRESENT ABSENT MIN MAX UNION " +
+                        "INTERSECTION EXCEPT ALL CONTAINING ENCODED BY CONSTRAINED",
+            ),
+        )
+        assertEquals(
+            listOf(AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER),
+            types("PLUS-INFINITY MINUS-INFINITY NOT-A-NUMBER"),
+        )
+        assertEquals(listOf(AsnTypes.UPPER_REFERENCE, AsnTypes.UPPER_REFERENCE), types("SIZES MAX-VALUE"))
+    }
+
+    /**
+     * Use case: the operators of constraints, also directly next to numbers.
+     * Expected: the longest operator wins, and `1..2` is not read as a real number.
+     */
+    fun testConstraintOperators() {
+        assertEquals(
+            listOf(
+                AsnTypes.ELLIPSIS, AsnTypes.RANGE, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
+            ),
+            types("... .. | ^ < !"),
+        )
+        assertEquals(listOf(AsnTypes.NUMBER, AsnTypes.RANGE, AsnTypes.NUMBER), types("1..2"))
+        assertEquals(listOf(AsnTypes.OTHER_SYMBOL), types("."))
     }
 
     /**

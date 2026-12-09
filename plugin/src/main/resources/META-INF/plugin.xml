@@ -37,10 +37,15 @@
                 tag and extension defaults is parsed; incomplete text is tolerated while typing.</li>
             <li><b>Syntax highlighting</b> &mdash; keywords, <code>::=</code>, numbers, comments, braces, module name
                 and object identifier arcs, with a color settings page. Strings highlight their escaped quote
-                (<code>""</code>) separately from their plain text.</li>
+                (<code>""</code>) separately from their plain text. Component names are shown like fields, enumeration
+                items and named bits like constants and value assignments like static fields, in declarations and
+                references.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code> and <code>( )</code>.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
+            <li><b>Commenting</b> &mdash; comment and uncomment the marked lines with <code>--</code> or a selection
+                with <code>/* */</code>; a line which contains <code>--</code> already is wrapped in
+                <code>/* */</code>, so no part of it turns back into code.</li>
             <li><b>Completion</b> &mdash; the tag default <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code>
                 and <code>AUTOMATIC TAGS</code>, and the module keywords <code>DEFINITIONS</code>,
                 <code>BEGIN</code> and <code>END</code>.</li>
@@ -71,7 +76,13 @@
                 <code>ENUMERATED</code> type (<code>{ yes, no }</code>, <code>{ yes(1), no(2) }</code>), written
                 inline on a value assignment, and its enumerated values (<code>no</code>), with reference
                 resolution, rename support and completion of the declared names; an unresolved name is shown in
-                red, a reference on a type that is not <code>ENUMERATED</code> is reported as an error.</li>
+                red.</li>
+            <li><b>Value references</b> &mdash; a value may name another value of the module
+                (<code>DEFAULT maxAge</code>), with reference resolution and rename support; a referenced value
+                of another type is reported as an error.</li>
+            <li><b>Value completion</b> &mdash; values, enumeration items, named bits, alternatives and
+                literals are offered wherever a value is written, including <code>DEFAULT</code> and nested
+                values.</li>
             <li><b><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> components</b> &mdash; the
                 component list of these types (<code>{ name UTF8String, age INTEGER OPTIONAL }</code>), written
                 inline on a value assignment, with a component's type recursing into any other builtin type,
@@ -79,6 +90,16 @@
                 component name, an empty <code>CHOICE</code>, <code>OPTIONAL</code>/<code>DEFAULT</code> on a
                 <code>CHOICE</code> component, and a <code>DEFAULT</code> value not matching its own component's
                 declared type are reported as an error.</li>
+            <li><b><code>SEQUENCE OF</code> and <code>SET OF</code></b> &mdash; any element type, also nested or
+                named (<code>SET OF port INTEGER</code>), and their value lists (<code>{ 1, 2 }</code>), with checks,
+                reference resolution and completion of the elements.</li>
+            <li><b>Constraints</b> &mdash; every type can be restricted (<code>INTEGER (0..9)</code>,
+                <code>SIZE</code>, <code>FROM</code>, <code>PATTERN</code>, <code>WITH COMPONENTS</code>,
+                <code>SETTINGS</code>, <code>CONTAINING</code>, <code>CONSTRAINED BY</code>, set arithmetic and
+                extension marker), with highlighting and completion; a constraint that does not fit its type is
+                reported as an error.</li>
+            <li><b>Constraint checks</b> &mdash; values written in a constraint and values of a constrained type,
+                including <code>DEFAULT</code>, nested and referenced values, are checked.</li>
             <li><b><code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> values</b> &mdash; a named value
                 list (<code>{ name "Max", age 42 }</code>, or the empty <code>{ }</code> form when every
                 component is <code>OPTIONAL</code>/<code>DEFAULT</code> and omitted) for

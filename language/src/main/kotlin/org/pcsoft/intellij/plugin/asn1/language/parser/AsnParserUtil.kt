@@ -14,8 +14,10 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * `parserUtilClass` of `AsnGrammar.bnf`: extends [GeneratedParserUtilBase] (inheriting every standard helper the
@@ -25,6 +27,157 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * accept or reject a comma, never tolerate a missing one or flag a superfluous one on its own.
  */
 object AsnParserUtil : GeneratedParserUtilBase() {
+    /**
+     * Whether the current token starts `SEQUENCE OF` or `SET OF` (X.680 clauses 25, 27), possibly with a constraint
+     * of the collection in front of `OF` (clause 49.5). Used as a zero width guard in front of `typeNotation`'s
+     * `collectionTypeNotation` branch. `SIZE` behind `SEQUENCE`/`SET` only exists in this form, so it decides on its
+     * own, which reports a missing `OF`.
+     */
+    @JvmStatic
+    fun isCollectionKeyword(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenText !in COLLECTION_KEYWORDS) return false
+        return when (builder.lookAhead(1)) {
+            AsnTypes.OF_KEYWORD, AsnTypes.SIZE_KEYWORD -> true
+            AsnTypes.LPAREN -> isOfBehindParentheses(builder)
+            else -> false
+        }
+    }
+
+    private fun isOfBehindParentheses(builder: PsiBuilder): Boolean {
+        var depth = 0
+        var step = 1
+        while (step <= MAX_LOOKAHEAD) {
+            when (builder.lookAhead(step)) {
+                null, AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return false
+                AsnTypes.LPAREN -> depth++
+                AsnTypes.RPAREN -> {
+                    depth--
+                    if (depth == 0) return builder.lookAhead(step + 1) == AsnTypes.OF_KEYWORD
+                }
+            }
+            step++
+        }
+        return false
+    }
+
+    private val COLLECTION_KEYWORDS = setOf("SEQUENCE", "SET")
+
+    /**
+     * Whether the name and type just parsed belong to a value assignment: `::=` follows, or it is evidently missing,
+     * because the module ends here or a value or the next assignment follows. A `,` or `}` for example shows that
+     * they are something else, such as a component of a not yet supported type assignment.
+     */
+    @JvmStatic
+    fun isBehindValueAssignmentType(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        return type == null || type in TOKENS_BEHIND_ASSIGNMENT_TYPE
+    }
+
+    private val TOKENS_BEHIND_ASSIGNMENT_TYPE = setOf(
+        AsnTypes.ASSIGN, AsnTypes.END, AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS,
+        AsnTypes.STRING_START, AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE,
+    )
+
+    /**
+     * Parses the `::=` of a value assignment and the [value] behind it. A missing `::=` is reported on its own and
+     * nothing is consumed, so what follows, e.g. the next assignment, is not taken for the value.
+     */
+    @JvmStatic
+    fun assignedValue(builder: PsiBuilder, level: Int, value: Parser): Boolean {
+        if (builder.tokenType != AsnTypes.ASSIGN) {
+            builder.error(PluginBundle.message("parser.assignment.expected"))
+            return true
+        }
+        builder.advanceLexer()
+        return value.parse(builder, level)
+    }
+
+    /**
+     * Consumes the `)` that closes a constraint. Anything unexpected in front of it is skipped as one error up to the
+     * matching `)`. If there is none, the skipping ends in front of whatever ends the surrounding construct, so an
+     * unfinished constraint does not swallow the rest of the file. Where something else is missing in front of the
+     * `)` already, e.g. the upper end in `(1..`, only that is reported. Always returns `true`.
+     */
+    @JvmStatic
+    fun closeConstraint(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType == AsnTypes.RPAREN) {
+            builder.advanceLexer()
+            return true
+        }
+        val hasClosingParenthesis = hasClosingParenthesisAhead(builder)
+        val marker = builder.mark()
+        var parentheses = 0
+        var braces = 0
+        var closed = false
+        var skipped = false
+        while (!closed && !builder.eof()) {
+            val type = builder.tokenType
+            if (type in CONSTRAINT_HARD_STOPS) break
+            if (!hasClosingParenthesis && parentheses == 0 && braces == 0 && type in CONSTRAINT_LIST_STOPS) break
+            when (type) {
+                AsnTypes.LPAREN -> parentheses++
+                AsnTypes.LBRACE -> braces++
+                AsnTypes.RBRACE -> braces--
+                AsnTypes.RPAREN -> if (parentheses == 0) closed = true else parentheses--
+            }
+            builder.advanceLexer()
+            skipped = true
+        }
+        if (!skipped && AsnPrecedingTokens.of(builder).typeAt(1) in TOKENS_AWAITING_CONTENT) {
+            marker.drop()
+            return true
+        }
+        val key = if (closed) "parser.constraint.unexpected" else "parser.constraint.unclosed"
+        marker.error(PluginBundle.message(key))
+        return true
+    }
+
+    /** Whether the constraint the builder is in is closed later on, e.g. behind a superfluous "," as in `(1, 2)`. */
+    private fun hasClosingParenthesisAhead(builder: PsiBuilder): Boolean {
+        var parentheses = 0
+        var braces = 0
+        for (step in 0..MAX_LOOKAHEAD) {
+            val type = builder.lookAhead(step) ?: return false
+            if (type in CONSTRAINT_HARD_STOPS) return false
+            when (type) {
+                AsnTypes.LPAREN -> parentheses++
+                AsnTypes.RPAREN -> if (parentheses-- == 0) return true
+                AsnTypes.LBRACE -> braces++
+                AsnTypes.RBRACE -> if (braces-- == 0) return false
+            }
+        }
+        return false
+    }
+
+    // Behind each of these the parser requires something, whose absence it reports itself.
+    private val TOKENS_AWAITING_CONTENT = setOf(
+        AsnTypes.LPAREN, AsnTypes.RANGE, AsnTypes.LESS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.COMMA,
+        AsnTypes.COLON, AsnTypes.EXCLAMATION, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD,
+        AsnTypes.EXCEPT_KEYWORD, AsnTypes.ALL_KEYWORD, AsnTypes.SIZE_KEYWORD, AsnTypes.FROM_KEYWORD,
+        AsnTypes.PATTERN_KEYWORD, AsnTypes.SETTINGS_KEYWORD, AsnTypes.INCLUDES_KEYWORD, AsnTypes.WITH_KEYWORD,
+        AsnTypes.COMPONENT_KEYWORD, AsnTypes.COMPONENTS_KEYWORD, AsnTypes.CONTAINING_KEYWORD,
+        AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD, AsnTypes.CONSTRAINED_KEYWORD,
+    )
+
+    private val CONSTRAINT_HARD_STOPS = setOf(AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.DEFINITIONS)
+
+    private val CONSTRAINT_LIST_STOPS =
+        setOf(AsnTypes.COMMA, AsnTypes.RBRACE, AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD)
+
+    private const val MAX_LOOKAHEAD = 500
+
+    /**
+     * Whether the current `{` opens the value of a `SEQUENCE OF`/`SET OF`. Its braces can look like every other braced
+     * value (`{ a, b }` like named bits, `{ 80 }` like an `OBJECT IDENTIFIER`), so only the declared type decides
+     * ([AsnExpectedTypeScanner]).
+     */
+    @JvmStatic
+    fun isValueListStart(builder: PsiBuilder, level: Int): Boolean =
+        builder.tokenType == AsnTypes.LBRACE && expectedBuiltinType(builder)?.isCollection == true
+
+    private fun expectedBuiltinType(builder: PsiBuilder): AsnBuiltinType? =
+        AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(builder))?.builtinType
+
     /**
      * Whether the current token is the literal word `ENUMERATED` (X.680 clause 20). Used as a zero width guard
      * (`&<<isEnumeratedKeyword>>`) in front of `typeNotation`'s `enumeratedTypeNotation` branch, so it never
@@ -64,23 +217,31 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * means is for the declared type to decide, checked once it is known - by [AsnAnnotator.checkValueMatchesType],
      * not here.
      *
-     * For a non-empty `{ }`, `ObjIdComponentsList` never contains a comma, so a comma anywhere at the outer
-     * brace level is an unambiguous signal that this is a named value list instead - found by a bounded forward
-     * scan that tracks brace depth. A single entry with no comma stays ambiguous when its own value is itself a
-     * bare NUMBER (indistinguishable from two bare ObjIdComponents) and is left as `OBJECT IDENTIFIER`, the same
-     * behavior as before this predicate existed. Every other kind of first value is unambiguous even for a
-     * single entry: a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a negative number or a nested
-     * `{` can never be an ObjIdComponent at all; a bare IDENTIFIER immediately followed by `:` is a nested
-     * `choiceValue` (`name1 name2: value`), which ObjIdComponents can never contain either (nameAndNumberForm
-     * needs `(`, not `:`, after its name) - only a bare IDENTIFIER NOT followed by `:` stays genuinely ambiguous,
-     * since that alone is indistinguishable from a second bare ObjIdComponent.
+     * For a non-empty `{ }`, the shape of the tokens decides where it can ([hasNamedValueListShape]). Where it
+     * cannot (a single entry whose value is a bare number or name, e.g. `{ age 42 }`, looks like two
+     * ObjIdComponents), the declared type in front of the value decides ([AsnExpectedTypeScanner]). If that type is
+     * unknown too, the braces are left as `OBJECT IDENTIFIER`.
      */
     @JvmStatic
     fun isNamedValueListStart(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType != AsnTypes.LBRACE) return false
         if (builder.lookAhead(1) == AsnTypes.RBRACE) return true
         if (builder.lookAhead(1) != AsnTypes.IDENTIFIER) return false
+        return hasNamedValueListShape(builder) || isSequenceOrSetExpected(builder)
+    }
 
+    private fun isSequenceOrSetExpected(builder: PsiBuilder): Boolean {
+        val type = expectedBuiltinType(builder)
+        return type == AsnBuiltinType.SEQUENCE || type == AsnBuiltinType.SET
+    }
+
+    /**
+     * Whether the braces can only be a named value list: `ObjIdComponentsList` never contains a comma, so a comma
+     * at the outer brace level is unambiguous, found by a bounded forward scan that tracks brace depth. So is a
+     * first value that can never be an ObjIdComponent: a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal,
+     * a negative number, a nested `{` or a `choiceValue` (`name1 name2: value`).
+     */
+    private fun hasNamedValueListShape(builder: PsiBuilder): Boolean {
         var depth = 1
         var step = 2
         while (step <= MAX_NAMED_VALUE_LIST_LOOKAHEAD) {
@@ -107,7 +268,8 @@ object AsnParserUtil : GeneratedParserUtilBase() {
 
     private val UNAMBIGUOUS_NAMED_VALUE_START_TOKENS = setOf(
         AsnTypes.MINUS, AsnTypes.STRING_START, AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD,
-        AsnTypes.BINARY_START, AsnTypes.LBRACE,
+        AsnTypes.BINARY_START, AsnTypes.LBRACE, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY,
+        AsnTypes.NOT_A_NUMBER,
     )
 
     private const val MAX_NAMED_VALUE_LIST_LOOKAHEAD = 500
@@ -143,10 +305,25 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * already been seen is covered there.
      */
     @JvmStatic
-    fun listSeparator(builder: PsiBuilder, level: Int): Boolean {
+    fun listSeparator(builder: PsiBuilder, level: Int): Boolean = separator(builder) { it == AsnTypes.IDENTIFIER }
+
+    /**
+     * [listSeparator] for a `valueList`, whose elements are values of any kind, so a missing `,` is recognised in
+     * front of every token that can start a value.
+     */
+    @JvmStatic
+    fun valueSeparator(builder: PsiBuilder, level: Int): Boolean = separator(builder) { it in VALUE_START_TOKENS }
+
+    private val VALUE_START_TOKENS = setOf(
+        AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS, AsnTypes.STRING_START,
+        AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.LBRACE,
+        AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER,
+    )
+
+    private fun separator(builder: PsiBuilder, startsEntry: (IElementType?) -> Boolean): Boolean {
         if (builder.tokenType == AsnTypes.COMMA) {
             builder.advanceLexer()
-        } else if (builder.tokenType == AsnTypes.IDENTIFIER) {
+        } else if (startsEntry(builder.tokenType)) {
             builder.error(PluginBundle.message("parser.list.separator-missing"))
         } else {
             return false

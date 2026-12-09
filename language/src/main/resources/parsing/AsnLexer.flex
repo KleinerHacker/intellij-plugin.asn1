@@ -81,7 +81,7 @@ IDENTIFIER      = [a-z] ("-"? [A-Za-z0-9])*
 // X.680 12.6: a line comment ends at the next "--" or at the end of the line
 LINE_COMMENT    = "--" ([^\r\n\-] | "-" [^\r\n\-])* ("--" | "-")?
 
-// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ';' '[' ']' '|'.
+// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ';' '[' ']'.
 OTHER_SYMBOL    = [!-/:-@\[-`{-~]
 
 %%
@@ -115,6 +115,34 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   // builtin type, so OPTIONAL/DEFAULT must stop that phrase rather than being swallowed into it.
   "OPTIONAL"         { return OPTIONAL_KEYWORD; }
   "DEFAULT"          { return DEFAULT_KEYWORD; }
+  // X.680 clauses 25/27: "SEQUENCE OF" and "SET OF". A dedicated token, so it ends the type phrase in front of it and
+  // the element type behind it is parsed as an ordinary type notation.
+  "OF"               { return OF_KEYWORD; }
+  // X.680 clauses 49 to 51 and X.682: the keywords of constraints. All of them are reserved words, so a type phrase
+  // ends in front of them.
+  "SIZE"               { return SIZE_KEYWORD; }
+  "FROM"               { return FROM_KEYWORD; }
+  "PATTERN"            { return PATTERN_KEYWORD; }
+  "SETTINGS"           { return SETTINGS_KEYWORD; }
+  "INCLUDES"           { return INCLUDES_KEYWORD; }
+  "WITH"               { return WITH_KEYWORD; }
+  "COMPONENT"          { return COMPONENT_KEYWORD; }
+  "COMPONENTS"         { return COMPONENTS_KEYWORD; }
+  "PRESENT"            { return PRESENT_KEYWORD; }
+  "ABSENT"             { return ABSENT_KEYWORD; }
+  "MIN"                { return MIN_KEYWORD; }
+  "MAX"                { return MAX_KEYWORD; }
+  "UNION"              { return UNION_KEYWORD; }
+  "INTERSECTION"       { return INTERSECTION_KEYWORD; }
+  "EXCEPT"             { return EXCEPT_KEYWORD; }
+  "ALL"                { return ALL_KEYWORD; }
+  "CONTAINING"         { return CONTAINING_KEYWORD; }
+  "ENCODED"            { return ENCODED_KEYWORD; }
+  "BY"                 { return BY_KEYWORD; }
+  "CONSTRAINED"        { return CONSTRAINED_KEYWORD; }
+  "PLUS-INFINITY"      { return PLUS_INFINITY; }
+  "MINUS-INFINITY"     { return MINUS_INFINITY; }
+  "NOT-A-NUMBER"       { return NOT_A_NUMBER; }
 
   "::="              { return ASSIGN; }
   "::"               { return BAD_CHARACTER; }
@@ -126,6 +154,13 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   ","                { return COMMA; }
   // X.680 clause 29.6: separates a CHOICE value's chosen alternative from its value, e.g. telephone: "...".
   ":"                { return COLON; }
+  // X.680 clauses 49 to 53: the symbols of constraints.
+  "..."                { return ELLIPSIS; }
+  ".."                 { return RANGE; }
+  "|"                  { return PIPE; }
+  "^"                  { return CARET; }
+  "<"                  { return LESS; }
+  "!"                  { return EXCLAMATION; }
 
   {REAL_NUMBER}      { return REAL_NUMBER; }
   {NUMBER}           { return NUMBER; }

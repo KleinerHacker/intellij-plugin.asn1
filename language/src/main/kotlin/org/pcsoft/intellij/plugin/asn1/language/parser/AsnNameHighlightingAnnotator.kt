@@ -1,0 +1,74 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser
+
+import com.intellij.lang.annotation.AnnotationHolder
+import com.intellij.lang.annotation.Annotator
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.editor.colors.TextAttributesKey
+import com.intellij.openapi.project.DumbAware
+import com.intellij.psi.PsiElement
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+
+/**
+ * Colors the names whose role depends on what they declare or refer to: component names of structured types like
+ * fields, enumeration items and named bits like constants, and every reference like the declaration it resolves to.
+ * The names of value assignments themselves are colored by the [AsnAnnotator], which also reports unresolved
+ * references: a reference that resolves to nothing is left alone here.
+ */
+class AsnNameHighlightingAnnotator : Annotator, DumbAware {
+    override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        val key = when (element.node?.elementType) {
+            AsnTypes.IDENTIFIER -> keyOfDeclaration(element.parent)
+            AsnTypes.NAMED_VALUE_REF -> keyOfDeclaration(AsnNamedValueReference(element).resolve())
+            AsnTypes.CONSTRAINT_COMPONENT_REF ->
+                keyOfDeclaration(AsnConstraintComponentReference(element).resolve())
+            AsnTypes.CHOICE_VALUE_REF -> keyOfDeclaration(AsnChoiceValueReference(element).resolve())
+            AsnTypes.NAMED_BIT_VALUE_REF -> keyOfDeclaration(AsnNamedBitValueReference(element).resolve())
+            AsnTypes.ENUMERATED_VALUE_REF -> keyOfReference(AsnEnumeratedValueReference(element).resolve())
+            AsnTypes.DEFINED_VALUE -> keyOfReference(AsnDefinedValueReference(element).resolve())
+            else -> null
+        } ?: return
+        holder.newSilentAnnotation(HighlightSeverity.INFORMATION)
+            .range(element)
+            .textAttributes(key)
+            .create()
+    }
+
+    /**
+     * The key of a name declared inside a type notation, or `null` if [declaration] is no such declaration.
+     */
+    private fun keyOfDeclaration(declaration: PsiElement?): TextAttributesKey? =
+        when (declaration?.node?.elementType) {
+            AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE -> AsnSyntaxHighlighter.FIELD_NAME
+            AsnTypes.ENUMERATION_ITEM, AsnTypes.NAMED_BIT -> AsnSyntaxHighlighter.CONSTANT_NAME
+            else -> null
+        }
+
+    /**
+     * The key of a reference that may also point to a value assignment of the module, besides the declarations of
+     * [keyOfDeclaration].
+     */
+    private fun keyOfReference(declaration: PsiElement?): TextAttributesKey? =
+        if (declaration?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT) {
+            AsnSyntaxHighlighter.VALUE_NAME
+        } else {
+            keyOfDeclaration(declaration)
+        }
+}

@@ -28,18 +28,21 @@ import org.pcsoft.intellij.plugin.asn1.PluginBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnAddMissingMandatoryComponentsFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
-import org.pcsoft.intellij.plugin.asn1.language.types.AsnValueCategory
 
 /**
  * PSI based highlighting and checks: module name and object identifier arcs get their color, numbers, stray
@@ -109,6 +112,7 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkMissingMandatoryComponents(element, holder)
             }
             AsnTypes.NAMED_VALUE -> checkNamedValue(element, holder)
+            AsnTypes.VALUE_LIST -> checkValueList(element, holder)
             AsnTypes.NAMED_VALUE_REF -> checkNamedValueRef(element, holder)
             AsnTypes.CHOICE_VALUE -> checkChoiceValue(element, holder)
             AsnTypes.CHOICE_VALUE_REF -> checkChoiceValueRef(element, holder)
@@ -235,6 +239,9 @@ class AsnAnnotator : Annotator, DumbAware {
         for (choiceValueRef in elementsOfType(scope, AsnTypes.CHOICE_VALUE_REF)) {
             AsnChoiceValueReference(choiceValueRef).resolve()?.let(usedComponents::add)
         }
+        for (componentRef in elementsOfType(scope, AsnTypes.CONSTRAINT_COMPONENT_REF)) {
+            AsnConstraintComponentReference(componentRef).resolve()?.let(usedComponents::add)
+        }
         for (componentType in componentTypes) {
             if (componentType in usedComponents) continue
             val nameElement = componentType.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
@@ -334,6 +341,10 @@ class AsnAnnotator : Annotator, DumbAware {
      */
     private fun checkNamedValueRef(namedValueRef: PsiElement, holder: AnnotationHolder) {
         val reference = AsnNamedValueReference(namedValueRef)
+        if (reference.isListElement()) {
+            checkElementName(namedValueRef, reference, holder)
+            return
+        }
         if (!reference.isOwnerSequenceOrSet()) {
             holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.wrong-kind"))
                 .range(namedValueRef)
@@ -346,17 +357,46 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
+     * Checks the name in front of an element of a `SEQUENCE OF`/`SET OF` value (`{ port 80 }`): a name on an element
+     * type that has none is an error, a name other than the declared one is shown as unresolved.
+     */
+    private fun checkElementName(
+        namedValueRef: PsiElement,
+        reference: AsnNamedValueReference,
+        holder: AnnotationHolder,
+    ) {
+        val valueList = namedValueRef.parent?.parent ?: return
+        val typeNotation = AsnCollectionTypeSupport.ownerTypeNotationOfValueList(valueList) ?: return
+        if (AsnCollectionTypeSupport.namedElementOf(typeNotation) == null) {
+            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value-list.element-unnamed"))
+                .range(namedValueRef)
+                .create()
+        } else if (reference.resolve() == null) {
+            color(namedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        }
+    }
+
+    /**
+     * Checks that every unnamed element of [valueList] matches the element type of its `SEQUENCE OF`/`SET OF` type;
+     * named elements are checked by [checkNamedValue].
+     */
+    private fun checkValueList(valueList: PsiElement, holder: AnnotationHolder) {
+        val elementType = AsnCollectionTypeSupport.elementTypeNotationOfValueList(valueList) ?: return
+        for (value in AsnCollectionTypeSupport.valuesOf(valueList)) {
+            checkValueMatchesType(elementType, value, holder)
+        }
+    }
+
+    /**
      * Checks that a `namedValue`'s own value matches its resolved component's declared type, the same check
      * [checkValueMatchesType] applies to a value assignment's top level value - dispatched on the whole
      * `namedValue` (not the `namedValueRef`, see [checkNamedValueRef]) so the annotation's range, the value
      * notation, lies inside the element actually being annotated.
      */
     private fun checkNamedValue(namedValue: PsiElement, holder: AnnotationHolder) {
-        val namedValueRef = namedValue.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: return
-        val componentType = AsnNamedValueReference(namedValueRef).resolve() ?: return
-        val componentTypeNotation = componentType.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
         val valueNotation = namedValue.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
-        checkValueMatchesType(componentTypeNotation, valueNotation, holder)
+        val typeNotation = AsnComponentTypeSupport.governingTypeNotation(valueNotation) ?: return
+        checkValueMatchesType(typeNotation, valueNotation, holder)
     }
 
     /**
@@ -409,64 +449,17 @@ class AsnAnnotator : Annotator, DumbAware {
      * ([checkComponentDefaultValueType]) and, recursively, for a `namedValue`/`choiceValue` inside a
      * `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
      * `namedValueRef`/`choiceValueRef` resolved to ([checkNamedValueRef]/[checkChoiceValueRef]). A type that is
-     * not a builtin type, or a builtin type without a value category (e.g. `SET`/`SEQUENCE`(`OF`)), is not
+     * not a builtin type, or a builtin type without a value category (e.g. `EXTERNAL` or `DATE`), is not
      * checked: its value is accepted as written. A missing value is not checked either, it is already reported
      * as a pinned parser error.
      */
     private fun checkValueMatchesType(typeNotation: PsiElement, valueNotation: PsiElement, holder: AnnotationHolder) {
-        val category = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))?.valueCategory ?: return
-        // BIT STRING accepts its simple literal form ('101'B), the named bit list form ({ urgent, active }) and
-        // the empty form ({ }, X.680 clause 22.9) - parsed, like every other empty "{ }", as an empty
-        // NAMED_VALUE_LIST rather than NAMED_BIT_VALUE_LIST (isNamedValueListStart, AsnParserUtil, can only tell
-        // the two apart once the declared type is known, which is exactly what happens right here).
-        if (category == AsnValueCategory.BIT_STRING) {
-            if (valueNotation.node?.findChildByType(AsnTypes.BINARY_VALUE) != null ||
-                valueNotation.node?.findChildByType(AsnTypes.NAMED_BIT_VALUE_LIST) != null ||
-                isEmptyNamedValueList(valueNotation)
-            ) {
-                return
-            }
-        } else {
-            val expectedChildType = when (category) {
-                AsnValueCategory.NUMBER -> AsnTypes.NUMBER_VALUE
-                AsnValueCategory.STRING -> AsnTypes.STRING_VALUE
-                AsnValueCategory.BOOLEAN -> AsnTypes.BOOLEAN_VALUE
-                AsnValueCategory.NULL -> AsnTypes.NULL_VALUE
-                AsnValueCategory.BINARY -> AsnTypes.BINARY_VALUE
-                AsnValueCategory.OBJECT_IDENTIFIER -> AsnTypes.OBJECT_IDENTIFIER_VALUE
-                AsnValueCategory.ENUMERATED -> AsnTypes.ENUMERATED_VALUE_REF
-                AsnValueCategory.NAMED_VALUE_LIST -> AsnTypes.NAMED_VALUE_LIST
-                AsnValueCategory.CHOICE -> AsnTypes.CHOICE_VALUE
-                AsnValueCategory.BIT_STRING -> return // unreachable, handled above
-            }
-            if (valueNotation.node?.findChildByType(expectedChildType) != null) return
-        }
-        // A value containing a reference of its own (definedValue, namedBitValueRef, enumeratedValueRef,
-        // namedValueRef, choiceValueRef) already gets a more precise diagnostic from the matching checkXxx method;
-        // reporting the whole value as a mismatch on top of that would wrongly underline a reference that is
-        // merely unresolved, not of the wrong kind.
-        if (containsOwnReference(valueNotation)) return
+        val type = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return
+        if (!AsnValueTypeSupport.isMismatch(type, valueNotation)) return
         holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
             .create()
     }
-
-    /**
-     * Whether [valueNotation] is a `namedValueList` with no `namedValue` at all - the parsed shape of a literal
-     * `{ }` (`isNamedValueListStart`, `AsnParserUtil`), reused here to also accept `BIT STRING`'s own empty value
-     * form, see [checkValueMatchesType].
-     */
-    private fun isEmptyNamedValueList(valueNotation: PsiElement): Boolean {
-        val namedValueList = valueNotation.node?.findChildByType(AsnTypes.NAMED_VALUE_LIST)?.psi ?: return false
-        return AsnComponentTypeSupport.namedValuesOf(namedValueList).isEmpty()
-    }
-
-    private fun containsOwnReference(valueNotation: PsiElement): Boolean =
-        PsiTreeUtil.collectElements(valueNotation) {
-            it.node?.elementType == AsnTypes.DEFINED_VALUE || it.node?.elementType == AsnTypes.NAMED_BIT_VALUE_REF ||
-                    it.node?.elementType == AsnTypes.ENUMERATED_VALUE_REF || it.node?.elementType == AsnTypes.NAMED_VALUE_REF ||
-                    it.node?.elementType == AsnTypes.CHOICE_VALUE_REF
-        }.isNotEmpty()
 
     /**
      * Every descendant of [scope] whose own element type is exactly [elementType], e.g. every `definedValue` or
@@ -477,9 +470,12 @@ class AsnAnnotator : Annotator, DumbAware {
         PsiTreeUtil.collectElements(scope) { it.node?.elementType == elementType }.toList()
 
     /**
-     * Every `definedValue` inside [scope], see [elementsOfType].
+     * Every usage site of a value assignment inside [scope]: each `definedValue`, and each bare name value that
+     * resolves to a value assignment rather than to an enumeration item ([AsnEnumeratedValueReference]).
      */
-    private fun definedValuesOf(scope: PsiElement): List<PsiElement> = elementsOfType(scope, AsnTypes.DEFINED_VALUE)
+    private fun definedValuesOf(scope: PsiElement): List<PsiElement> =
+        elementsOfType(scope, AsnTypes.DEFINED_VALUE) + elementsOfType(scope, AsnTypes.ENUMERATED_VALUE_REF)
+            .filter { AsnEnumeratedValueReference(it).resolve()?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT }
 
     /**
      * The nearest ancestor `valueAssignment` of [element], or `null` if [element] is not inside one. Since every
@@ -615,9 +611,10 @@ class AsnAnnotator : Annotator, DumbAware {
      * Checks a usage site reference to a named bit (`{ urgent, active }`): an unresolved name (not declared in
      * the named bit list of the value's own type notation) is shown in red letters, like an unresolved symbol;
      * a name that resolves but whose own type notation is not a `BIT STRING` is a real error, shown with the
-     * default error underline.
+     * default error underline. Nothing is checked if the value's type cannot be determined.
      */
     private fun checkNamedBitValueRef(namedBitValueRef: PsiElement, holder: AnnotationHolder) {
+        if (AsnNamedBitSupport.ownerTypeNotation(namedBitValueRef) == null) return
         val reference = AsnNamedBitValueReference(namedBitValueRef)
         if (!reference.isOwnerBitString()) {
             holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.wrong-kind"))
@@ -695,22 +692,61 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
-     * Checks a usage site reference to an enumeration item (`x ENUMERATED { yes, no } ::= no`): an unresolved name
-     * (not declared in the enumeration item list of the value's own type notation) is shown in red letters, like
-     * an unresolved symbol; a name that resolves but whose own type notation is not `ENUMERATED` is a real error,
-     * shown with the default error underline.
+     * Checks a value written as a bare name (`x ENUMERATED { yes, no } ::= no`, `DEFAULT maxAge`): a name that is
+     * neither an enumeration item of the value's own type nor a value assignment of the module is shown in red
+     * letters, like an unresolved symbol; a value reference whose own type does not fit the expected type is a real
+     * error, shown with the default error underline. Nothing is checked if the expected type cannot be determined.
      */
     private fun checkEnumeratedValueRef(enumeratedValueRef: PsiElement, holder: AnnotationHolder) {
-        val reference = AsnEnumeratedValueReference(enumeratedValueRef)
-        if (!reference.isOwnerEnumerated()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.wrong-kind"))
-                .range(enumeratedValueRef)
-                .create()
+        val expectedType = AsnEnumerationSupport.ownerTypeNotation(enumeratedValueRef)
+        // A constraint may imply a type that is not written anywhere, e.g. the INTEGER of SIZE.
+        val impliedType = if (expectedType == null) {
+            AsnConstraintSupport.builtinTypeOfReference(enumeratedValueRef) ?: return
+        } else {
+            null
+        }
+        val target = AsnEnumeratedValueReference(enumeratedValueRef).resolve()
+        if (target == null) {
+            color(enumeratedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
             return
         }
-        if (reference.resolve() == null) {
-            color(enumeratedValueRef, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+        if (target.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) return
+        val compatible = if (expectedType != null) {
+            isCompatibleValue(expectedType, target)
+        } else {
+            val actual = target.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+                ?.let(AsnConstraintSupport::builtinTypeOf)
+            actual == null || impliedType?.isAssignableFrom(actual) != false
         }
+        if (compatible) return
+        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value-reference.wrong-kind"))
+            .range(enumeratedValueRef)
+            .create()
+    }
+
+    /**
+     * Whether the value of [valueAssignment] may be used where a value of [expectedType] is required
+     * ([isCompatibleType]).
+     */
+    private fun isCompatibleValue(expectedType: PsiElement, valueAssignment: PsiElement): Boolean {
+        val actualType = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return true
+        return isCompatibleType(expectedType, actualType)
+    }
+
+    /**
+     * Whether both type notations have the same builtin type, or both are character string types; for
+     * `SEQUENCE OF`/`SET OF` the element types have to be compatible as well. A type that is not a builtin type, or one
+     * whose values are not checked ([AsnBuiltinType.valueCategory]), is accepted.
+     */
+    private fun isCompatibleType(expectedType: PsiElement, actualType: PsiElement): Boolean {
+        val expected = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(expectedType)) ?: return true
+        if (expected.valueCategory == null) return true
+        val actual = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(actualType)) ?: return true
+        if (!expected.isAssignableFrom(actual)) return false
+        if (!expected.isCollection) return true
+        val expectedElement = AsnCollectionTypeSupport.elementTypeNotationOf(expectedType) ?: return true
+        val actualElement = AsnCollectionTypeSupport.elementTypeNotationOf(actualType) ?: return true
+        return isCompatibleType(expectedElement, actualElement)
     }
 
     /**

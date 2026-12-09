@@ -19,3 +19,6 @@
 * EVERY new grammar rule MUST be covered by tests with incomplete input
     * Every prefix of a complete example MUST parse without exception, and the tree MUST cover the whole text
     * Additionally: empty file, comment only, opening brace only, text ending inside a comment
+* EVERY newly supported syntax (grammar rule, token, builtin type, value notation) MUST be added to the complete
+  sample `language/src/test/resources/parsing/AsnCompleteSyntax.asn`, checked by `AsnCompleteSyntaxTest`
+    * The sample MUST stay valid ASN.1 without any parser or annotator error
