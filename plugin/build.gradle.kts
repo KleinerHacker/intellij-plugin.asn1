@@ -30,7 +30,7 @@ plugins {
     id("org.jetbrains.changelog") version "2.5.0"
     id("org.jetbrains.dokka") version "2.3.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
-    id("com.github.jk1.dependency-license-report") version "3.1.4"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
     id("org.cyclonedx.bom") version "3.6.1"
     id("app.cash.licensee") version "1.14.1"
 }
@@ -41,6 +41,10 @@ kotlin {
     jvmToolchain(25)
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+        // Compile against the language/API level of the stdlib bundled with the IDE (2.4.x for 2026.3), see the
+        // convention plugin (asn1.platform-module) for the rationale.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
         // Do not emit delegating overrides for the default methods of implemented Java interfaces, so that
         // verifyPlugin does not report deprecated default methods that the source never overrides.
         // Applied to this module only: :language is published as a Maven artifact, where dropping the

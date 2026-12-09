@@ -59,12 +59,12 @@ class AsnRemoveUnusedDeclarationFix(private val declaration: PsiElement) : Inten
         val next = PsiTreeUtil.skipWhitespacesAndCommentsForward(declaration)
         val prev = PsiTreeUtil.skipWhitespacesAndCommentsBackward(declaration)
         val range = when {
-            next?.node?.elementType == AsnTypes.COMMA -> {
+            next != null && next.node?.elementType == AsnTypes.COMMA -> {
                 val afterComma = PsiTreeUtil.skipWhitespacesAndCommentsForward(next)
                 val end = afterComma?.textRange?.startOffset ?: next.textRange.endOffset
                 declaration.textRange.startOffset to end
             }
-            prev?.node?.elementType == AsnTypes.COMMA ->
+            prev != null && prev.node?.elementType == AsnTypes.COMMA ->
                 prev.textRange.startOffset to declaration.textRange.endOffset
             else -> {
                 val end = next?.textRange?.startOffset ?: declaration.textRange.endOffset
