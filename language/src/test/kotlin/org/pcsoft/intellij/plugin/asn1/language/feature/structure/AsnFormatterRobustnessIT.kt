@@ -20,6 +20,8 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettings
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListGroup
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListWrap
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
 
@@ -137,6 +139,57 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
                         assertOnlyWhitespaceChanged(text)
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Use case: every prefix of a module with every kind of list, constraint operators, commas, colons and a minus sign,
+     * with every layout of the lists (numbers 1 and 3) and the spaces around the operators switched on and off.
+     * Expected: formatting never throws, whatever the prefix ends in (inside a list, a range, a binary value, behind a
+     * minus sign), and only whitespace changes.
+     */
+    fun testEveryPrefixWithEveryListLayout() {
+        val sample = "M DEFINITIONS ::= BEGIN a SEQUENCE { x INTEGER, y SEQUENCE { z INTEGER } } ::= { x 1, y { z -2 } } " +
+            "b ENUMERATED { p, q, r, s } ::= p c BIT STRING { u(0), v(1), w(2), t(3) } ::= { u, v, w, t } " +
+            "d OBJECT IDENTIFIER ::= { iso(1) 840 } e INTEGER (1..10 | 20<..30 ^ 25 ! 5) ::= 5 " +
+            "f CHOICE { n INTEGER } ::= n: 1 g SEQUENCE OF INTEGER ::= { 1, 2 } h BIT STRING ::= '10 01'B " +
+            "i SEQUENCE { n INTEGER } (WITH COMPONENTS { ..., n PRESENT }) ::= { n 1 } END"
+        val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
+        for (wrap in AsnListWrap.entries) {
+            for (count in listOf(1, 3)) {
+                for (group in AsnListGroup.entries) {
+                    custom.setListWrap(group, wrap)
+                    custom.setListWrapCount(group, count)
+                }
+                custom.SPACE_AROUND_RANGE = count == 1
+                custom.SPACE_AROUND_SET_OPERATORS = count == 3
+                custom.SPACE_AROUND_EXCEPTION_MARK = wrap.id % 2 == 0
+                for (length in 0..sample.length) {
+                    assertOnlyWhitespaceChanged(sample.substring(0, length))
+                }
+            }
+        }
+    }
+
+    /**
+     * Use case: incomplete lists and values, with a comment, a string and a binary value open at the end.
+     * Expected: none of them throws and only whitespace changes, with every layout of the lists.
+     */
+    fun testIncompleteListsWithEveryLayout() {
+        val texts = listOf(
+            "M DEFINITIONS ::= BEGIN a SEQUENCE { x INTEGER, -- open", "M DEFINITIONS ::= BEGIN a SEQUENCE { ,, } ::= { , }",
+            "M DEFINITIONS ::= BEGIN a INTEGER (1.. | ) ::= - ", "M DEFINITIONS ::= BEGIN a BIT STRING ::= '10", "M DEFINITIONS ::= BEGIN a CHOICE { x INTEGER } ::= x :",
+            "M DEFINITIONS ::= BEGIN a OBJECT IDENTIFIER ::= { iso( 1", "M DEFINITIONS ::= BEGIN a SEQUENCE { x INTEGER } (WITH COMPONENTS { ..., ",
+            "M DEFINITIONS ::= BEGIN a ENUMERATED { x, y ::= { } END",
+        )
+        val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
+        for (wrap in AsnListWrap.entries) {
+            for (group in AsnListGroup.entries) {
+                custom.setListWrap(group, wrap)
+            }
+            for (text in texts) {
+                assertOnlyWhitespaceChanged(text)
             }
         }
     }

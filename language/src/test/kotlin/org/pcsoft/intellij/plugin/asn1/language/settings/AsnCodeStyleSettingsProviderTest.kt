@@ -43,4 +43,22 @@ class AsnCodeStyleSettingsProviderTest : BasePlatformTestCase() {
         assertNotNull(settings.getCustomSettings(AsnCodeStyleSettings::class.java))
         assertTrue(AsnCodeStyleSettingsProvider().createCustomSettings(settings) is AsnCodeStyleSettings)
     }
+
+    /**
+     * Use case: the IDE opens the page ASN.1 in Settings > Editor > Code Style.
+     * Expected: the page is created and builds its tabbed component, it takes over the settings without a change and does
+     * not report one.
+     */
+    fun testPageIsCreated() {
+        val settings = CodeStyle.createTestSettings(CodeStyle.getSettings(project))
+        val configurable = AsnCodeStyleSettingsProvider().createConfigurable(settings, settings)
+
+        try {
+            assertNotNull(configurable.createComponent())
+            configurable.reset()
+            assertFalse(configurable.isModified)
+        } finally {
+            configurable.disposeUIResources()
+        }
+    }
 }

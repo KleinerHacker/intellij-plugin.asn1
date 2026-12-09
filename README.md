@@ -77,7 +77,10 @@ IDEs.
   (Settings > Editor > Code Style > ASN.1) for the position and the layout of the object identifier, of the elements behind
   `DEFINITIONS`, of `DEFINITIONS` itself, of `::=` and of `BEGIN`, the space around `::=`, within braces and within parentheses
   (also when empty), in front of opening braces and parentheses (braces, constraints, named numbers), the right margin
-  (hard wrap), the number of blank lines behind `BEGIN` and in front of `END` (with a switch to keep further ones) and the indent options of the IDE
+  (hard wrap), the number of blank lines behind `BEGIN` and in front of `END` (with a switch to keep further ones) and the indent options of the IDE;
+  the tab Module holds the layout of the module header and the blank lines, the tab Structures the layout of the lists between braces
+  (types, values, constraints: always in one line, wrap if it does not fit, wrap above a number of elements, always wrap),
+  and the tab Spacing the spaces around the constraint operators (`..`, `|`, `^`, `!`), the comma and the colon
 * A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
   value), with a quickfix that writes it in one line with the same value
 
@@ -176,14 +179,17 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 |---------------------------------------------------------------------------------|-------------|
 | Layout of the module header (object identifier, `DEFINITIONS` and its elements, `BEGIN`) | Implemented |
 | Blank lines behind `BEGIN` and in front of `END` (number, keep further ones)    | Implemented |
+| Blank lines before and behind structures, enumerations and bit strings (number per kind, never doubled) | Implemented |
 | Space around `::=`                                                              | Implemented |
 | Space within braces and parentheses, also when empty                            | Implemented |
 | Space in front of opening braces and parentheses (constraint, named number)     | Implemented |
+| Layout of the lists between braces (structures, enumerations, bit strings, object identifier values, `WITH COMPONENTS`): in one line, wrapped, above a number of elements | Implemented |
+| One space between tokens, spaces around constraint operators, comma and colon   | Implemented |
 | Indent options of the IDE (indent, continuation indent, tabs)                   | Implemented |
 | Indent of the module body, `END` without indent                                 | Implemented |
-| Indent between braces                                                           | Partial     |
+| Indent between braces                                                           | Implemented |
 | Warning and quickfix for a string over several lines                            | Implemented |
-| Layout of structures, values and constraints, wrapping at the right margin      | Planned     |
+| Alignment in columns (names, types, `OPTIONAL`, comments), blank lines between value assignments | Planned     |
 
 ### Editor Features
 

@@ -28,20 +28,27 @@ Complete-Module { iso(1) identified-organization(3) dod 6 } DEFINITIONS
 ::= BEGIN
 ```
 
-The options are:
+The options are in the tab *Module* of the code style page, except the space around `::=`, which is in the tab
+*Spacing* because it applies to the whole text:
+
+| Option                         | Choices                                                      | Default                         |
+|--------------------------------|--------------------------------------------------------------|---------------------------------|
+| Object identifier position     | In the line of the module name; in a new line                | In the line of the module name  |
+| Object identifier              | In one line; one component per line                          | In one line                     |
+| `DEFINITIONS`                  | In the line of the module definition; in a new line          | In a new line                   |
+| Elements behind `DEFINITIONS`, up to `::=` | Always in one line; in one line if only one element is set; always wrapped | In one line if only one element |
+| `::=`                          | In a new line; behind the preceding element                  | In a new line                   |
+| `BEGIN`                        | In the line of `::=`; in a new line after `::=`              | In the line of `::=`            |
+| Blank lines behind `BEGIN`     | A number from 0 to 10                                        | 1                               |
+| Blank lines in front of `END`  | A number from 0 to 10                                        | 1                               |
+| Keep further blank lines       | On: more blank lines behind `BEGIN`, in front of `END` and around structures are kept; off: exactly the set number | On          |
+
+The other options of the page:
 
 | Option                         | Tab                  | Choices                                                      | Default                         |
 |--------------------------------|----------------------|--------------------------------------------------------------|---------------------------------|
-| Object identifier position     | Wrapping and Braces  | In the line of the module name; in a new line                | In the line of the module name  |
-| Object identifier              | Wrapping and Braces  | In one line; one component per line                          | In one line                     |
-| `DEFINITIONS`                  | Wrapping and Braces  | In the line of the module definition; in a new line          | In a new line                   |
-| Elements behind `DEFINITIONS`, up to `::=` | Wrapping and Braces | Always in one line; in one line if only one element is set; always wrapped | In one line if only one element |
-| `::=`                          | Wrapping and Braces  | In a new line; behind the preceding element                  | In a new line                   |
-| `BEGIN`                        | Wrapping and Braces  | In the line of `::=`; in a new line after `::=`              | In the line of `::=`            |
-| Blank lines behind `BEGIN`     | Blank Lines          | A number from 0 to 10                                        | 1                               |
-| Blank lines in front of `END`  | Blank Lines          | A number from 0 to 10                                        | 1                               |
-| Keep further blank lines       | Wrapping and Braces  | On: more blank lines behind `BEGIN` and in front of `END` are kept; off: exactly the set number | Off         |
-| Hard wrap at                   | Wrapping and Braces  | Columns of the right margin (also the visual guide); the formatter does not wrap at it yet | The global setting |
+| Lists between braces           | Structures           | see *Lists between braces* below                             | see below                       |
+| Hard wrap at                   | Wrapping and Braces  | Columns of the right margin (also the visual guide); the layout "wrap all if it does not fit" of a list uses it | The global setting |
 | Around `::=`                   | Spacing              | A space before and behind `::=`, or none                     | A space                         |
 | Indent, continuation, tabs     | Tabs and Indents     | The standard indent options of the IDE                       | 4, 8, spaces (like Java)        |
 | Within braces `{ }`            | Spacing              | A space behind `{` and in front of `}`, or none              | A space                         |
@@ -51,6 +58,11 @@ The options are:
 | Before `(` of a named number   | Spacing              | `iso (1)` or `iso(1)`                                        | No space                        |
 | Within empty braces            | Spacing              | `{ }` or `{}`                                                | `{ }`                           |
 | Within empty parentheses       | Spacing              | `( )` or `()`                                                | `()`                            |
+| Around `..`                    | Spacing              | `1..10` or `1 .. 10`                                         | No space                        |
+| Around `\|` and `^`            | Spacing              | `1 \| 2` or `1\|2`                                           | A space                         |
+| Around `!`                     | Spacing              | `(1..4 ! 5)` or `(1..4!5)`                                   | A space                         |
+| Before and behind a comma      | Spacing              | The standard options of the IDE                              | No space before, a space behind |
+| Before and behind a colon      | Spacing              | The standard options of the IDE                              | No space before, a space behind |
 
 ### Object identifier position
 
@@ -111,11 +123,13 @@ In the line of `::=` it is `::= BEGIN`; in a new line after `::=` the keyword `B
 
 ### Blank lines behind `BEGIN` and in front of `END`
 
-The module body is set off from `BEGIN` and `END` by a number of blank lines, one by default, in the tab *Blank Lines*
-(the group *Minimum Blank Lines*). The smallest number is 0, the greatest 10.
+The module body is set off from `BEGIN` and `END` by a number of blank lines, one by default, in the tab *Module*
+(the group *Blank lines*). The smallest number is 0, the greatest 10. The tab *Blank Lines* of the IDE has no option of
+ASN.1 and is not shown.
 
-* With the switch *Keep further blank lines* off (default) there are exactly as many blank lines as set, more of
-  them are removed. With the switch on, the number is the minimum: more blank lines that are written stay.
+* With the switch *Keep further blank lines* on (default) the number is the minimum: more blank lines that are written
+  stay. With the switch off there are exactly as many blank lines as set, more of them are removed. The switch also
+  applies to the blank lines around structures (see below).
 * A comment in the line of `BEGIN` (`::= BEGIN -- note`) stays there, the blank lines stand behind it. A comment in
   a line of its own counts as the start of the module body.
 * A module without any value assignment has no blank line: `BEGIN` and `END` stand in lines of their own.
@@ -152,7 +166,9 @@ constraints, the name and number form `iso(1)`):
 * `END` stands in a line of its own, without indent.
 * The blank lines behind `BEGIN` and in front of `END` are set (see above).
 * Between the braces of a structure or a value the lines are indented by one more indent, the closing brace is not.
-  Apart from that, the line breaks and the spaces inside a value assignment are kept.
+  Whether a list stands in one line or is wrapped is set in the tab *Structures* (see below).
+* Between two tokens of a line stands exactly one space, there is no option for it. Line breaks that are not decided
+  by a list stay. The text of strings, binary values and comments, and text with a syntax error, is not touched.
 * Up to two blank lines between two lines are kept.
 * Every module starts in a line of its own.
 
@@ -166,6 +182,97 @@ Test DEFINITIONS ::= BEGIN
 
 END
 ```
+
+## Lists between braces
+
+The tab *Structures* sets, for every kind of list between braces, how it is laid out. A list that is wrapped has `{` at
+the end of its line (the line of the type, or of `::=`), every element in a line of its own, indented by one indent,
+and `}` in a line of its own; the comma stays at its element. An empty list (`{ }`) is never wrapped. A line comment
+inside a list always keeps its line break, so the text behind it does not become part of the comment.
+
+There are four layouts, which every group chooses from:
+
+| Layout                              | Result                                                                          |
+|-------------------------------------|---------------------------------------------------------------------------------|
+| Always in one line                  | `{ a INTEGER, b INTEGER }`                                                      |
+| Wrap all if it does not fit         | wrapped if the list does not fit before the right margin, otherwise in one line |
+| Wrap all if more than x elements    | wrapped if the list has more than x elements (1 to 99, 3 by default)            |
+| Always wrap                         | every element in a line of its own                                              |
+
+The layouts "if it does not fit" and "if more than x" always wrap the whole list, never a single element. Only the
+elements of the list itself are counted, nested lists decide for themselves.
+
+The groups, in three sections:
+
+| Section     | Group                                          | Default                       |
+|-------------|------------------------------------------------|-------------------------------|
+| Types       | `SEQUENCE`, `SET`, `CHOICE`                    | Always wrap                   |
+| Types       | `ENUMERATED`                                   | Wrap if more than 3 elements  |
+| Types       | `BIT STRING` (named bits)                      | Wrap if more than 3 elements  |
+| Values      | `SEQUENCE`, `SET` (also `SEQUENCE OF`, `SET OF`) | Always wrap                 |
+| Values      | `BIT STRING`                                   | Wrap if more than 3 elements  |
+| Values      | `OBJECT IDENTIFIER`                            | Always in one line            |
+| Constraints | `WITH COMPONENTS`                              | Always in one line            |
+
+* The value of a type follows the group of the value, wherever it stands: behind `::=` and behind `DEFAULT`.
+* The object identifier of a value is set independently of the object identifier of the module header (tab *Module*).
+  Its elements are the arcs, there is no comma between them.
+* `ENUMERATED` and `CHOICE` values (`idle`, `phone: "0"`) have no braces, so there is no option for them.
+* The `...,` of `WITH COMPONENTS { ..., a PRESENT }` counts as an element and stands in a line of its own when wrapped.
+
+### Blank lines around structures
+
+For the three groups of the types (`SEQUENCE`/`SET`/`CHOICE`, `ENUMERATED`, `BIT STRING`) the tab *Structures* also sets
+the number of blank lines before and behind a value assignment whose type has such a list (1 by default, 0 to 10). The
+number is set per group, so a `SEQUENCE` can be set off more than an `ENUMERATED`.
+
+* Only a type with a list counts: `b BIT STRING ::= '0'B` or `SEQUENCE OF INTEGER` are no structures, an empty
+  `SEQUENCE { }` is.
+* Between two structures stands the set number once, not the sum of "behind the first" and "before the second". If the
+  two groups have different numbers, the greater one is used; the same applies between a structure and another
+  assignment.
+* A comment in a line of its own in front of a structure belongs to it: the blank lines stand in front of the comment.
+  A comment behind the assignment in its line stays there, the blank lines stand behind it.
+* Behind `BEGIN` and in front of `END` the numbers of the tab *Module* decide.
+* With the switch *Keep further blank lines* on (default) blank lines that are written in addition stay, otherwise
+  exactly the set number is left.
+
+With the defaults:
+
+```asn1
+Test DEFINITIONS ::= BEGIN
+
+    size SEQUENCE {
+        width INTEGER,
+        height INTEGER
+    } ::= {
+        width 4,
+        height 2
+    }
+    state ENUMERATED { idle, running, stopped } ::= idle
+    path OBJECT IDENTIFIER ::= { iso(1) member-body(2) 840 }
+
+END
+```
+
+## Spaces between tokens
+
+Between two tokens of a line stands exactly one space; this has no option. The exceptions are the options above and
+below (braces, parentheses, comma, colon, operators, `::=`), a minus sign in front of a number (`-5`), and the text of
+strings, binary values and comments.
+
+## Constraint operators
+
+The operators of a constraint have their own spaces in the tab *Spacing* (group *Constraint operators*):
+
+| Operator      | Default    | Example                |
+|---------------|------------|------------------------|
+| `..`          | No space   | `(0..10)`              |
+| `\|` and `^`  | A space    | `(1..10 \| 20..30)`    |
+| `!`           | A space    | `(1..4 ! 5)`           |
+
+The words `UNION`, `INTERSECTION` and `EXCEPT` always have a space around them. The space before and behind a comma
+(`, ...`, list elements) and a colon (`phone: "0"`) are the standard options of the IDE in the same tab.
 
 ## Comments
 

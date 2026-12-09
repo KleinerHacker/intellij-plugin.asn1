@@ -14,6 +14,10 @@ height INTEGER
 } ::= {width 4, height 2}
 limited INTEGER ( 0..10 )::=5
  nothing SEQUENCE{} ::= {  }
+state ENUMERATED {idle,running,stopped,failed} ::= idle
+status BIT STRING {urgent(0),active(1)} ::= {urgent,active}
+path OBJECT IDENTIFIER ::= { iso (1)   member-body(2) 840 }
+checked INTEGER (1..10|20..30 !5) ::= 5
 END
 
 Other-Module DEFINITIONS AUTOMATIC TAGS::=BEGIN

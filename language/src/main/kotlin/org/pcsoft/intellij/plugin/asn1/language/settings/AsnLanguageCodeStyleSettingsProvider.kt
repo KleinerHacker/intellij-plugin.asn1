@@ -14,22 +14,25 @@ package org.pcsoft.intellij.plugin.asn1.language.settings
 
 import com.intellij.lang.Language
 import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizable
-import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizableOptions
 import com.intellij.psi.codeStyle.CommonCodeStyleSettings
 import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 
 /**
- * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs:
- * the indent options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global
- * value by default), the layout of the module header and the switch for further blank lines behind `BEGIN` and in front
- * of `END` in "Wrapping and Braces", the number of those blank lines in "Blank Lines" and the spaces in "Spacing": around
- * `::=`, within braces and within parentheses (the standard
- * options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front of the opening braces and
- * parentheses (separately for constraints and named numbers) and within empty braces and empty parentheses. The
- * defaults of the indent options are the ones of Java: 4 spaces, continuation indent 8, no tab characters; a space
- * stands within braces (`{ a }`), none within parentheses (`(a)`).
+ * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs: the indent
+ * options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global value by
+ * default) in "Wrapping and Braces" and the spaces in "Spacing": around `::=`, within braces and within parentheses (the
+ * standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front of the opening
+ * braces and parentheses (separately for constraints and named numbers), within empty braces and empty parentheses, around
+ * the operators of a constraint (`..`, `|` and `^`, `!`) and around comma and colon (standard options of the IDE). The
+ * tab "Blank Lines" has no options of ASN.1 and is not shown.
+ *
+ * The options that need a number or belong to the module or to the lists between braces are not shown in a standard
+ * tab, which cannot show numbers for custom options: they are in the tabs "Module" ([AsnModuleCodeStylePanel]) and
+ * "Structures" ([AsnStructuresCodeStylePanel]). The defaults of the indent options are the ones of Java: 4 spaces,
+ * continuation indent 8, no tab characters; a space stands within braces (`{ a }`), none within parentheses (`(a)`)
+ * and none in front of a colon (`a: 5`).
  */
 class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
     /**
@@ -42,66 +45,13 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
      */
     override fun customizeSettings(consumer: CodeStyleSettingsCustomizable, settingsType: SettingsType) {
         when (settingsType) {
-            SettingsType.WRAPPING_AND_BRACES_SETTINGS -> {
-                consumer.showStandardOptions(OPTION_RIGHT_MARGIN)
-                val group = AsnBundle.message("codestyle.group.module-header")
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_OID_POSITION,
-                    AsnBundle.message("codestyle.option.oid-position"), group,
-                    AsnOidPosition.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
-                    AsnOidPosition.entries.map { it.id }.toIntArray(),
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_OID_WRAP,
-                    AsnBundle.message("codestyle.option.oid-wrap"), group,
-                    AsnOidWrap.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
-                    AsnOidWrap.entries.map { it.id }.toIntArray(),
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_DEFINITIONS_POSITION,
-                    AsnBundle.message("codestyle.option.definitions-position"), group,
-                    AsnDefinitionsPosition.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
-                    AsnDefinitionsPosition.entries.map { it.id }.toIntArray(),
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_DEFINITIONS_WRAP,
-                    AsnBundle.message("codestyle.option.definitions-wrap"), group,
-                    AsnDefinitionsWrap.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
-                    AsnDefinitionsWrap.entries.map { it.id }.toIntArray(),
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ASSIGN_POSITION,
-                    AsnBundle.message("codestyle.option.assign-position"), group,
-                    AsnAssignPosition.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
-                    AsnAssignPosition.entries.map { it.id }.toIntArray(),
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_BEGIN_WRAP,
-                    AsnBundle.message("codestyle.option.begin-wrap"), group,
-                    AsnBeginWrap.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
-                    AsnBeginWrap.entries.map { it.id }.toIntArray(),
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_KEEP_EXTRA_BLANK_LINES,
-                    AsnBundle.message("codestyle.option.keep-extra-blank-lines"),
-                    AsnBundle.message("codestyle.group.module-body"),
-                )
-            }
-
-            SettingsType.BLANK_LINES_SETTINGS -> {
-                val group = CodeStyleSettingsCustomizableOptions.getInstance().BLANK_LINES
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_BLANK_LINES_AFTER_BEGIN,
-                    AsnBundle.message("codestyle.option.blank-lines-after-begin"), group,
-                )
-                consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_BLANK_LINES_BEFORE_END,
-                    AsnBundle.message("codestyle.option.blank-lines-before-end"), group,
-                )
-            }
+            SettingsType.WRAPPING_AND_BRACES_SETTINGS -> consumer.showStandardOptions(OPTION_RIGHT_MARGIN)
 
             SettingsType.SPACING_SETTINGS -> {
-                consumer.showStandardOptions(OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES)
+                consumer.showStandardOptions(
+                    OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES,
+                    OPTION_SPACE_BEFORE_COMMA, OPTION_SPACE_AFTER_COMMA, OPTION_SPACE_BEFORE_COLON, OPTION_SPACE_AFTER_COLON,
+                )
                 consumer.renameStandardOption(OPTION_SPACE_WITHIN_BRACES, AsnBundle.message("codestyle.option.space-within-braces"))
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
@@ -130,6 +80,19 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
                     AsnBundle.message("codestyle.option.space-in-empty-parentheses"), emptyGroup,
                 )
+                val constraintGroup = AsnBundle.message("codestyle.group.constraint-operators")
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_RANGE,
+                    AsnBundle.message("codestyle.option.space-around-range"), constraintGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_SET_OPERATORS,
+                    AsnBundle.message("codestyle.option.space-around-set-operators"), constraintGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_EXCEPTION_MARK,
+                    AsnBundle.message("codestyle.option.space-around-exception-mark"), constraintGroup,
+                )
             }
 
             else -> Unit
@@ -138,7 +101,8 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
 
     /**
      * Sets the defaults that differ from the ones of the IDE: the indent options (indent 4, continuation indent 8,
-     * tab size 4, spaces instead of tabs) and the space within braces (on) and within parentheses (off).
+     * tab size 4, spaces instead of tabs), the space within braces (on) and within parentheses (off) and no space in
+     * front of a colon.
      */
     override fun customizeDefaults(
         commonSettings: CommonCodeStyleSettings,
@@ -150,18 +114,19 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
         indentOptions.USE_TAB_CHARACTER = false
         commonSettings.SPACE_WITHIN_BRACES = true
         commonSettings.SPACE_WITHIN_PARENTHESES = false
+        commonSettings.SPACE_BEFORE_COLON = false
     }
 
     /**
      * The example of the preview in every tab; it is formatted with the current settings. The example of the tab
-     * "Spacing" has one more line with an empty pair of parentheses to show its option: this is not valid ASN.1, which has
-     * no empty parentheses, but the formatter works on any text.
+     * "Spacing" has more lines to show its options: an empty pair of parentheses is not valid ASN.1, which has no empty
+     * parentheses, but the formatter works on any text.
      */
     override fun getCodeSample(settingsType: SettingsType): String =
         if (settingsType == SettingsType.SPACING_SETTINGS) SPACING_SAMPLE else CODE_SAMPLE
 
     /**
-     * The names of the standard options of the IDE that are shown in the tab "Spacing".
+     * The names of the standard options of the IDE that are shown in the tabs "Spacing" and "Wrapping and Braces".
      */
     companion object {
         /**
@@ -173,6 +138,26 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
          * The standard option "space within parentheses" of the IDE.
          */
         const val OPTION_SPACE_WITHIN_PARENTHESES: String = "SPACE_WITHIN_PARENTHESES"
+
+        /**
+         * The standard option "space before comma" of the IDE.
+         */
+        const val OPTION_SPACE_BEFORE_COMMA: String = "SPACE_BEFORE_COMMA"
+
+        /**
+         * The standard option "space after comma" of the IDE.
+         */
+        const val OPTION_SPACE_AFTER_COMMA: String = "SPACE_AFTER_COMMA"
+
+        /**
+         * The standard option "space before colon" of the IDE.
+         */
+        const val OPTION_SPACE_BEFORE_COLON: String = "SPACE_BEFORE_COLON"
+
+        /**
+         * The standard option "space after colon" of the IDE.
+         */
+        const val OPTION_SPACE_AFTER_COLON: String = "SPACE_AFTER_COLON"
 
         /**
          * The standard option "hard wrap at" (the right margin) of the IDE, shown in the tab "Wrapping and Braces". It is
@@ -188,21 +173,28 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 EXTENSIBILITY IMPLIED
             ::= BEGIN
 
-
                 -- a value assignment
                 answer INTEGER ::= 42
                 limited INTEGER (0..10) ::= 5
                 nothing SEQUENCE { } ::= { }
-                shape SEQUENCE {
-                    width INTEGER,
-                    height INTEGER
-                } ::= { width 4, height 2 }
-
+                shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
 
             END
         """.trimIndent()
 
-        private val SPACING_SAMPLE: String =
-            CODE_SAMPLE.replace("} ::= { width 4, height 2 }", "} ::= { width 4, height 2 }\n    blank INTEGER ( ) ::= 0")
+        private val SPACING_SAMPLE: String = """
+            Sample-Module { iso(1) identified-organization(3) dod 6 }
+            DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+
+                answer INTEGER ::= 42
+                limited INTEGER (0..10 | 20..30) ::= 5
+                checked INTEGER (1..100 ! 5) ::= 5
+                nothing SEQUENCE { } ::= { }
+                shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
+                pick CHOICE { name UTF8String, number INTEGER } ::= number: 5
+                blank INTEGER ( ) ::= 0
+
+            END
+        """.trimIndent()
     }
 }

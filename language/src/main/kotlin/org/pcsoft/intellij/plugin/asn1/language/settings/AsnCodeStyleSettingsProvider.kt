@@ -24,9 +24,10 @@ import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 
 /**
- * Registers the [AsnCodeStyleSettings] and the page Settings > Editor > Code Style > ASN.1. The tabs of the page
- * (tabs and indents, spacing, wrapping and braces) are the standard ones of the IDE, which options they show is
- * decided by [AsnLanguageCodeStyleSettingsProvider].
+ * Registers the [AsnCodeStyleSettings] and the page Settings > Editor > Code Style > ASN.1. The tabs of the page are
+ * the standard ones of the IDE (tabs and indents, spacing, wrapping and braces), which options they show is decided by
+ * [AsnLanguageCodeStyleSettingsProvider], and two of ASN.1 itself: "Module" ([AsnModuleCodeStylePanel]) and "Structures"
+ * ([AsnStructuresCodeStylePanel]).
  */
 class AsnCodeStyleSettingsProvider : CodeStyleSettingsProvider() {
     /**
@@ -56,8 +57,21 @@ class AsnCodeStyleSettingsProvider : CodeStyleSettingsProvider() {
         }
 
     /**
-     * The panel with the tabs of the ASN.1 language, which are created from [AsnLanguageCodeStyleSettingsProvider].
+     * The panel with the tabs of the ASN.1 language: the standard tabs for the indent, the spaces and the right margin,
+     * which are created from [AsnLanguageCodeStyleSettingsProvider], then "Module" and "Structures". The tab "Blank
+     * Lines" of the IDE is left out, it would have no option.
      */
     private class AsnCodeStylePanel(currentSettings: CodeStyleSettings, settings: CodeStyleSettings) :
-        TabbedLanguageCodeStylePanel(AsnLanguage, currentSettings, settings)
+        TabbedLanguageCodeStylePanel(AsnLanguage, currentSettings, settings) {
+        /**
+         * Adds the tabs in their order.
+         */
+        override fun initTabs(settings: CodeStyleSettings) {
+            addIndentOptionsTab(settings)
+            addSpacesTab(settings)
+            addWrappingAndBracesTab(settings)
+            addTab(AsnModuleCodeStylePanel(currentSettings, settings))
+            addTab(AsnStructuresCodeStylePanel(currentSettings, settings))
+        }
+    }
 }

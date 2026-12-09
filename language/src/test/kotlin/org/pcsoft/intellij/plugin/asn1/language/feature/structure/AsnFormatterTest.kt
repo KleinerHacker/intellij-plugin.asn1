@@ -23,6 +23,8 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettings
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListGroup
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListWrap
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
 
@@ -32,7 +34,9 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  * `CodeStyleManager.reformat`, on a copy of the code style settings that is dropped again afterwards. Every test
  * starts with `DEFINITIONS` in the line of the module name and `::=` behind the part in front of it (the default is a
  * new line for both, see [testDefinitionsInNewLineByDefault]) and without blank lines behind `BEGIN` and in front of
- * `END` (the default is one, see `AsnFormatterFileTest`), so the expectations of the other options stay short.
+ * `END` and around structures (the default is one, see `AsnFormatterFileTest`), with the further blank lines removed
+ * (the default is to keep them) and with every list between braces in one line (the default is wrapped for structures,
+ * see `AsnFormatterFileTest`), so the expectations of the other options stay short.
  */
 class AsnFormatterTest : BasePlatformTestCase() {
     private lateinit var settings: CodeStyleSettings
@@ -45,6 +49,11 @@ class AsnFormatterTest : BasePlatformTestCase() {
         custom.ASSIGN_POSITION = AsnAssignPosition.SAME_LINE.id
         custom.BLANK_LINES_AFTER_BEGIN = 0
         custom.BLANK_LINES_BEFORE_END = 0
+        custom.KEEP_EXTRA_BLANK_LINES = false
+        for (group in AsnListGroup.entries) {
+            custom.setListWrap(group, AsnListWrap.SINGLE_LINE)
+            custom.setTypeBlankLines(group, 0)
+        }
     }
 
     override fun tearDown() {
@@ -603,10 +612,13 @@ class AsnFormatterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a `SEQUENCE` declaration and its value, spread over several lines without any indent.
+     * Use case: a `SEQUENCE` declaration and its value, spread over several lines without any indent, with the list of the
+     * declaration always wrapped and the one of the value in one line.
      * Expected: the lines between the braces are indented by one more indent, the closing brace is not.
      */
     fun testBracesIndentTheirContent() {
+        custom.setListWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+
         val result = format("M DEFINITIONS ::= BEGIN\nx SEQUENCE {\na INTEGER,\nb INTEGER\n} ::= { a 1, b 2 }\nEND")
 
         assertEquals(
@@ -678,10 +690,11 @@ class AsnFormatterTest : BasePlatformTestCase() {
 
     /**
      * Use case: one blank line set, three written behind `BEGIN` and two in front of `END`, the switch for further
-     * blank lines is off (the default).
+     * blank lines is off.
      * Expected: exactly one blank line is left at both places.
      */
-    fun testFurtherBlankLinesAreRemovedByDefault() {
+    fun testFurtherBlankLinesAreRemovedIfSwitchedOff() {
+        custom.KEEP_EXTRA_BLANK_LINES = false
         custom.BLANK_LINES_AFTER_BEGIN = 1
         custom.BLANK_LINES_BEFORE_END = 1
 
@@ -943,10 +956,14 @@ class AsnFormatterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a line break behind `{` and in front of `}`, with and without a trailing space in front of the break.
+     * Use case: a line break behind `{` and in front of `}`, with and without a trailing space in front of the break, with
+     * the lists of the structure and of its value always wrapped.
      * Expected: the line breaks stay, no space is added at the end of a line.
      */
     fun testLineBreaksNextToBracesStay() {
+        custom.setListWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+        custom.setListWrap(AsnListGroup.STRUCTURE_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+
         val result = format("M DEFINITIONS ::= BEGIN\nx SEQUENCE { \na INTEGER\n} ::= {\n a 1 \n}\nEND")
 
         assertEquals(
@@ -1057,37 +1074,36 @@ class AsnFormatterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: an opening brace and a closing brace each at the start of a line, an opening brace at the end of a line
-     * and a closing brace behind content, with every combination of the settings "space within braces" and "space
-     * before braces".
-     * Expected: the line breaks stay, a brace at the start of a line has no space in front of it (the indent is all
-     * there is), no space stands at the end of a line, the space within the braces is only set on the same line.
+     * Use case: an opening brace at the start of a line (behind the type) and a closing brace at the start of a line, in a
+     * structure and in its value, both lists always wrapped, with the setting "space before braces" on and off.
+     * Expected: the line break in front of the brace of the type stays, a brace at the start of a line has no space in front
+     * of it (the indent is all there is), the content of both lists stands in lines of its own, no space stands at the end
+     * of a line.
      */
     fun testBracesAtTheStartOfALine() {
-        for (within in listOf(true, false)) {
-            for (before in listOf(true, false)) {
-                common.SPACE_WITHIN_BRACES = within
-                custom.SPACE_BEFORE_BRACES = before
-                val s = space(within)
+        custom.setListWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+        custom.setListWrap(AsnListGroup.STRUCTURE_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+        for (before in listOf(true, false)) {
+            custom.SPACE_BEFORE_BRACES = before
 
-                val result = format("M DEFINITIONS ::= BEGIN\nx SEQUENCE\n{a INTEGER\n} ::= {\na 1 }\nEND")
+            val result = format("M DEFINITIONS ::= BEGIN\nx SEQUENCE\n{a INTEGER\n} ::= {\na 1 }\nEND")
 
-                assertEquals(
-                    "$within $before",
-                    "M DEFINITIONS ::= BEGIN\nx SEQUENCE\n{${s}a INTEGER\n} ::= {\na 1$s}\nEND",
-                    withoutIndent(result),
-                )
-            }
+            assertEquals(
+                "$before",
+                "M DEFINITIONS ::= BEGIN\nx SEQUENCE\n{\na INTEGER\n} ::= {\na 1\n}\nEND",
+                withoutIndent(result),
+            )
         }
     }
 
     /**
-     * Use case: two braces in a row, each at the start of its own line, in the list of two object identifiers, with the
-     * setting "space within braces" on and off.
+     * Use case: two braces in a row, each at the start of its own line, in the list of two object identifiers (always
+     * wrapped, the object identifiers in one line), with the setting "space within braces" on and off.
      * Expected: the line breaks stay, an opening and a closing brace at the start of a line have no space in front of
      * it, the braces inside the lines have their space within the braces.
      */
     fun testBracesInARowAtTheStartOfALine() {
+        custom.setListWrap(AsnListGroup.STRUCTURE_VALUE, AsnListWrap.ALWAYS_WRAPPED)
         for (within in listOf(true, false)) {
             common.SPACE_WITHIN_BRACES = within
             val s = space(within)
@@ -1280,6 +1296,683 @@ class AsnFormatterTest : BasePlatformTestCase() {
                         assertEquals("$oid $definitions $begin $space", once, twice)
                     }
                 }
+            }
+        }
+    }
+
+    private fun setWrap(group: AsnListGroup, wrap: AsnListWrap, count: Int = 3) {
+        custom.setListWrap(group, wrap)
+        custom.setListWrapCount(group, count)
+    }
+
+    private fun module(body: String): String = "M DEFINITIONS ::= BEGIN $body END"
+
+    /**
+     * Use case: the components of a `SEQUENCE` written in one line, the layout of the structures set to "always wrapped".
+     * Expected: `{` ends the line, every component stands in a line of its own, indented, `}` starts a line; the value
+     * behind `::=` stays in one line because its group is set to one line.
+     */
+    fun testStructureTypeAlwaysWrapped() {
+        setWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+
+        val result = format(module("x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 }"))
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    x SEQUENCE {\n        a INTEGER,\n        b INTEGER\n    } ::= { a 1, b 2 }\nEND", result)
+    }
+
+    /**
+     * Use case: `SEQUENCE`, `SET` and `CHOICE`, written in one line, with the layout "always wrapped".
+     * Expected: all three are wrapped, they share one setting.
+     */
+    fun testStructureTypeCoversSequenceSetAndChoice() {
+        setWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+
+        val result = format(module("a SEQUENCE { x INTEGER } ::= { x 1 } b SET { x INTEGER } ::= { x 1 } c CHOICE { x INTEGER } ::= x: 1"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    a SEQUENCE {\n        x INTEGER\n    } ::= { x 1 }\n    b SET {\n        x INTEGER\n    } ::= { x 1 }\n" +
+                "    c CHOICE {\n        x INTEGER\n    } ::= x: 1\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a `SEQUENCE` spread over many lines, with the layout "always in one line".
+     * Expected: the whole structure, also the nested one, is joined to one line, with the spaces of the settings.
+     */
+    fun testStructureTypeSingleLineJoinsNestedLists() {
+        val result = format(module("x SEQUENCE {\n a SEQUENCE {\n b INTEGER\n },\n c INTEGER\n} ::= {\n a {\n b 1\n },\n c 2\n}"))
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    x SEQUENCE { a SEQUENCE { b INTEGER }, c INTEGER } ::= { a { b 1 }, c 2 }\nEND", result)
+    }
+
+    /**
+     * Use case: a structure inside a structure, both wrapped, with the layout "always wrapped".
+     * Expected: every list is wrapped and indented one more than the one around it.
+     */
+    fun testNestedStructuresAreWrapped() {
+        setWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+
+        val result = format(module("x SEQUENCE { a SEQUENCE { b INTEGER }, c INTEGER } ::= { a { b 1 }, c 2 }"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    x SEQUENCE {\n        a SEQUENCE {\n            b INTEGER\n        },\n        c INTEGER\n    } ::= { a { b 1 }, c 2 }\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: lists with 2, 3 and 4 elements and the layout "wrap above 3 elements" (the number set).
+     * Expected: the lists with 2 and 3 elements stay in one line, the one with 4 elements is wrapped (all of it).
+     */
+    fun testWrapAboveCountBoundaries() {
+        setWrap(AsnListGroup.ENUMERATED_TYPE, AsnListWrap.WRAP_ABOVE_COUNT, 3)
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    e ENUMERATED { a, b } ::= a\nEND", format(module("e ENUMERATED { a, b } ::= a")))
+        assertEquals("M DEFINITIONS ::= BEGIN\n    e ENUMERATED { a, b, c } ::= a\nEND", format(module("e ENUMERATED { a, b, c } ::= a")))
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    e ENUMERATED {\n        a,\n        b,\n        c,\n        d\n    } ::= a\nEND",
+            format(module("e ENUMERATED { a, b, c, d } ::= a")),
+        )
+    }
+
+    /**
+     * Use case: the number above which a list is wrapped is 1, with a list of one and of two elements.
+     * Expected: one element stays in the line, two are wrapped.
+     */
+    fun testWrapAboveOneElement() {
+        setWrap(AsnListGroup.ENUMERATED_TYPE, AsnListWrap.WRAP_ABOVE_COUNT, 1)
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    e ENUMERATED { a } ::= a\nEND", format(module("e ENUMERATED { a } ::= a")))
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    e ENUMERATED {\n        a,\n        b\n    } ::= a\nEND",
+            format(module("e ENUMERATED { a, b } ::= a")),
+        )
+    }
+
+    /**
+     * Use case: an empty list in every layout, also "always wrapped".
+     * Expected: an empty list is never wrapped, it is `{ }`.
+     */
+    fun testEmptyListIsNeverWrapped() {
+        for (wrap in AsnListWrap.entries) {
+            setWrap(AsnListGroup.STRUCTURE_TYPE, wrap, 1)
+            setWrap(AsnListGroup.STRUCTURE_VALUE, wrap, 1)
+
+            assertEquals("$wrap", "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { } ::= { }\nEND", format(module("x SEQUENCE {\n} ::= {\n}")))
+        }
+    }
+
+    /**
+     * Use case: the names of a `BIT STRING` and its value, 4 elements each, with the defaults of the plugin (wrapped above 3
+     * elements) for both.
+     * Expected: the type and the value are wrapped, their groups are set independently of each other.
+     */
+    fun testBitStringTypeAndValueAreWrappedByDefault() {
+        setWrap(AsnListGroup.BIT_STRING_TYPE, AsnListWrap.WRAP_ABOVE_COUNT, 3)
+        setWrap(AsnListGroup.BIT_STRING_VALUE, AsnListWrap.WRAP_ABOVE_COUNT, 3)
+
+        val result = format(module("f BIT STRING { a(0), b(1), c(2), d(3) } ::= { a, b, c, d }"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    f BIT STRING {\n        a(0),\n        b(1),\n        c(2),\n        d(3)\n    } ::= {\n        a,\n        b,\n        c,\n        d\n    }\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: the same `BIT STRING` with the type set to one line and the value set to always wrapped, and the other way
+     * round.
+     * Expected: every group follows its own setting.
+     */
+    fun testBitStringTypeAndValueAreIndependent() {
+        setWrap(AsnListGroup.BIT_STRING_TYPE, AsnListWrap.SINGLE_LINE)
+        setWrap(AsnListGroup.BIT_STRING_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    f BIT STRING { a(0), b(1) } ::= {\n        a,\n        b\n    }\nEND",
+            format(module("f BIT STRING { a(0), b(1) } ::= { a, b }")),
+        )
+
+        setWrap(AsnListGroup.BIT_STRING_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+        setWrap(AsnListGroup.BIT_STRING_VALUE, AsnListWrap.SINGLE_LINE)
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    f BIT STRING {\n        a(0),\n        b(1)\n    } ::= { a, b }\nEND",
+            format(module("f BIT STRING { a(0), b(1) } ::= { a, b }")),
+        )
+    }
+
+    /**
+     * Use case: the object identifier value written tight and with odd spaces, with the default layout (one line).
+     * Expected: one line, a space between the arcs, a name and its number without a space in between.
+     */
+    fun testObjectIdentifierValueIsOneLineByDefault() {
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    p OBJECT IDENTIFIER ::= { iso(1) member-body(2) 840 }\nEND",
+            format(module("p OBJECT IDENTIFIER ::= {iso (1)\n   member-body(2)   840}")),
+        )
+    }
+
+    /**
+     * Use case: the object identifier value with the layout "always wrapped".
+     * Expected: one arc per line, indented, `}` in a line of its own; there are no commas between arcs.
+     */
+    fun testObjectIdentifierValueAlwaysWrapped() {
+        setWrap(AsnListGroup.OID_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    p OBJECT IDENTIFIER ::= {\n        iso(1)\n        member-body(2)\n        840\n    }\nEND",
+            format(module("p OBJECT IDENTIFIER ::= { iso(1) member-body(2) 840 }")),
+        )
+    }
+
+    /**
+     * Use case: the object identifier of the module header wrapped and the one of a value in one line, and the other way
+     * round.
+     * Expected: both are set independently of each other.
+     */
+    fun testObjectIdentifiersOfHeaderAndValueAreIndependent() {
+        custom.OID_WRAP = AsnOidWrap.WRAPPED.id
+        setWrap(AsnListGroup.OID_VALUE, AsnListWrap.SINGLE_LINE)
+
+        assertEquals(
+            "M {\n    iso(1)\n    3\n} DEFINITIONS ::= BEGIN\n    p OBJECT IDENTIFIER ::= { iso(1) 3 }\nEND",
+            format("M { iso(1) 3 } DEFINITIONS ::= BEGIN p OBJECT IDENTIFIER ::= { iso(1) 3 } END"),
+        )
+
+        custom.OID_WRAP = AsnOidWrap.SINGLE_LINE.id
+        setWrap(AsnListGroup.OID_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+
+        assertEquals(
+            "M { iso(1) 3 } DEFINITIONS ::= BEGIN\n    p OBJECT IDENTIFIER ::= {\n        iso(1)\n        3\n    }\nEND",
+            format("M { iso(1) 3 } DEFINITIONS ::= BEGIN p OBJECT IDENTIFIER ::= { iso(1) 3 } END"),
+        )
+    }
+
+    /**
+     * Use case: the values of a `SEQUENCE`, of a `SEQUENCE OF` and a value in a list, with the layout "always wrapped" for
+     * values of structures.
+     * Expected: every list of values is wrapped, the nested ones too; the entries of a `SEQUENCE OF` are one per line.
+     */
+    fun testStructureValuesAlwaysWrapped() {
+        setWrap(AsnListGroup.STRUCTURE_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+
+        val result = format(module("s SEQUENCE { a INTEGER, b SEQUENCE OF INTEGER } ::= { a 1, b { 2, 3 } }"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    s SEQUENCE { a INTEGER, b SEQUENCE OF INTEGER } ::= {\n        a 1,\n        b {\n            2,\n            3\n        }\n    }\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a structure type and its value set differently: the type wrapped, the value in one line, and the other way
+     * round.
+     * Expected: every group follows its own setting.
+     */
+    fun testStructureTypeAndValueAreIndependent() {
+        setWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.SINGLE_LINE)
+        setWrap(AsnListGroup.STRUCTURE_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { a INTEGER, b INTEGER } ::= {\n        a 1,\n        b 2\n    }\nEND",
+            format(module("x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 }")),
+        )
+    }
+
+    /**
+     * Use case: values behind `DEFAULT` in a component list: a structure value, a bit string value and an empty value, with
+     * the structure values always wrapped and the bit string values wrapped above 3 elements.
+     * Expected: the values behind `DEFAULT` follow the group of their kind, as they do behind `::=`; the outer list is in
+     * one line, so its wrapped values are indented relative to the value assignment.
+     */
+    fun testValuesBehindDefaultFollowTheirGroup() {
+        setWrap(AsnListGroup.STRUCTURE_VALUE, AsnListWrap.ALWAYS_WRAPPED)
+        setWrap(AsnListGroup.BIT_STRING_VALUE, AsnListWrap.WRAP_ABOVE_COUNT, 3)
+
+        val result = format(
+            module(
+                "x SEQUENCE { s SEQUENCE { n INTEGER } DEFAULT { n 1 }, b BIT STRING { p(0), q(1), r(2), t(3) } DEFAULT { p, q, r, t }, " +
+                    "e SEQUENCE { } DEFAULT { } } ::= { }",
+            ),
+        )
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { s SEQUENCE { n INTEGER } DEFAULT {\n        n 1\n    }, " +
+                "b BIT STRING { p(0), q(1), r(2), t(3) } DEFAULT {\n        p,\n        q,\n        r,\n        t\n    }, " +
+                "e SEQUENCE { } DEFAULT { } } ::= { }\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a `WITH COMPONENTS` constraint with the layout "wrap above 1 element", with two
+     * components and with `...` in front of them.
+     * Expected: the list is wrapped, `...,` counts as an element and stands in a line of its own.
+     */
+    fun testWithComponentsIsWrappedAboveOneElement() {
+        setWrap(AsnListGroup.WITH_COMPONENTS, AsnListWrap.WRAP_ABOVE_COUNT, 1)
+
+        val result = format(module("t SEQUENCE { id INTEGER, note UTF8String } (WITH COMPONENTS { ..., id (0..9), note PRESENT }) ::= { id 1 }"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    t SEQUENCE { id INTEGER, note UTF8String } (WITH COMPONENTS {\n        ...,\n        id (0..9),\n        note PRESENT\n    }) ::= { id 1 }\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a `WITH COMPONENTS` constraint with a single component and the layout "wrap above 1 element", and with the
+     * layout "always in one line" for a longer one.
+     * Expected: one component stays in the line, the layout "always in one line" joins the list.
+     */
+    fun testWithComponentsWithOneElementAndSingleLine() {
+        setWrap(AsnListGroup.WITH_COMPONENTS, AsnListWrap.WRAP_ABOVE_COUNT, 1)
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    t SEQUENCE { id INTEGER } (WITH COMPONENTS { id PRESENT }) ::= { id 1 }\nEND",
+            format(module("t SEQUENCE { id INTEGER } (WITH COMPONENTS { id PRESENT }) ::= { id 1 }")),
+        )
+
+        setWrap(AsnListGroup.WITH_COMPONENTS, AsnListWrap.SINGLE_LINE)
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    t SEQUENCE { id INTEGER, n INTEGER } (WITH COMPONENTS { id PRESENT, n ABSENT }) ::= { id 1 }\nEND",
+            format(module("t SEQUENCE { id INTEGER, n INTEGER } (WITH COMPONENTS {\n id PRESENT,\n n ABSENT\n}) ::= { id 1 }")),
+        )
+    }
+
+    /**
+     * Use case: a line comment behind a comma in a list that is set to one line.
+     * Expected: the comment stays, the line break behind it stays (it would otherwise swallow the rest), the second
+     * formatting changes nothing.
+     */
+    fun testLineCommentInOneLineListKeepsItsLineBreak() {
+        val once = format(module("x SEQUENCE { a INTEGER, -- first\n b INTEGER } ::= { }"))
+
+        assertTrue(once, once.contains("{ a INTEGER, -- first\n"))
+        assertEquals(once, format(once))
+    }
+
+    /**
+     * Use case: a line comment in a list that is always wrapped, behind `{` and behind the first element.
+     * Expected: the comments stay in their lines, the elements stay one per line, the second formatting changes nothing.
+     */
+    fun testLineCommentsInWrappedListStay() {
+        setWrap(AsnListGroup.STRUCTURE_TYPE, AsnListWrap.ALWAYS_WRAPPED)
+
+        val once = format(module("x SEQUENCE { -- open\n a INTEGER, -- first\n b INTEGER } ::= { }"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { -- open\n        a INTEGER, -- first\n        b INTEGER\n    } ::= { }\nEND",
+            once,
+        )
+        assertEquals(once, format(once))
+    }
+
+    /**
+     * Use case: a list with the layout "wrap if it does not fit", once with a short and once with a long text and a right
+     * margin of 40.
+     * Expected: the short list stays in the line, the long one is wrapped completely: every element in a line of its own and
+     * `}` in a line of its own.
+     */
+    fun testWrapIfLong() {
+        setWrap(AsnListGroup.ENUMERATED_TYPE, AsnListWrap.WRAP_IF_LONG)
+        settings.setRightMargin(AsnLanguage, 40)
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    e ENUMERATED { a, b } ::= a\nEND", format(module("e ENUMERATED { a, b } ::= a")))
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    e ENUMERATED {\n        alpha,\n        beta,\n        gamma,\n        delta\n    } ::= alpha\nEND",
+            format(module("e ENUMERATED { alpha, beta, gamma, delta } ::= alpha")),
+        )
+    }
+
+    /**
+     * Use case: a list that was wrapped because it was too long, formatted again with the layout "wrap if it does not fit".
+     * Expected: nothing changes any more.
+     */
+    fun testWrapIfLongIsIdempotent() {
+        setWrap(AsnListGroup.ENUMERATED_TYPE, AsnListWrap.WRAP_IF_LONG)
+        settings.setRightMargin(AsnLanguage, 40)
+
+        val once = format(module("e ENUMERATED { alpha, beta, gamma, delta } ::= alpha"))
+
+        assertEquals(once, format(once))
+    }
+
+    /**
+     * Use case: a module with every kind of list formatted twice, with every layout for all groups, the numbers 1 and 3 and
+     * the right margin 40.
+     * Expected: nothing changes any more.
+     */
+    fun testListLayoutsAreIdempotent() {
+        val text = "M DEFINITIONS ::= BEGIN a SEQUENCE { x INTEGER, y SEQUENCE { z INTEGER } } ::= { x 1, y { z 2 } } " +
+            "b ENUMERATED { p, q, r, s } ::= p c BIT STRING { u(0), v(1), w(2), t(3) } ::= { u, v, w, t } " +
+            "d OBJECT IDENTIFIER ::= { iso(1) member-body(2) 840 } e SEQUENCE OF INTEGER ::= { 1, 2, 3, 4 } " +
+            "f SEQUENCE { n INTEGER } (WITH COMPONENTS { ..., n PRESENT }) ::= { n 1 } END"
+        settings.setRightMargin(AsnLanguage, 40)
+        for (wrap in AsnListWrap.entries) {
+            for (count in listOf(1, 3)) {
+                for (group in AsnListGroup.entries) {
+                    setWrap(group, wrap, count)
+                }
+
+                val once = format(text)
+                val twice = format(once)
+
+                assertEquals("$wrap $count", once, twice)
+            }
+        }
+    }
+
+    /**
+     * Use case: several spaces and line breaks between the tokens of a value assignment, with the standard layout of the
+     * lists.
+     * Expected: exactly one space stands between two tokens of a line, a line break stays.
+     */
+    fun testOneSpaceBetweenTokens() {
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { a INTEGER OPTIONAL, b UTF8String DEFAULT \"s\" } ::= { a 1 }\nEND",
+            format(module("x    SEQUENCE   {  a   INTEGER    OPTIONAL ,  b  UTF8String   DEFAULT   \"s\" }   ::=  { a   1 }")),
+        )
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    o OCTET STRING ::= 'A0'H\n    b BIT\n    STRING ::= '0'B\nEND",
+            format(module("o   OCTET    STRING ::= 'A0'H b BIT\nSTRING ::= '0'B")),
+        )
+    }
+
+    /**
+     * Use case: a string and a binary value with spaces inside, in a module with many spaces between the other tokens.
+     * Expected: the spaces inside the string and inside the binary value stay as they are.
+     */
+    fun testSpacesInsideStringsAndBinaryValuesStay() {
+        val result = format(module("s   UTF8String  ::=   \"a    b\" b   BIT STRING  ::=  '10  01'B"))
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    s UTF8String ::= \"a    b\"\n    b BIT STRING ::= '10  01'B\nEND", result)
+    }
+
+    /**
+     * Use case: a minus sign with a space behind it, in a value and in a range of a constraint.
+     * Expected: no space behind the minus sign.
+     */
+    fun testNoSpaceBehindMinus() {
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    n INTEGER (-5..5) ::= -  3\nEND".replace("-  3", "-3"),
+            format(module("n INTEGER (- 5 .. 5) ::= - 3")),
+        )
+    }
+
+    /**
+     * Use case: a range, a union and an exception in a constraint written with and without spaces, with the defaults.
+     * Expected: no space around `..`, a space around `|` and around `!`.
+     */
+    fun testConstraintOperatorsByDefault() {
+        for (input in listOf("k INTEGER (1..10|20..30!5) ::= 5", "k INTEGER (1 .. 10  |  20 .. 30 ! 5) ::= 5")) {
+            assertEquals(
+                input,
+                "M DEFINITIONS ::= BEGIN\n    k INTEGER (1..10 | 20..30 ! 5) ::= 5\nEND",
+                format(module(input)),
+            )
+        }
+    }
+
+    /**
+     * Use case: the setting "space around `..`" is switched on, with a closed range and a range with open bounds.
+     * Expected: a space stands around `..`; the `<` of an open bound belongs to it, no space between them.
+     */
+    fun testSpaceAroundRange() {
+        custom.SPACE_AROUND_RANGE = true
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    k INTEGER (1 .. 10 | 20 <.. 30) ::= 5\nEND",
+            format(module("k INTEGER (1..10|20<..30) ::= 5")),
+        )
+    }
+
+    /**
+     * Use case: the settings "space around `|` and `^`" and "space around `!`" switched off.
+     * Expected: no space around them, the other spaces are as before.
+     */
+    fun testNoSpaceAroundSetOperatorsAndExceptionMark() {
+        custom.SPACE_AROUND_SET_OPERATORS = false
+        custom.SPACE_AROUND_EXCEPTION_MARK = false
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    k INTEGER ((1..10)^(5..8)|20..30!5) ::= 5\nEND",
+            format(module("k INTEGER ((1..10) ^ (5..8) | 20..30 ! 5) ::= 5")),
+        )
+    }
+
+    /**
+     * Use case: the standard settings of the IDE for the space before and after a comma, in a list and in the extension of
+     * a constraint, with every combination.
+     * Expected: the space in front of and behind every comma is the one of the settings, a line break stays.
+     */
+    fun testSpaceAroundComma() {
+        for (before in listOf(true, false)) {
+            for (after in listOf(true, false)) {
+                common.SPACE_BEFORE_COMMA = before
+                common.SPACE_AFTER_COMMA = after
+                val b = space(before)
+                val a = space(after)
+
+                assertEquals(
+                    "$before $after",
+                    "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { a INTEGER$b,${a}b INTEGER } ::= { a 1$b,${a}b 2 }\n    k INTEGER (1..4$b,${a}... ! 5) ::= 2\nEND",
+                    format(module("x SEQUENCE { a INTEGER  ,b INTEGER } ::= { a 1 ,  b 2 } k INTEGER (1..4,... ! 5) ::= 2")),
+                )
+            }
+        }
+    }
+
+    /**
+     * Use case: the standard settings of the IDE for the space before and after a colon, in the value of a `CHOICE`, with
+     * every combination.
+     * Expected: the space in front of and behind the colon is the one of the settings; the defaults are none in front of it
+     * and one behind it.
+     */
+    fun testSpaceAroundColon() {
+        for (before in listOf(true, false)) {
+            for (after in listOf(true, false)) {
+                common.SPACE_BEFORE_COLON = before
+                common.SPACE_AFTER_COLON = after
+
+                assertEquals(
+                    "$before $after",
+                    "M DEFINITIONS ::= BEGIN\n    c CHOICE { a INTEGER } ::= a${space(before)}:${space(after)}5\nEND",
+                    format(module("c CHOICE { a INTEGER } ::= a  :5")),
+                )
+            }
+        }
+    }
+
+    /**
+     * Use case: a module with operators, commas, colons and ranges formatted twice, with every combination of the
+     * settings for the operators.
+     * Expected: nothing changes any more.
+     */
+    fun testOperatorFormattingIsIdempotent() {
+        val text = "M DEFINITIONS ::= BEGIN k INTEGER (1..10|20<..30 ! 5) ::= 5 c CHOICE { a INTEGER } ::= a:5 " +
+            "x SEQUENCE { a INTEGER, b INTEGER } ::= { a - 1, b 2 } e INTEGER (1..4, ... ! 5) ::= 2 END"
+        for (range in listOf(true, false)) {
+            for (set in listOf(true, false)) {
+                for (exception in listOf(true, false)) {
+                    for (comma in listOf(true, false)) {
+                        custom.SPACE_AROUND_RANGE = range
+                        custom.SPACE_AROUND_SET_OPERATORS = set
+                        custom.SPACE_AROUND_EXCEPTION_MARK = exception
+                        common.SPACE_BEFORE_COMMA = comma
+                        common.SPACE_AFTER_COLON = comma
+
+                        val once = format(text)
+                        val twice = format(once)
+
+                        assertEquals("$range $set $exception $comma", once, twice)
+                    }
+                }
+            }
+        }
+    }
+    /**
+     * Use case: a structure between two other value assignments, one blank line set for structures.
+     * Expected: one blank line stands before and one behind the structure, none between the other two assignments.
+     */
+    fun testBlankLinesAroundAStructure() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 1)
+
+        val result = format(module("a INTEGER ::= 1 b INTEGER ::= 2 s SEQUENCE { x INTEGER } ::= { x 1 } c INTEGER ::= 3"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1\n    b INTEGER ::= 2\n\n    s SEQUENCE { x INTEGER } ::= { x 1 }\n\n    c INTEGER ::= 3\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: two structures in a row, with one blank line set and with two.
+     * Expected: exactly the set number of blank lines stands between them, never the sum of "behind the first" and "before
+     * the second".
+     */
+    fun testNoDoubleBlankLinesBetweenStructures() {
+        for (count in 1..3) {
+            custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, count)
+
+            val result = format(module("a SEQUENCE { x INTEGER } ::= { x 1 } b CHOICE { y INTEGER } ::= y: 1"))
+
+            assertEquals(
+                "$count",
+                "M DEFINITIONS ::= BEGIN\n    a SEQUENCE { x INTEGER } ::= { x 1 }\n" + "\n".repeat(count) + "    b CHOICE { y INTEGER } ::= y: 1\nEND",
+                result,
+            )
+        }
+    }
+
+    /**
+     * Use case: a structure with 1 blank line and an enumeration with 3 next to each other.
+     * Expected: the greater number stands between them.
+     */
+    fun testGreaterNumberBetweenDifferentKinds() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 1)
+        custom.setTypeBlankLines(AsnListGroup.ENUMERATED_TYPE, 3)
+
+        val result = format(module("s SEQUENCE { x INTEGER } ::= { x 1 } e ENUMERATED { a, b } ::= a"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    s SEQUENCE { x INTEGER } ::= { x 1 }\n\n\n\n    e ENUMERATED { a, b } ::= a\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: structures, enumerations and bit strings with their own numbers (1, 2 and 3), between plain assignments.
+     * Expected: every kind has the blank lines of its own around it.
+     */
+    fun testEveryKindHasItsOwnBlankLines() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 1)
+        custom.setTypeBlankLines(AsnListGroup.ENUMERATED_TYPE, 2)
+        custom.setTypeBlankLines(AsnListGroup.BIT_STRING_TYPE, 3)
+
+        val result = format(
+            module("a INTEGER ::= 1 s SEQUENCE { x INTEGER } ::= { x 1 } b INTEGER ::= 2 e ENUMERATED { p } ::= p c INTEGER ::= 3 f BIT STRING { q(0) } ::= { q } d INTEGER ::= 4"),
+        )
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1\n\n    s SEQUENCE { x INTEGER } ::= { x 1 }\n\n    b INTEGER ::= 2\n\n\n" +
+                "    e ENUMERATED { p } ::= p\n\n\n    c INTEGER ::= 3\n\n\n\n    f BIT STRING { q(0) } ::= { q }\n\n\n\n    d INTEGER ::= 4\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a `BIT STRING` without named bits, a `SEQUENCE OF` and a `SEQUENCE` without components, with 1 blank line set
+     * everywhere.
+     * Expected: only the declaration that has a list of components (here the empty `SEQUENCE { }`) gets blank lines; a
+     * bit string without a list and a `SEQUENCE OF` are no structures.
+     */
+    fun testOnlyTypesWithAListGetBlankLines() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 1)
+        custom.setTypeBlankLines(AsnListGroup.ENUMERATED_TYPE, 1)
+        custom.setTypeBlankLines(AsnListGroup.BIT_STRING_TYPE, 1)
+
+        val result = format(module("a BIT STRING ::= '0'B b SEQUENCE OF INTEGER ::= { 1, 2 } c SEQUENCE { } ::= { } d INTEGER ::= 1"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    a BIT STRING ::= '0'B\n    b SEQUENCE OF INTEGER ::= { 1, 2 }\n\n    c SEQUENCE { } ::= { }\n\n    d INTEGER ::= 1\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a structure with a trailing comment behind the assignment before it and a comment in a line of its own
+     * above it.
+     * Expected: the blank line stands behind the trailing comment and in front of the comment above the structure, the
+     * comment stays attached to the structure.
+     */
+    fun testBlankLinesWithCommentsAroundAStructure() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 1)
+
+        val result = format(module("a INTEGER ::= 1 -- trailing\n-- about s\ns SEQUENCE { x INTEGER } ::= { x 1 } -- after s\nb INTEGER ::= 2"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1 -- trailing\n\n    -- about s\n    s SEQUENCE { x INTEGER } ::= { x 1 } -- after s\n\n    b INTEGER ::= 2\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: a structure that is the first and a structure that is the last assignment of the module, with the blank
+     * lines behind `BEGIN` and in front of `END` set to 0 and the blank lines around structures set to 2.
+     * Expected: the numbers behind `BEGIN` and in front of `END` decide there, so no blank line stands there.
+     */
+    fun testBeginAndEndDecideAtTheBorders() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 2)
+
+        val result = format(module("s SEQUENCE { x INTEGER } ::= { x 1 } a INTEGER ::= 1 t SET { y INTEGER } ::= { y 1 }"))
+
+        assertEquals(
+            "M DEFINITIONS ::= BEGIN\n    s SEQUENCE { x INTEGER } ::= { x 1 }\n\n\n    a INTEGER ::= 1\n\n\n    t SET { y INTEGER } ::= { y 1 }\nEND",
+            result,
+        )
+    }
+
+    /**
+     * Use case: three blank lines are written between two assignments, one of them a structure with 1 blank line set, with
+     * the switch for further blank lines on and off.
+     * Expected: on, the three stay; off, exactly one is left.
+     */
+    fun testFurtherBlankLinesAroundStructures() {
+        custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, 1)
+        val text = module("a INTEGER ::= 1\n\n\n\ns SEQUENCE { x INTEGER } ::= { x 1 }")
+
+        custom.KEEP_EXTRA_BLANK_LINES = true
+        assertEquals("M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1\n\n\n\n    s SEQUENCE { x INTEGER } ::= { x 1 }\nEND", format(text))
+
+        custom.KEEP_EXTRA_BLANK_LINES = false
+        assertEquals("M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1\n\n    s SEQUENCE { x INTEGER } ::= { x 1 }\nEND", format(text))
+    }
+
+    /**
+     * Use case: structures, other assignments and comments formatted twice, with 0 to 2 blank lines for every kind and the
+     * switch for further blank lines on and off.
+     * Expected: nothing changes any more.
+     */
+    fun testBlankLinesAroundStructuresAreIdempotent() {
+        val text = module(
+            "a INTEGER ::= 1 -- trailing\n-- about s\ns SEQUENCE { x INTEGER } ::= { x 1 }\nt SET { y INTEGER } ::= { y 1 } e ENUMERATED { p } ::= p\n" +
+                "f BIT STRING { q(0) } ::= { q } -- last\nb INTEGER ::= 2",
+        )
+        for (count in 0..2) {
+            for (keep in listOf(true, false)) {
+                custom.setTypeBlankLines(AsnListGroup.STRUCTURE_TYPE, count)
+                custom.setTypeBlankLines(AsnListGroup.ENUMERATED_TYPE, 2 - count)
+                custom.setTypeBlankLines(AsnListGroup.BIT_STRING_TYPE, count)
+                custom.KEEP_EXTRA_BLANK_LINES = keep
+
+                val once = format(text)
+                val twice = format(once)
+
+                assertEquals("$count $keep", once, twice)
             }
         }
     }

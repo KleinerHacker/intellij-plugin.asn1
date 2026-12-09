@@ -186,3 +186,122 @@ enum class AsnBeginWrap(val id: Int, val textKey: String) {
         fun of(id: Int): AsnBeginWrap = entries.firstOrNull { it.id == id } ?: SAME_LINE
     }
 }
+
+/**
+ * How a list between braces is laid out: the components of a structure, the items of an enumeration, the named bits, the
+ * arcs of an object identifier value, the entries of a value or of a `WITH COMPONENTS` constraint. Which lists there are
+ * is decided by [AsnListGroup], every group has its own choice.
+ *
+ * "Wrapped" always means the whole list: `{` ends its line, every element stands in a line of its own, indented, and `}`
+ * starts a line. Single elements are never wrapped alone.
+ *
+ * @property id The value stored in the code style settings; never change it, it is persisted.
+ * @property textKey The key of the label in the `AsnBundle`.
+ */
+enum class AsnListWrap(val id: Int, val textKey: String) {
+    /**
+     * The whole list stays in one line, whatever its length: `{ a INTEGER, b INTEGER }`.
+     */
+    SINGLE_LINE(0, "codestyle.list-wrap.single-line"),
+
+    /**
+     * The list is wrapped if it does not fit into the right margin, otherwise it stays in one line.
+     */
+    WRAP_IF_LONG(1, "codestyle.list-wrap.wrap-if-long"),
+
+    /**
+     * The list is wrapped if it has more elements than the number set for its group, otherwise it stays in one line.
+     */
+    WRAP_ABOVE_COUNT(2, "codestyle.list-wrap.wrap-above-count"),
+
+    /**
+     * The list is always wrapped, as soon as it has an element; an empty list stays `{ }`.
+     */
+    ALWAYS_WRAPPED(3, "codestyle.list-wrap.always-wrapped");
+
+    /**
+     * Lookup of the option by its stored value.
+     */
+    companion object {
+        /**
+         * The option stored as [id]; [fallback] for an unknown value, e.g. from a damaged settings file.
+         */
+        fun of(id: Int, fallback: AsnListWrap): AsnListWrap = entries.firstOrNull { it.id == id } ?: fallback
+    }
+}
+
+/**
+ * The part of the code style page a group of lists is shown in.
+ *
+ * @property textKey The key of the title in the `AsnBundle`.
+ */
+enum class AsnListSection(val textKey: String) {
+    /**
+     * The lists of a type notation: `SEQUENCE { ... }`, `ENUMERATED { ... }`, `BIT STRING { ... }`.
+     */
+    TYPES("codestyle.list-section.types"),
+
+    /**
+     * The lists of a value: `{ a 1, b 2 }`, `{ urgent, active }`, `{ iso(1) 3 }`.
+     */
+    VALUES("codestyle.list-section.values"),
+
+    /**
+     * The lists of a constraint: `WITH COMPONENTS { ... }`.
+     */
+    CONSTRAINTS("codestyle.list-section.constraints"),
+}
+
+/**
+ * The kinds of lists between braces that are set independently of each other, each with its [AsnListWrap], the number
+ * of elements for [AsnListWrap.WRAP_ABOVE_COUNT] and the defaults of both.
+ *
+ * Values of `ENUMERATED` (a name) and `CHOICE` (`name: value`) are no lists, so they have no group. A value behind
+ * `DEFAULT` belongs to the group of its own kind, as it does behind `::=`.
+ *
+ * @property section The part of the code style page the group is shown in.
+ * @property textKey The key of the title in the `AsnBundle`.
+ * @property defaultWrap The layout the group has by default.
+ * @property defaultCount The number of elements the group has by default, the list is wrapped above it.
+ */
+enum class AsnListGroup(
+    val section: AsnListSection,
+    val textKey: String,
+    val defaultWrap: AsnListWrap,
+    val defaultCount: Int,
+) {
+    /**
+     * The components of the type notation `SEQUENCE`, `SET` and `CHOICE`.
+     */
+    STRUCTURE_TYPE(AsnListSection.TYPES, "codestyle.list-group.structure-type", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
+     * The items of the type notation `ENUMERATED`.
+     */
+    ENUMERATED_TYPE(AsnListSection.TYPES, "codestyle.list-group.enumerated-type", AsnListWrap.WRAP_ABOVE_COUNT, 3),
+
+    /**
+     * The named bits of the type notation `BIT STRING`.
+     */
+    BIT_STRING_TYPE(AsnListSection.TYPES, "codestyle.list-group.bit-string-type", AsnListWrap.WRAP_ABOVE_COUNT, 3),
+
+    /**
+     * The values of a `SEQUENCE` or `SET` (`{ a 1, b 2 }`) and of a `SEQUENCE OF` or `SET OF` (`{ 1, 2 }`).
+     */
+    STRUCTURE_VALUE(AsnListSection.VALUES, "codestyle.list-group.structure-value", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
+     * The values of a `BIT STRING` given as its named bits (`{ urgent, active }`).
+     */
+    BIT_STRING_VALUE(AsnListSection.VALUES, "codestyle.list-group.bit-string-value", AsnListWrap.WRAP_ABOVE_COUNT, 3),
+
+    /**
+     * The values of an `OBJECT IDENTIFIER` (`{ iso(1) member-body(2) }`), not the one of the module header.
+     */
+    OID_VALUE(AsnListSection.VALUES, "codestyle.list-group.oid-value", AsnListWrap.SINGLE_LINE, 3),
+
+    /**
+     * The list of a `WITH COMPONENTS { ... }` constraint.
+     */
+    WITH_COMPONENTS(AsnListSection.CONSTRAINTS, "codestyle.list-group.with-components", AsnListWrap.SINGLE_LINE, 1),
+}

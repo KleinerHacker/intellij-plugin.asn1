@@ -21,7 +21,10 @@ import com.intellij.formatting.Indent
 /**
  * The code formatter of ASN.1 (Code > Reformat Code). It only changes whitespace: it lays out the module header as
  * chosen in the code style settings of ASN.1 (see `AsnCodeStyleSettings`), puts every value assignment in a line of
- * its own, indented by one indent, and sets the space around `::=`. Strings and comments are never changed.
+ * its own, indented by one indent, lays out the lists between braces (structures, enumerations, bit strings, object
+ * identifier values and their values, `WITH COMPONENTS`) in one line or wrapped, sets the space around `::=`, braces,
+ * parentheses, the operators of a constraint, the comma and the colon and keeps exactly one space between any other two
+ * tokens of a line. Strings and comments are never changed.
  *
  * ITU-T X.680 does not prescribe any layout (clause 5.6 and 11.1: layout is not significant), so the result is the
  * layout of this plugin. Works on incomplete text while it is typed: a part of the tree that is not known is left as
