@@ -13,8 +13,12 @@
 package org.pcsoft.intellij.plugin.asn1.language.parser.psi
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintResult
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnValue
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnValueCategory
+import java.math.BigDecimal
 
 /**
  * Generates a syntactically valid placeholder value notation text for a `typeNotation`, used by
@@ -28,6 +32,40 @@ object AsnDefaultValueSupport {
      * A placeholder value notation text for [typeNotation], or `null` if none can be formed.
      */
     fun placeholderValueTextFor(typeNotation: PsiElement): String? {
+        val placeholder = unconstrainedPlaceholderFor(typeNotation) ?: return null
+        return constrainedPlaceholderFor(typeNotation) ?: placeholder
+    }
+
+    /**
+     * A value written in a constraint of [typeNotation] that satisfies all of them, if the usual placeholder of a
+     * simple type might not; `null` if the usual one is to be used.
+     */
+    private fun constrainedPlaceholderFor(typeNotation: PsiElement): String? {
+        val constraints = AsnConstraintSupport.constraintsOf(typeNotation)
+        if (constraints.isEmpty()) return null
+        val governor = AsnConstraintSupport.governorOfType(typeNotation)
+        fun permitted(value: AsnValue) = constraints.none {
+            AsnConstraintEvaluator.evaluate(value, it, governor) == AsnConstraintResult.VIOLATED
+        }
+        val usual = when (governor.builtinType?.valueCategory) {
+            AsnValueCategory.NUMBER -> AsnValue.Numeric.of(BigDecimal.ZERO)
+            AsnValueCategory.STRING -> AsnValue.Text("")
+            AsnValueCategory.BOOLEAN -> AsnValue.Bool(false)
+            else -> return null
+        }
+        if (permitted(usual)) return null
+        return constraints.asSequence()
+            .flatMap { constraint ->
+                PsiTreeUtil.collectElements(constraint) { it.node?.elementType == AsnTypes.VALUE_NOTATION }.asSequence()
+            }
+            .firstOrNull { notation ->
+                val value = AsnValueEvaluator.evaluate(notation, governor)
+                value != null && value::class == usual::class && permitted(value)
+            }
+            ?.text
+    }
+
+    private fun unconstrainedPlaceholderFor(typeNotation: PsiElement): String? {
         val builtinType = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return "{ }"
         return when (builtinType) {
             AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET -> sequenceOrSetPlaceholderFor(typeNotation)

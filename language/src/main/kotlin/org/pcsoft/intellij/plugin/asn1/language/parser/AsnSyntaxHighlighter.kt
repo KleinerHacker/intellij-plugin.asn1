@@ -33,8 +33,17 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
         AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS,
-        AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD ->
+        AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD,
+        AsnTypes.OF_KEYWORD, AsnTypes.SIZE_KEYWORD, AsnTypes.FROM_KEYWORD, AsnTypes.PATTERN_KEYWORD,
+        AsnTypes.SETTINGS_KEYWORD, AsnTypes.INCLUDES_KEYWORD, AsnTypes.WITH_KEYWORD, AsnTypes.COMPONENT_KEYWORD,
+        AsnTypes.COMPONENTS_KEYWORD, AsnTypes.PRESENT_KEYWORD, AsnTypes.ABSENT_KEYWORD, AsnTypes.MIN_KEYWORD,
+        AsnTypes.MAX_KEYWORD, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD, AsnTypes.EXCEPT_KEYWORD,
+        AsnTypes.ALL_KEYWORD, AsnTypes.CONTAINING_KEYWORD, AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD,
+        AsnTypes.CONSTRAINED_KEYWORD, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER ->
             KEYWORD_KEYS
+
+        AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION ->
+            OPERATOR_KEYS
 
         AsnTypes.ASSIGN, AsnTypes.COLON -> ASSIGNMENT_KEYS
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
@@ -66,6 +75,13 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         @JvmField
         val ASSIGNMENT: TextAttributesKey =
             createTextAttributesKey("ASN1_ASSIGNMENT", DefaultLanguageHighlighterColors.OPERATION_SIGN)
+
+        /**
+         * The operators of constraints: `..`, `...`, `|`, `^`, `<` and `!`.
+         */
+        @JvmField
+        val OPERATOR: TextAttributesKey =
+            createTextAttributesKey("ASN1_OPERATOR", DefaultLanguageHighlighterColors.OPERATION_SIGN)
 
         /**
          * Numbers.
@@ -114,12 +130,28 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_OID_ARC_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
 
         /**
-         * The name of a value assignment, e.g. `myOid` in `myOid OBJECT IDENTIFIER ::= { ... }` (set by the
-         * annotator).
+         * The name of a value assignment, e.g. `myOid` in `myOid OBJECT IDENTIFIER ::= { ... }`, and every
+         * reference to it (set by the annotators).
          */
         @JvmField
         val VALUE_NAME: TextAttributesKey =
             createTextAttributesKey("ASN1_VALUE_NAME", DefaultLanguageHighlighterColors.STATIC_FIELD)
+
+        /**
+         * The name of a component of a `SEQUENCE`, `SET` or `CHOICE` type or of the element of a `SEQUENCE OF`/
+         * `SET OF` type, and every reference to it (set by the [AsnNameHighlightingAnnotator]).
+         */
+        @JvmField
+        val FIELD_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_FIELD_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
+
+        /**
+         * The name of an enumeration item or of a named bit / named number, and every reference to it (set by the
+         * [AsnNameHighlightingAnnotator]).
+         */
+        @JvmField
+        val CONSTANT_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_CONSTANT_NAME", DefaultLanguageHighlighterColors.CONSTANT)
 
         /**
          * String, bit string and octet string literals, e.g. `"Hello"`, `'101'B` or `'A0'H`.
@@ -163,6 +195,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
         private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
+        private val OPERATOR_KEYS = arrayOf(OPERATOR)
         private val STRING_KEYS = arrayOf(STRING)
         private val VALID_STRING_ESCAPE_KEYS = arrayOf(VALID_STRING_ESCAPE)
         private val LINE_COMMENT_KEYS = arrayOf(LINE_COMMENT)

@@ -123,6 +123,25 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the keywords, special values and operators of constraints.
+     * Expected: words get the keyword key, operators the operator key with the standard operator color.
+     */
+    fun testConstraintTokens() {
+        listOf(
+            AsnTypes.SIZE_KEYWORD, AsnTypes.FROM_KEYWORD, AsnTypes.PATTERN_KEYWORD, AsnTypes.SETTINGS_KEYWORD,
+            AsnTypes.INCLUDES_KEYWORD, AsnTypes.WITH_KEYWORD, AsnTypes.COMPONENT_KEYWORD, AsnTypes.COMPONENTS_KEYWORD,
+            AsnTypes.PRESENT_KEYWORD, AsnTypes.ABSENT_KEYWORD, AsnTypes.MIN_KEYWORD, AsnTypes.MAX_KEYWORD,
+            AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD, AsnTypes.EXCEPT_KEYWORD, AsnTypes.ALL_KEYWORD,
+            AsnTypes.CONTAINING_KEYWORD, AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD, AsnTypes.CONSTRAINED_KEYWORD,
+            AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER,
+        ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(it).toList()) }
+        listOf(
+            AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
+        ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(it).toList()) }
+        assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.OPERATOR.fallbackAttributeKey)
+    }
+
+    /**
      * Use case: the platform asks for the highlighter of an ASN.1 file.
      * Expected: the factory is registered and delivers an [AsnSyntaxHighlighter] with the ASN.1 lexer.
      */

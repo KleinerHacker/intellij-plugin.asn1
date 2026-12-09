@@ -488,7 +488,7 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
      * the completion system's dummy identifier merges with the already typed prefix into a single, well formed
      * `IDENTIFIER` token, which makes the real parser build a proper `namedValueRef` PSI element around the
      * caret - complete with its own contributed reference (`AsnNamedValueReference`) - instead of discarding it
-     * during error recovery as it would for an empty prefix. Before the fix, `NamedValueRefProvider`'s own leaf
+     * during error recovery as it would for an empty prefix. Before the fix, the value provider's own leaf
      * level backward scan and that reference's own platform-driven `getVariants()` completion both fired for the
      * exact same position, offering every declared name twice. The loop stops one character short of the full
      * word: at that exact point the typed prefix already equals the only matching candidate with nothing left to
@@ -513,7 +513,7 @@ class AsnCompletionContributorTest : BasePlatformTestCase() {
     /**
      * Use case: completion is re-triggered with the caret inside an already typed alternative name directly
      * behind the `::=` of a `CHOICE` value assignment (e.g. `::= tel<caret>ephone`), the same scenario as
-     * [testNamedValueRefNotDuplicatedWhenCaretIsInsideExistingIdentifier] but for `ChoiceValueRefProvider` and
+     * [testNamedValueRefNotDuplicatedWhenCaretIsInsideExistingIdentifier] but for the value provider and
      * its own `choiceValueRef`/`AsnChoiceValueReference` pairing. The loop stops one character short of the full
      * word for the same reason as that test: the harness's own degenerate "nothing left to insert" edge, not the
      * duplicate bug.

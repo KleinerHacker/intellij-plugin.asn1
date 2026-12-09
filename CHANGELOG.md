@@ -6,6 +6,24 @@
 
 ### Added
 
+- **Constraints.** Types can be restricted (ITU-T X.680, clauses 49 to 53), e.g. `INTEGER (0..9)`, `SIZE`, `FROM`,
+  `PATTERN`, `WITH COMPONENTS`, `SETTINGS`, `CONTAINING` and `CONSTRAINED BY`, combined with `UNION`,
+  `INTERSECTION` and `EXCEPT`. A constraint that does not fit its type, a wrong value inside a constraint and a value
+  violating a constraint are reported. The new keywords are highlighted and offered by completion.
+  The special real values `PLUS-INFINITY`, `MINUS-INFINITY` and `NOT-A-NUMBER` are supported; an `INTEGER` value
+  with a fraction or such a special value is reported.
+- **`TIME` type.** The builtin type `TIME` is recognised.
+- **Readable syntax errors.** Syntax errors name what is missing as it is written, e.g. `OF expected` or
+  `<upper bound> expected`.
+- **Highlighting of names.** Component names of `SEQUENCE`, `SET` and `CHOICE` types (and the element name of
+  `SEQUENCE OF` / `SET OF`) are shown like fields, enumeration items and named bits like constants. References are
+  shown like what they refer to, references to value assignments like static fields.
+- **Commenting.** The marked lines can be commented and uncommented with *Comment with Line Comment*, and a
+  selection with *Comment with Block Comment*. Lines get `--`; a line which contains `--` already is wrapped in
+  `/* */`, because an ASN.1 line comment ends at the next `--`.
+- **`SEQUENCE OF` and `SET OF`.** Both are now parsed with their element type, which may be any type, including a
+  further collection, and may have a name (`SET OF port INTEGER`). Their value is a list of element values
+  (`{ 1, 2 }`, `{ port 80 }`), checked against the element type, with references, rename and completion.
 - **ASN.1 file type.** Files with the extensions `.asn` and `.asn1` are recognised as ASN.1 files and shown with
   a dedicated icon.
 - **Module definition.** The module header (`Name { object identifier } DEFINITIONS ... ::= BEGIN ... END`) is
@@ -81,7 +99,7 @@
   (clause 29.1 requires one unconditionally, unlike `SEQUENCE`/`SET`, whose component list may be absent or
   empty). A `DEFAULT` without a value no longer swallows the comma or closing brace behind it into a bogus value,
   which used to desync the rest of the component list and everything after it; the missing value is now reported
-  as a single, local error instead. `SEQUENCE OF`/`SET OF` are not supported yet.
+  as a single, local error instead.
 - **`SEQUENCE`, `SET` and `CHOICE` values.** The value of a `SEQUENCE`/`SET` is now a named value list
   (`{ name "Max", age 42 }`, ITU-T X.680 clauses 25.8/26.6), and the value of a `CHOICE` is now its chosen
   alternative (`telephone: "0123456789"`, clause 29.6), instead of only the tolerant placeholder. Each name
@@ -90,10 +108,7 @@
   An unresolved name is shown in red letters; a named value list or chosen alternative written on a type other
   than the one it requires is reported as an error, as is a resolved name's own value not matching that
   component's declared type (checked recursively, so a nested `SEQUENCE`/`SET`/`CHOICE` value is checked the
-  same way). Two things are deliberately not checked: a missing mandatory component (no `OPTIONAL`/`DEFAULT`) is
-  not reported, and a single named value with no comma whose own value is itself a bare number or identifier
-  stays ambiguous with an `OBJECT IDENTIFIER` value and is parsed as that instead, both documented in the
-  "Builtin Types" page. Completion inside these braces (and the equivalent named bit, defined value and
+  same way). Completion inside these braces (and the equivalent named bit, defined value and
   enumerated value completions above) no longer offers every declared name twice when retriggered with the
   caret inside an already typed name instead of at an empty insertion point. It also no longer offers object
   identifier arcs inside these braces, which could happen because the completion dummy identifier makes the
@@ -144,3 +159,15 @@
   own diagnostic. A *missing* `,` in a named bit value list is not covered: its entries are bare names with no
   value of their own, indistinguishable from `OBJECT IDENTIFIER`'s own bare name form, so it stays ambiguous
   and is parsed as `OBJECT IDENTIFIER` instead, unchanged from before.
+- **`,` behind an `OBJECT IDENTIFIER` value in a list.** An `OBJECT IDENTIFIER` value used as a component's
+  `DEFAULT` (`oid OBJECT IDENTIFIER DEFAULT { 1 2 },`) or inside a `SEQUENCE`/`SET` value used to swallow the
+  following `,`, so a valid list was reported as an error.
+- **Enumeration items and named bits in nested values.** Used as a `DEFAULT` or inside a `SEQUENCE`/`SET`/`CHOICE`
+  value, they are now resolved against the type of their own component instead of being reported as an error.
+- **Value references.** A value naming another value of the module (`DEFAULT maxAge`) is no longer reported as a
+  misplaced enumeration item. It resolves to that value, supports rename, counts as its usage, and a value of
+  another type is reported as an error.
+- **Single named value read as `OBJECT IDENTIFIER`.** `{ state busy }` or `{ age 42 }` as the value of a
+  `SEQUENCE`/`SET` is now read as a named value list, decided by the declared type.
+- **Completion of values everywhere.** Enumeration items, named bits, `CHOICE` alternatives, `TRUE`/`FALSE`/`NULL`
+  and the names of fitting values are offered in `DEFAULT` and nested values too, not only behind `::=`.

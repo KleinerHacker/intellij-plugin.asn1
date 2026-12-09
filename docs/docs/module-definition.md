@@ -73,7 +73,9 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 | Escaped quote (`""`) inside a string     | Valid string escape        |
 | Module name                              | Class name                 |
 | Arc names of an object identifier        | Instance field             |
-| Name of a value assignment               | Static field               |
+| Name of a value assignment, references   | Static field               |
+| Component names (`SEQUENCE`, `SET`, `CHOICE`, element of `SEQUENCE OF` / `SET OF`), references | Instance field |
+| Enumeration items, named bits, references | Constant                  |
 | Builtin type of a value assignment       | Keyword                    |
 | Comments                                 | Line / block comment       |
 | `{` `}` and `(` `)`                      | Braces                     |
@@ -110,6 +112,17 @@ The arcs come from the registry file `oid/oid-registry.yaml` inside the plugin (
 `oid-registry.schema.json`). It lists the three root arcs and the arcs below them that are fixed by a standard; it
 is NOT complete, since most arcs are assigned by their owners. Nothing is offered below an arc that the registry does
 not know.
+
+## Commenting
+
+| Action                                     | Result                                          |
+|--------------------------------------------|-------------------------------------------------|
+| *Comment with Line Comment* (`Ctrl+/`)     | Comments or uncomments the marked lines         |
+| *Comment with Block Comment* (`Ctrl+Shift+/`) | Wraps the selection in `/* */` or unwraps it |
+
+A line gets the prefix `--`. An ASN.1 line comment ends at the next `--` (ITU-T X.680, clause 12.6), so a line which
+contains `--` already, for example a trailing comment, is wrapped in `/* */` instead. Uncommenting removes either
+form, including the closing marker of a `-- text --` comment.
 
 ## Incomplete Text
 

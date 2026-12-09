@@ -1,0 +1,240 @@
+/*
+ * Reference sample containing every ASN.1 construct supported by the plugin, checked by AsnCompleteSyntaxTest.
+ * Whenever new syntax is supported, it has to be added here.
+ * /* Block comments may be nested. */
+ */
+
+-- Module with object identifier and all header defaults
+Complete-Module { iso(1) identified-organization(3) dod 6 }
+DEFINITIONS
+    XER INSTRUCTIONS
+    AUTOMATIC TAGS
+    EXTENSIBILITY IMPLIED
+::= BEGIN
+
+    -- Integer, real, boolean and null values --
+    zero INTEGER ::= 0
+    positive INTEGER ::= 42
+    negative INTEGER ::= -42
+    ratio REAL ::= 3.14
+    tiny REAL ::= -1.5e-3
+    huge REAL ::= 6.02E+23
+    yes BOOLEAN ::= TRUE
+    no BOOLEAN ::= FALSE
+    nothing NULL ::= NULL
+
+    -- Character string values
+    utf8Text UTF8String ::= "He said ""hello"" -- no comment /* here */"
+    emptyText UTF8String ::= ""
+    multiLineText UTF8String ::= "first line
+        second line"
+    numericText NumericString ::= "0123"
+    printableText PrintableString ::= "printable"
+    teletexText TeletexString ::= "teletex"
+    videotexText VideotexString ::= "videotex"
+    ia5Text IA5String ::= "ia5"
+    graphicText GraphicString ::= "graphic"
+    visibleText VisibleString ::= "visible"
+    generalText GeneralString ::= "general"
+    universalText UniversalString ::= "universal"
+    bmpText BMPString ::= "bmp"
+    descriptor ObjectDescriptor ::= "descriptor"
+
+    -- Bit string and octet string values
+    bits BIT STRING ::= '101001'B
+    octets OCTET STRING ::= 'CAFE'H
+
+    -- Named bits, with a literal and a referenced bit number
+    activeBit INTEGER ::= 1
+    status BIT STRING { urgent(0), active(activeBit) } ::= { urgent, active }
+    noStatus BIT STRING { hidden(0) } ::= { }
+
+    -- Enumerations, with automatic, literal and referenced values
+    blueValue INTEGER ::= 5
+    colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
+
+    -- Object identifier values
+    countryArc INTEGER ::= 840
+    namedOid OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(countryArc) 113549 }
+    numericOid OBJECT IDENTIFIER ::= { 1 3 6 1 }
+    nameOid OBJECT IDENTIFIER ::= { iso standard 8571 }
+
+    -- SEQUENCE with every optionality, every kind of DEFAULT value and nested structured types
+    person SEQUENCE {
+        name UTF8String,
+        age INTEGER OPTIONAL,
+        height REAL DEFAULT -1.0,
+        level INTEGER DEFAULT 1,
+        married BOOLEAN DEFAULT FALSE,
+        title UTF8String DEFAULT "none",
+        marker NULL DEFAULT NULL,
+        key OCTET STRING DEFAULT 'FF'H,
+        mask BIT STRING DEFAULT '1'B,
+        oid OBJECT IDENTIFIER DEFAULT { 1 2 },
+        position SEQUENCE { x INTEGER, y INTEGER } DEFAULT { x 0, y 0 },
+        contact CHOICE { mail IA5String, phone NumericString } DEFAULT phone: "0",
+        address SEQUENCE {
+            street UTF8String,
+            number INTEGER
+        }
+    } ::= {
+        name "Max",
+        age 42,
+        position { x 1, y -1 },
+        contact mail: "max@example.org",
+        address { street "Main Street", number 7 }
+    }
+
+    -- Value references instead of literal values
+    defaultLevel INTEGER ::= 3
+    levelCopy INTEGER ::= defaultLevel
+    colourCopy ENUMERATED { red, green, blue } ::= colour
+
+    -- Enumeration items, named bits and value references in DEFAULT and nested values
+    settings SEQUENCE {
+        mode ENUMERATED { off, on } DEFAULT off,
+        flags BIT STRING { read(0), write(1) } DEFAULT { read, write },
+        level INTEGER DEFAULT defaultLevel,
+        current ENUMERATED { low, high },
+        rights BIT STRING { execute(0), browse(1) },
+        limit INTEGER,
+        pick CHOICE { state ENUMERATED { idle, busy }, mask BIT STRING { top(0) } }
+    } ::= {
+        current high,
+        rights { execute, browse },
+        limit defaultLevel,
+        pick state: busy
+    }
+
+    -- Single entries that only the declared type tells apart from an OBJECT IDENTIFIER value
+    singleName SEQUENCE { state ENUMERATED { idle, busy } } ::= { state busy }
+    singleNumber SET { count INTEGER } ::= { count 42 }
+    singleNested SEQUENCE {
+        inner SEQUENCE { count INTEGER },
+        preset SEQUENCE { size INTEGER } DEFAULT { size 1 }
+    } ::= { inner { count defaultLevel } }
+
+    -- SEQUENCE OF, nested, with structured, choice and nested collection elements
+    defaultScore INTEGER ::= 5
+    teams SEQUENCE OF SEQUENCE {
+        name UTF8String,
+        state ENUMERATED { active, paused } DEFAULT active,
+        members SEQUENCE OF SEQUENCE {
+            name UTF8String,
+            rights BIT STRING { read(0), write(1), admin(2) } DEFAULT { read },
+            contacts SET OF CHOICE { mail IA5String, phone NumericString },
+            scores SEQUENCE OF INTEGER OPTIONAL
+        },
+        tags SET OF UTF8String DEFAULT { },
+        matrix SEQUENCE OF SEQUENCE OF INTEGER OPTIONAL
+    } ::= {
+        {
+            name "Core",
+            members {
+                {
+                    name "Alice",
+                    rights { read, write, admin },
+                    contacts { mail: "alice@example.org", phone: "0123" },
+                    scores { 10, defaultScore, -3 }
+                },
+                { name "Bob", contacts { } }
+            },
+            tags { "backend", "critical" },
+            matrix { { 1, 2 }, { 3, 4 }, { } }
+        },
+        { name "Support", state paused, members { } }
+    }
+
+    -- Collections with a named element type, a reference to a whole list and further element types
+    ports SET OF port INTEGER ::= { port 80, port 443 }
+    portsCopy SET OF port INTEGER ::= ports
+    modes SEQUENCE OF ENUMERATED { fast, slow } ::= { fast, slow }
+    masks SET OF BIT STRING { top(0), bottom(1) } ::= { { top, bottom }, { } }
+    paths SEQUENCE OF OBJECT IDENTIFIER ::= { { 1 2 }, { iso standard } }
+
+    -- Constraints: single values, ranges and set arithmetic
+    limit INTEGER ::= 10
+    digit INTEGER (0..9) ::= 5
+    open INTEGER (MIN<..<limit | 20 UNION 30) ::= 30
+    positiveOnly INTEGER (1..MAX) ::= 1
+    filtered INTEGER ((0..100) ^ (0..50) EXCEPT 7) ::= 8
+    inverted INTEGER (ALL EXCEPT 0) ::= 1
+    narrowed INTEGER ((0..100) INTERSECTION (50..200)) ::= 60
+    serial INTEGER (0..100) (10..20) ::= 15
+    extensible INTEGER (1..4, ..., 10..12) ::= 11
+    excepted INTEGER (1..4, ... ! 5) ::= 2
+    typedException INTEGER (1..4 ! INTEGER : 3) ::= 2
+    included INTEGER (INCLUDES INTEGER (0..5) | INTEGER (10..15)) ::= 12
+    special REAL (MINUS-INFINITY..PLUS-INFINITY | NOT-A-NUMBER) ::= PLUS-INFINITY
+    smallest REAL ::= MINUS-INFINITY
+    notNumber REAL ::= NOT-A-NUMBER
+    chosenFlag BOOLEAN (TRUE) ::= TRUE
+    userReference INTEGER (SmallNumber) ::= 1
+
+    -- Size, permitted alphabet and pattern
+    nibble BIT STRING (SIZE (4)) ::= '1010'B
+    address OCTET STRING (SIZE (2 | 4)) ::= 'CAFE'H
+    code IA5String (SIZE (1..limit) ^ FROM ("A".."Z" | "-_")) ::= "AB-C"
+    phone NumericString (PATTERN "\d#3-?\d#(2,4)") ::= "123456"
+
+    -- Collections: the constraint of the list stands in front of OF, the one of the element behind it
+    pair SEQUENCE SIZE (2) OF INTEGER (0..9) ::= { 1, 2 }
+    few SET (SIZE (0..3)) OF UTF8String (SIZE (1..8)) ::= { "a", "b" }
+    evens SEQUENCE (WITH COMPONENT (0 | 2 | 4)) OF INTEGER ::= { 0, 4 }
+
+    -- Inner subtyping of structured types
+    partial SEQUENCE {
+        id INTEGER,
+        note UTF8String OPTIONAL,
+        tag IA5String OPTIONAL
+    } (WITH COMPONENTS { ..., id (0..9), note PRESENT, tag ABSENT }) ::= { id 1, note "x" }
+    full SET { id INTEGER, note UTF8String OPTIONAL } (WITH COMPONENTS { id, note OPTIONAL }) ::= { id 1 }
+    picked CHOICE { left INTEGER, right INTEGER } (WITH COMPONENTS { left PRESENT }) ::= left: 1
+
+    -- Time types
+    day TIME (SETTINGS "Basic=Date Date=YMD") ::= "2026-01-31"
+
+    -- Contents and user defined constraints
+    container OCTET STRING (CONTAINING INTEGER ENCODED BY { joint-iso-itu-t asn1(1) }) ::= '00'H
+    encoded BIT STRING (ENCODED BY { 2 1 1 }) ::= '0'B
+    custom OCTET STRING (CONSTRAINED BY { -- checked by the application -- { INTEGER : 1 } }) ::= 'FF'H
+
+    -- SET, also empty
+    options SET { verbose BOOLEAN, retries INTEGER } ::= { verbose TRUE, retries 3 }
+    emptySequence SEQUENCE { } ::= { }
+    emptySet SET { } ::= { }
+
+    -- CHOICE, also nested
+    shape CHOICE {
+        circle INTEGER,
+        polygon CHOICE { triangle NULL, square INTEGER }
+    } ::= polygon: square: 4
+
+    -- Every builtin type without a supported value notation, plus the remaining ones as component types
+    catalogue SEQUENCE {
+        flag BOOLEAN OPTIONAL,
+        relative RELATIVE-OID OPTIONAL,
+        numbers SEQUENCE OF INTEGER OPTIONAL,
+        names SET OF UTF8String OPTIONAL,
+        external EXTERNAL OPTIONAL,
+        embedded EMBEDDED PDV OPTIONAL,
+        characters CHARACTER STRING OPTIONAL,
+        generalized GeneralizedTime OPTIONAL,
+        utc UTCTime OPTIONAL,
+        date DATE OPTIONAL,
+        timeOfDay TIME-OF-DAY OPTIONAL,
+        dateTime DATE-TIME OPTIONAL,
+        duration DURATION OPTIONAL,
+        iri OID-IRI OPTIONAL,
+        relativeIri RELATIVE-OID-IRI OPTIONAL,
+        kind ENUMERATED { small, large } OPTIONAL,
+        rights BIT STRING { read(0), write(1) } OPTIONAL
+    } ::= { }
+
+END
+
+Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
+    answer INTEGER ::= 42
+END
+
+Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

@@ -76,13 +76,14 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
 
     /**
      * Use case: a value assignment of every builtin type other than `OBJECT IDENTIFIER`, with a value that is not
-     * an object identifier structure.
+     * an object identifier structure. `SEQUENCE OF`/`SET OF` are given their element type.
      * Expected: no error element; the value is accepted as a tolerant placeholder.
      */
     fun testNonObjectIdentifierTypesAreTolerant() {
         for (type in AsnBuiltinType.entries) {
             if (type == AsnBuiltinType.OBJECT_IDENTIFIER) continue
-            assertValid("M DEFINITIONS ::= BEGIN x ${type.phrase} ::= 1 END")
+            val notation = if (type.isCollection) "${type.phrase} INTEGER" else type.phrase
+            assertValid("M DEFINITIONS ::= BEGIN x $notation ::= 1 END")
         }
     }
 
@@ -95,13 +96,13 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a name or a name with a type, but no `::=` at all.
-     * Expected: no error; the literal `::=` is the unambiguous signal of a value assignment, so without it the
-     * text is accepted as tolerant junk (it might as well be an unrelated, not yet supported construct).
+     * Use case: only a name, and a name with a type but no `::=`.
+     * Expected: a lone name is accepted as tolerant junk; with a type it is an unfinished value assignment, whose
+     * missing `::=` is reported.
      */
-    fun testNameWithoutAssignIsTolerant() {
+    fun testNameWithoutAssign() {
         assertValid("M DEFINITIONS ::= BEGIN x END")
-        assertValid("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER END")
+        assertBroken("M DEFINITIONS ::= BEGIN x OBJECT IDENTIFIER END")
     }
 
     /**
@@ -120,6 +121,10 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
      */
     fun testUnsupportedBodyConstructsAreTolerant() {
         assertValid("M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a INTEGER } END")
+        assertValid(
+            "M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a INTEGER OPTIONAL, b BOOLEAN DEFAULT TRUE, " +
+                    "c INTEGER (0..9), d SEQUENCE OF e INTEGER, f [0] EXPLICIT INTEGER } END",
+        )
         assertValid("M DEFINITIONS ::= BEGIN ) ( END")
     }
 
@@ -230,17 +235,15 @@ class AsnValueAssignmentParserTest : BasePlatformTestCase() {
 
     /**
      * Use case: a SEQUENCE value with a single named value whose own value is a bare number, with no comma to
-     * disambiguate it.
-     * Expected: this stays indistinguishable from two bare `objIdComponents` by token type alone (clause
-     * 32's `ObjIdComponentsList` never contains a comma either), a deliberate, documented limitation; the value
-     * parses as `objectIdentifierValue`, not `namedValueList`.
+     * disambiguate it from two bare `objIdComponents` by token type alone.
+     * Expected: the declared type decides; the value parses as `namedValueList`, not `objectIdentifierValue`.
      */
-    fun testSingleAmbiguousEntryFallsBackToObjectIdentifier() {
+    fun testSingleAmbiguousEntryIsDecidedByDeclaredType() {
         val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER } ::= { a 1 } END"
         assertValid(text)
         val file = parse(text)
-        assertEquals(0, count(file, AsnTypes.NAMED_VALUE_LIST))
-        assertEquals(1, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+        assertEquals(1, count(file, AsnTypes.NAMED_VALUE_LIST))
+        assertEquals(0, count(file, AsnTypes.OBJECT_IDENTIFIER_VALUE))
     }
 
     /**

@@ -12,10 +12,7 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.parser.psi
 
-import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiWhiteSpace
-import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
@@ -25,27 +22,22 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
  */
 object AsnNamedBitSupport {
     /**
-     * The `typeNotation` of the `valueAssignment` that [element] is written in, or `null` if [element] is not
-     * inside a value assignment.
+     * The `typeNotation` governing the value that [element] is written in
+     * ([AsnComponentTypeSupport.governingTypeNotationOfReference]), or `null` if it cannot be determined.
      */
-    fun ownerTypeNotation(element: PsiElement): PsiElement? {
-        var current: PsiElement? = element
-        while (current != null && current.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
-            current = current.parent
-        }
-        return current?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-    }
+    fun ownerTypeNotation(element: PsiElement): PsiElement? =
+        AsnComponentTypeSupport.governingTypeNotationOfReference(element)
 
     /**
-     * The `namedBitList` of the `typeNotation` of the `valueAssignment` that [element] is written in, or `null` if
-     * [element] is not inside a value assignment or that assignment's type has no named bit list.
+     * The `namedBitList` of the [ownerTypeNotation] of [element], or `null` if there is no such type or it has no
+     * named bit list.
      */
     fun ownerNamedBitList(element: PsiElement): PsiElement? =
         ownerTypeNotation(element)?.node?.findChildByType(AsnTypes.NAMED_BIT_LIST)?.psi
 
     /**
-     * Whether the `typeNotation` of the `valueAssignment` that [element] is written in is written as the builtin
-     * type `BIT STRING`, regardless of whether it actually declares a named bit list.
+     * Whether the [ownerTypeNotation] of [element] is written as the builtin type `BIT STRING`, regardless of
+     * whether it actually declares a named bit list.
      */
     fun isOwnerBitString(element: PsiElement): Boolean {
         val typeNotation = ownerTypeNotation(element) ?: return false
@@ -69,38 +61,4 @@ object AsnNamedBitSupport {
      */
     fun namedBitByName(namedBitList: PsiElement, name: String): PsiElement? =
         namedBitsOf(namedBitList).firstOrNull { nameOf(it) == name }
-
-    /**
-     * The `namedBitList` of the `typeNotation` of the value assignment whose value's braces [position] lies in,
-     * found by a leaf level backward scan instead of the PSI structure of the braces themselves: at completion
-     * time the completion system's dummy identifier may lex differently than real input (e.g. as `UPPER_REFERENCE`
-     * instead of `IDENTIFIER`), which can make the real parser choose a different, tolerant alternative for the
-     * enclosing braces. Returns `null` if [position] is not directly inside an open pair of braces, that pair is
-     * not the value of a value assignment (its own previous token is not `::=`), or that assignment's type is not
-     * `BIT STRING`.
-     */
-    fun namedBitListForValuePosition(position: PsiElement): PsiElement? {
-        var leaf: PsiElement? = PsiTreeUtil.prevLeaf(position, true)
-        while (leaf != null) {
-            val type = leaf.node?.elementType
-            if (type == AsnTypes.RBRACE) return null
-            if (type == AsnTypes.LBRACE) break
-            leaf = PsiTreeUtil.prevLeaf(leaf, true)
-        }
-        val openBrace = leaf ?: return null
-
-        var before: PsiElement? = PsiTreeUtil.prevLeaf(openBrace, true)
-        while (before != null && (before is PsiWhiteSpace || before is PsiComment)) {
-            before = PsiTreeUtil.prevLeaf(before, true)
-        }
-        if (before?.node?.elementType != AsnTypes.ASSIGN) return null
-
-        var valueAssignment: PsiElement? = before
-        while (valueAssignment != null && valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
-            valueAssignment = valueAssignment.parent
-        }
-        val typeNotation = valueAssignment?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return null
-        if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) != AsnBuiltinType.BIT_STRING) return null
-        return typeNotation.node?.findChildByType(AsnTypes.NAMED_BIT_LIST)?.psi
-    }
 }
