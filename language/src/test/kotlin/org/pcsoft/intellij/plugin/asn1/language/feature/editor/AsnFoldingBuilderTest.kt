@@ -171,6 +171,101 @@ class AsnFoldingBuilderTest : BasePlatformTestCase() {
         assertEquals(emptyList<Region>(), regions("{\n"))
     }
 
+    /** The regions of [text] without the one of the module, i.e. the structures only. */
+    private fun structureRegions(text: String): List<Region> = regions(text).filterNot { it.text.startsWith("BEGIN") }
+
+    /**
+     * Use case: the value of a `SEQUENCE` behind `::=` spans several lines.
+     * Expected: it folds between its braces, expanded, shown as `...`.
+     */
+    fun testSequenceValueFolds() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a SEQUENCE { x INTEGER, y INTEGER } ::= {\n    x 1,\n    y 2\n  }\nEND"
+        assertEquals(listOf(Region("\n    x 1,\n    y 2\n  ", "...", true)), structureRegions(text))
+    }
+
+    /**
+     * Use case: the value of a `SET` behind `::=` spans several lines.
+     * Expected: it folds between its braces.
+     */
+    fun testSetValueFolds() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a SET { x INTEGER } ::= {\n    x 1\n  }\nEND"
+        assertEquals(listOf("\n    x 1\n  "), structureRegions(text).map { it.text })
+    }
+
+    /**
+     * Use case: the value of a `SEQUENCE OF` spans several lines.
+     * Expected: it folds between its braces.
+     */
+    fun testListValueFolds() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  l SEQUENCE OF INTEGER ::= {\n    1,\n    2\n  }\nEND"
+        assertEquals(listOf("\n    1,\n    2\n  "), structureRegions(text).map { it.text })
+    }
+
+    /**
+     * Use case: a multi-line value contains further multi-line structures, a list of structures and a nested list.
+     * Expected: every level folds on its own, the inner regions lie inside the outer ones.
+     */
+    fun testNestedValuesFold() {
+        val text = """
+            Test DEFINITIONS ::= BEGIN
+              t SEQUENCE OF SEQUENCE { name UTF8String, tags SET OF INTEGER } ::= {
+                {
+                  name "a",
+                  tags {
+                    1,
+                    2
+                  }
+                }
+              }
+            END
+        """.trimIndent()
+        val result = structureRegions(text)
+        assertEquals(3, result.size)
+        assertEquals(text.indexOf("{\n    {") + 1, text.indexOf(result[0].text))
+        assertTrue(result[0].text.contains(result[1].text) && result[1].text.contains(result[2].text))
+        assertTrue(result.all { it.placeholder == "..." && it.expanded })
+    }
+
+    /**
+     * Use case: the declaration and the value of a structure both span several lines.
+     * Expected: the component list and the value fold independently, two regions.
+     */
+    fun testTypeAndValueFoldIndependently() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a SEQUENCE {\n    x INTEGER\n  } ::= {\n    x 1\n  }\nEND"
+        assertEquals(listOf("\n    x INTEGER\n  ", "\n    x 1\n  "), structureRegions(text).map { it.text })
+    }
+
+    /**
+     * Use case: values written in one line, an empty value, and values which are no structures
+     * (a number, a `CHOICE` value, an object identifier).
+     * Expected: none of them has a region.
+     */
+    fun testSingleLineAndOtherValuesDoNotFold() {
+        val text = """
+            Test DEFINITIONS ::= BEGIN
+              a SEQUENCE { x INTEGER } ::= { x 1 }
+              b SEQUENCE { } ::= { }
+              l SEQUENCE OF INTEGER ::= { 1, 2 }
+              n INTEGER ::= 1
+              c CHOICE { z INTEGER } ::= z: 1
+              o OBJECT IDENTIFIER ::= {
+                iso(1)
+                3
+              }
+            END
+        """.trimIndent()
+        assertEquals(emptyList<Region>(), structureRegions(text))
+    }
+
+    /**
+     * Use case: the closing brace of a multi-line value is missing while the user types.
+     * Expected: the value has no region and nothing fails.
+     */
+    fun testValueWithoutClosingBraceHasNoRegion() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a SEQUENCE { x INTEGER } ::= {\n    x 1\n"
+        assertEquals(emptyList<Region>(), structureRegions(text))
+    }
+
     /**
      * Use case: the platform asks for placeholder and default state of a region.
      * Expected: always `...`, never collapsed by default.

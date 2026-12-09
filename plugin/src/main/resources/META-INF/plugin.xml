@@ -54,8 +54,9 @@
                 references.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code> and <code>( )</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
-                multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code> between its braces; both
-                are shown as <code>...</code> and expanded by default.</li>
+                multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code> and their multi-line values
+                between the braces, every nested structure on its own; all are shown as <code>...</code> and expanded
+                by default.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
             <li><b>Commenting</b> &mdash; comment and uncomment the marked lines with <code>--</code> or a selection

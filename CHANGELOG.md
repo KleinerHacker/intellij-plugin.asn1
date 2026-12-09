@@ -7,8 +7,9 @@
 ### Added
 
 - **Code folding.** A module can be folded from `BEGIN` to `END` (both words included), a multi-line `SEQUENCE`,
-  `SET` or `CHOICE` between its braces, which stay visible. A folded region is shown as `...`; all regions are
-  expanded by default.
+  `SET` or `CHOICE` between its braces, which stay visible. The same applies to multi-line values behind `::=`
+  (`SEQUENCE`/`SET` values and lists of `SEQUENCE OF`/`SET OF`), every nested structure on its own. A folded region
+  is shown as `...`; all regions are expanded by default.
 - **Sticky lines.** While scrolling, the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and
   named values) stay visible at the top of the editor, each level with its own line. Values without a name (a bare
   `{ ... }`) are left out.

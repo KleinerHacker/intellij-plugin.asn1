@@ -22,15 +22,19 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
 
 /**
  * Code folding of ASN.1 files. Two kinds of regions exist, both are expanded by default and shown as `...`:
  *
  * * A module folds from `BEGIN` to `END`, both words included. A module without `BEGIN` or without `END` (while it is
  *   typed) has no region.
- * * A `SEQUENCE`, `SET` or `CHOICE` folds between its braces, which stay visible (`{...}`). Only a structure spanning
- *   several lines has a region.
+ * * A structure folds between its braces, which stay visible (`{...}`). Only a structure spanning several lines has a
+ *   region. Structures are the component lists of the types `SEQUENCE`, `SET` and `CHOICE`, and the braced values
+ *   behind `::=` and inside of other values: the named value list of a `SEQUENCE`/`SET` and the list of a
+ *   `SEQUENCE OF`/`SET OF`. Nested structures fold on their own.
  *
  * The builder works on incomplete or invalid text: a missing token simply means there is no region.
  */
@@ -40,8 +44,8 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         for (module in PsiTreeUtil.findChildrenOfType(root, AsnModuleDefinition::class.java)) {
             moduleRange(module)?.let { descriptors += FoldingDescriptor(module.node, it) }
         }
-        for (list in PsiTreeUtil.findChildrenOfType(root, AsnComponentTypeList::class.java)) {
-            structureRange(list, document)?.let { descriptors += FoldingDescriptor(list.node, it) }
+        for (structure in structuresOf(root)) {
+            braceRange(structure, document)?.let { descriptors += FoldingDescriptor(structure.node, it) }
         }
         return descriptors.toTypedArray()
     }
@@ -49,6 +53,12 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
     override fun getPlaceholderText(node: ASTNode): String = PLACEHOLDER
 
     override fun isCollapsedByDefault(node: ASTNode): Boolean = false
+
+    /** All structures below [root]: component lists of types and braced lists of values. */
+    private fun structuresOf(root: PsiElement): List<PsiElement> =
+        PsiTreeUtil.findChildrenOfType(root, AsnComponentTypeList::class.java) +
+            PsiTreeUtil.findChildrenOfType(root, AsnNamedValueList::class.java) +
+            PsiTreeUtil.findChildrenOfType(root, AsnValueList::class.java)
 
     /** The range from the start of `BEGIN` to the end of `END` of [module], or `null` if one of them is missing. */
     private fun moduleRange(module: AsnModuleDefinition): TextRange? {
@@ -58,11 +68,12 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
     }
 
     /**
-     * The range between the braces of [list], or `null` if a brace is missing or both braces stand in the same line.
+     * The range between the braces of [structure], or `null` if a brace is missing or both braces stand in the same
+     * line.
      */
-    private fun structureRange(list: AsnComponentTypeList, document: Document): TextRange? {
-        val open = list.node.findChildByType(AsnTypes.LBRACE) ?: return null
-        val close = list.node.findChildByType(AsnTypes.RBRACE) ?: return null
+    private fun braceRange(structure: PsiElement, document: Document): TextRange? {
+        val open = structure.node.findChildByType(AsnTypes.LBRACE) ?: return null
+        val close = structure.node.findChildByType(AsnTypes.RBRACE) ?: return null
         val start = open.textRange.endOffset
         val end = close.startOffset
         if (start > end || end > document.textLength) return null

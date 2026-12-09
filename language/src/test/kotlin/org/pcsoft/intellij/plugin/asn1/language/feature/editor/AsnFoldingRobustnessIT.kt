@@ -31,7 +31,12 @@ class AsnFoldingRobustnessIT : BasePlatformTestCase() {
           } ::= { }
           l SEQUENCE OF SEQUENCE {
             x INTEGER
-          } ::= { }
+          } ::= {
+            {
+              x 1
+            },
+            { x 2 }
+          }
         END
     """.trimIndent()
 
@@ -45,7 +50,7 @@ class AsnFoldingRobustnessIT : BasePlatformTestCase() {
             val text = example.substring(0, length)
             myFixture.configureByText("test.asn", text)
             val descriptors = AsnFoldingBuilder().buildFoldRegions(myFixture.file, myFixture.editor.document, false)
-            if (length == example.length) assertEquals("complete example", 5, descriptors.size)
+            if (length == example.length) assertEquals("complete example", 7, descriptors.size)
             for (descriptor in descriptors) {
                 val range = descriptor.range
                 assertTrue("empty or outside at $length", range.startOffset < range.endOffset && range.endOffset <= text.length)
