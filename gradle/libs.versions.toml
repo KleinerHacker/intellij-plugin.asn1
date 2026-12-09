@@ -1,8 +1,8 @@
 [versions]
 junit = "4.13.2"
-jackson = "2.23.0"
+jackson = "3.3.0"
 kotlin = "2.4.21"
-json-schema-validator = "2.0.8"
+json-schema-validator = "3.0.9"
 changelog = "2.5.0"
 foojay-resolver = "1.0.0"
 intellij-platform = "2.20.1"
@@ -16,8 +16,8 @@ junit = { module = "junit:junit", version.ref = "junit" }
 # coroutine debug probes with "Debug metadata version mismatch" during platform tests.
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
-jackson-yaml = { module = "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
-jackson-kotlin = { module = "com.fasterxml.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
+jackson-yaml = { module = "tools.jackson.dataformat:jackson-dataformat-yaml", version.ref = "jackson" }
+jackson-kotlin = { module = "tools.jackson.module:jackson-module-kotlin", version.ref = "jackson" }
 # Test only: validates oid-registry.yaml against its JSON Schema.
 json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "json-schema-validator" }
 
