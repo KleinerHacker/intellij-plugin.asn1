@@ -12,6 +12,7 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.feature.editor
 
+import com.intellij.application.options.CodeStyle
 import com.intellij.lang.folding.LanguageFolding
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
@@ -236,8 +237,8 @@ class AsnFoldingBuilderTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: values written in one line, an empty value, and values which are no structures
-     * (a number, a `CHOICE` value, an object identifier).
+     * Use case: values written in one line, an empty value, and values which have no braces
+     * (a number, a `CHOICE` value), including one-line lists.
      * Expected: none of them has a region.
      */
     fun testSingleLineAndOtherValuesDoNotFold() {
@@ -248,12 +249,161 @@ class AsnFoldingBuilderTest : BasePlatformTestCase() {
               l SEQUENCE OF INTEGER ::= { 1, 2 }
               n INTEGER ::= 1
               c CHOICE { z INTEGER } ::= z: 1
-              o OBJECT IDENTIFIER ::= {
-                iso(1)
-                3
-              }
+              o OBJECT IDENTIFIER ::= { iso(1) 3 }
+              s BIT STRING { urgent(0), active(1) } ::= { urgent, active }
             END
         """.trimIndent()
+        assertEquals(emptyList<Region>(), structureRegions(text))
+    }
+
+    /**
+     * Use case: an object identifier value spans several lines, with a comment between its arcs.
+     * Expected: it folds between the braces and keeps its content in one line, without the comment and the line
+     * breaks, and is collapsed by default as it is short.
+     */
+    fun testObjectIdentifierValueKeepsContent() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  o OBJECT IDENTIFIER ::= {\n    iso(1) -- the root\n" +
+            "    member-body(2)\n    113549\n  }\nEND"
+        assertEquals(
+            listOf(Region("\n    iso(1) -- the root\n    member-body(2)\n    113549\n  ", " iso(1) member-body(2) 113549 ", false)),
+            structureRegions(text),
+        )
+    }
+
+    /**
+     * Use case: a named bit value spans several lines.
+     * Expected: it folds between the braces, keeps its content in one line and is collapsed by default.
+     */
+    fun testNamedBitValueKeepsContent() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  s BIT STRING { urgent(0), active(1) } ::= {\n    urgent,\n    active\n  }\nEND"
+        assertEquals(
+            listOf(Region("\n    urgent,\n    active\n  ", " urgent, active ", false)),
+            structureRegions(text),
+        )
+    }
+
+    /**
+     * Use case: the named bit list of a `BIT STRING` type spans several lines (the case of the pasted example, with
+     * blanks at the end of its lines, and without a value).
+     * Expected: it folds between the braces, keeps its content in one line and is collapsed by default.
+     */
+    fun testNamedBitListKeepsContent() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  status BIT STRING { \n    urgent(0), \n    active(activeBit) \n    }\nEND"
+        val result = structureRegions(text)
+        assertEquals(listOf(" urgent(0), active(activeBit) "), result.map { it.placeholder })
+        assertEquals(listOf(false), result.map { it.expanded })
+    }
+
+    /**
+     * Use case: the named bit list of a `BIT STRING` type spans several lines, followed by a value.
+     * Expected: the type folds as described, the one-line value has no region.
+     */
+    fun testNamedBitListWithValueKeepsContent() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  status BIT STRING {\n    urgent(0),\n    active(1)\n  } ::= { urgent }\nEND"
+        assertEquals(
+            listOf(Region("\n    urgent(0),\n    active(1)\n  ", " urgent(0), active(1) ", false)),
+            structureRegions(text),
+        )
+    }
+
+    /**
+     * Use case: the enumeration item list of an `ENUMERATED` type spans several lines (the pasted example).
+     * Expected: it folds between the braces, keeps its content in one line and is collapsed by default.
+     */
+    fun testEnumerationItemListKeepsContent() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  colour ENUMERATED {\n    red,\n    green(2),\n    blue(blueValue)\n  } ::= blue\nEND"
+        assertEquals(
+            listOf(Region("\n    red,\n    green(2),\n    blue(blueValue)\n  ", " red, green(2), blue(blueValue) ", false)),
+            structureRegions(text),
+        )
+    }
+
+    /**
+     * Use case: a named bit list and an enumeration item list stand in one line, or the closing brace is missing.
+     * Expected: neither has a region.
+     */
+    fun testShortOrIncompleteTypeListsDoNotFold() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  s BIT STRING { urgent(0), active(1) } ::= { urgent }\n" +
+            "  e ENUMERATED { red, green } ::= red\nEND"
+        assertEquals(emptyList<Region>(), structureRegions(text))
+        assertEquals(
+            emptyList<Region>(),
+            structureRegions("Test DEFINITIONS ::= BEGIN\n  e ENUMERATED {\n    red,\n    green\n"),
+        )
+    }
+
+    /**
+     * Use case: the platform reads placeholder and default state from the descriptors themselves, since the builder
+     * is combined with the builders of other features and asked only indirectly.
+     * Expected: every descriptor carries both; the list with content is collapsed and shows its content, the module
+     * and the structure are expanded and show `...`.
+     */
+    fun testDescriptorsCarryPlaceholderAndDefaultState() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  o OBJECT IDENTIFIER ::= {\n    iso(1)\n    3\n  }\n" +
+            "  a SEQUENCE {\n    x INTEGER\n  } ::= { }\nEND"
+        myFixture.configureByText("test.asn", text)
+        val document = myFixture.editor.document
+        val descriptors = AsnFoldingBuilder().buildFoldRegions(myFixture.file, document, false)
+
+        assertEquals(3, descriptors.size)
+        val (lists, others) = descriptors.partition { document.getText(it.range).contains("iso") && !it.placeholderText.equals("...") }
+        assertEquals(1, lists.size)
+        assertEquals(true, lists[0].isCollapsedByDefault())
+        assertEquals(" iso(1) 3 ", lists[0].placeholderText)
+        assertEquals(2, others.size)
+        for (other in others) {
+            assertEquals(false, other.isCollapsedByDefault())
+            assertEquals("...", other.placeholderText)
+        }
+    }
+
+    /**
+     * Use case: the content of an object identifier value would make the folded line longer than the right margin.
+     * Expected: the region stays expanded, its placeholder still shows the content.
+     */
+    fun testLongContentIsExpandedByDefault() {
+        val arcs = (1..40).joinToString("\n    ") { "arc$it($it)" }
+        val text = "Test DEFINITIONS ::= BEGIN\n  o OBJECT IDENTIFIER ::= {\n    $arcs\n  }\nEND"
+        val result = structureRegions(text)
+        assertEquals(1, result.size)
+        assertTrue(result[0].expanded)
+        assertTrue(result[0].placeholder.startsWith(" arc1(1) arc2(2) "))
+    }
+
+    /**
+     * Use case: the right margin of the code style is changed, around the exact length of the folded line (38).
+     * Expected: the region is collapsed while the line fits into the margin, and expanded as soon as it is longer.
+     */
+    fun testRightMarginDecidesDefaultState() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  o OBJECT IDENTIFIER ::= {\n    iso(1)\n    3\n  }\nEND"
+        myFixture.configureByText("test.asn", text)
+        val settings = CodeStyle.getSettings(myFixture.file)
+        val oldMargin = settings.getRightMargin(AsnLanguage)
+        try {
+            settings.setRightMargin(AsnLanguage, 38)
+            assertFalse(structureRegions(text)[0].expanded)
+            settings.setRightMargin(AsnLanguage, 37)
+            assertTrue(structureRegions(text)[0].expanded)
+        } finally {
+            settings.setRightMargin(AsnLanguage, oldMargin)
+        }
+    }
+
+    /**
+     * Use case: an object identifier value spans several lines but is not complete, the closing brace is missing.
+     * Expected: it has no region.
+     */
+    fun testListWithoutClosingBraceHasNoRegion() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  o OBJECT IDENTIFIER ::= {\n    iso(1)\n    3\n"
+        assertEquals(emptyList<Region>(), structureRegions(text))
+    }
+
+    /**
+     * Use case: the object identifier of the module header spans several lines.
+     * Expected: it is no value and has no region of its own, only the module has one.
+     */
+    fun testModuleHeaderIdentifierDoesNotFold() {
+        val text = "Test {\n  iso(1)\n  3\n} DEFINITIONS ::= BEGIN\nEND"
         assertEquals(emptyList<Region>(), structureRegions(text))
     }
 

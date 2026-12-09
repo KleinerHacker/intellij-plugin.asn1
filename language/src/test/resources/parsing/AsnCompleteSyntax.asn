@@ -231,6 +231,64 @@ DEFINITIONS
         rights BIT STRING { read(0), write(1) } OPTIONAL
     } ::= { }
 
+    -- Folding: the same constructs written over several lines, structured. Each of them can be folded in the editor;
+    -- the lists with a short content (named bits, enumeration items, object identifiers) keep it in one line.
+    foldedStatus BIT STRING {
+        urgent(0),
+        active(activeBit)
+    } ::= {
+        urgent,
+        active
+    }
+
+    foldedColour ENUMERATED {
+        red,
+        green(2),
+        blue(blueValue)
+    } ::= blue
+
+    foldedOid OBJECT IDENTIFIER ::= {
+        iso(1)          -- the root
+        member-body(2)
+        us(countryArc)
+        113549
+    }
+
+    foldedPerson SEQUENCE {
+        name UTF8String,
+        state ENUMERATED {
+            idle,
+            busy(5)
+        } DEFAULT idle,
+        flags BIT STRING {
+            read(0),
+            write(1)
+        } DEFAULT { read },
+        location SEQUENCE {
+            street UTF8String,
+            number INTEGER
+        },
+        tags SEQUENCE OF CHOICE {
+            text UTF8String,
+            number INTEGER
+        }
+    } ::= {
+        name "Max",
+        state busy,
+        flags {
+            read,
+            write
+        },
+        location {
+            street "Main Street",
+            number 7
+        },
+        tags {
+            text: "demo",
+            number: 1
+        }
+    }
+
 END
 
 Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN

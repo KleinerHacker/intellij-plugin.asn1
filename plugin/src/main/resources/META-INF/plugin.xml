@@ -55,8 +55,9 @@
             <li><b>Brace matching</b> &mdash; <code>{ }</code> and <code>( )</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
                 multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code> and their multi-line values
-                between the braces, every nested structure on its own; all are shown as <code>...</code> and expanded
-                by default.</li>
+                between the braces, every nested structure on its own, shown as <code>...</code> and expanded by
+                default; a multi-line object identifier value, named bit value, named bit list or enumeration item list keeps its content in one line
+                (<code>{ iso(1) 3 }</code>) and is collapsed by default up to the right margin.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
             <li><b>Commenting</b> &mdash; comment and uncomment the marked lines with <code>--</code> or a selection

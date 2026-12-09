@@ -11,6 +11,10 @@ and *Expand Code Block*. A folded region is shown as `...`. All regions are expa
 | `SEQUENCE`, `SET` and `CHOICE`       | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | Value of `SEQUENCE`, `SET`           | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | Value of `SEQUENCE OF`, `SET OF`     | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
+| Object identifier value              | Between `{` and `}`, spanning lines only | `{ iso(1) 3 }`, content kept |
+| Named bit value                      | Between `{` and `}`, spanning lines only | `{ urgent, active }`, content kept |
+| Named bit list of `BIT STRING`       | Between `{` and `}`, spanning lines only | `{ urgent(0), active(1) }`, content kept |
+| Enumeration list of `ENUMERATED`     | Between `{` and `}`, spanning lines only | `{ red, green(2) }`, content kept |
 
 ```text
 Test DEFINITIONS ::= BEGIN
@@ -40,4 +44,34 @@ can be folded on its own.
 * A structure or value written in a single line, e.g. `SEQUENCE { a INTEGER }` or `{ a 1 }`, cannot be folded.
 * A module without `BEGIN` or `END` (while it is typed) has no region.
 * A `CHOICE` value (`kind: value`) has no braces of its own; a braced value inside of it folds.
-* Object identifier values, named bit values, enumerations, named bits and constraints are not folded.
+* The object identifier of the module header and constraints are not folded.
+
+## Object Identifier, Named Bit and Enumeration Lists
+
+These lists (object identifier values, named bit values, the named bit list of a `BIT STRING` and the enumeration
+list of an `ENUMERATED`) are short, so their content stays visible when they are folded, like a one-line method in Java. The
+content is shown in one line, whitespace is reduced to a single blank and comments are left out.
+
+```text
+oid OBJECT IDENTIFIER ::= {
+  iso(1)          -- root
+  member-body(2)
+  113549
+}
+```
+
+Folded, this is shown as `oid OBJECT IDENTIFIER ::= { iso(1) member-body(2) 113549 }`. The same holds for
+
+```text
+colour ENUMERATED {
+  red,
+  green(2),
+  blue(blueValue)
+} ::= blue
+```
+
+which is shown as `colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue`.
+
+Such a list is **collapsed by default**, unless the folded line would be longer than the right margin of the code
+style (*Settings → Editor → Code Style → Hard wrap at*, default 120). Then it is expanded, as every other region is.
+

@@ -37,6 +37,22 @@ class AsnFoldingRobustnessIT : BasePlatformTestCase() {
             },
             { x 2 }
           }
+          o OBJECT IDENTIFIER ::= {
+            iso(1)
+            3
+          }
+          s BIT STRING { urgent(0), active(1) } ::= {
+            urgent,
+            active
+          }
+          b BIT STRING {
+            urgent(0),
+            active(1)
+          } ::= { }
+          e ENUMERATED {
+            red,
+            green(2)
+          } ::= red
         END
     """.trimIndent()
 
@@ -50,7 +66,7 @@ class AsnFoldingRobustnessIT : BasePlatformTestCase() {
             val text = example.substring(0, length)
             myFixture.configureByText("test.asn", text)
             val descriptors = AsnFoldingBuilder().buildFoldRegions(myFixture.file, myFixture.editor.document, false)
-            if (length == example.length) assertEquals("complete example", 7, descriptors.size)
+            if (length == example.length) assertEquals("complete example", 11, descriptors.size)
             for (descriptor in descriptors) {
                 val range = descriptor.range
                 assertTrue("empty or outside at $length", range.startOffset < range.endOffset && range.endOffset <= text.length)
@@ -61,6 +77,36 @@ class AsnFoldingRobustnessIT : BasePlatformTestCase() {
                 assertFalse("crossing regions at $length", crossing)
             }
         }
+    }
+
+    /**
+     * Use case: the complete sample file of all supported syntax (`parsing/AsnCompleteSyntax.asn`), with its section
+     * demonstrating the folding, is opened.
+     * Expected: every region lies inside the text, the three modules and all multi-line structures of the section
+     * have one, and the lists with a short content show it in one line and are collapsed.
+     */
+    fun testCompleteSampleFolds() {
+        val sample = checkNotNull(javaClass.getResource("/parsing/AsnCompleteSyntax.asn")).readText().replace("\r\n", "\n")
+        myFixture.configureByText("sample.asn", sample)
+        val builder = AsnFoldingBuilder()
+        val descriptors = builder.buildFoldRegions(myFixture.file, myFixture.editor.document, false)
+
+        assertTrue(descriptors.all { it.range.startOffset < it.range.endOffset && it.range.endOffset <= sample.length })
+        assertEquals(3, descriptors.count { sample.substring(it.range.startOffset).startsWith("BEGIN") })
+        val placeholders = descriptors.map { builder.getPlaceholderText(it.element) }
+        for (expected in listOf(
+            " urgent(0), active(activeBit) ",
+            " red, green(2), blue(blueValue) ",
+            " iso(1) member-body(2) us(countryArc) 113549 ",
+            " idle, busy(5) ",
+            " read(0), write(1) ",
+        )) {
+            assertTrue("missing placeholder '$expected'", expected in placeholders)
+        }
+        val demo = descriptors.filter { sample.substring(it.range.startOffset).startsWith("\n        urgent(0)") }
+        assertEquals(1, demo.size)
+        assertTrue(builder.isCollapsedByDefault(demo[0].element))
+        assertTrue(descriptors.count { builder.getPlaceholderText(it.element) == "..." } >= 10)
     }
 
     /**
