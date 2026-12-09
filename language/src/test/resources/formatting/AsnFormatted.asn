@@ -5,6 +5,7 @@ DEFINITIONS
     AUTOMATIC TAGS
     EXTENSIBILITY IMPLIED
 ::= BEGIN
+
     answer INTEGER ::= 42
 
     -- a comment about the greeting
@@ -18,10 +19,13 @@ DEFINITIONS
     } ::= { width 4, height 2 }
     limited INTEGER (0..10) ::= 5
     nothing SEQUENCE { } ::= { }
+
 END
 
 Other-Module
 DEFINITIONS AUTOMATIC TAGS
 ::= BEGIN
+
     number INTEGER ::= 1
+
 END

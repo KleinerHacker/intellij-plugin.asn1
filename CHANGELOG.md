@@ -15,7 +15,9 @@
   line), the space around `::=`, the space within braces (`{ a }`, on by default) and within parentheses (`(a)`, off by
   default, also in `iso(1)`), the space within empty braces (`{ }`, on by default) and within empty parentheses
   (`()`, off by default), the right margin ("Hard wrap at", the global value by default; the formatter does not wrap at it yet) and the
-  indent options of the IDE (4 spaces, continuation indent 8, no tabs, like Java).
+  indent options of the IDE (4 spaces, continuation indent 8, no tabs, like Java). The number of blank lines behind
+  `BEGIN` and in front of `END` is set in the tab Blank Lines (1 by default, at least 0); a switch in the tab Wrapping
+  and Braces keeps further blank lines that are written there instead of removing them.
   Two braces or parentheses in a row follow the space within the pair (`{ { a } }`). The space in front of an opening
   brace (`SEQUENCE {`, on by default), in front of the parentheses of a constraint (`INTEGER (1..10)`, on) and of a
   named number (`iso(1)`, off) is set separately; it is never set twice (`{ {`) and never at the start of a line.

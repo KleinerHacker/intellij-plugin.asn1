@@ -15,6 +15,7 @@ package org.pcsoft.intellij.plugin.asn1.language.settings
 import com.intellij.application.options.CodeStyle
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizable
+import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizableOptions
 import com.intellij.psi.codeStyle.CustomCodeStyleSettings
 import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider
 import com.intellij.psi.util.PsiTreeUtil
@@ -72,7 +73,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
      * `BEGIN` in the line of `::=`, a space around `::=`, a space within braces but none within parentheses, a space
      * before braces and before the parentheses of a constraint but none before the
      * parentheses of a named number, a space within empty braces but none within empty parentheses, the right margin
-     * of the global setting (-1).
+     * of the global setting (-1), one blank line behind `BEGIN` and in front of `END`, further blank lines removed.
      */
     fun testDefaults() {
         val settings = CodeStyle.getSettings(project)
@@ -94,6 +95,9 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertFalse(custom.SPACE_BEFORE_NUMBER_PARENTHESES)
         assertTrue(custom.SPACE_IN_EMPTY_BRACES)
         assertFalse(custom.SPACE_IN_EMPTY_PARENTHESES)
+        assertEquals(1, custom.BLANK_LINES_AFTER_BEGIN)
+        assertEquals(1, custom.BLANK_LINES_BEFORE_END)
+        assertFalse(custom.KEEP_EXTRA_BLANK_LINES)
     }
 
     /**
@@ -161,6 +165,9 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         changed.SPACE_BEFORE_NUMBER_PARENTHESES = true
         changed.SPACE_IN_EMPTY_BRACES = false
         changed.SPACE_IN_EMPTY_PARENTHESES = true
+        changed.BLANK_LINES_AFTER_BEGIN = 3
+        changed.BLANK_LINES_BEFORE_END = 0
+        changed.KEEP_EXTRA_BLANK_LINES = true
         val element = Element("code_scheme")
 
         changed.writeExternal(element, AsnCodeStyleSettings(container))
@@ -179,12 +186,16 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertTrue(read.SPACE_BEFORE_NUMBER_PARENTHESES)
         assertFalse(read.SPACE_IN_EMPTY_BRACES)
         assertTrue(read.SPACE_IN_EMPTY_PARENTHESES)
+        assertEquals(3, read.BLANK_LINES_AFTER_BEGIN)
+        assertEquals(0, read.BLANK_LINES_BEFORE_END)
+        assertTrue(read.KEEP_EXTRA_BLANK_LINES)
     }
 
     /**
      * Use case: the settings page asks the provider which options the tab "Wrapping and Braces" shows.
-     * Expected: the six header layouts as selections (their labels and ids), all in the group "Module header", and
-     * the right margin (hard wrap) as standard option of the IDE.
+     * Expected: the six header layouts as selections (their labels and ids), all in the group "Module header", the
+     * switch for further blank lines (a checkbox, no selection values) in the group "Module body" and the right margin
+     * (hard wrap) as standard option of the IDE.
      */
     fun testWrappingTabShowsTheHeaderOptions() {
         val customizer = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.WRAPPING_AND_BRACES_SETTINGS)
@@ -200,9 +211,14 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
                 AsnCodeStyleSettings.FIELD_DEFINITIONS_WRAP,
                 AsnCodeStyleSettings.FIELD_ASSIGN_POSITION,
                 AsnCodeStyleSettings.FIELD_BEGIN_WRAP,
+                AsnCodeStyleSettings.FIELD_KEEP_EXTRA_BLANK_LINES,
             ),
             options.keys.toList(),
         )
+        val keep = options.getValue(AsnCodeStyleSettings.FIELD_KEEP_EXTRA_BLANK_LINES)
+        assertEquals(AsnBundle.message("codestyle.option.keep-extra-blank-lines"), keep.title)
+        assertEquals(AsnBundle.message("codestyle.group.module-body"), keep.group)
+        assertTrue(keep.options.isEmpty())
         val oid = options.getValue(AsnCodeStyleSettings.FIELD_OID_WRAP)
         assertEquals(AsnBundle.message("codestyle.option.oid-wrap"), oid.title)
         assertEquals(AsnBundle.message("codestyle.group.module-header"), oid.group)
@@ -256,19 +272,35 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the settings page asks the provider for the other tabs.
+     * Use case: the settings page asks the provider which options the tab "Blank Lines" shows.
+     * Expected: the number of blank lines behind `BEGIN` and in front of `END` (whole numbers, so no selection values),
+     * both in the group "Minimum Blank Lines" of the IDE (the only group of this tab that takes custom options with a
+     * number), and no standard option.
+     */
+    fun testBlankLinesTabShowsTheBlankLineCounts() {
+        val customizer = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.BLANK_LINES_SETTINGS)
+        val options = customizer.options
+        val group = CodeStyleSettingsCustomizableOptions.getInstance().BLANK_LINES
+
+        assertEquals(
+            listOf(AsnCodeStyleSettings.FIELD_BLANK_LINES_AFTER_BEGIN, AsnCodeStyleSettings.FIELD_BLANK_LINES_BEFORE_END),
+            options.keys.toList(),
+        )
+        assertEquals(AsnBundle.message("codestyle.option.blank-lines-after-begin"), options.getValue(AsnCodeStyleSettings.FIELD_BLANK_LINES_AFTER_BEGIN).title)
+        assertEquals(AsnBundle.message("codestyle.option.blank-lines-before-end"), options.getValue(AsnCodeStyleSettings.FIELD_BLANK_LINES_BEFORE_END).title)
+        assertTrue(options.values.all { it.group == group && it.options.isEmpty() })
+        assertTrue(customizer.standardOptions.isEmpty())
+    }
+
+    /**
+     * Use case: the settings page asks the provider for the other tab "Tabs and Indents".
      * Expected: no own options there.
      */
     fun testOtherTabsHaveNoOwnOptions() {
-        for (type in listOf(
-            LanguageCodeStyleSettingsProvider.SettingsType.INDENT_SETTINGS,
-            LanguageCodeStyleSettingsProvider.SettingsType.BLANK_LINES_SETTINGS,
-        )) {
-            val customizer = customizedFor(type)
+        val customizer = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.INDENT_SETTINGS)
 
-            assertTrue(customizer.options.isEmpty())
-            assertTrue(customizer.standardOptions.isEmpty())
-        }
+        assertTrue(customizer.options.isEmpty())
+        assertTrue(customizer.standardOptions.isEmpty())
     }
 
     /**

@@ -61,6 +61,25 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var BEGIN_WRAP: Int = AsnBeginWrap.SAME_LINE.id
 
     /**
+     * The number of blank lines between `BEGIN` and the first line of the module body, from 0 to [MAX_BLANK_LINES].
+     */
+    @JvmField
+    var BLANK_LINES_AFTER_BEGIN: Int = 1
+
+    /**
+     * The number of blank lines between the last line of the module body and `END`, from 0 to [MAX_BLANK_LINES].
+     */
+    @JvmField
+    var BLANK_LINES_BEFORE_END: Int = 1
+
+    /**
+     * Whether more blank lines than [BLANK_LINES_AFTER_BEGIN] behind `BEGIN` and than [BLANK_LINES_BEFORE_END] in front
+     * of `END` are kept (the number set is the minimum) or removed (the number set is exact).
+     */
+    @JvmField
+    var KEEP_EXTRA_BLANK_LINES: Boolean = false
+
+    /**
      * Whether a space stands before and behind every `::=` (` ::= `) or none (`::=`).
      */
     @JvmField
@@ -143,6 +162,12 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         const val TAG: String = "AsnCodeStyleSettings"
 
         /**
+         * The greatest number of blank lines behind `BEGIN` and in front of `END`, the limit of the settings page; a
+         * greater value in a settings file is taken as this one.
+         */
+        const val MAX_BLANK_LINES: Int = 10
+
+        /**
          * The name of the field [OID_POSITION].
          */
         const val FIELD_OID_POSITION: String = "OID_POSITION"
@@ -171,6 +196,21 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field [BEGIN_WRAP].
          */
         const val FIELD_BEGIN_WRAP: String = "BEGIN_WRAP"
+
+        /**
+         * The name of the field [BLANK_LINES_AFTER_BEGIN].
+         */
+        const val FIELD_BLANK_LINES_AFTER_BEGIN: String = "BLANK_LINES_AFTER_BEGIN"
+
+        /**
+         * The name of the field [BLANK_LINES_BEFORE_END].
+         */
+        const val FIELD_BLANK_LINES_BEFORE_END: String = "BLANK_LINES_BEFORE_END"
+
+        /**
+         * The name of the field [KEEP_EXTRA_BLANK_LINES].
+         */
+        const val FIELD_KEEP_EXTRA_BLANK_LINES: String = "KEEP_EXTRA_BLANK_LINES"
 
         /**
          * The name of the field [SPACE_AROUND_ASSIGN].

@@ -31,7 +31,8 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  * settings, the module body, the space around `::=`, comments and strings. Every test formats a text with
  * `CodeStyleManager.reformat`, on a copy of the code style settings that is dropped again afterwards. Every test
  * starts with `DEFINITIONS` in the line of the module name and `::=` behind the part in front of it (the default is a
- * new line for both, see [testDefinitionsInNewLineByDefault]), so the expectations of the other options stay short.
+ * new line for both, see [testDefinitionsInNewLineByDefault]) and without blank lines behind `BEGIN` and in front of
+ * `END` (the default is one, see `AsnFormatterFileTest`), so the expectations of the other options stay short.
  */
 class AsnFormatterTest : BasePlatformTestCase() {
     private lateinit var settings: CodeStyleSettings
@@ -42,6 +43,8 @@ class AsnFormatterTest : BasePlatformTestCase() {
         CodeStyle.setTemporarySettings(project, settings)
         custom.DEFINITIONS_POSITION = AsnDefinitionsPosition.SAME_LINE.id
         custom.ASSIGN_POSITION = AsnAssignPosition.SAME_LINE.id
+        custom.BLANK_LINES_AFTER_BEGIN = 0
+        custom.BLANK_LINES_BEFORE_END = 0
     }
 
     override fun tearDown() {
@@ -636,6 +639,175 @@ class AsnFormatterTest : BasePlatformTestCase() {
 
     private val common
         get() = settings.getCommonSettings(AsnLanguage)
+
+    /**
+     * Use case: one blank line behind `BEGIN` and in front of `END`, written without any.
+     * Expected: one blank line is inserted at both places, none inside the module body.
+     */
+    fun testBlankLineBehindBeginAndInFrontOfEnd() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BLANK_LINES_BEFORE_END = 1
+
+        val result = format("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 b INTEGER ::= 2 END")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n\n    a INTEGER ::= 1\n    b INTEGER ::= 2\n\nEND", result)
+    }
+
+    /**
+     * Use case: a different number behind `BEGIN` than in front of `END` (2 and 3).
+     * Expected: both numbers are taken, independently of each other.
+     */
+    fun testBlankLineCountsAreIndependent() {
+        custom.BLANK_LINES_AFTER_BEGIN = 2
+        custom.BLANK_LINES_BEFORE_END = 3
+
+        val result = format("M DEFINITIONS ::= BEGIN\na INTEGER ::= 1\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n\n\n    a INTEGER ::= 1\n\n\n\nEND", result)
+    }
+
+    /**
+     * Use case: 0 blank lines, written with some.
+     * Expected: the blank lines are removed, `BEGIN` and `END` stand right at the module body.
+     */
+    fun testNoBlankLines() {
+        val result = format("M DEFINITIONS ::= BEGIN\n\n\na INTEGER ::= 1\n\n\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1\nEND", result)
+    }
+
+    /**
+     * Use case: one blank line set, three written behind `BEGIN` and two in front of `END`, the switch for further
+     * blank lines is off (the default).
+     * Expected: exactly one blank line is left at both places.
+     */
+    fun testFurtherBlankLinesAreRemovedByDefault() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BLANK_LINES_BEFORE_END = 1
+
+        val result = format("M DEFINITIONS ::= BEGIN\n\n\n\na INTEGER ::= 1\n\n\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n\n    a INTEGER ::= 1\n\nEND", result)
+    }
+
+    /**
+     * Use case: one blank line set, three written behind `BEGIN` and two in front of `END`, the switch for further blank
+     * lines is on.
+     * Expected: the blank lines written stay as they are.
+     */
+    fun testFurtherBlankLinesAreKept() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BLANK_LINES_BEFORE_END = 1
+        custom.KEEP_EXTRA_BLANK_LINES = true
+
+        val result = format("M DEFINITIONS ::= BEGIN\n\n\n\na INTEGER ::= 1\n\n\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n\n\n\n    a INTEGER ::= 1\n\n\nEND", result)
+    }
+
+    /**
+     * Use case: two blank lines set, one written behind `BEGIN` and none in front of `END`, the switch for further blank
+     * lines is on.
+     * Expected: the set number is the minimum: the missing blank lines are inserted.
+     */
+    fun testSetNumberIsTheMinimumIfFurtherBlankLinesAreKept() {
+        custom.BLANK_LINES_AFTER_BEGIN = 2
+        custom.BLANK_LINES_BEFORE_END = 2
+        custom.KEEP_EXTRA_BLANK_LINES = true
+
+        val result = format("M DEFINITIONS ::= BEGIN\n\na INTEGER ::= 1\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n\n\n    a INTEGER ::= 1\n\n\nEND", result)
+    }
+
+    /**
+     * Use case: a number below 0 and a number above the limit of 10 in a settings file.
+     * Expected: below 0 is taken as 0, above the limit as 10.
+     */
+    fun testBlankLineCountsAreLimited() {
+        custom.BLANK_LINES_AFTER_BEGIN = -4
+        custom.BLANK_LINES_BEFORE_END = 99
+
+        val result = format("M DEFINITIONS ::= BEGIN\n\n\na INTEGER ::= 1\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n    a INTEGER ::= 1\n" + "\n".repeat(10) + "END", result)
+    }
+
+    /**
+     * Use case: a module without any value assignment, one blank line set behind `BEGIN` and in front of `END`.
+     * Expected: `BEGIN` and `END` stand in lines of their own without a blank line between them: the numbers belong to
+     * a module body.
+     */
+    fun testEmptyModuleHasNoBlankLine() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BLANK_LINES_BEFORE_END = 1
+
+        assertEquals("M DEFINITIONS ::= BEGIN\nEND", format("M DEFINITIONS ::= BEGIN END"))
+        assertEquals("M DEFINITIONS ::= BEGIN\nEND", format("M DEFINITIONS ::= BEGIN\n\n\nEND"))
+    }
+
+    /**
+     * Use case: comments next to `BEGIN` and `END`: one in a line of its own behind `BEGIN`, one in front of `END`.
+     * Expected: the blank line stands between `BEGIN` and the comment and between the comment and `END`; the comment
+     * keeps its place in the body (indented like the value assignments).
+     */
+    fun testBlankLinesWithCommentsInLinesOfTheirOwn() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BLANK_LINES_BEFORE_END = 1
+
+        val result = format("M DEFINITIONS ::= BEGIN\n-- first\na INTEGER ::= 1\n-- last\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN\n\n    -- first\n    a INTEGER ::= 1\n    -- last\n\nEND", result)
+    }
+
+    /**
+     * Use case: a comment in the line of `BEGIN`.
+     * Expected: the comment stays in the line of `BEGIN`, the blank line stands behind it.
+     */
+    fun testCommentInTheLineOfBeginStays() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BLANK_LINES_BEFORE_END = 1
+
+        val result = format("M DEFINITIONS ::= BEGIN -- note\na INTEGER ::= 1\nEND")
+
+        assertEquals("M DEFINITIONS ::= BEGIN -- note\n\n    a INTEGER ::= 1\n\nEND", result)
+    }
+
+    /**
+     * Use case: `BEGIN` in a line of its own (option "in a new line after `::=`") with one blank line behind it.
+     * Expected: the blank line stands behind `BEGIN`.
+     */
+    fun testBlankLineWithBeginInNewLine() {
+        custom.BLANK_LINES_AFTER_BEGIN = 1
+        custom.BEGIN_WRAP = AsnBeginWrap.NEW_LINE.id
+
+        val result = format("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 END")
+
+        assertEquals("M DEFINITIONS ::=\nBEGIN\n\n    a INTEGER ::= 1\nEND", result)
+    }
+
+    /**
+     * Use case: a module that is formatted already is formatted a second time, with 0 to 2 blank lines and the switch
+     * for further blank lines on and off.
+     * Expected: nothing changes any more.
+     */
+    fun testBlankLinesAreIdempotent() {
+        val text = "M DEFINITIONS ::= BEGIN -- note\n\n\n-- first\na INTEGER ::= 1 -- trailing\n-- last\n\nEND"
+        for (after in 0..2) {
+            for (before in 0..2) {
+                for (keep in listOf(true, false)) {
+                    custom.BLANK_LINES_AFTER_BEGIN = after
+                    custom.BLANK_LINES_BEFORE_END = before
+                    custom.KEEP_EXTRA_BLANK_LINES = keep
+
+                    val once = format(text)
+                    val twice = format(once)
+
+                    assertEquals("$after $before $keep", once, twice)
+                }
+            }
+        }
+    }
 
     /**
      * Use case: braces written without any space inside, in a structure and in its value, with the default settings.

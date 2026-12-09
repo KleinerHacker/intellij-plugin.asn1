@@ -40,6 +40,8 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   the elements behind it, `::=` (in a line of its own or behind the part in front of it) and `BEGIN`, as chosen in
  *   the code style settings,
  * * the module body: every value assignment in a line of its own, indented by one indent, `END` without indent,
+ *   the set number of blank lines behind `BEGIN` and in front of `END` (more of them are removed or kept, as chosen;
+ *   an empty module has none),
  * * the space around every `::=`,
  * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
  *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
@@ -367,7 +369,9 @@ internal class AsnFormattingBlock(
         val l = left.elementType
         val r = right.elementType
         return when {
-            r == AsnTypes.MODULE_BODY || r == AsnTypes.END -> lineBreak()
+            startsBody(left, right) -> blankLines(options.blankLinesAfterBegin)
+            r == AsnTypes.END -> blankLines(if (isInBeginLine(left)) 0 else options.blankLinesBeforeEnd)
+            r == AsnTypes.MODULE_BODY -> lineBreak()
             r == AsnTypes.BEGIN && options.beginWrap == AsnBeginWrap.NEW_LINE -> lineBreak()
             r == AsnTypes.DEFINITIONS && options.definitionsPosition == AsnDefinitionsPosition.NEW_LINE -> lineBreak()
             r in DEFAULTS && isWrapped() -> lineBreak()
@@ -381,6 +385,56 @@ internal class AsnFormattingBlock(
                 else -> null
             }
         }
+    }
+
+    /**
+     * A line break with [count] blank lines. More blank lines are removed, or kept if the setting says so.
+     */
+    private fun blankLines(count: Int): Spacing =
+        if (options.keepExtraBlankLines) {
+            Spacing.createSpacing(0, 0, count + 1, true, MAX_KEPT_BLANK_LINES)
+        } else {
+            Spacing.createSpacing(0, 0, count + 1, false, 0)
+        }
+
+    /**
+     * Whether [node] stands in the line of `BEGIN`: it is `BEGIN` itself or a comment behind it without a line break
+     * in between.
+     */
+    private fun isInBeginLine(node: ASTNode): Boolean {
+        var current: ASTNode? = node
+        while (current != null) {
+            if (current.elementType == AsnTypes.BEGIN) {
+                return true
+            }
+            if (!isComment(current)) {
+                return false
+            }
+            var previous = current.treePrev ?: return false
+            if (previous.elementType == TokenType.WHITE_SPACE) {
+                if (previous.text.contains('\n')) {
+                    return false
+                }
+                previous = previous.treePrev ?: return false
+            }
+            current = previous
+        }
+        return false
+    }
+
+    /**
+     * Whether [right] is the first thing of the module body, behind the line of `BEGIN` ([left]): the module body itself
+     * or a comment that stands in a line of its own. A comment in the line of `BEGIN` is no start.
+     */
+    private fun startsBody(left: ASTNode, right: ASTNode): Boolean = isInBeginLine(left) && when {
+        right.elementType == AsnTypes.MODULE_BODY -> true
+        isComment(right) -> left.elementType == AsnTypes.LINE_COMMENT || hasLineBreakBefore(right)
+        else -> false
+    }
+
+    private fun hasLineBreakBefore(node: ASTNode): Boolean {
+        val previous = node.treePrev
+        return previous != null && previous.elementType == TokenType.WHITE_SPACE && previous.text.contains('\n')
     }
 
     /**
@@ -407,6 +461,12 @@ internal class AsnFormattingBlock(
     }
 
     private companion object {
+        /**
+         * The number of blank lines that are kept behind `BEGIN` and in front of `END` if more of them are kept: no limit
+         * in practice.
+         */
+        const val MAX_KEPT_BLANK_LINES = 1000
+
         /**
          * The types of the elements behind `DEFINITIONS`.
          */

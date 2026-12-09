@@ -77,7 +77,7 @@ IDEs.
   (Settings > Editor > Code Style > ASN.1) for the position and the layout of the object identifier, of the elements behind
   `DEFINITIONS`, of `DEFINITIONS` itself, of `::=` and of `BEGIN`, the space around `::=`, within braces and within parentheses
   (also when empty), in front of opening braces and parentheses (braces, constraints, named numbers), the right margin
-  (hard wrap) and the indent options of the IDE
+  (hard wrap), the number of blank lines behind `BEGIN` and in front of `END` (with a switch to keep further ones) and the indent options of the IDE
 * A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
   value), with a quickfix that writes it in one line with the same value
 
@@ -175,6 +175,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Feature                                                                         | Status      |
 |---------------------------------------------------------------------------------|-------------|
 | Layout of the module header (object identifier, `DEFINITIONS` and its elements, `BEGIN`) | Implemented |
+| Blank lines behind `BEGIN` and in front of `END` (number, keep further ones)    | Implemented |
 | Space around `::=`                                                              | Implemented |
 | Space within braces and parentheses, also when empty                            | Implemented |
 | Space in front of opening braces and parentheses (constraint, named number)     | Implemented |

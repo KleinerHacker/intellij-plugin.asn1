@@ -38,6 +38,9 @@ The options are:
 | Elements behind `DEFINITIONS`, up to `::=` | Wrapping and Braces | Always in one line; in one line if only one element is set; always wrapped | In one line if only one element |
 | `::=`                          | Wrapping and Braces  | In a new line; behind the preceding element                  | In a new line                   |
 | `BEGIN`                        | Wrapping and Braces  | In the line of `::=`; in a new line after `::=`              | In the line of `::=`            |
+| Blank lines behind `BEGIN`     | Blank Lines          | A number from 0 to 10                                        | 1                               |
+| Blank lines in front of `END`  | Blank Lines          | A number from 0 to 10                                        | 1                               |
+| Keep further blank lines       | Wrapping and Braces  | On: more blank lines behind `BEGIN` and in front of `END` are kept; off: exactly the set number | Off         |
 | Hard wrap at                   | Wrapping and Braces  | Columns of the right margin (also the visual guide); the formatter does not wrap at it yet | The global setting |
 | Around `::=`                   | Spacing              | A space before and behind `::=`, or none                     | A space                         |
 | Indent, continuation, tabs     | Tabs and Indents     | The standard indent options of the IDE                       | 4, 8, spaces (like Java)        |
@@ -106,6 +109,17 @@ preceding element: `::=` stands behind the last element, or behind `DEFINITIONS`
 
 In the line of `::=` it is `::= BEGIN`; in a new line after `::=` the keyword `BEGIN` stands in a line of its own.
 
+### Blank lines behind `BEGIN` and in front of `END`
+
+The module body is set off from `BEGIN` and `END` by a number of blank lines, one by default, in the tab *Blank Lines*
+(the group *Minimum Blank Lines*). The smallest number is 0, the greatest 10.
+
+* With the switch *Keep further blank lines* off (default) there are exactly as many blank lines as set, more of
+  them are removed. With the switch on, the number is the minimum: more blank lines that are written stay.
+* A comment in the line of `BEGIN` (`::= BEGIN -- note`) stays there, the blank lines stand behind it. A comment in
+  a line of its own counts as the start of the module body.
+* A module without any value assignment has no blank line: `BEGIN` and `END` stand in lines of their own.
+
 ## Braces and Parentheses
 
 The space next to a brace or a parenthesis is set per kind, everywhere in the file (module header, structures, values,
@@ -136,6 +150,7 @@ constraints, the name and number form `iso(1)`):
 * Every value assignment stands in a line of its own, indented by one indent. This is not configurable, the size of
   the indent is the indent option of the IDE.
 * `END` stands in a line of its own, without indent.
+* The blank lines behind `BEGIN` and in front of `END` are set (see above).
 * Between the braces of a structure or a value the lines are indented by one more indent, the closing brace is not.
   Apart from that, the line breaks and the spaces inside a value assignment are kept.
 * Up to two blank lines between two lines are kept.
@@ -143,10 +158,12 @@ constraints, the name and number form `iso(1)`):
 
 ```asn1
 Test DEFINITIONS ::= BEGIN
+
     p SEQUENCE {
         name UTF8String,
         age INTEGER
     } ::= { name "Max", age 42 }
+
 END
 ```
 

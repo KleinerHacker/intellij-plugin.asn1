@@ -14,6 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language.settings
 
 import com.intellij.lang.Language
 import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizable
+import com.intellij.psi.codeStyle.CodeStyleSettingsCustomizableOptions
 import com.intellij.psi.codeStyle.CommonCodeStyleSettings
 import com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
@@ -22,7 +23,8 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 /**
  * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs:
  * the indent options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global
- * value by default) and the layout of the module header in "Wrapping and Braces" and the spaces in "Spacing": around
+ * value by default), the layout of the module header and the switch for further blank lines behind `BEGIN` and in front
+ * of `END` in "Wrapping and Braces", the number of those blank lines in "Blank Lines" and the spaces in "Spacing": around
  * `::=`, within braces and within parentheses (the standard
  * options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front of the opening braces and
  * parentheses (separately for constraints and named numbers) and within empty braces and empty parentheses. The
@@ -78,6 +80,23 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnBundle.message("codestyle.option.begin-wrap"), group,
                     AsnBeginWrap.entries.map { AsnBundle.message(it.textKey) }.toTypedArray(),
                     AsnBeginWrap.entries.map { it.id }.toIntArray(),
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_KEEP_EXTRA_BLANK_LINES,
+                    AsnBundle.message("codestyle.option.keep-extra-blank-lines"),
+                    AsnBundle.message("codestyle.group.module-body"),
+                )
+            }
+
+            SettingsType.BLANK_LINES_SETTINGS -> {
+                val group = CodeStyleSettingsCustomizableOptions.getInstance().BLANK_LINES
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_BLANK_LINES_AFTER_BEGIN,
+                    AsnBundle.message("codestyle.option.blank-lines-after-begin"), group,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_BLANK_LINES_BEFORE_END,
+                    AsnBundle.message("codestyle.option.blank-lines-before-end"), group,
                 )
             }
 
@@ -168,6 +187,8 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 AUTOMATIC TAGS
                 EXTENSIBILITY IMPLIED
             ::= BEGIN
+
+
                 -- a value assignment
                 answer INTEGER ::= 42
                 limited INTEGER (0..10) ::= 5
@@ -176,10 +197,12 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     width INTEGER,
                     height INTEGER
                 } ::= { width 4, height 2 }
+
+
             END
         """.trimIndent()
 
         private val SPACING_SAMPLE: String =
-            CODE_SAMPLE.removeSuffix("END") + "    blank INTEGER ( ) ::= 0\nEND"
+            CODE_SAMPLE.replace("} ::= { width 4, height 2 }", "} ::= { width 4, height 2 }\n    blank INTEGER ( ) ::= 0")
     }
 }

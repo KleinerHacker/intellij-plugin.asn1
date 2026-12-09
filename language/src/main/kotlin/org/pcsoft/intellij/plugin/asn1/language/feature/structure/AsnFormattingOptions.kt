@@ -33,6 +33,9 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  * @property definitionsWrap The layout of the elements behind `DEFINITIONS`, up to `::=`.
  * @property assignPosition The position of the `::=` of the module header.
  * @property beginWrap The position of `BEGIN`.
+ * @property blankLinesAfterBegin The number of blank lines between `BEGIN` and the module body, at least 0.
+ * @property blankLinesBeforeEnd The number of blank lines between the module body and `END`, at least 0.
+ * @property keepExtraBlankLines Whether more blank lines than that number are kept there.
  * @property spaceAroundAssign Whether a space stands before and behind every `::=`.
  * @property spaceWithinBraces Whether a space stands behind `{` and in front of `}`.
  * @property spaceWithinParentheses Whether a space stands behind `(` and in front of `)`.
@@ -50,6 +53,9 @@ internal class AsnFormattingOptions(
     val definitionsWrap: AsnDefinitionsWrap,
     val assignPosition: AsnAssignPosition,
     val beginWrap: AsnBeginWrap,
+    val blankLinesAfterBegin: Int,
+    val blankLinesBeforeEnd: Int,
+    val keepExtraBlankLines: Boolean,
     val spaceAroundAssign: Boolean,
     val spaceWithinBraces: Boolean,
     val spaceWithinParentheses: Boolean,
@@ -77,6 +83,9 @@ internal class AsnFormattingOptions(
                 custom.definitionsWrap,
                 custom.assignPosition,
                 custom.beginWrap,
+                custom.BLANK_LINES_AFTER_BEGIN.coerceIn(0, AsnCodeStyleSettings.MAX_BLANK_LINES),
+                custom.BLANK_LINES_BEFORE_END.coerceIn(0, AsnCodeStyleSettings.MAX_BLANK_LINES),
+                custom.KEEP_EXTRA_BLANK_LINES,
                 custom.SPACE_AROUND_ASSIGN,
                 common.SPACE_WITHIN_BRACES,
                 common.SPACE_WITHIN_PARENTHESES,

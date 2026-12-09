@@ -113,4 +113,31 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
             }
         }
     }
+
+    /**
+     * Use case: incomplete texts around `BEGIN` and `END` (comments in the line of `BEGIN`, no module body, no `END`,
+     * stray blank lines) with every combination of the blank line options.
+     * Expected: none of them throws and only whitespace changes.
+     */
+    fun testIncompleteTextsWithEveryBlankLineOption() {
+        val texts = listOf(
+            "M DEFINITIONS ::= BEGIN -- note", "M DEFINITIONS ::= BEGIN /* open", "M DEFINITIONS ::= BEGIN\n\n\n",
+            "M DEFINITIONS ::= BEGIN\n\n\nEND", "M DEFINITIONS ::= BEGIN /* c */ a INTEGER ::=\n\nEND",
+            "M DEFINITIONS ::= BEGIN -- c\n-- d\n\n\na INTEGER ::= 1 -- e\n\n\n-- f\nEND", "M DEFINITIONS ::= END",
+            "BEGIN\n\nEND", "END",
+        )
+        val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
+        for (after in listOf(-1, 0, 2, 99)) {
+            for (before in listOf(-1, 0, 2, 99)) {
+                for (keep in listOf(true, false)) {
+                    custom.BLANK_LINES_AFTER_BEGIN = after
+                    custom.BLANK_LINES_BEFORE_END = before
+                    custom.KEEP_EXTRA_BLANK_LINES = keep
+                    for (text in texts) {
+                        assertOnlyWhitespaceChanged(text)
+                    }
+                }
+            }
+        }
+    }
 }
