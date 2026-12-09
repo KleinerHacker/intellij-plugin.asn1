@@ -1,0 +1,98 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.settings
+
+import com.intellij.psi.codeStyle.CodeStyleSettings
+import com.intellij.psi.codeStyle.CustomCodeStyleSettings
+
+/**
+ * The ASN.1 specific code style settings, shown under Settings > Editor > Code Style > ASN.1. The indent options
+ * (indent, continuation indent, tabs) are the standard ones of the IDE; ITU-T X.680 does not prescribe any layout, the
+ * defaults here are the layout of the plugin.
+ *
+ * The fields are persisted by name through reflection, so they are public, mutable and of a simple type (the choices
+ * as the `id` of their option, see [AsnOidWrap], [AsnDefinitionsWrap] and [AsnBeginWrap]).
+ */
+class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettings(TAG, container) {
+    /**
+     * The stored [AsnOidWrap] of the object identifier in the module header.
+     */
+    @JvmField
+    var OID_WRAP: Int = AsnOidWrap.SINGLE_LINE.id
+
+    /**
+     * The stored [AsnDefinitionsWrap] of the elements behind `DEFINITIONS`.
+     */
+    @JvmField
+    var DEFINITIONS_WRAP: Int = AsnDefinitionsWrap.SINGLE_LINE_IF_ONE.id
+
+    /**
+     * The stored [AsnBeginWrap] of `BEGIN`.
+     */
+    @JvmField
+    var BEGIN_WRAP: Int = AsnBeginWrap.SAME_LINE.id
+
+    /**
+     * Whether a space stands before and behind every `::=` (` ::= `) or none (`::=`).
+     */
+    @JvmField
+    var SPACE_AROUND_ASSIGN: Boolean = true
+
+    /**
+     * The layout of the object identifier in the module header.
+     */
+    val oidWrap: AsnOidWrap
+        get() = AsnOidWrap.of(OID_WRAP)
+
+    /**
+     * The layout of the elements behind `DEFINITIONS`.
+     */
+    val definitionsWrap: AsnDefinitionsWrap
+        get() = AsnDefinitionsWrap.of(DEFINITIONS_WRAP)
+
+    /**
+     * The position of `BEGIN`.
+     */
+    val beginWrap: AsnBeginWrap
+        get() = AsnBeginWrap.of(BEGIN_WRAP)
+
+    /**
+     * The names of the persisted fields, needed to register them in the settings page.
+     */
+    companion object {
+        /**
+         * The name of the XML tag the settings are stored in.
+         */
+        const val TAG: String = "AsnCodeStyleSettings"
+
+        /**
+         * The name of the field [OID_WRAP].
+         */
+        const val FIELD_OID_WRAP: String = "OID_WRAP"
+
+        /**
+         * The name of the field [DEFINITIONS_WRAP].
+         */
+        const val FIELD_DEFINITIONS_WRAP: String = "DEFINITIONS_WRAP"
+
+        /**
+         * The name of the field [BEGIN_WRAP].
+         */
+        const val FIELD_BEGIN_WRAP: String = "BEGIN_WRAP"
+
+        /**
+         * The name of the field [SPACE_AROUND_ASSIGN].
+         */
+        const val FIELD_SPACE_AROUND_ASSIGN: String = "SPACE_AROUND_ASSIGN"
+    }
+}

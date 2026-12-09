@@ -1,0 +1,112 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.feature.structure
+
+import com.intellij.application.options.CodeStyle
+import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.psi.codeStyle.CodeStyleManager
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettings
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
+
+/**
+ * Robustness of the formatter against incomplete and invalid text, which is what the editor holds while the user types:
+ * it must never throw and never change anything but whitespace. Slow (many formatting runs), so an integration test.
+ */
+class AsnFormatterRobustnessIT : BasePlatformTestCase() {
+    override fun setUp() {
+        super.setUp()
+        CodeStyle.setTemporarySettings(project, CodeStyle.createTestSettings(CodeStyle.getSettings(project)))
+    }
+
+    override fun tearDown() {
+        try {
+            CodeStyle.dropTemporarySettings(project)
+        } finally {
+            super.tearDown()
+        }
+    }
+
+    private fun format(text: String): String {
+        myFixture.configureByText(AsnFileType, text)
+        WriteCommandAction.runWriteCommandAction(project) {
+            CodeStyleManager.getInstance(project).reformat(myFixture.file)
+        }
+        return myFixture.file.text
+    }
+
+    private fun assertOnlyWhitespaceChanged(text: String) {
+        val result = format(text)
+        assertEquals("for '$text'", text.filterNot { it.isWhitespace() }, result.filterNot { it.isWhitespace() })
+    }
+
+    /**
+     * Use case: the user is typing a module, every prefix of the badly formatted sample file is in the editor once.
+     * Expected: formatting never throws, whatever the prefix ends in (module name, object identifier, string, comment,
+     * structure), and the tokens stay exactly the same.
+     */
+    fun testEveryPrefixOfTheSampleFormats() {
+        val sample = checkNotNull(javaClass.getResource("/formatting/AsnUnformatted.asn")).readText().replace("\r\n", "\n")
+
+        for (length in 0..sample.length) {
+            assertOnlyWhitespaceChanged(sample.substring(0, length))
+        }
+    }
+
+    /**
+     * Use case: incomplete and invalid texts: an empty file, a comment only, an opening brace only, a text ending in a
+     * block comment, in a string and in the middle of a header, a module without `END`, stray tokens in the body and
+     * text between modules.
+     * Expected: none of them throws and only whitespace changes.
+     */
+    fun testIncompleteTexts() {
+        val texts = listOf(
+            "", "   ", "-- only a comment", "{", "}", "/* open comment", "M DEFINITIONS ::= BEGIN /* open",
+            "M DEFINITIONS ::= BEGIN a UTF8String ::= \"open", "M {", "M { iso(", "M DEFINITIONS XER", "M DEFINITIONS ::=",
+            "M DEFINITIONS ::= BEGIN", "M DEFINITIONS ::= BEGIN a INTEGER ::=", "M DEFINITIONS ::= BEGIN T ::= INTEGER END",
+            "M DEFINITIONS ::= BEGIN ::= ::= END", "::= BEGIN END", "x y z", "A DEFINITIONS ::= BEGIN END junk B",
+            "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER,", "M DEFINITIONS ::= BEGIN } { END",
+        )
+
+        for (text in texts) {
+            assertOnlyWhitespaceChanged(text)
+        }
+    }
+
+    /**
+     * Use case: the same incomplete texts with every combination of the header options.
+     * Expected: none of them throws and only whitespace changes.
+     */
+    fun testIncompleteTextsWithEveryOption() {
+        val texts = listOf(
+            "M { iso(1) DEFINITIONS XER INSTRUCTIONS AUTOMATIC", "M DEFINITIONS AUTOMATIC TAGS ::=",
+            "M { iso(1) 3 } DEFINITIONS AUTOMATIC TAGS EXTENSIBILITY ::= BEGIN a INTEGER",
+        )
+        val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
+        for (oid in AsnOidWrap.entries) {
+            for (definitions in AsnDefinitionsWrap.entries) {
+                for (begin in AsnBeginWrap.entries) {
+                    custom.OID_WRAP = oid.id
+                    custom.DEFINITIONS_WRAP = definitions.id
+                    custom.BEGIN_WRAP = begin.id
+                    for (text in texts) {
+                        assertOnlyWhitespaceChanged(text)
+                    }
+                }
+            }
+        }
+    }
+}

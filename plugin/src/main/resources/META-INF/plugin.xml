@@ -59,6 +59,8 @@
                 default; a multi-line object identifier value, named bit value, named bit list or enumeration item list keeps its content in one line
                 (<code>{ iso(1) 3 }</code>) and is collapsed by default up to the right margin; a constraint
                 folds between its parentheses (<code>(...)</code>) and is always collapsed by default.</li>
+            <li><b>Code formatting</b> &mdash; <i>Reformat Code</i> lays out the module header and the module body (one indent per value assignment). The layout of the object identifier, of the elements behind <code>DEFINITIONS</code> and of <code>BEGIN</code>, the space around <code>::=</code> and the indent options are set in the code style of ASN.1.</li>
+            <li><b>Strings over several lines</b> &mdash; a character string that spans several lines is reported (the line break and the spaces next to it are not part of its value), with a quickfix that writes it in one line.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
             <li><b>Commenting</b> &mdash; comment and uncomment the marked lines with <code>--</code> or a selection

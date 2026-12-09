@@ -38,7 +38,8 @@ name: architecture
     * `feature.quickfix` - Intentions and quick fixes (e.g. `AsnRemoveUnusedDeclarationFix`)
     * `feature.reference` - References and their contributor (e.g. `AsnReferenceContributor`, `AsnDefinedValueReference`)
     * `feature.structure` - Handling of the text structure while typing and reading, i.e. everything that works on
-      brackets, quotes and regions (e.g. `AsnBraceMatcher`, `AsnQuoteHandler`, `AsnFoldingBuilder`)
+      brackets, quotes, regions and the code formatter (e.g. `AsnBraceMatcher`, `AsnQuoteHandler`, `AsnFoldingBuilder`,
+      `AsnFormattingModelBuilder`)
     * Every new editor feature MUST be assigned to one of these packages by its topic; a new sub package needs the
       user's approval and MUST be added to this list
     * The test packages mirror these packages (see skill `testing`)

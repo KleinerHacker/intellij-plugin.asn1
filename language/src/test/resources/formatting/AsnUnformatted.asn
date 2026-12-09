@@ -1,0 +1,19 @@
+-- Leading comment
+Sample-Module   {  iso (1)   identified-organization(3)
+dod 6 }   DEFINITIONS   XER INSTRUCTIONS
+ AUTOMATIC   TAGS   EXTENSIBILITY IMPLIED ::=BEGIN answer INTEGER::=42
+
+ -- a comment about the greeting
+greeting UTF8String ::=   "Hello"
+        longText UTF8String ::= "first line
+        second line"
+  flag BOOLEAN ::= TRUE   -- trailing comment
+shape SEQUENCE {
+width INTEGER,
+height INTEGER
+} ::= { width 4, height 2 }
+END
+
+Other-Module DEFINITIONS AUTOMATIC TAGS::=BEGIN
+ number INTEGER ::= 1
+END

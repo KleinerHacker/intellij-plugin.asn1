@@ -33,6 +33,8 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnNameHighlightingAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnConstraintAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnMultiLineStringAnnotator"/>
         <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
         <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>
@@ -42,6 +44,13 @@
 
         <lang.foldingBuilder language="ASN.1"
                              implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFoldingBuilder"/>
+
+        <lang.formatter language="ASN.1"
+                        implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFormattingModelBuilder"/>
+        <codeStyleSettingsProvider
+                implementation="org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettingsProvider"/>
+        <langCodeStyleSettingsProvider
+                implementation="org.pcsoft.intellij.plugin.asn1.language.settings.AsnLanguageCodeStyleSettingsProvider"/>
 
         <lang.quoteHandler language="ASN.1"
                            implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnQuoteHandler"/>

@@ -72,6 +72,12 @@ IDEs.
 * Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
 * Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and named values)
 * Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default
+* Code formatter (Reformat Code) for the module header (object identifier, the elements behind `DEFINITIONS`, `::=`,
+  `BEGIN`) and the module body (one indent per value assignment, `END` without indent), with a code style page
+  (Settings > Editor > Code Style > ASN.1) for the layout of the object identifier, of the elements behind
+  `DEFINITIONS` and of `BEGIN`, the space around `::=` and the indent options of the IDE
+* A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
+  value), with a quickfix that writes it in one line with the same value
 
 ### IDE Compatibility
 
@@ -79,7 +85,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-08
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-09
 
 ### Breadcrumbs
 
@@ -162,6 +168,18 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Reference to a defined value as component       | Partial     |
 | Completion of the known arcs (partial registry) | Partial     |
 
+### Formatting
+
+| Feature                                                                         | Status      |
+|---------------------------------------------------------------------------------|-------------|
+| Layout of the module header (object identifier, `DEFINITIONS` elements, `BEGIN`) | Implemented |
+| Space around `::=`                                                              | Implemented |
+| Indent options of the IDE (indent, continuation indent, tabs)                   | Implemented |
+| Indent of the module body, `END` without indent                                 | Implemented |
+| Indent between braces                                                           | Partial     |
+| Warning and quickfix for a string over several lines                            | Implemented |
+| Layout of structures, values and constraints, wrapping at the right margin      | Planned     |
+
 ### Editor Features
 
 | Feature                                                     | Status      |
@@ -180,7 +198,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Code folding of modules, structures and their values         | Implemented |
 | Code folding of object identifier, named bit and enumeration lists | Implemented |
 | Code folding of constraints (collapsed by default)          | Implemented |
-| Further completion, navigation, refactoring, formatting     | Planned     |
+| Further completion, navigation, refactoring                 | Planned     |
 
 ## Getting Started (Development)
 

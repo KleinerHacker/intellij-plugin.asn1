@@ -55,6 +55,7 @@ nav:
   - Breadcrumbs: breadcrumbs.md
   - Sticky Lines: sticky-lines.md
   - Code Folding: folding.md
+  - Code Formatting: formatting.md
   - API Docs: dokka/html/index.html
   - Licences:
       - Overview: licensing.md

@@ -6,6 +6,16 @@
 
 ### Added
 
+- **Code formatter.** *Reformat Code* lays out the module header and the module body. Every value assignment stands in
+  a line of its own, indented by one indent, `END` without indent; between braces the lines are indented by one more
+  indent. Strings and comments are never changed. The page Settings > Editor > Code Style > ASN.1 sets the layout of
+  the object identifier (in one line or one component per line), of the elements behind `DEFINITIONS` (always in one
+  line, in one line if only one element is set, or always wrapped) and of `BEGIN` (in the line of `::=` or in a new
+  line), the space around `::=`, and the indent options of the IDE (4 spaces, continuation indent 8, no tabs, like
+  Java).
+- **Strings over several lines.** A character string that spans several lines is reported as a warning, because the
+  line break and the spaces next to it are not part of its value (`"first line` + line break + `second line"` is
+  `first linesecond line`). A quickfix writes the string in one line again with exactly the same value.
 - **Code folding.** A module can be folded from `BEGIN` to `END` (both words included), a multi-line `SEQUENCE`,
   `SET` or `CHOICE` between its braces, which stay visible. The same applies to multi-line values behind `::=`
   (`SEQUENCE`/`SET` values and lists of `SEQUENCE OF`/`SET OF`), every nested structure on its own. A folded region
