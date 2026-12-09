@@ -36,8 +36,13 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   code style settings,
  * * the module body: every value assignment in a line of its own, indented by one indent, `END` without indent,
  * * the space around every `::=`,
+ * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
+ *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
+ *   `INTEGER (1..10)` or `INTEGER(1..10)`, `iso (1)` or `iso(1)`); two braces or parentheses in a row follow the space
+ *   within the pair, and in front of an opening one that stands behind another opening one, behind a comma or behind
+ *   `::=` the space is not set again, so there are never two spaces,
  * * the lines between braces, indented by one indent (everything else inside a value assignment keeps its line breaks
- *   and its spaces).
+ *   and its spaces); a brace or parenthesis that starts a line gets no space in front of it.
  *
  * Works on incomplete trees: a node that is not known is not touched, a missing child is simply not there.
  */
@@ -88,13 +93,23 @@ internal class AsnFormattingBlock(
             AsnTypes.MODULE_BODY -> bodySpacing(left, right)
             AsnTypes.MODULE_IDENTIFIER -> commentSpacing(left, right) ?: oneSpace()
             AsnTypes.DEFINITIVE_IDENTIFIER ->
-                commentSpacing(left, right) ?: if (options.oidWrap == AsnOidWrap.WRAPPED) lineBreak() else oneSpace()
+                commentSpacing(left, right) ?: if (options.oidWrap == AsnOidWrap.WRAPPED) {
+                    lineBreak()
+                } else {
+                    joinedBracketSpacing(left, right) ?: oneSpace()
+                }
 
-            AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM -> commentSpacing(left, right) ?: noSpace()
+            AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM ->
+                commentSpacing(left, right) ?: joinedBracketSpacing(left, right) ?: joinedBeforeOpeningSpacing(left, right) ?: noSpace()
+
             AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT ->
                 commentSpacing(left, right) ?: oneSpace()
 
-            else -> if (myNode.treeParent == null) fileSpacing(left, right) else commentSpacing(left, right) ?: assignSpacing(left, right)
+            else -> if (myNode.treeParent == null) {
+                fileSpacing(left, right)
+            } else {
+                bracketAndAssignSpacing(left, right)
+            }
         }
     }
 
@@ -204,6 +219,106 @@ internal class AsnFormattingBlock(
     }
 
     /**
+     * The number of spaces that stand between [left] and [right] because of a brace or a parenthesis, `null` if neither
+     * is the opening one on the left or the closing one on the right. Decided in this order:
+     * * an empty pair, `{}` or `()`: the setting for empty braces or empty parentheses,
+     * * everything else, also two braces or two parentheses in a row (`{ {`, `} }`): the setting for the space within
+     *   braces or within parentheses; of a mixed pair (`{(`, `)}`) the one of the outer brace or parenthesis.
+     */
+    private fun spacesNextToBrackets(left: ASTNode, right: ASTNode): Int? {
+        val l = left.elementType
+        val r = right.elementType
+        val spaces = when {
+            l == AsnTypes.LBRACE && r == AsnTypes.RBRACE -> options.spaceInEmptyBraces
+            l == AsnTypes.LPAREN && r == AsnTypes.RPAREN -> options.spaceInEmptyParentheses
+            l == AsnTypes.LBRACE || r == AsnTypes.RBRACE -> options.spaceWithinBraces
+            l == AsnTypes.LPAREN || r == AsnTypes.RPAREN -> options.spaceWithinParentheses
+            else -> return null
+        }
+        return if (spaces) 1 else 0
+    }
+
+    /**
+     * The number of spaces in front of [right] if it starts with an opening brace or parenthesis, `null` if it does not
+     * or if the space is not decided here: behind an opening brace or parenthesis the space within the pair decides
+     * (so `{ {` never gets a second space), behind a comma, `::=` and other punctuation the text stays as it is or
+     * the space around `::=` decides.
+     */
+    private fun spacesBeforeOpening(left: ASTNode, right: ASTNode): Int? {
+        val spaces = when (openingOf(right)) {
+            Opening.TYPE_BRACE -> options.spaceBeforeTypeBraces
+            Opening.VALUE_BRACE -> options.spaceBeforeValueBraces
+            Opening.CONSTRAINT_PARENTHESIS -> options.spaceBeforeConstraintParentheses
+            Opening.NUMBER_PARENTHESIS -> options.spaceBeforeNumberParentheses
+            null -> return null
+        }
+        if (lastLeaf(left)?.elementType in PUNCTUATION) {
+            return null
+        }
+        return if (spaces) 1 else 0
+    }
+
+    /**
+     * The kind of the opening brace or parenthesis [node] starts with, `null` if it does not start with one or if the
+     * kind is unknown (the space in front of it is then left as it is). The kind is the one of the node that owns the
+     * brace or parenthesis.
+     */
+    private fun openingOf(node: ASTNode): Opening? {
+        var leaf = node
+        while (true) {
+            leaf = firstChild(leaf) ?: break
+        }
+        val owner = leaf.treeParent?.elementType ?: return null
+        return when (leaf.elementType) {
+            AsnTypes.LBRACE -> when (owner) {
+                in TYPE_BRACE_OWNERS -> Opening.TYPE_BRACE
+                in VALUE_BRACE_OWNERS -> Opening.VALUE_BRACE
+                else -> null
+            }
+
+            AsnTypes.LPAREN -> when (owner) {
+                in CONSTRAINT_PARENTHESIS_OWNERS -> Opening.CONSTRAINT_PARENTHESIS
+                in NUMBER_PARENTHESIS_OWNERS -> Opening.NUMBER_PARENTHESIS
+                else -> null
+            }
+
+            else -> null
+        }
+    }
+
+    private fun firstChild(node: ASTNode): ASTNode? = generateSequence(node.firstChildNode) { it.treeNext }.firstOrNull { !isIgnored(it) }
+
+    private fun lastLeaf(node: ASTNode): ASTNode {
+        var leaf: ASTNode = node
+        while (true) {
+            leaf = generateSequence(leaf.lastChildNode) { it.treePrev }.firstOrNull { !isIgnored(it) } ?: break
+        }
+        return leaf
+    }
+
+    /**
+     * The space next to a brace or a parenthesis, where a line break stays as it is, e.g. in a structure over several
+     * lines: within the pair, within an empty pair and in front of an opening one. A brace or parenthesis that starts a
+     * line is not given a space in front of it.
+     */
+    private fun bracketSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        (spacesNextToBrackets(left, right) ?: spacesBeforeOpening(left, right))?.let { keepLineBreaks(it) }
+
+    /**
+     * The space next to a brace or a parenthesis, where the parts are joined to one line, e.g. in the object identifier
+     * of the module header.
+     */
+    private fun joinedBracketSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        spacesNextToBrackets(left, right)?.let { Spacing.createSpacing(it, it, 0, false, 0) }
+
+    /**
+     * The space in front of an opening parenthesis, where the parts are joined to one line (`iso(1)` in the object
+     * identifier of the module header).
+     */
+    private fun joinedBeforeOpeningSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        spacesBeforeOpening(left, right)?.let { Spacing.createSpacing(it, it, 0, false, 0) }
+
+    /**
      * The space around `::=`, in a value assignment: a line break there stays as it is.
      */
     private fun assignSpacing(left: ASTNode, right: ASTNode): Spacing? = when {
@@ -211,6 +326,13 @@ internal class AsnFormattingBlock(
         options.spaceAroundAssign -> keepLineBreaks(1)
         else -> keepLineBreaks(0)
     }
+
+    /**
+     * What is laid out inside a value assignment and in text that is not parsed: comments, the space next to braces and
+     * parentheses and the space around `::=`.
+     */
+    private fun bracketAndAssignSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        commentSpacing(left, right) ?: bracketSpacing(left, right) ?: assignSpacing(left, right)
 
     /**
      * The space around `::=` in the module header, where the parts are joined to one line.
@@ -249,11 +371,28 @@ internal class AsnFormattingBlock(
 
     /**
      * Inside the module body: every value assignment starts a line. Other text, e.g. what is not parsed yet, keeps its
-     * line breaks, only the space around `::=` is set.
+     * line breaks, only the space around `::=` and next to braces and parentheses is set.
      */
     private fun bodySpacing(left: ASTNode, right: ASTNode): Spacing? = when {
         right.elementType == AsnTypes.VALUE_ASSIGNMENT && left.elementType != AsnTypes.BLOCK_COMMENT -> lineBreak()
-        else -> commentSpacing(left, right) ?: assignSpacing(left, right)
+        else -> bracketAndAssignSpacing(left, right)
+    }
+
+    /**
+     * The kinds of opening braces and parentheses, each with an option for the space in front of it.
+     */
+    private enum class Opening {
+        /** The `{` of a type: `SEQUENCE {`, `ENUMERATED {`, `INTEGER {`. */
+        TYPE_BRACE,
+
+        /** The `{` of a value: `ids { 1 2 }`. */
+        VALUE_BRACE,
+
+        /** The `(` of a constraint: `INTEGER (1..10)`. */
+        CONSTRAINT_PARENTHESIS,
+
+        /** The `(` of a name with its number: `iso (1)`, `red (0)`. */
+        NUMBER_PARENTHESIS,
     }
 
     private companion object {
@@ -261,5 +400,39 @@ internal class AsnFormattingBlock(
          * The types of the elements behind `DEFINITIONS`.
          */
         val DEFAULTS = setOf(AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT)
+
+        /**
+         * The nodes that own the braces of a type.
+         */
+        val TYPE_BRACE_OWNERS = setOf(AsnTypes.COMPONENT_TYPE_LIST, AsnTypes.NAMED_BIT_LIST, AsnTypes.ENUMERATION_ITEM_LIST)
+
+        /**
+         * The nodes that own the braces of a value.
+         */
+        val VALUE_BRACE_OWNERS = setOf(
+            AsnTypes.VALUE_LIST, AsnTypes.NAMED_VALUE_LIST, AsnTypes.NAMED_BIT_VALUE_LIST, AsnTypes.OBJECT_IDENTIFIER_VALUE,
+        )
+
+        /**
+         * The nodes that own the parentheses of a constraint.
+         */
+        val CONSTRAINT_PARENTHESIS_OWNERS = setOf(AsnTypes.CONSTRAINT, AsnTypes.PARENTHESIZED_ELEMENTS)
+
+        /**
+         * The nodes that own the parentheses of a name with its number.
+         */
+        val NUMBER_PARENTHESIS_OWNERS = setOf(
+            AsnTypes.NAME_AND_NUMBER_FORM, AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM, AsnTypes.NAMED_BIT, AsnTypes.ENUMERATION_ITEM,
+        )
+
+        /**
+         * The tokens behind which the space in front of an opening brace or parenthesis is not set: they have a space
+         * rule of their own (`::=`, the opening brace or parenthesis) or separate elements (comma and the operators of
+         * a constraint).
+         */
+        val PUNCTUATION = setOf(
+            AsnTypes.COMMA, AsnTypes.ASSIGN, AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.COLON,
+            AsnTypes.EXCLAMATION, AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.LESS, AsnTypes.MINUS,
+        )
     }
 }

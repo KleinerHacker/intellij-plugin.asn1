@@ -75,7 +75,9 @@ IDEs.
 * Code formatter (Reformat Code) for the module header (object identifier, the elements behind `DEFINITIONS`, `::=`,
   `BEGIN`) and the module body (one indent per value assignment, `END` without indent), with a code style page
   (Settings > Editor > Code Style > ASN.1) for the layout of the object identifier, of the elements behind
-  `DEFINITIONS` and of `BEGIN`, the space around `::=` and the indent options of the IDE
+  `DEFINITIONS` and of `BEGIN`, the space around `::=`, within braces and within parentheses (also when empty), in front of
+  opening braces and parentheses (separately for types, values, constraints and named numbers) and the indent options
+  of the IDE
 * A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
   value), with a quickfix that writes it in one line with the same value
 
@@ -174,6 +176,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 |---------------------------------------------------------------------------------|-------------|
 | Layout of the module header (object identifier, `DEFINITIONS` elements, `BEGIN`) | Implemented |
 | Space around `::=`                                                              | Implemented |
+| Space within braces and parentheses, also when empty                            | Implemented |
+| Space in front of opening braces (type, value) and parentheses (constraint, named number) | Implemented |
 | Indent options of the IDE (indent, continuation indent, tabs)                   | Implemented |
 | Indent of the module body, `END` without indent                                 | Implemented |
 | Indent between braces                                                           | Partial     |

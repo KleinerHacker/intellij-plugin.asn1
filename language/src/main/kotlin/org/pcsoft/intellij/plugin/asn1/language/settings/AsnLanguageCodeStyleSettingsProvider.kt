@@ -22,8 +22,11 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 /**
  * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs:
  * the indent options (indent, continuation indent, tabs) in "Tabs and Indents", the layout of the module header in
- * "Wrapping and Braces" and the space around `::=` in "Spacing". The defaults of the indent options are the ones of
- * Java: 4 spaces, continuation indent 8, no tab characters.
+ * "Wrapping and Braces" and the spaces in "Spacing": around `::=`, within braces and within parentheses (the standard
+ * options of the IDE), in front of the opening braces and parentheses (separately for types, values, constraints and
+ * named numbers) and within empty braces and empty parentheses. The defaults of the indent options are the ones of
+ * Java: 4 spaces, continuation indent 8, no tab characters; a space stands within braces (`{ a }`), none within
+ * parentheses (`(a)`).
  */
 class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider() {
     /**
@@ -58,18 +61,48 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 )
             }
 
-            SettingsType.SPACING_SETTINGS -> consumer.showCustomOption(
-                AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
-                AsnBundle.message("codestyle.option.space-around-assign"),
-                AsnBundle.message("codestyle.group.assignment"),
-            )
+            SettingsType.SPACING_SETTINGS -> {
+                consumer.showStandardOptions(OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES)
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
+                    AsnBundle.message("codestyle.option.space-around-assign"),
+                    AsnBundle.message("codestyle.group.assignment"),
+                )
+                val beforeGroup = AsnBundle.message("codestyle.group.before-brackets")
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_TYPE_BRACES,
+                    AsnBundle.message("codestyle.option.space-before-type-braces"), beforeGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_VALUE_BRACES,
+                    AsnBundle.message("codestyle.option.space-before-value-braces"), beforeGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
+                    AsnBundle.message("codestyle.option.space-before-constraint-parentheses"), beforeGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+                    AsnBundle.message("codestyle.option.space-before-number-parentheses"), beforeGroup,
+                )
+                val emptyGroup = AsnBundle.message("codestyle.group.empty-brackets")
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES,
+                    AsnBundle.message("codestyle.option.space-in-empty-braces"), emptyGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
+                    AsnBundle.message("codestyle.option.space-in-empty-parentheses"), emptyGroup,
+                )
+            }
 
             else -> Unit
         }
     }
 
     /**
-     * Sets the defaults of the indent options: indent 4, continuation indent 8, tab size 4, spaces instead of tabs.
+     * Sets the defaults that differ from the ones of the IDE: the indent options (indent 4, continuation indent 8,
+     * tab size 4, spaces instead of tabs) and the space within braces (on) and within parentheses (off).
      */
     override fun customizeDefaults(
         commonSettings: CommonCodeStyleSettings,
@@ -79,6 +112,8 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
         indentOptions.CONTINUATION_INDENT_SIZE = 8
         indentOptions.TAB_SIZE = 4
         indentOptions.USE_TAB_CHARACTER = false
+        commonSettings.SPACE_WITHIN_BRACES = true
+        commonSettings.SPACE_WITHIN_PARENTHESES = false
     }
 
     /**
@@ -86,8 +121,21 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
      */
     override fun getCodeSample(settingsType: SettingsType): String = CODE_SAMPLE
 
-    private companion object {
-        val CODE_SAMPLE: String = """
+    /**
+     * The names of the standard options of the IDE that are shown in the tab "Spacing".
+     */
+    companion object {
+        /**
+         * The standard option "space within braces" of the IDE.
+         */
+        const val OPTION_SPACE_WITHIN_BRACES: String = "SPACE_WITHIN_BRACES"
+
+        /**
+         * The standard option "space within parentheses" of the IDE.
+         */
+        const val OPTION_SPACE_WITHIN_PARENTHESES: String = "SPACE_WITHIN_PARENTHESES"
+
+        private val CODE_SAMPLE: String = """
             Sample-Module { iso(1) identified-organization(3) dod 6 }
             DEFINITIONS
                 XER INSTRUCTIONS
@@ -96,6 +144,8 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
             ::= BEGIN
                 -- a value assignment
                 answer INTEGER ::= 42
+                limited INTEGER (0..10) ::= 5
+                nothing SEQUENCE { } ::= { }
                 shape SEQUENCE {
                     width INTEGER,
                     height INTEGER

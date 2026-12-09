@@ -17,8 +17,8 @@ import com.intellij.psi.codeStyle.CustomCodeStyleSettings
 
 /**
  * The ASN.1 specific code style settings, shown under Settings > Editor > Code Style > ASN.1. The indent options
- * (indent, continuation indent, tabs) are the standard ones of the IDE; ITU-T X.680 does not prescribe any layout, the
- * defaults here are the layout of the plugin.
+ * (indent, continuation indent, tabs) and the space within braces and within parentheses are the standard ones of the
+ * IDE; ITU-T X.680 does not prescribe any layout, the defaults here are the layout of the plugin.
  *
  * The fields are persisted by name through reflection, so they are public, mutable and of a simple type (the choices
  * as the `id` of their option, see [AsnOidWrap], [AsnDefinitionsWrap] and [AsnBeginWrap]).
@@ -47,6 +47,43 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
      */
     @JvmField
     var SPACE_AROUND_ASSIGN: Boolean = true
+
+    /**
+     * Whether a space stands in front of the `{` of a type (`SEQUENCE {`) or none (`SEQUENCE{`).
+     */
+    @JvmField
+    var SPACE_BEFORE_TYPE_BRACES: Boolean = true
+
+    /**
+     * Whether a space stands in front of the `{` of a value (`ids { 1 2 }`) or none (`ids{ 1 2 }`). Behind `::=` the
+     * space around `::=` decides.
+     */
+    @JvmField
+    var SPACE_BEFORE_VALUE_BRACES: Boolean = true
+
+    /**
+     * Whether a space stands in front of the `(` of a constraint (`INTEGER (1..10)`) or none (`INTEGER(1..10)`).
+     */
+    @JvmField
+    var SPACE_BEFORE_CONSTRAINT_PARENTHESES: Boolean = true
+
+    /**
+     * Whether a space stands in front of the `(` of a name with its number (`iso (1)`, `red (0)`) or none (`iso(1)`).
+     */
+    @JvmField
+    var SPACE_BEFORE_NUMBER_PARENTHESES: Boolean = false
+
+    /**
+     * Whether a space stands between the braces of an empty pair (`{ }`) or none (`{}`).
+     */
+    @JvmField
+    var SPACE_IN_EMPTY_BRACES: Boolean = true
+
+    /**
+     * Whether a space stands between the parentheses of an empty pair (`( )`) or none (`()`).
+     */
+    @JvmField
+    var SPACE_IN_EMPTY_PARENTHESES: Boolean = false
 
     /**
      * The layout of the object identifier in the module header.
@@ -94,5 +131,35 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field [SPACE_AROUND_ASSIGN].
          */
         const val FIELD_SPACE_AROUND_ASSIGN: String = "SPACE_AROUND_ASSIGN"
+
+        /**
+         * The name of the field [SPACE_BEFORE_TYPE_BRACES].
+         */
+        const val FIELD_SPACE_BEFORE_TYPE_BRACES: String = "SPACE_BEFORE_TYPE_BRACES"
+
+        /**
+         * The name of the field [SPACE_BEFORE_VALUE_BRACES].
+         */
+        const val FIELD_SPACE_BEFORE_VALUE_BRACES: String = "SPACE_BEFORE_VALUE_BRACES"
+
+        /**
+         * The name of the field [SPACE_BEFORE_CONSTRAINT_PARENTHESES].
+         */
+        const val FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES: String = "SPACE_BEFORE_CONSTRAINT_PARENTHESES"
+
+        /**
+         * The name of the field [SPACE_BEFORE_NUMBER_PARENTHESES].
+         */
+        const val FIELD_SPACE_BEFORE_NUMBER_PARENTHESES: String = "SPACE_BEFORE_NUMBER_PARENTHESES"
+
+        /**
+         * The name of the field [SPACE_IN_EMPTY_BRACES].
+         */
+        const val FIELD_SPACE_IN_EMPTY_BRACES: String = "SPACE_IN_EMPTY_BRACES"
+
+        /**
+         * The name of the field [SPACE_IN_EMPTY_PARENTHESES].
+         */
+        const val FIELD_SPACE_IN_EMPTY_PARENTHESES: String = "SPACE_IN_EMPTY_PARENTHESES"
     }
 }

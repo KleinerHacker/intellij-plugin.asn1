@@ -28,6 +28,14 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  * @property definitionsWrap The layout of the elements behind `DEFINITIONS`.
  * @property beginWrap The position of `BEGIN`.
  * @property spaceAroundAssign Whether a space stands before and behind every `::=`.
+ * @property spaceWithinBraces Whether a space stands behind `{` and in front of `}`.
+ * @property spaceWithinParentheses Whether a space stands behind `(` and in front of `)`.
+ * @property spaceBeforeTypeBraces Whether a space stands in front of the `{` of a type (`SEQUENCE {`).
+ * @property spaceBeforeValueBraces Whether a space stands in front of the `{` of a value.
+ * @property spaceBeforeConstraintParentheses Whether a space stands in front of the `(` of a constraint.
+ * @property spaceBeforeNumberParentheses Whether a space stands in front of the `(` of a name with its number (`iso (1)`).
+ * @property spaceInEmptyBraces Whether a space stands between the braces of an empty pair (`{ }`).
+ * @property spaceInEmptyParentheses Whether a space stands between the parentheses of an empty pair (`( )`).
  * @property keepBlankLines The number of blank lines that are kept between two lines.
  */
 internal class AsnFormattingOptions(
@@ -35,6 +43,14 @@ internal class AsnFormattingOptions(
     val definitionsWrap: AsnDefinitionsWrap,
     val beginWrap: AsnBeginWrap,
     val spaceAroundAssign: Boolean,
+    val spaceWithinBraces: Boolean,
+    val spaceWithinParentheses: Boolean,
+    val spaceBeforeTypeBraces: Boolean,
+    val spaceBeforeValueBraces: Boolean,
+    val spaceBeforeConstraintParentheses: Boolean,
+    val spaceBeforeNumberParentheses: Boolean,
+    val spaceInEmptyBraces: Boolean,
+    val spaceInEmptyParentheses: Boolean,
     val keepBlankLines: Int,
 ) {
     /**
@@ -46,12 +62,21 @@ internal class AsnFormattingOptions(
          */
         fun of(settings: CodeStyleSettings): AsnFormattingOptions {
             val custom = settings.getCustomSettings(AsnCodeStyleSettings::class.java)
+            val common = settings.getCommonSettings(AsnLanguage)
             return AsnFormattingOptions(
                 custom.oidWrap,
                 custom.definitionsWrap,
                 custom.beginWrap,
                 custom.SPACE_AROUND_ASSIGN,
-                settings.getCommonSettings(AsnLanguage).KEEP_BLANK_LINES_IN_CODE,
+                common.SPACE_WITHIN_BRACES,
+                common.SPACE_WITHIN_PARENTHESES,
+                custom.SPACE_BEFORE_TYPE_BRACES,
+                custom.SPACE_BEFORE_VALUE_BRACES,
+                custom.SPACE_BEFORE_CONSTRAINT_PARENTHESES,
+                custom.SPACE_BEFORE_NUMBER_PARENTHESES,
+                custom.SPACE_IN_EMPTY_BRACES,
+                custom.SPACE_IN_EMPTY_PARENTHESES,
+                common.KEEP_BLANK_LINES_IN_CODE,
             )
         }
     }

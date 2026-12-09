@@ -36,10 +36,13 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         class Option(val title: String, val group: String?, val options: List<Any?>)
 
         val options = LinkedHashMap<String, Option>()
+        val standardOptions = ArrayList<String>()
 
         override fun showAllStandardOptions() = Unit
 
-        override fun showStandardOptions(vararg optionNames: String) = Unit
+        override fun showStandardOptions(vararg optionNames: String) {
+            standardOptions += optionNames
+        }
 
         override fun showCustomOption(
             settingsClass: Class<out CustomCodeStyleSettings>,
@@ -60,15 +63,27 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
     /**
      * Use case: the code style settings of a project that has not been changed.
      * Expected: the object identifier in one line, the elements behind `DEFINITIONS` in one line if there is only one,
-     * `BEGIN` in the line of `::=` and a space around `::=`.
+     * `BEGIN` in the line of `::=`, a space around `::=`, a space within braces but none within parentheses, a space
+     * before the braces of a type and of a value and before the parentheses of a constraint but none before the
+     * parentheses of a named number, a space within empty braces but none within empty parentheses.
      */
     fun testDefaults() {
-        val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
+        val settings = CodeStyle.getSettings(project)
+        val custom = settings.getCustomSettings(AsnCodeStyleSettings::class.java)
+        val common = settings.getCommonSettings(AsnLanguage)
 
         assertEquals(AsnOidWrap.SINGLE_LINE, custom.oidWrap)
         assertEquals(AsnDefinitionsWrap.SINGLE_LINE_IF_ONE, custom.definitionsWrap)
         assertEquals(AsnBeginWrap.SAME_LINE, custom.beginWrap)
         assertTrue(custom.SPACE_AROUND_ASSIGN)
+        assertTrue(common.SPACE_WITHIN_BRACES)
+        assertFalse(common.SPACE_WITHIN_PARENTHESES)
+        assertTrue(custom.SPACE_BEFORE_TYPE_BRACES)
+        assertTrue(custom.SPACE_BEFORE_VALUE_BRACES)
+        assertTrue(custom.SPACE_BEFORE_CONSTRAINT_PARENTHESES)
+        assertFalse(custom.SPACE_BEFORE_NUMBER_PARENTHESES)
+        assertTrue(custom.SPACE_IN_EMPTY_BRACES)
+        assertFalse(custom.SPACE_IN_EMPTY_PARENTHESES)
     }
 
     /**
@@ -119,6 +134,12 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         changed.DEFINITIONS_WRAP = AsnDefinitionsWrap.ALWAYS_WRAPPED.id
         changed.BEGIN_WRAP = AsnBeginWrap.NEW_LINE.id
         changed.SPACE_AROUND_ASSIGN = false
+        changed.SPACE_BEFORE_TYPE_BRACES = false
+        changed.SPACE_BEFORE_VALUE_BRACES = false
+        changed.SPACE_BEFORE_CONSTRAINT_PARENTHESES = false
+        changed.SPACE_BEFORE_NUMBER_PARENTHESES = true
+        changed.SPACE_IN_EMPTY_BRACES = false
+        changed.SPACE_IN_EMPTY_PARENTHESES = true
         val element = Element("code_scheme")
 
         changed.writeExternal(element, AsnCodeStyleSettings(container))
@@ -129,6 +150,12 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertEquals(AsnDefinitionsWrap.ALWAYS_WRAPPED, read.definitionsWrap)
         assertEquals(AsnBeginWrap.NEW_LINE, read.beginWrap)
         assertFalse(read.SPACE_AROUND_ASSIGN)
+        assertFalse(read.SPACE_BEFORE_TYPE_BRACES)
+        assertFalse(read.SPACE_BEFORE_VALUE_BRACES)
+        assertFalse(read.SPACE_BEFORE_CONSTRAINT_PARENTHESES)
+        assertTrue(read.SPACE_BEFORE_NUMBER_PARENTHESES)
+        assertFalse(read.SPACE_IN_EMPTY_BRACES)
+        assertTrue(read.SPACE_IN_EMPTY_PARENTHESES)
     }
 
     /**
@@ -155,13 +182,45 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
     /**
      * Use case: the settings page asks the provider which options the tab "Spacing" shows.
-     * Expected: the one switch for the space around `::=`, as a checkbox (no selection values).
+     * Expected: the space within braces and within parentheses as standard options of the IDE, the space around `::=`
+     * the four spaces in front of an opening brace or parenthesis (type, value, constraint, named number) in the group
+     * "Before opening brackets" and the space within empty braces and empty parentheses in the group "Within empty
+     * brackets", all as switches (checkboxes, no selection values).
      */
-    fun testSpacingTabShowsTheAssignOption() {
-        val options = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.SPACING_SETTINGS).options
+    fun testSpacingTabShowsTheSpaceOptions() {
+        val customizer = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.SPACING_SETTINGS)
+        val options = customizer.options
 
-        assertEquals(listOf(AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN), options.keys.toList())
-        assertTrue(options.getValue(AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN).options.isEmpty())
+        assertEquals(listOf("SPACE_WITHIN_BRACES", "SPACE_WITHIN_PARENTHESES"), customizer.standardOptions)
+        assertEquals(
+            listOf(
+                AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
+                AsnCodeStyleSettings.FIELD_SPACE_BEFORE_TYPE_BRACES,
+                AsnCodeStyleSettings.FIELD_SPACE_BEFORE_VALUE_BRACES,
+                AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
+                AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+                AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES,
+                AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
+            ),
+            options.keys.toList(),
+        )
+        assertTrue(options.values.all { it.options.isEmpty() })
+        for (field in listOf(
+            AsnCodeStyleSettings.FIELD_SPACE_BEFORE_TYPE_BRACES,
+            AsnCodeStyleSettings.FIELD_SPACE_BEFORE_VALUE_BRACES,
+            AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
+            AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+        )) {
+            assertEquals(AsnBundle.message("codestyle.group.before-brackets"), options.getValue(field).group)
+        }
+        assertEquals(
+            AsnBundle.message("codestyle.group.empty-brackets"),
+            options.getValue(AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES).group,
+        )
+        assertEquals(
+            AsnBundle.message("codestyle.group.empty-brackets"),
+            options.getValue(AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES).group,
+        )
     }
 
     /**
@@ -169,8 +228,15 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
      * Expected: no own options there.
      */
     fun testOtherTabsHaveNoOwnOptions() {
-        assertTrue(customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.INDENT_SETTINGS).options.isEmpty())
-        assertTrue(customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.BLANK_LINES_SETTINGS).options.isEmpty())
+        for (type in listOf(
+            LanguageCodeStyleSettingsProvider.SettingsType.INDENT_SETTINGS,
+            LanguageCodeStyleSettingsProvider.SettingsType.BLANK_LINES_SETTINGS,
+        )) {
+            val customizer = customizedFor(type)
+
+            assertTrue(customizer.options.isEmpty())
+            assertTrue(customizer.standardOptions.isEmpty())
+        }
     }
 
     /**

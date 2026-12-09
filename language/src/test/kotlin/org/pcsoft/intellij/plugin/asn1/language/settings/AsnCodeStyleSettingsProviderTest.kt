@@ -1,0 +1,46 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.settings
+
+import com.intellij.application.options.CodeStyle
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+
+/**
+ * Tests for [AsnCodeStyleSettingsProvider], the registration of the code style page of ASN.1.
+ */
+class AsnCodeStyleSettingsProviderTest : BasePlatformTestCase() {
+    /**
+     * Use case: the IDE opens Settings > Editor > Code Style and builds the id of every page. Without a language the
+     * provider falls back to the display name and the IDE reports a plugin error.
+     * Expected: the provider names the language ASN.1 and the display name of the page.
+     */
+    fun testProviderNamesItsLanguage() {
+        val provider = AsnCodeStyleSettingsProvider()
+
+        assertSame(AsnLanguage, provider.language)
+        assertEquals(AsnBundle.message("codestyle.display-name"), provider.configurableDisplayName)
+    }
+
+    /**
+     * Use case: the code style settings of a project are created, which asks every provider for its custom settings.
+     * Expected: the settings of ASN.1 are there, created by the provider.
+     */
+    fun testCustomSettingsAreCreated() {
+        val settings = CodeStyle.getSettings(project)
+
+        assertNotNull(settings.getCustomSettings(AsnCodeStyleSettings::class.java))
+        assertTrue(AsnCodeStyleSettingsProvider().createCustomSettings(settings) is AsnCodeStyleSettings)
+    }
+}

@@ -27,6 +27,14 @@ The options are:
 | `BEGIN`                        | Wrapping and Braces  | In the line of `::=`; in a new line after `::=`              | In the line of `::=`            |
 | Around `::=`                   | Spacing              | A space before and behind `::=`, or none                     | A space                         |
 | Indent, continuation, tabs     | Tabs and Indents     | The standard indent options of the IDE                       | 4, 8, spaces (like Java)        |
+| Within braces `{ }`            | Spacing              | A space behind `{` and in front of `}`, or none              | A space                         |
+| Within parentheses `( )`       | Spacing              | A space behind `(` and in front of `)`, or none              | No space                        |
+| Before `{` of a type           | Spacing              | `SEQUENCE {` or `SEQUENCE{`                                  | A space                         |
+| Before `{` of a value          | Spacing              | `ids { 1 2 }` or `ids{ 1 2 }`                                | A space                         |
+| Before `(` of a constraint     | Spacing              | `INTEGER (1..10)` or `INTEGER(1..10)`                        | A space                         |
+| Before `(` of a named number   | Spacing              | `iso (1)` or `iso(1)`                                        | No space                        |
+| Within empty braces            | Spacing              | `{ }` or `{}`                                                | `{ }`                           |
+| Within empty parentheses       | Spacing              | `( )` or `()`                                                | `()`                            |
 
 ### Object identifier
 
@@ -61,6 +69,32 @@ indented by one indent, `DEFINITIONS` and `::=` are not.
 ### `BEGIN`
 
 In the line of `::=` it is `::= BEGIN`; in a new line after `::=` the keyword `BEGIN` stands in a line of its own.
+
+## Braces and Parentheses
+
+The space next to a brace or a parenthesis is set per kind, everywhere in the file (module header, structures, values,
+constraints, the name and number form `iso(1)`):
+
+| Case                              | Space (default)                  | No space   |
+|-----------------------------------|----------------------------------|------------|
+| Within braces                     | `{ a 1 }` (default)              | `{a 1}`    |
+| Within parentheses                | `( 1..10 )`                      | `(1..10)` (default) |
+| Within empty braces               | `{ }` (default)                  | `{}`       |
+| Within empty parentheses          | `( )`                            | `()` (default) |
+
+* An empty pair is decided by its own option, before the space within the pair: with the space within braces on and
+  the space within empty braces off an empty pair is `{}`, a pair with content is `{ a }`.
+* Two braces or two parentheses in a row follow the space within the pair: `{ { a 1 }, { a 2 } }`, or `{{a 1}, {a 2}}`
+  if the space within braces is off. A mixed pair (`{(`, `)}`) follows the outer brace or parenthesis.
+* A line break behind `{` or in front of `}` stays, no space is added at the end of a line. A wrapped object
+  identifier keeps `{` at the end of its line.
+* The space in front of an opening brace or parenthesis is set per kind: the braces of a type (`SEQUENCE`, `CHOICE`,
+  `ENUMERATED`, `INTEGER { ... }`), the braces of a value (not behind `::=`, there the space around `::=` decides),
+  the parentheses of a constraint (`INTEGER (1..10)`, `SIZE (1..4)`) and the parentheses of a named number (`iso(1)`,
+  `red(0)`). Behind an opening brace or parenthesis (`{ {`), behind a comma and behind `::=` it is not set again, so
+  there are never two spaces. A brace or parenthesis that starts a line gets no space in front of it, the line break
+  stays.
+* With the space within parentheses on, `iso(1)` of an object identifier is written `iso( 1 )`.
 
 ## Module Body
 

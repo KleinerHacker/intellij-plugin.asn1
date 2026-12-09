@@ -15,6 +15,7 @@ package org.pcsoft.intellij.plugin.asn1.language.settings
 import com.intellij.application.options.CodeStyleAbstractConfigurable
 import com.intellij.application.options.CodeStyleAbstractPanel
 import com.intellij.application.options.TabbedLanguageCodeStylePanel
+import com.intellij.lang.Language
 import com.intellij.psi.codeStyle.CodeStyleConfigurable
 import com.intellij.psi.codeStyle.CodeStyleSettings
 import com.intellij.psi.codeStyle.CodeStyleSettingsProvider
@@ -33,6 +34,12 @@ class AsnCodeStyleSettingsProvider : CodeStyleSettingsProvider() {
      */
     override fun createCustomSettings(settings: CodeStyleSettings): CustomCodeStyleSettings =
         AsnCodeStyleSettings(settings)
+
+    /**
+     * The language of the page: ASN.1. The IDE builds the id of the page from it, otherwise it falls back to the
+     * display name and reports a plugin error when the page is opened.
+     */
+    override fun getLanguage(): Language = AsnLanguage
 
     /**
      * The name of the page in the code style settings.
