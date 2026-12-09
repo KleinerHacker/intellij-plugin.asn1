@@ -28,6 +28,20 @@ name: architecture
     * `settings` - Settings features, settings pages, ...
     * `build` - Everything around building ASN.1, e.g. run config, building, ...
     * `structure` - The structure view and the breadcrumbs (module `plugin`)
+        * NOT to be confused with `language.feature.structure` (see below)
+* The language units of `language` are split further; the editor features reside below `language.feature`
+  (`org.pcsoft.intellij.plugin.asn1.language.feature`):
+    * `feature` (the package itself) - Small, topic-less editor features that fit no sub package (e.g. `AsnCommenter`)
+    * `feature.completion` - Code completion (e.g. `AsnCompletionContributor`)
+    * `feature.documentation` - Quick documentation (e.g. `AsnDocumentationProvider`)
+    * `feature.editor` - Look and feel of the editor itself (e.g. `AsnColorSettingsPage`)
+    * `feature.quickfix` - Intentions and quick fixes (e.g. `AsnRemoveUnusedDeclarationFix`)
+    * `feature.reference` - References and their contributor (e.g. `AsnReferenceContributor`, `AsnDefinedValueReference`)
+    * `feature.structure` - Handling of the text structure while typing and reading, i.e. everything that works on
+      brackets, quotes and regions (e.g. `AsnBraceMatcher`, `AsnQuoteHandler`, `AsnFoldingBuilder`)
+    * Every new editor feature MUST be assigned to one of these packages by its topic; a new sub package needs the
+      user's approval and MUST be added to this list
+    * The test packages mirror these packages (see skill `testing`)
 * The `*Icons` class collecting all icons of a module MUST ALWAYS reside on the package root level of that
   module, NOT in a specialised package
 * For any deviation the user MUST be asked

@@ -1,7 +1,8 @@
 # Code Folding
 
 Parts of an ASN.1 file can be folded in the editor, with the fold marks in the gutter or the actions *Fold Code Block*
-and *Expand Code Block*. A folded region is shown as `...`. All regions are expanded when a file is opened.
+and *Expand Code Block*. A folded region is shown as `...`. Modules and structures are expanded when a file is
+opened; lists with a short content and all constraints are collapsed.
 
 ## Regions
 
@@ -15,6 +16,7 @@ and *Expand Code Block*. A folded region is shown as `...`. All regions are expa
 | Named bit value                      | Between `{` and `}`, spanning lines only | `{ urgent, active }`, content kept |
 | Named bit list of `BIT STRING`       | Between `{` and `}`, spanning lines only | `{ urgent(0), active(1) }`, content kept |
 | Enumeration list of `ENUMERATED`     | Between `{` and `}`, spanning lines only | `{ red, green(2) }`, content kept |
+| Constraint                           | Between `(` and `)`, also in one line    | `(...)`, parentheses visible, collapsed |
 
 ```text
 Test DEFINITIONS ::= BEGIN
@@ -44,7 +46,7 @@ can be folded on its own.
 * A structure or value written in a single line, e.g. `SEQUENCE { a INTEGER }` or `{ a 1 }`, cannot be folded.
 * A module without `BEGIN` or `END` (while it is typed) has no region.
 * A `CHOICE` value (`kind: value`) has no braces of its own; a braced value inside of it folds.
-* The object identifier of the module header and constraints are not folded.
+* The object identifier of the module header is not folded.
 
 ## Object Identifier, Named Bit and Enumeration Lists
 
@@ -75,3 +77,21 @@ which is shown as `colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
 Such a list is **collapsed by default**, unless the folded line would be longer than the right margin of the code
 style (*Settings → Editor → Code Style → Hard wrap at*, default 120). Then it is expanded, as every other region is.
 
+## Constraints
+
+Constraints can be very complex (`(INCLUDES INTEGER (0..5) | INTEGER (10..15))`, `((0..100) ^ (0..50) EXCEPT 7)`), so
+they are hidden by default, to keep the declaration readable: every constraint is **always collapsed** when a file is
+opened and shown as `(...)`, no matter if it stands in one line or spans several lines. Expand it with the fold mark
+in the gutter or the action *Expand Code Block* to read it.
+
+```text
+code IA5String (SIZE (1..limit) ^ FROM ("A".."Z" | "-_")) ::= "AB-C"
+```
+
+is shown as `code IA5String (...) ::= "AB-C"`.
+
+* Only the **outermost** constraint folds. The constraints inside of it (the `SIZE (1..limit)` and the `FROM (...)`
+  above) belong to its region and are not folded on their own.
+* Several constraints in a row (`INTEGER (0..100) (10..20)`) fold one by one, as do the constraint in front of `OF` and the
+  one of the element type of a `SEQUENCE OF` (`SEQUENCE SIZE (2) OF INTEGER (0..9)`).
+* A constraint which is not complete yet (closing parenthesis missing) or empty (`()`) has no region.

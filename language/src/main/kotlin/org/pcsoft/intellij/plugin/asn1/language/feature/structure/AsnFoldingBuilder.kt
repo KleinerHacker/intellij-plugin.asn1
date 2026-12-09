@@ -10,7 +10,7 @@
  * See the License for the specific language governing permissions and limitations.
  */
 
-package org.pcsoft.intellij.plugin.asn1.language.feature.editor
+package org.pcsoft.intellij.plugin.asn1.language.feature.structure
 
 import com.intellij.application.options.CodeStyle
 import com.intellij.lang.ASTNode
@@ -25,6 +25,7 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeList
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraint
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitList
@@ -46,9 +47,13 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  *   `{ iso(1) member-body(2) 113549 }`. This applies to object identifier values, named bit values, the named bit
  *   list of a `BIT STRING` and the enumeration item list of an `ENUMERATED`. The content is shown in one line,
  *   without comments.
+ * * A constraint folds between its parentheses, which stay visible (`(...)`), also if it stands in one line. Only
+ *   the outermost constraint folds; the constraints inside of it are part of its region.
  *
- * Only regions spanning several lines exist. Modules and structures are expanded by default. A list with content is
- * collapsed by default, unless the line would become longer than the right margin of the code style then.
+ * Modules, structures and constraints with their braces or parentheses in one line have to span several lines to
+ * have a region, except the constraints, which always have one. Modules and structures are expanded by default. A
+ * list with content is collapsed by default, unless the line would become longer than the right margin of the code
+ * style then. A constraint is always collapsed by default.
  *
  * The builder works on incomplete or invalid text: a missing token simply means there is no region.
  */
@@ -71,6 +76,9 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
             val collapsed = fitsIntoMargin(list.node, document, margin)
             descriptors += descriptor(list.node, range, contentPlaceholder(list.node), collapsed)
         }
+        for (constraint in constraintsOf(root)) {
+            parenthesesRange(constraint.node, document)?.let { descriptors += descriptor(constraint.node, it, PLACEHOLDER, true) }
+        }
         return descriptors.toTypedArray()
     }
 
@@ -78,6 +86,7 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         if (isContentList(node.psi)) contentPlaceholder(node) else PLACEHOLDER
 
     override fun isCollapsedByDefault(node: ASTNode): Boolean {
+        if (node.psi is AsnConstraint) return true
         if (!isContentList(node.psi)) return false
         val file = node.psi.containingFile ?: return false
         val document = file.viewProvider.document ?: return false
@@ -114,6 +123,11 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
             PsiTreeUtil.findChildrenOfType(root, AsnNamedBitList::class.java) +
             PsiTreeUtil.findChildrenOfType(root, AsnEnumerationItemList::class.java)
 
+    /** All outermost constraints below [root], i.e. those which are not part of another constraint. */
+    private fun constraintsOf(root: PsiElement): List<PsiElement> =
+        PsiTreeUtil.findChildrenOfType(root, AsnConstraint::class.java)
+            .filter { PsiTreeUtil.getParentOfType(it, AsnConstraint::class.java) == null }
+
     private fun isContentList(element: PsiElement): Boolean =
         element is AsnObjectIdentifierValue || element is AsnNamedBitValueList ||
             element is AsnNamedBitList || element is AsnEnumerationItemList
@@ -136,6 +150,20 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         val end = close.startOffset
         if (start > end || end > document.textLength) return null
         if (document.getLineNumber(start) == document.getLineNumber(end)) return null
+        return rangeOrNull(start, end)
+    }
+
+    /**
+     * The range between the parentheses of [constraint], in one line or not, or `null` if a parenthesis is missing
+     * (e.g. while the user types) or there is nothing between them.
+     */
+    private fun parenthesesRange(constraint: ASTNode, document: Document): TextRange? {
+        val open = constraint.findChildByType(AsnTypes.LPAREN) ?: return null
+        val close = generateSequence(constraint.lastChildNode) { it.treePrev }
+            .firstOrNull { it.elementType == AsnTypes.RPAREN } ?: return null
+        val start = open.textRange.endOffset
+        val end = close.startOffset
+        if (start > end || end > document.textLength) return null
         return rangeOrNull(start, end)
     }
 

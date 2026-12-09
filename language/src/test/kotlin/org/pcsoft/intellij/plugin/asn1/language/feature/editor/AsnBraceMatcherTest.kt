@@ -14,10 +14,11 @@ package org.pcsoft.intellij.plugin.asn1.language.feature.editor
 
 import com.intellij.codeInsight.highlighting.BraceMatchingUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnBraceMatcher
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
- * Tests for [AsnBraceMatcher].
+ * Tests for [org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnBraceMatcher].
  */
 class AsnBraceMatcherTest : BasePlatformTestCase() {
     /**

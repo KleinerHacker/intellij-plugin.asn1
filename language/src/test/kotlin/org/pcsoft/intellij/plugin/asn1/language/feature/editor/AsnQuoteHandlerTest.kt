@@ -16,7 +16,7 @@ import com.intellij.codeInsight.CodeInsightSettings
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 /**
- * Tests for [AsnQuoteHandler]: typing a `"`/`'` either inserts its matching partner or, with text selected,
+ * Tests for [org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnQuoteHandler]: typing a `"`/`'` either inserts its matching partner or, with text selected,
  * surrounds the selection with the pair - both platform features the quote handler enables.
  */
 class AsnQuoteHandlerTest : BasePlatformTestCase() {

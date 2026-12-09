@@ -16,9 +16,10 @@ import com.intellij.application.options.CodeStyle
 import com.intellij.lang.folding.LanguageFolding
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFoldingBuilder
 
 /**
- * Tests for [AsnFoldingBuilder]. The regions are requested from the builder registered for the language, so the
+ * Tests for [org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFoldingBuilder]. The regions are requested from the builder registered for the language, so the
  * registration in the descriptor is covered as well.
  */
 class AsnFoldingBuilderTest : BasePlatformTestCase() {
@@ -414,6 +415,125 @@ class AsnFoldingBuilderTest : BasePlatformTestCase() {
     fun testValueWithoutClosingBraceHasNoRegion() {
         val text = "Test DEFINITIONS ::= BEGIN\n  a SEQUENCE { x INTEGER } ::= {\n    x 1\n"
         assertEquals(emptyList<Region>(), structureRegions(text))
+    }
+
+    /**
+     * Use case: a constraint stands in one line, e.g. `INTEGER (0..9)`.
+     * Expected: it has a region between its parentheses, shown as `...` and collapsed by default.
+     */
+    fun testConstraintFoldsBetweenParentheses() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a INTEGER (0..9) ::= 5\nEND"
+        assertEquals(listOf(Region("0..9", "...", false)), structureRegions(text))
+    }
+
+    /**
+     * Use case: complex constraints with unions, intersections, exceptions, nested constraints, `INCLUDES`, special
+     * real values and `WITH COMPONENT`.
+     * Expected: every one has exactly one region around its whole content, collapsed; the constraints nested in them
+     * have no region of their own.
+     */
+    fun testComplexConstraintsFoldOnce() {
+        val text = """
+            Test DEFINITIONS ::= BEGIN
+              a INTEGER (MIN<..<limit | 20 UNION 30) ::= 30
+              b INTEGER (INCLUDES INTEGER (0..5) | INTEGER (10..15)) ::= 12
+              c INTEGER ((0..100) ^ (0..50) EXCEPT 7) ::= 8
+              d INTEGER ((0..100) INTERSECTION (50..200)) ::= 60
+              e REAL (MINUS-INFINITY..PLUS-INFINITY | NOT-A-NUMBER) ::= 1.5
+              l SEQUENCE (WITH COMPONENT (0 | 2 | 4)) OF INTEGER ::= { }
+            END
+        """.trimIndent()
+        val result = structureRegions(text)
+        assertEquals(
+            listOf(
+                "MIN<..<limit | 20 UNION 30",
+                "INCLUDES INTEGER (0..5) | INTEGER (10..15)",
+                "(0..100) ^ (0..50) EXCEPT 7",
+                "(0..100) INTERSECTION (50..200)",
+                "MINUS-INFINITY..PLUS-INFINITY | NOT-A-NUMBER",
+                "WITH COMPONENT (0 | 2 | 4)",
+            ),
+            result.map { it.text },
+        )
+        assertTrue(result.all { it.placeholder == "..." && !it.expanded })
+    }
+
+    /**
+     * Use case: a `SIZE` constraint, which holds a constraint itself.
+     * Expected: only the outer constraint folds, its content is the `SIZE` constraint as a whole.
+     */
+    fun testNestedConstraintDoesNotFoldOnItsOwn() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a OCTET STRING (SIZE (1..8)) ::= '00'H\nEND"
+        assertEquals(listOf("SIZE (1..8)"), structureRegions(text).map { it.text })
+    }
+
+    /**
+     * Use case: constraints in front of `OF` and on the element type of a collection, and several constraints in a
+     * row behind one type.
+     * Expected: every one of them folds on its own.
+     */
+    fun testConstraintsOfCollectionsAndInARow() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  p SEQUENCE SIZE (2) OF INTEGER (0..9) ::= { 1, 2 }\n" +
+            "  serial INTEGER (0..100) (10..20) ::= 15\nEND"
+        assertEquals(listOf("2", "0..9", "0..100", "10..20"), structureRegions(text).map { it.text })
+    }
+
+    /**
+     * Use case: a constraint spans several lines.
+     * Expected: it folds between its parentheses and is collapsed by default as well.
+     */
+    fun testMultiLineConstraintFolds() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a INTEGER (\n    0..9\n  ) ::= 5\nEND"
+        assertEquals(listOf(Region("\n    0..9\n  ", "...", false)), structureRegions(text))
+    }
+
+    /**
+     * Use case: constraints stand in the components of a multi-line structure.
+     * Expected: the structure is expanded, the constraints inside of it are collapsed.
+     */
+    fun testConstraintsInsideStructure() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a SEQUENCE {\n    x INTEGER (0..9),\n" +
+            "    y OCTET STRING (SIZE (1..8))\n  } ::= { }\nEND"
+        val result = structureRegions(text)
+        assertEquals(
+            listOf("\n    x INTEGER (0..9),\n    y OCTET STRING (SIZE (1..8))\n  ", "0..9", "SIZE (1..8)"),
+            result.map { it.text },
+        )
+        assertEquals(listOf(true, false, false), result.map { it.expanded })
+    }
+
+    /**
+     * Use case: a constraint contains a multi-line structure (`CONTAINING SEQUENCE { ... }`).
+     * Expected: the constraint is collapsed, the structure inside of it has its own expanded region, nested properly.
+     */
+    fun testConstraintContainingStructure() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a OCTET STRING (CONTAINING SEQUENCE {\n    x INTEGER\n  }) ::= '00'H\nEND"
+        val result = structureRegions(text)
+        assertEquals(listOf("CONTAINING SEQUENCE {\n    x INTEGER\n  }", "\n    x INTEGER\n  "), result.map { it.text })
+        assertEquals(listOf(false, true), result.map { it.expanded })
+    }
+
+    /**
+     * Use case: a constraint is not complete, the closing parenthesis is missing, or it is empty.
+     * Expected: it has no region and nothing fails.
+     */
+    fun testIncompleteOrEmptyConstraintHasNoRegion() {
+        assertEquals(emptyList<Region>(), structureRegions("Test DEFINITIONS ::= BEGIN\n  a INTEGER (0..9\n"))
+        assertEquals(emptyList<Region>(), structureRegions("Test DEFINITIONS ::= BEGIN\n  a INTEGER () ::= 5\nEND"))
+    }
+
+    /**
+     * Use case: the platform reads placeholder and default state of a constraint from its descriptor.
+     * Expected: the descriptor shows `...` and is collapsed by default, also for the node itself.
+     */
+    fun testConstraintDescriptorIsCollapsed() {
+        myFixture.configureByText("test.asn", "Test DEFINITIONS ::= BEGIN\n  a INTEGER (0..9) ::= 5\nEND")
+        val builder = AsnFoldingBuilder()
+        val document = myFixture.editor.document
+        val constraint = builder.buildFoldRegions(myFixture.file, document, false).single { document.getText(it.range) == "0..9" }
+        assertEquals("...", constraint.placeholderText)
+        assertEquals(true, constraint.isCollapsedByDefault())
+        assertTrue(builder.isCollapsedByDefault(constraint.element))
     }
 
     /**

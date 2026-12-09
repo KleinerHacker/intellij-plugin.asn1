@@ -71,7 +71,7 @@ IDEs.
 * Errors and warnings of the editor are marked in the structure view
 * Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
 * Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and named values)
-* Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin)
+* Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default
 
 ### IDE Compatibility
 
@@ -85,7 +85,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 
 | Feature                                                          | Status      |
 |------------------------------------------------------------------|-------------|
-| Modules, value assignments and components, nested                | Implemented |
+| Modules, value assignments and components, nested               | Implemented |
 | Enumeration items, named bits and parts of values                | Implemented |
 | Type assignments                                                 | Planned     |
 
@@ -179,6 +179,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Sticky lines for modules, `SEQUENCE`, `SET` and `CHOICE`    | Implemented |
 | Code folding of modules, structures and their values         | Implemented |
 | Code folding of object identifier, named bit and enumeration lists | Implemented |
+| Code folding of constraints (collapsed by default)          | Implemented |
 | Further completion, navigation, refactoring, formatting     | Planned     |
 
 ## Getting Started (Development)
