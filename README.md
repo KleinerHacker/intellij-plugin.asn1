@@ -71,6 +71,7 @@ IDEs.
 * Errors and warnings of the editor are marked in the structure view
 * Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
 * Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and named values)
+* Code folding of a module (`BEGIN` ... `END`) and of multi-line `SEQUENCE`, `SET` and `CHOICE` structures (between the braces), expanded by default
 
 ### IDE Compatibility
 
@@ -176,6 +177,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Quick documentation of known object identifier arcs         | Partial     |
 | Error tolerant parsing while typing                         | Implemented |
 | Sticky lines for modules, `SEQUENCE`, `SET` and `CHOICE`    | Implemented |
+| Code folding of modules, `SEQUENCE`, `SET` and `CHOICE`     | Implemented |
 | Further completion, navigation, refactoring, formatting     | Planned     |
 
 ## Getting Started (Development)
