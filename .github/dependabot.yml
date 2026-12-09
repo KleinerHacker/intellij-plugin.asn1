@@ -15,6 +15,11 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # json-schema-validator 3.x is built on Jackson 3 (tools.jackson), the project uses Jackson 2
+    ignore:
+      - dependency-name: "com.networknt:json-schema-validator"
+        update-types:
+          - "version-update:semver-major"
     labels:
       - "dependencies"
 
