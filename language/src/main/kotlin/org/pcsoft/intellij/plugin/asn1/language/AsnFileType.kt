@@ -14,7 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language
 
 import com.intellij.openapi.fileTypes.LanguageFileType
 import org.pcsoft.intellij.plugin.asn1.AsnIcons
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import javax.swing.Icon
 
 /**
@@ -28,7 +28,7 @@ object AsnFileType : LanguageFileType(AsnLanguage) {
 
     override fun getName(): String = "ASN.1"
 
-    override fun getDescription(): String = PluginBundle.message("filetype.asn1.description")
+    override fun getDescription(): String = AsnBundle.message("filetype.asn1.description")
 
     override fun getDefaultExtension(): String = DEFAULT_EXTENSION
 

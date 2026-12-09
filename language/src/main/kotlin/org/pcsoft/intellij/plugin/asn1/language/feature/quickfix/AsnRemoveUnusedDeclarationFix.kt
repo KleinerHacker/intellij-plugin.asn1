@@ -19,7 +19,7 @@ import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
@@ -34,7 +34,7 @@ class AsnRemoveUnusedDeclarationFix(private val declaration: PsiElement) : Inten
     /**
      * The quickfix label, shown in the intention popup.
      */
-    override fun getText(): String = PluginBundle.message("quickfix.declaration.remove-unused")
+    override fun getText(): String = AsnBundle.message("quickfix.declaration.remove-unused")
 
     /**
      * The intention family name, identical to [getText] since this fix has no further grouping.

@@ -15,7 +15,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
@@ -144,7 +144,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * [AsnSyntaxHighlighter], not from the annotator, and are covered by [AsnSyntaxHighlighterTest] instead.
      */
     fun testMatchingSimpleValuesReportNoMismatch() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x REAL ::= -3.14 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x UTF8String ::= \"Hello\" END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x BOOLEAN ::= TRUE END").contains(message))
@@ -159,7 +159,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the mismatch is reported for every case, a matching value is not.
      */
     fun testValueTypeMismatchIsReported() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
 
         assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= \"abc\" END").contains(message))
         assertTrue(errors("M DEFINITIONS ::= BEGIN x IA5String ::= 42 END").contains(message))
@@ -183,7 +183,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * tests further below.
      */
     fun testToleratedTypesReportNoValueMismatch() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x EXTERNAL ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x MyOwnType ::= \"abc\" END").contains(message))
     }
@@ -194,7 +194,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the missing list is reported as an error, a declared list is not.
      */
     fun testMissingEnumerationItemListIsReported() {
-        val message = PluginBundle.message("annotator.enumeration-item.list-missing")
+        val message = AsnBundle.message("annotator.enumeration-item.list-missing")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x ENUMERATED ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING ::= '0'B END").contains(message))
@@ -205,7 +205,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the empty list is reported as an error, a list with an item is not.
      */
     fun testEmptyEnumerationItemListIsReported() {
-        val message = PluginBundle.message("annotator.enumeration-item.list-empty")
+        val message = AsnBundle.message("annotator.enumeration-item.list-empty")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= a END").contains(message))
     }
@@ -215,7 +215,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the matching value is not reported, the mismatching one is.
      */
     fun testEnumeratedValueTypeMismatchIsReported() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { yes, no } ::= no END").contains(message))
         assertTrue(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { yes, no } ::= 1 END").contains(message))
     }
@@ -226,8 +226,8 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      */
     fun testLeadingZeroNumber() {
         assertEquals(
-            listOf(PluginBundle.message("annotator.number.leading-zero")),
-            errors("M { 1 007 } DEFINITIONS ::= BEGIN END").filter { it == PluginBundle.message("annotator.number.leading-zero") },
+            listOf(AsnBundle.message("annotator.number.leading-zero")),
+            errors("M { 1 007 } DEFINITIONS ::= BEGIN END").filter { it == AsnBundle.message("annotator.number.leading-zero") },
         )
         assertTrue(errors("M { 0 10 } DEFINITIONS ::= BEGIN END").isEmpty())
     }
@@ -237,7 +237,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the default that comes too late is reported as wrong order.
      */
     fun testWrongOrderOfDefaults() {
-        val message = PluginBundle.message("annotator.module.default.order")
+        val message = AsnBundle.message("annotator.module.default.order")
         assertTrue(errors("M DEFINITIONS EXTENSIBILITY IMPLIED AUTOMATIC TAGS ::= BEGIN END").contains(message))
         assertTrue(errors("M DEFINITIONS AUTOMATIC TAGS XER INSTRUCTIONS ::= BEGIN END").contains(message))
         assertFalse(
@@ -250,7 +250,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second one is reported as duplicate.
      */
     fun testDuplicateDefaults() {
-        val message = PluginBundle.message("annotator.module.default.duplicate")
+        val message = AsnBundle.message("annotator.module.default.duplicate")
         assertTrue(errors("M DEFINITIONS AUTOMATIC TAGS IMPLICIT TAGS ::= BEGIN END").contains(message))
         assertFalse(errors("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN END").contains(message))
     }
@@ -260,7 +260,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: it is reported as an error, but still colored as a module name like a correctly cased one.
      */
     fun testLowercaseModuleNameIsReported() {
-        val message = PluginBundle.message("annotator.module.name.lowercase")
+        val message = AsnBundle.message("annotator.module.name.lowercase")
         assertTrue(errors("myModule DEFINITIONS ::= BEGIN END").contains(message))
         assertFalse(errors("MyModule DEFINITIONS ::= BEGIN END").contains(message))
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, colored("myModule DEFINITIONS ::= BEGIN END")["myModule"])
@@ -271,7 +271,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: it is reported as unexpected token, the modules themselves are not.
      */
     fun testStrayTokenIsReported() {
-        val message = PluginBundle.message("annotator.unexpected-token")
+        val message = AsnBundle.message("annotator.unexpected-token")
         assertEquals(listOf(message), errors("1 M DEFINITIONS ::= BEGIN END"))
         assertEquals(listOf(message), errors("A DEFINITIONS ::= BEGIN END ) B DEFINITIONS ::= BEGIN END"))
         assertFalse(errors("A DEFINITIONS ::= BEGIN END B DEFINITIONS ::= BEGIN END").contains(message))
@@ -283,7 +283,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: it is reported as unexpected token, the value assignments themselves are not.
      */
     fun testStrayTokenInModuleBodyIsReported() {
-        val message = PluginBundle.message("annotator.unexpected-token")
+        val message = AsnBundle.message("annotator.unexpected-token")
         assertEquals(listOf(message), errors("M DEFINITIONS ::= BEGIN , END"))
         assertEquals(listOf(message), errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 , b INTEGER ::= 2 END"))
         assertFalse(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 b INTEGER ::= 2 END").contains(message))
@@ -311,7 +311,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
      */
     fun testDuplicateNamedBitNameIsReported() {
-        val message = PluginBundle.message("annotator.named-bit.name.duplicate")
+        val message = AsnBundle.message("annotator.named-bit.name.duplicate")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), a(1) } ::= '0'B END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(1) } ::= '0'B END").contains(message))
     }
@@ -321,7 +321,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second occurrence is reported as a duplicate number, a list with unique numbers is not.
      */
     fun testDuplicateNamedBitNumberIsReported() {
-        val message = PluginBundle.message("annotator.named-bit.number.duplicate")
+        val message = AsnBundle.message("annotator.named-bit.number.duplicate")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(0) } ::= '0'B END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(1) } ::= '0'B END").contains(message))
     }
@@ -331,7 +331,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: it is reported as the wrong kind of reference, with the default error underline.
      */
     fun testNamedBitValueRefOnWrongTypeIsReported() {
-        val message = PluginBundle.message("annotator.named-bit.wrong-kind")
+        val message = AsnBundle.message("annotator.named-bit.wrong-kind")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x OCTET STRING ::= { a } END").contains(message))
         assertFalse(
             errors("M DEFINITIONS ::= BEGIN x BIT STRING { a(0) } ::= { a } END").contains(message),
@@ -368,7 +368,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: it is reported as the wrong kind of reference, a reference to an `INTEGER` value assignment is not.
      */
     fun testDefinedValueOnWrongTargetTypeIsReported() {
-        val message = PluginBundle.message("annotator.defined-value.wrong-kind")
+        val message = AsnBundle.message("annotator.defined-value.wrong-kind")
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN notANumber REAL ::= 3.14 x BIT STRING { a(notANumber) } ::= '0'B END")
                 .contains(message),
@@ -389,7 +389,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      */
     fun testUnresolvedReferenceInsideMismatchedValueIsNotAlsoFlaggedAsMismatch() {
         val text = "M DEFINITIONS ::= BEGIN y BIT STRING ::= { name(x) } END"
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertFalse(errors(text).contains(message))
         assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colored(text)["x"])
     }
@@ -399,7 +399,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
      */
     fun testDuplicateEnumerationItemNameIsReported() {
-        val message = PluginBundle.message("annotator.enumeration-item.name.duplicate")
+        val message = AsnBundle.message("annotator.enumeration-item.name.duplicate")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a, a } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a, b } ::= a END").contains(message))
     }
@@ -409,7 +409,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second occurrence is reported as a duplicate value, a list with unique values is not.
      */
     fun testDuplicateEnumerationItemValueIsReported() {
-        val message = PluginBundle.message("annotator.enumeration-item.value.duplicate")
+        val message = AsnBundle.message("annotator.enumeration-item.value.duplicate")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a(0), b(0) } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a(0), b(1) } ::= a END").contains(message))
     }
@@ -420,7 +420,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * another or with an explicit value (X.680 clause 20).
      */
     fun testEnumerationItemsWithoutValueReportNoDuplicate() {
-        val message = PluginBundle.message("annotator.enumeration-item.value.duplicate")
+        val message = AsnBundle.message("annotator.enumeration-item.value.duplicate")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a, b, c } ::= a END").contains(message))
     }
 
@@ -430,7 +430,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: only the incompatible reference is reported, with the default error underline.
      */
     fun testValueReferenceOfWrongTypeIsReported() {
-        val message = PluginBundle.message("annotator.value-reference.wrong-kind")
+        val message = AsnBundle.message("annotator.value-reference.wrong-kind")
         assertTrue(errors("M DEFINITIONS ::= BEGIN a BOOLEAN ::= TRUE x OCTET STRING ::= a END").contains(message))
         assertTrue(errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 x ENUMERATED { b } ::= a END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x ENUMERATED { a } ::= a END").contains(message))
@@ -454,7 +454,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: both are reported as an error.
      */
     fun testOptionalityNotAllowedInChoiceIsReported() {
-        val message = PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
+        val message = AsnBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER OPTIONAL } ::= 1 END").contains(message))
         assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER DEFAULT 1 } ::= 1 END").contains(message))
     }
@@ -465,7 +465,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: neither is reported as an error.
      */
     fun testOptionalityAllowedInSequenceAndSet() {
-        val message = PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
+        val message = AsnBundle.message("annotator.component-type.optionality-not-allowed-in-choice")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER DEFAULT 1 } ::= 1 END").contains(message))
     }
@@ -482,7 +482,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * either.
      */
     fun testComponentDefaultValueTypeMismatchIsReported() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER DEFAULT \"text\" } ::= { a -1 } END")
                 .contains(message),
@@ -511,7 +511,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: no type mismatch is reported for either.
      */
     fun testEmptyBraceValueAcceptedForSequenceSetAndBitString() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER OPTIONAL } ::= { } END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER DEFAULT 1 } ::= { } END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE ::= { } END").contains(message))
@@ -524,7 +524,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: both are reported as an error, a `CHOICE` with at least one component is not.
      */
     fun testEmptyChoiceIsReported() {
-        val message = PluginBundle.message("annotator.component-type.choice-empty")
+        val message = AsnBundle.message("annotator.component-type.choice-empty")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE ::= 1 END").contains(message))
         assertTrue(errors("M DEFINITIONS ::= BEGIN x CHOICE { } ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER } ::= 1 END").contains(message))
@@ -536,7 +536,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: neither is reported as an error.
      */
     fun testEmptySequenceAndSetAreNotReported() {
-        val message = PluginBundle.message("annotator.component-type.choice-empty")
+        val message = AsnBundle.message("annotator.component-type.choice-empty")
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { } ::= 1 END").contains(message))
         assertFalse(errors("M DEFINITIONS ::= BEGIN x SET { } ::= 1 END").contains(message))
@@ -547,7 +547,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
      */
     fun testDuplicateComponentNameIsReported() {
-        val message = PluginBundle.message("annotator.component-type.name.duplicate")
+        val message = AsnBundle.message("annotator.component-type.name.duplicate")
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, a UTF8String } ::= 1 END").contains(message),
         )
@@ -583,7 +583,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: the second occurrence is reported as a duplicate name, a list with unique names is not.
      */
     fun testDuplicateNamedValueNameIsReported() {
-        val message = PluginBundle.message("annotator.named-value.name.duplicate")
+        val message = AsnBundle.message("annotator.named-value.name.duplicate")
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, a 2 } END").contains(message),
         )
@@ -598,7 +598,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: reported as an error.
      */
     fun testNamedValueWrongKindIsReported() {
-        val message = PluginBundle.message("annotator.named-value.wrong-kind")
+        val message = AsnBundle.message("annotator.named-value.wrong-kind")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= { a 1, b 2 } END").contains(message))
     }
 
@@ -618,7 +618,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * Expected: reported as an error.
      */
     fun testChoiceValueWrongKindIsReported() {
-        val message = PluginBundle.message("annotator.choice-value.wrong-kind")
+        val message = AsnBundle.message("annotator.choice-value.wrong-kind")
         assertTrue(errors("M DEFINITIONS ::= BEGIN x INTEGER ::= a: 1 END").contains(message))
     }
 
@@ -629,7 +629,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      * top level value; a matching value is not reported.
      */
     fun testNamedValueAndChoiceValueTypeMismatchIsReported() {
-        val message = PluginBundle.message("annotator.value.type-mismatch")
+        val message = AsnBundle.message("annotator.value.type-mismatch")
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a \"text\", b 2 } END")
                 .contains(message),
@@ -651,11 +651,11 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     fun testMissingMandatoryComponentIsReported() {
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a -1 } END")
-                .contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+                .contains(AsnBundle.message("annotator.named-value-list.missing-mandatory", "b")),
         )
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN x SET { a INTEGER, b INTEGER } ::= { } END")
-                .contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "a, b")),
+                .contains(AsnBundle.message("annotator.named-value-list.missing-mandatory", "a, b")),
         )
         assertTrue(errors("M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 } END").isEmpty())
         assertTrue(
@@ -673,7 +673,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val text = "M DEFINITIONS ::= BEGIN " +
             "x SEQUENCE { inner SEQUENCE { a INTEGER, b INTEGER } } ::= { inner { a -1 } } END"
         assertTrue(
-            errors(text).contains(PluginBundle.message("annotator.named-value-list.missing-mandatory", "b")),
+            errors(text).contains(AsnBundle.message("annotator.named-value-list.missing-mandatory", "b")),
         )
     }
 
@@ -684,7 +684,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     fun testDuplicateValueAssignmentNameInModuleIsReported() {
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 a INTEGER ::= 2 END")
-                .contains(PluginBundle.message("annotator.value-assignment.name.duplicate")),
+                .contains(AsnBundle.message("annotator.value-assignment.name.duplicate")),
         )
         assertTrue(
             errors("M DEFINITIONS ::= BEGIN a INTEGER ::= 1 b INTEGER ::= 2 END").isEmpty(),
@@ -699,7 +699,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val text = "M DEFINITIONS ::= BEGIN a INTEGER ::= 1 a INTEGER ::= 2 a INTEGER ::= 3 END"
         assertEquals(
             2,
-            errors(text).count { it == PluginBundle.message("annotator.value-assignment.name.duplicate") },
+            errors(text).count { it == AsnBundle.message("annotator.value-assignment.name.duplicate") },
         )
     }
 
@@ -711,11 +711,11 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
     fun testUnusedValueAssignmentIsReported() {
         assertFalse(
             weakWarnings("M DEFINITIONS ::= BEGIN maxBit INTEGER ::= 3 x BIT STRING { a(maxBit) } ::= '0'B END")
-                .contains(PluginBundle.message("annotator.value-assignment.unused", "maxBit")),
+                .contains(AsnBundle.message("annotator.value-assignment.unused", "maxBit")),
         )
         assertTrue(
             weakWarnings("M DEFINITIONS ::= BEGIN unused INTEGER ::= 3 x BIT STRING { a(0) } ::= '0'B END")
-                .contains(PluginBundle.message("annotator.value-assignment.unused", "unused")),
+                .contains(AsnBundle.message("annotator.value-assignment.unused", "unused")),
         )
     }
 
@@ -726,8 +726,8 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      */
     fun testUnusedNamedBitIsReported() {
         val text = "M DEFINITIONS ::= BEGIN x BIT STRING { a(0), b(1) } ::= { a } END"
-        assertFalse(weakWarnings(text).contains(PluginBundle.message("annotator.named-bit.unused", "a")))
-        assertTrue(weakWarnings(text).contains(PluginBundle.message("annotator.named-bit.unused", "b")))
+        assertFalse(weakWarnings(text).contains(AsnBundle.message("annotator.named-bit.unused", "a")))
+        assertTrue(weakWarnings(text).contains(AsnBundle.message("annotator.named-bit.unused", "b")))
     }
 
     /**
@@ -737,8 +737,8 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      */
     fun testUnusedEnumerationItemIsReported() {
         val text = "M DEFINITIONS ::= BEGIN x ENUMERATED { yes, no } ::= yes END"
-        assertFalse(weakWarnings(text).contains(PluginBundle.message("annotator.enumeration-item.unused", "yes")))
-        assertTrue(weakWarnings(text).contains(PluginBundle.message("annotator.enumeration-item.unused", "no")))
+        assertFalse(weakWarnings(text).contains(AsnBundle.message("annotator.enumeration-item.unused", "yes")))
+        assertTrue(weakWarnings(text).contains(AsnBundle.message("annotator.enumeration-item.unused", "no")))
     }
 
     /**
@@ -749,12 +749,12 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      */
     fun testUnusedComponentTypeIsReported() {
         val sequenceText = "M DEFINITIONS ::= BEGIN x SEQUENCE { a INTEGER, b INTEGER OPTIONAL } ::= { a -1 } END"
-        assertFalse(weakWarnings(sequenceText).contains(PluginBundle.message("annotator.component-type.unused", "a")))
-        assertTrue(weakWarnings(sequenceText).contains(PluginBundle.message("annotator.component-type.unused", "b")))
+        assertFalse(weakWarnings(sequenceText).contains(AsnBundle.message("annotator.component-type.unused", "a")))
+        assertTrue(weakWarnings(sequenceText).contains(AsnBundle.message("annotator.component-type.unused", "b")))
 
         val choiceText = "M DEFINITIONS ::= BEGIN x CHOICE { a INTEGER, b BOOLEAN } ::= a: 1 END"
-        assertFalse(weakWarnings(choiceText).contains(PluginBundle.message("annotator.component-type.unused", "a")))
-        assertTrue(weakWarnings(choiceText).contains(PluginBundle.message("annotator.component-type.unused", "b")))
+        assertFalse(weakWarnings(choiceText).contains(AsnBundle.message("annotator.component-type.unused", "a")))
+        assertTrue(weakWarnings(choiceText).contains(AsnBundle.message("annotator.component-type.unused", "b")))
     }
 
     /**
@@ -765,6 +765,6 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
      */
     fun testUnusedComponentTypeNotReportedWhenUsedInNestedDefaultValue() {
         val text = "M DEFINITIONS ::= BEGIN x SEQUENCE { inner SEQUENCE { a INTEGER } DEFAULT { a -1 } } ::= { } END"
-        assertFalse(weakWarnings(text).contains(PluginBundle.message("annotator.component-type.unused", "a")))
+        assertFalse(weakWarnings(text).contains(AsnBundle.message("annotator.component-type.unused", "a")))
     }
 }

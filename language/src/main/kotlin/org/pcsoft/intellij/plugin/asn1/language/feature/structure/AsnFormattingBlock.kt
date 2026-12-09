@@ -1,0 +1,746 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.feature.structure
+
+import com.intellij.formatting.Block
+import com.intellij.formatting.ChildAttributes
+import com.intellij.formatting.Indent
+import com.intellij.formatting.Spacing
+import com.intellij.formatting.Wrap
+import com.intellij.formatting.WrapType
+import com.intellij.lang.ASTNode
+import com.intellij.psi.TokenType
+import com.intellij.psi.formatter.common.AbstractBlock
+import com.intellij.psi.tree.IElementType
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnAssignPosition
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsPosition
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListGroup
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListSection
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnListWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidPosition
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
+
+/**
+ * A block of the formatting model: one node of the PSI tree, without whitespace and without empty nodes. It decides
+ * the whitespace between its children ([getSpacing]) and the indent of each child ([AsnFormattingBlock] of the
+ * child).
+ *
+ * The formatter changes whitespace only, never a token: the content of a string stays as it is, it is a single
+ * token. What is laid out is
+ * * the module header: the object identifier (in the line of the module name or in a line of its own, in one line or
+ *   one component per line), `DEFINITIONS` (in the line of the module name or in a line of its own),
+ *   the elements behind it, `::=` (in a line of its own or behind the part in front of it) and `BEGIN`, as chosen in
+ *   the code style settings,
+ * * the module body: every value assignment in a line of its own, indented by one indent, `END` without indent,
+ *   the set number of blank lines behind `BEGIN` and in front of `END` (more of them are removed or kept, as chosen;
+ *   an empty module has none), and the set number of blank lines before and behind a value assignment whose type is a
+ *   structure, an enumeration or a bit string with a list (between two of them it is the greater number, never both
+ *   added),
+ * * the space around every `::=`,
+ * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
+ *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
+ *   `INTEGER (1..10)` or `INTEGER(1..10)`, `iso (1)` or `iso(1)`); two braces or parentheses in a row follow the space
+ *   within the pair, and in front of an opening one that stands behind another opening one, behind a comma or behind
+ *   `::=` the space is not set again, so there are never two spaces,
+ * * the lists between braces ([AsnListGroup]): the components of `SEQUENCE`, `SET` and `CHOICE`, the items of
+ *   `ENUMERATED`, the named bits of `BIT STRING`, the values of all of them, the arcs of an object identifier value and
+ *   the list of `WITH COMPONENTS`. Every group is laid out as chosen: always in one line, wrapped if the list does not fit
+ *   into the right margin, wrapped above a number of elements or always wrapped; wrapped means `{`, one element per line,
+ *   indented, and `}` in a line of its own. An empty list is never wrapped,
+ * * the space around the operators of a constraint (`..`, `|`, `^`, `!`), the comma and the colon, and none behind a
+ *   minus sign,
+ * * exactly one space between any other two tokens of a line (a line break stays as it is).
+ *
+ * Strings, binary values, comments and text that is not parsed are never touched by the last rule. Works on incomplete
+ * trees: a node that is not known is not touched, a missing child is simply not there.
+ */
+internal class AsnFormattingBlock(
+    node: ASTNode,
+    private val blockIndent: Indent,
+    private val options: AsnFormattingOptions,
+    wrap: Wrap? = null,
+) : AbstractBlock(node, wrap, null) {
+    /**
+     * The children as blocks, each with the indent it has inside this block. The elements of a list that is wrapped if it
+     * is too long share one wrap, so the formatter wraps all of them or none.
+     */
+    override fun buildChildren(): List<Block> {
+        val children = ArrayList<Block>()
+        val listWrap = createListWrap()
+        var insideBraces = false
+        var child = myNode.firstChildNode
+        while (child != null) {
+            if (!isIgnored(child)) {
+                val wrap = if (listWrap != null && (isElement(child) || child.elementType == AsnTypes.RBRACE)) listWrap else null
+                children += AsnFormattingBlock(child, indentOfChild(child, insideBraces), options, wrap)
+                if (child.elementType == AsnTypes.LBRACE) {
+                    insideBraces = true
+                } else if (child.elementType == AsnTypes.RBRACE) {
+                    insideBraces = false
+                }
+            }
+            child = child.treeNext
+        }
+        return children
+    }
+
+    /**
+     * The indent of this block inside its parent.
+     */
+    override fun getIndent(): Indent = blockIndent
+
+    /**
+     * A block without children is a leaf, e.g. every token.
+     */
+    override fun isLeaf(): Boolean = myNode.firstChildNode == null
+
+    /**
+     * The whitespace between the two neighbors [child1] and [child2] of this block, `null` to leave it as it is.
+     */
+    override fun getSpacing(child1: Block?, child2: Block): Spacing? {
+        val left = (child1 as? AsnFormattingBlock)?.node ?: return null
+        val right = (child2 as? AsnFormattingBlock)?.node ?: return null
+        return when (myNode.elementType) {
+            AsnTypes.MODULE_DEFINITION -> moduleSpacing(left, right)
+            AsnTypes.MODULE_BODY -> bodySpacing(left, right)
+            AsnTypes.MODULE_IDENTIFIER ->
+                commentSpacing(left, right) ?: oidPositionSpacing(right) ?: joinedBeforeOpeningSpacing(left, right) ?: oneSpace()
+            AsnTypes.DEFINITIVE_IDENTIFIER ->
+                commentSpacing(left, right) ?: if (options.oidWrap == AsnOidWrap.WRAPPED) {
+                    lineBreak()
+                } else {
+                    joinedBracketSpacing(left, right) ?: oneSpace()
+                }
+
+            AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM ->
+                commentSpacing(left, right) ?: joinedBracketSpacing(left, right) ?: joinedBeforeOpeningSpacing(left, right) ?: noSpace()
+
+            AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT ->
+                commentSpacing(left, right) ?: oneSpace()
+
+            TokenType.ERROR_ELEMENT, AsnTypes.STRING_VALUE, AsnTypes.BINARY_VALUE -> null
+
+            in LIST_GROUPS.keys -> listSpacing(left, right)
+
+            else -> if (myNode.treeParent == null) {
+                fileSpacing(left, right)
+            } else {
+                contentSpacing(left, right)
+            }
+        }
+    }
+
+    /**
+     * The indent of a line typed (Enter) at [newChildIndex]: one indent inside the module body, behind `BEGIN` and
+     * between braces, e.g. in a structure that is not yet closed.
+     */
+    override fun getChildAttributes(newChildIndex: Int): ChildAttributes {
+        val previous = (subBlocks.getOrNull(newChildIndex - 1) as? AsnFormattingBlock)?.node?.elementType
+        val indented = when (myNode.elementType) {
+            AsnTypes.MODULE_BODY -> true
+            AsnTypes.MODULE_DEFINITION ->
+                previous == AsnTypes.BEGIN || previous == AsnTypes.MODULE_BODY ||
+                    (isWrapped() && (previous == AsnTypes.DEFINITIONS || previous in DEFAULTS))
+
+            else -> isInsideBraces(newChildIndex)
+        }
+        return ChildAttributes(if (indented) Indent.getNormalIndent() else Indent.getNoneIndent(), null)
+    }
+
+    private fun isInsideBraces(beforeIndex: Int): Boolean {
+        var inside = false
+        for (block in subBlocks.take(beforeIndex)) {
+            when ((block as? AsnFormattingBlock)?.node?.elementType) {
+                AsnTypes.LBRACE -> inside = true
+                AsnTypes.RBRACE -> inside = false
+            }
+        }
+        return inside
+    }
+
+    private fun isIgnored(node: ASTNode): Boolean = node.elementType == TokenType.WHITE_SPACE || node.textLength == 0
+
+    private fun indentOfChild(child: ASTNode, insideBraces: Boolean): Indent = when (myNode.elementType) {
+        AsnTypes.MODULE_BODY -> Indent.getNormalIndent()
+        AsnTypes.MODULE_DEFINITION -> moduleChildIndent(child)
+        else -> if (insideBraces && child.elementType != AsnTypes.RBRACE) Indent.getNormalIndent() else Indent.getNoneIndent()
+    }
+
+    /**
+     * The elements behind `DEFINITIONS` are indented while they are wrapped. A comment is indented like the part it
+     * stands in: with the elements (wrapped) or with the module body.
+     */
+    private fun moduleChildIndent(child: ASTNode): Indent = when {
+        child.elementType in DEFAULTS -> if (isWrapped()) Indent.getNormalIndent() else Indent.getNoneIndent()
+        isComment(child) -> when (zoneOfComment(child)) {
+            AsnTypes.BEGIN -> Indent.getNormalIndent()
+            AsnTypes.DEFINITIONS -> if (isWrapped()) Indent.getNormalIndent() else Indent.getNoneIndent()
+            else -> Indent.getNoneIndent()
+        }
+
+        else -> Indent.getNoneIndent()
+    }
+
+    /**
+     * The part of the module header [comment] stands in: the last of `BEGIN`, `DEFINITIONS`, `::=` and `END` in front of
+     * it, `null` in front of the first of them.
+     */
+    private fun zoneOfComment(comment: ASTNode): IElementType? {
+        var previous = comment.treePrev
+        while (previous != null) {
+            val type = previous.elementType
+            if (type == AsnTypes.BEGIN || type == AsnTypes.DEFINITIONS || type == AsnTypes.ASSIGN || type == AsnTypes.END) {
+                return type
+            }
+            previous = previous.treePrev
+        }
+        return null
+    }
+
+    /**
+     * Whether the elements behind `DEFINITIONS` are wrapped into lines of their own, depending on the setting and on how
+     * many of them there are.
+     */
+    private fun isWrapped(): Boolean {
+        val count = generateSequence(myNode.firstChildNode) { it.treeNext }.count { it.elementType in DEFAULTS }
+        return when (options.definitionsWrap) {
+            AsnDefinitionsWrap.SINGLE_LINE -> false
+            AsnDefinitionsWrap.SINGLE_LINE_IF_ONE -> count >= 2
+            AsnDefinitionsWrap.ALWAYS_WRAPPED -> count >= 1
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------
+    // Lists between braces
+    // ---------------------------------------------------------------------------------------------------------
+
+    /**
+     * Whether [node] is an element of a list: not a brace, a comma, a comment or a part of the tree that is in error.
+     */
+    private fun isElement(node: ASTNode): Boolean =
+        !isIgnored(node) && node.elementType !in LIST_PUNCTUATION && !isComment(node) && node.elementType != TokenType.ERROR_ELEMENT
+
+    /**
+     * The number of elements of this list, its direct children only.
+     */
+    private fun elementCount(): Int = generateSequence(myNode.firstChildNode) { it.treeNext }.count { isElement(it) }
+
+    /**
+     * Whether this list is wrapped for sure: always wrapped, or wrapped above the number of elements set. A list that is
+     * wrapped only if it is too long is not decided here, the formatter does it ([createListWrap]). An empty list is never
+     * wrapped.
+     */
+    private fun isListWrapped(): Boolean {
+        val group = LIST_GROUPS[myNode.elementType] ?: return false
+        val option = options.listWrap(group)
+        val count = elementCount()
+        return when (option.wrap) {
+            AsnListWrap.SINGLE_LINE, AsnListWrap.WRAP_IF_LONG -> false
+            AsnListWrap.WRAP_ABOVE_COUNT -> count > option.count
+            AsnListWrap.ALWAYS_WRAPPED -> count >= 1
+        }
+    }
+
+    /**
+     * The wrap the elements and the closing brace of this list share if it is wrapped only if it is too long: all of them
+     * are wrapped as soon as one does not fit into the right margin. `null` for every other node and layout.
+     */
+    private fun createListWrap(): Wrap? {
+        val group = LIST_GROUPS[myNode.elementType] ?: return null
+        if (options.listWrap(group).wrap != AsnListWrap.WRAP_IF_LONG || elementCount() == 0) {
+            return null
+        }
+        return Wrap.createWrap(WrapType.CHOP_DOWN_IF_LONG, true)
+    }
+
+    /**
+     * The whitespace inside a list between braces. A wrapped list has a line break behind `{`, behind every comma (between
+     * the arcs of an object identifier) and in front of `}`, a list in one line has the spaces of the settings and no line
+     * break at all. A comment keeps its line breaks, behind a line comment there is always one.
+     */
+    private fun listSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        commentSpacing(left, right)?.let { return it }
+        val l = left.elementType
+        val r = right.elementType
+        val wrapped = isListWrapped()
+        return when {
+            l == AsnTypes.LBRACE && r == AsnTypes.RBRACE -> joined(options.spaceInEmptyBraces)
+            l == AsnTypes.LBRACE || r == AsnTypes.RBRACE -> if (wrapped) lineBreak() else joined(options.spaceWithinBraces)
+            r == AsnTypes.COMMA -> joined(options.spaceBeforeComma)
+            l == AsnTypes.COMMA -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
+            else -> if (wrapped) lineBreak() else joined(true)
+        }
+    }
+
+    private fun isError(node: ASTNode): Boolean = node.elementType == TokenType.ERROR_ELEMENT
+
+    // ---------------------------------------------------------------------------------------------------------
+    // Spacing
+    // ---------------------------------------------------------------------------------------------------------
+
+    private fun oneSpace(): Spacing = Spacing.createSpacing(1, 1, 0, false, 0)
+
+    private fun noSpace(): Spacing = Spacing.createSpacing(0, 0, 0, false, 0)
+
+    private fun joined(space: Boolean): Spacing = if (space) oneSpace() else noSpace()
+
+    private fun lineBreak(): Spacing = Spacing.createSpacing(0, 0, 1, true, options.keepBlankLines)
+
+    private fun keepLineBreaks(spaces: Int): Spacing = Spacing.createSpacing(spaces, spaces, 0, true, options.keepBlankLines)
+
+    private fun isComment(node: ASTNode): Boolean =
+        node.elementType == AsnTypes.LINE_COMMENT || node.elementType == AsnTypes.BLOCK_COMMENT
+
+    /**
+     * The spacing next to a comment, `null` if neither [left] nor [right] is one: a line comment is always followed by a
+     * line break, otherwise the line breaks next to a comment stay as they are and a space is kept.
+     */
+    private fun commentSpacing(left: ASTNode, right: ASTNode): Spacing? = when {
+        left.elementType == AsnTypes.LINE_COMMENT -> lineBreak()
+        isComment(left) || isComment(right) -> keepLineBreaks(1)
+        else -> null
+    }
+
+    /**
+     * The number of spaces that stand between [left] and [right] because of a brace or a parenthesis, `null` if neither
+     * is the opening one on the left or the closing one on the right. Decided in this order:
+     * * an empty pair, `{}` or `()`: the setting for empty braces or empty parentheses,
+     * * everything else, also two braces or two parentheses in a row (`{ {`, `} }`): the setting for the space within
+     *   braces or within parentheses; of a mixed pair (`{(`, `)}`) the one of the outer brace or parenthesis.
+     */
+    private fun spacesNextToBrackets(left: ASTNode, right: ASTNode): Int? {
+        val l = left.elementType
+        val r = right.elementType
+        val spaces = when {
+            l == AsnTypes.LBRACE && r == AsnTypes.RBRACE -> options.spaceInEmptyBraces
+            l == AsnTypes.LPAREN && r == AsnTypes.RPAREN -> options.spaceInEmptyParentheses
+            l == AsnTypes.LBRACE || r == AsnTypes.RBRACE -> options.spaceWithinBraces
+            l == AsnTypes.LPAREN || r == AsnTypes.RPAREN -> options.spaceWithinParentheses
+            else -> return null
+        }
+        return if (spaces) 1 else 0
+    }
+
+    /**
+     * The number of spaces in front of [right] if it starts with an opening brace or parenthesis, `null` if it does not
+     * or if the space is not decided here: behind an opening brace or parenthesis the space within the pair decides
+     * (so `{ {` never gets a second space), behind a comma, `::=` and other punctuation the text stays as it is or
+     * the space around `::=` decides.
+     */
+    private fun spacesBeforeOpening(left: ASTNode, right: ASTNode): Int? {
+        val spaces = when (openingOf(right)) {
+            Opening.BRACE -> options.spaceBeforeBraces
+            Opening.CONSTRAINT_PARENTHESIS -> options.spaceBeforeConstraintParentheses
+            Opening.NUMBER_PARENTHESIS -> options.spaceBeforeNumberParentheses
+            null -> return null
+        }
+        if (lastLeaf(left).elementType in PUNCTUATION) {
+            return null
+        }
+        return if (spaces) 1 else 0
+    }
+
+    /**
+     * The kind of the opening brace or parenthesis [node] starts with, `null` if it does not start with one or if the
+     * kind is unknown (the space in front of it is then left as it is). The kind is the one of the node that owns the
+     * brace or parenthesis.
+     */
+    private fun openingOf(node: ASTNode): Opening? {
+        val leaf = firstLeaf(node)
+        val owner = leaf.treeParent?.elementType ?: return null
+        return when (leaf.elementType) {
+            AsnTypes.LBRACE -> Opening.BRACE
+
+            AsnTypes.LPAREN -> when (owner) {
+                in CONSTRAINT_PARENTHESIS_OWNERS -> Opening.CONSTRAINT_PARENTHESIS
+                in NUMBER_PARENTHESIS_OWNERS -> Opening.NUMBER_PARENTHESIS
+                else -> null
+            }
+
+            else -> null
+        }
+    }
+
+    private fun firstChild(node: ASTNode): ASTNode? = generateSequence(node.firstChildNode) { it.treeNext }.firstOrNull { !isIgnored(it) }
+
+    private fun firstLeaf(node: ASTNode): ASTNode {
+        var leaf: ASTNode = node
+        while (true) {
+            leaf = firstChild(leaf) ?: break
+        }
+        return leaf
+    }
+
+    private fun lastLeaf(node: ASTNode): ASTNode {
+        var leaf: ASTNode = node
+        while (true) {
+            leaf = generateSequence(leaf.lastChildNode) { it.treePrev }.firstOrNull { !isIgnored(it) } ?: break
+        }
+        return leaf
+    }
+
+    /**
+     * The space next to a brace or a parenthesis, where a line break stays as it is, e.g. in a structure over several
+     * lines: within the pair, within an empty pair and in front of an opening one. A brace or parenthesis that starts a
+     * line is not given a space in front of it.
+     */
+    private fun bracketSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        (spacesNextToBrackets(left, right) ?: spacesBeforeOpening(left, right))?.let { keepLineBreaks(it) }
+
+    /**
+     * The space next to a brace or a parenthesis, where the parts are joined to one line, e.g. in the object identifier
+     * of the module header.
+     */
+    private fun joinedBracketSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        spacesNextToBrackets(left, right)?.let { Spacing.createSpacing(it, it, 0, false, 0) }
+
+    /**
+     * The space in front of an opening parenthesis, where the parts are joined to one line (`iso(1)` in the object
+     * identifier of the module header).
+     */
+    private fun joinedBeforeOpeningSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        spacesBeforeOpening(left, right)?.let { Spacing.createSpacing(it, it, 0, false, 0) }
+
+    /**
+     * The space around `::=`, in a value assignment: a line break there stays as it is.
+     */
+    private fun assignSpacing(left: ASTNode, right: ASTNode): Spacing? = when {
+        left.elementType != AsnTypes.ASSIGN && right.elementType != AsnTypes.ASSIGN -> null
+        options.spaceAroundAssign -> keepLineBreaks(1)
+        else -> keepLineBreaks(0)
+    }
+
+    /**
+     * What is laid out in text that is not parsed (outside of a value assignment): comments, the space next to braces and
+     * parentheses and the space around `::=`.
+     */
+    private fun bracketAndAssignSpacing(left: ASTNode, right: ASTNode): Spacing? =
+        commentSpacing(left, right) ?: bracketSpacing(left, right) ?: assignSpacing(left, right)
+
+    /**
+     * The space around the operators, the comma and the colon, `null` if [left] and [right] are none of them. A minus
+     * sign is followed by no space at all, the other spaces are set by the settings; a line break stays as it is.
+     */
+    private fun operatorSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        val l = left.elementType
+        val r = right.elementType
+        if (l == AsnTypes.MINUS) {
+            return noSpace()
+        }
+        val space = when {
+            r == AsnTypes.COMMA -> options.spaceBeforeComma
+            l == AsnTypes.COMMA -> options.spaceAfterComma
+            r == AsnTypes.COLON -> options.spaceBeforeColon
+            l == AsnTypes.COLON -> options.spaceAfterColon
+            l in SET_OPERATORS || r in SET_OPERATORS -> options.spaceAroundSetOperators
+            l == AsnTypes.EXCLAMATION || firstLeaf(right).elementType == AsnTypes.EXCLAMATION -> options.spaceAroundExceptionMark
+            myNode.elementType == AsnTypes.VALUE_RANGE -> return rangeSpacing(l, r)
+            else -> return null
+        }
+        return keepLineBreaks(if (space) 1 else 0)
+    }
+
+    /**
+     * The space inside a range (`1..10`, `1<..<10`): around the `..` together with the `<` marks of an open bound as the
+     * setting says, nothing between a `<` and the `..`; `null` if neither is part of the range operator.
+     */
+    private fun rangeSpacing(l: IElementType, r: IElementType): Spacing? {
+        val leftIsMark = l == AsnTypes.RANGE || l == AsnTypes.LESS
+        val rightIsMark = r == AsnTypes.RANGE || r == AsnTypes.LESS
+        return when {
+            leftIsMark && rightIsMark -> noSpace()
+            leftIsMark || rightIsMark -> keepLineBreaks(if (options.spaceAroundRange) 1 else 0)
+            else -> null
+        }
+    }
+
+    /**
+     * What is laid out inside a value assignment: comments, the space next to braces and parentheses, the space around
+     * `::=`, the operators, the comma and the colon and, for everything else, exactly one space (a line break stays as it
+     * is). A part of the tree that is in error is not touched.
+     */
+    private fun contentSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        return bracketAndAssignSpacing(left, right) ?: operatorSpacing(left, right) ?: keepLineBreaks(1)
+    }
+
+    /**
+     * A line break in front of the object identifier of the module header if it is set to stand in a line of its own,
+     * `null` otherwise.
+     */
+    private fun oidPositionSpacing(right: ASTNode): Spacing? =
+        if (right.elementType == AsnTypes.DEFINITIVE_IDENTIFIER && options.oidPosition == AsnOidPosition.NEW_LINE) {
+            lineBreak()
+        } else {
+            null
+        }
+
+    /**
+     * The space around `::=` in the module header, where the parts are joined to one line.
+     */
+    private fun headerAssignSpacing(): Spacing = if (options.spaceAroundAssign) oneSpace() else noSpace()
+
+    /**
+     * Every module starts in a line of its own.
+     */
+    private fun fileSpacing(left: ASTNode, right: ASTNode): Spacing? = when {
+        right.elementType == AsnTypes.MODULE_DEFINITION && left.elementType != AsnTypes.BLOCK_COMMENT -> lineBreak()
+        else -> commentSpacing(left, right)
+    }
+
+    /**
+     * Inside the module definition: the module identifier, `DEFINITIONS`, its elements, `::=`, `BEGIN`, the module body
+     * and `END`. The body and `END` always start a line, the other parts as chosen in the settings.
+     */
+    private fun moduleSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        val l = left.elementType
+        val r = right.elementType
+        return when {
+            startsBody(left, right) -> blankLines(options.blankLinesAfterBegin)
+            r == AsnTypes.END -> blankLines(if (isInBeginLine(left)) 0 else options.blankLinesBeforeEnd)
+            r == AsnTypes.MODULE_BODY -> lineBreak()
+            r == AsnTypes.BEGIN && options.beginWrap == AsnBeginWrap.NEW_LINE -> lineBreak()
+            r == AsnTypes.DEFINITIONS && options.definitionsPosition == AsnDefinitionsPosition.NEW_LINE -> lineBreak()
+            r in DEFAULTS && isWrapped() -> lineBreak()
+            r == AsnTypes.ASSIGN && options.assignPosition == AsnAssignPosition.NEW_LINE -> lineBreak()
+            else -> commentSpacing(left, right) ?: when {
+                r == AsnTypes.ASSIGN || (l == AsnTypes.ASSIGN && r == AsnTypes.BEGIN) -> headerAssignSpacing()
+                l == AsnTypes.BEGIN -> lineBreak()
+                (l == AsnTypes.MODULE_IDENTIFIER || l == AsnTypes.DEFINITIONS || l in DEFAULTS) &&
+                    (r == AsnTypes.DEFINITIONS || r in DEFAULTS) -> oneSpace()
+
+                else -> null
+            }
+        }
+    }
+
+    /**
+     * A line break with [count] blank lines. More blank lines are removed, or kept if the setting says so.
+     */
+    private fun blankLines(count: Int): Spacing =
+        if (options.keepExtraBlankLines) {
+            Spacing.createSpacing(0, 0, count + 1, true, MAX_KEPT_BLANK_LINES)
+        } else {
+            Spacing.createSpacing(0, 0, count + 1, false, 0)
+        }
+
+    /**
+     * Whether [node] stands in the line of `BEGIN`: it is `BEGIN` itself or a comment behind it without a line break
+     * in between.
+     */
+    private fun isInBeginLine(node: ASTNode): Boolean {
+        var current: ASTNode? = node
+        while (current != null) {
+            if (current.elementType == AsnTypes.BEGIN) {
+                return true
+            }
+            if (!isComment(current)) {
+                return false
+            }
+            var previous = current.treePrev ?: return false
+            if (previous.elementType == TokenType.WHITE_SPACE) {
+                if (previous.text.contains('\n')) {
+                    return false
+                }
+                previous = previous.treePrev ?: return false
+            }
+            current = previous
+        }
+        return false
+    }
+
+    /**
+     * Whether [right] is the first thing of the module body, behind the line of `BEGIN` ([left]): the module body itself
+     * or a comment that stands in a line of its own. A comment in the line of `BEGIN` is no start.
+     */
+    private fun startsBody(left: ASTNode, right: ASTNode): Boolean = isInBeginLine(left) && when {
+        right.elementType == AsnTypes.MODULE_BODY -> true
+        isComment(right) -> left.elementType == AsnTypes.LINE_COMMENT || hasLineBreakBefore(right)
+        else -> false
+    }
+
+    private fun hasLineBreakBefore(node: ASTNode): Boolean {
+        val previous = node.treePrev
+        return previous != null && previous.elementType == TokenType.WHITE_SPACE && previous.text.contains('\n')
+    }
+
+    /**
+     * Inside the module body: every value assignment starts a line, with blank lines around a structure. Other text, e.g.
+     * what is not parsed yet, keeps its line breaks, only the space around `::=` and next to braces and parentheses is set.
+     */
+    private fun bodySpacing(left: ASTNode, right: ASTNode): Spacing? = structureSpacing(left, right) ?: when {
+        right.elementType == AsnTypes.VALUE_ASSIGNMENT && left.elementType != AsnTypes.BLOCK_COMMENT -> lineBreak()
+        else -> bracketAndAssignSpacing(left, right)
+    }
+
+    /**
+     * The blank lines between the value assignment that ends in [left] (the assignment itself, or a line comment behind
+     * it in its line) and the one that starts with [right] (the assignment itself, or a comment in a line of its own in
+     * front of it), if one of them has a type with a list (a structure): the greater of the two numbers set, so the
+     * blank lines of the two are never added. `null` if [left] and [right] are no such border or if no number is set.
+     */
+    private fun structureSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        val startsAssignment = right.elementType == AsnTypes.VALUE_ASSIGNMENT || (isComment(right) && hasLineBreakBefore(right))
+        if (!startsAssignment) {
+            return null
+        }
+        val previous = when {
+            left.elementType == AsnTypes.VALUE_ASSIGNMENT -> left
+            left.elementType == AsnTypes.LINE_COMMENT && !hasLineBreakBefore(left) -> assignmentAt(left.treePrev, true)
+            else -> null
+        } ?: return null
+        val next = assignmentAt(right, false) ?: return null
+        val count = maxOf(blankLinesAround(previous), blankLinesAround(next))
+        return if (count > 0) blankLines(count) else null
+    }
+
+    /**
+     * The value assignment at [start], looking over whitespace and comments, backwards or forwards; `null` if something
+     * else comes first.
+     */
+    private fun assignmentAt(start: ASTNode?, backwards: Boolean): ASTNode? {
+        var current = start
+        while (current != null) {
+            when {
+                current.elementType == AsnTypes.VALUE_ASSIGNMENT -> return current
+                current.elementType == TokenType.WHITE_SPACE || isComment(current) ->
+                    current = if (backwards) current.treePrev else current.treeNext
+
+                else -> return null
+            }
+        }
+        return null
+    }
+
+    /**
+     * The number of blank lines set for [assignment]: the one of the first list in its type (`SEQUENCE { ... }`,
+     * `ENUMERATED { ... }`, `BIT STRING { ... }`), 0 if the type has none.
+     */
+    private fun blankLinesAround(assignment: ASTNode): Int {
+        val group = typeListGroup(assignment) ?: return 0
+        return options.typeBlankLines[group] ?: 0
+    }
+
+    /**
+     * The group of the first list of a type in [assignment], looking at what is in front of its `::=` only.
+     */
+    private fun typeListGroup(assignment: ASTNode): AsnListGroup? {
+        var found: AsnListGroup? = null
+        var ended = false
+
+        fun visit(node: ASTNode) {
+            var child = node.firstChildNode
+            while (child != null && found == null && !ended) {
+                val type = child.elementType
+                val group = TYPE_LISTS[type]
+                when {
+                    type == AsnTypes.ASSIGN -> ended = true
+                    group != null -> found = group
+                    else -> visit(child)
+                }
+                child = child.treeNext
+            }
+        }
+
+        visit(assignment)
+        return found
+    }
+
+    /**
+     * The kinds of opening braces and parentheses, each with an option for the space in front of it.
+     */
+    private enum class Opening {
+        /** The `{`, the same everywhere: `SEQUENCE {`, `ids { 1 2 }`, `M { iso(1) }`. */
+        BRACE,
+
+        /** The `(` of a constraint: `INTEGER (1..10)`. */
+        CONSTRAINT_PARENTHESIS,
+
+        /** The `(` of a name with its number: `iso (1)`, `red (0)`. */
+        NUMBER_PARENTHESIS,
+    }
+
+    private companion object {
+        /**
+         * The number of blank lines that are kept behind `BEGIN` and in front of `END` if more of them are kept: no limit
+         * in practice.
+         */
+        const val MAX_KEPT_BLANK_LINES = 1000
+
+        /**
+         * The types of the elements behind `DEFINITIONS`.
+         */
+        val DEFAULTS = setOf(AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT)
+
+        /**
+         * The nodes that are the list of a type, each with the group of its settings.
+         */
+        val TYPE_LISTS: Map<IElementType, AsnListGroup> by lazy {
+            LIST_GROUPS.filterValues { it.section == AsnListSection.TYPES }
+        }
+
+        /**
+         * The nodes that are a list between braces, each with the group of its settings.
+         */
+        val LIST_GROUPS: Map<IElementType, AsnListGroup> = mapOf(
+            AsnTypes.COMPONENT_TYPE_LIST to AsnListGroup.STRUCTURE_TYPE,
+            AsnTypes.ENUMERATION_ITEM_LIST to AsnListGroup.ENUMERATED_TYPE,
+            AsnTypes.NAMED_BIT_LIST to AsnListGroup.BIT_STRING_TYPE,
+            AsnTypes.NAMED_VALUE_LIST to AsnListGroup.STRUCTURE_VALUE,
+            AsnTypes.VALUE_LIST to AsnListGroup.STRUCTURE_VALUE,
+            AsnTypes.NAMED_BIT_VALUE_LIST to AsnListGroup.BIT_STRING_VALUE,
+            AsnTypes.OBJECT_IDENTIFIER_VALUE to AsnListGroup.OID_VALUE,
+            AsnTypes.MULTIPLE_TYPE_CONSTRAINTS to AsnListGroup.WITH_COMPONENTS,
+        )
+
+        /**
+         * The tokens of a list that are no elements.
+         */
+        val LIST_PUNCTUATION = setOf(AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.COMMA)
+
+        /**
+         * The operators of a constraint that have one setting for the space around them.
+         */
+        val SET_OPERATORS = setOf(AsnTypes.PIPE, AsnTypes.CARET)
+
+        /**
+         * The nodes that own the parentheses of a constraint.
+         */
+        val CONSTRAINT_PARENTHESIS_OWNERS = setOf(AsnTypes.CONSTRAINT, AsnTypes.PARENTHESIZED_ELEMENTS)
+
+        /**
+         * The nodes that own the parentheses of a name with its number.
+         */
+        val NUMBER_PARENTHESIS_OWNERS = setOf(
+            AsnTypes.NAME_AND_NUMBER_FORM, AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM, AsnTypes.NAMED_BIT, AsnTypes.ENUMERATION_ITEM,
+        )
+
+        /**
+         * The tokens behind which the space in front of an opening brace or parenthesis is not set: they have a space
+         * rule of their own (`::=`, the opening brace or parenthesis) or separate elements (comma and the operators of
+         * a constraint).
+         */
+        val PUNCTUATION = setOf(
+            AsnTypes.COMMA, AsnTypes.ASSIGN, AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.COLON,
+            AsnTypes.EXCLAMATION, AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.LESS, AsnTypes.MINUS,
+        )
+    }
+}

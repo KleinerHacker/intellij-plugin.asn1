@@ -64,6 +64,25 @@ IDEs.
 * Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
   reported
 * Error tolerant parsing: incomplete text never breaks the editor
+* Structure view with the modules, their value assignments and the components and elements of `SEQUENCE`, `SET`,
+  `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons for light and dark themes and alphabetical sorting
+* Switchable details in the structure view: `OPTIONAL`/`DEFAULT` (on by default), constraints, values and compact
+  nested lists (off by default)
+* Errors and warnings of the editor are marked in the structure view
+* Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
+* Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and named values)
+* Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default
+* Code formatter (Reformat Code) for the module header (object identifier, the elements behind `DEFINITIONS`, `::=`,
+  `BEGIN`) and the module body (one indent per value assignment, `END` without indent), with a code style page
+  (Settings > Editor > Code Style > ASN.1) for the position and the layout of the object identifier, of the elements behind
+  `DEFINITIONS`, of `DEFINITIONS` itself, of `::=` and of `BEGIN`, the space around `::=`, within braces and within parentheses
+  (also when empty), in front of opening braces and parentheses (braces, constraints, named numbers), the right margin
+  (hard wrap), the number of blank lines behind `BEGIN` and in front of `END` (with a switch to keep further ones) and the indent options of the IDE;
+  the tab Module holds the layout of the module header and the blank lines, the tab Structures the layout of the lists between braces
+  (types, values, constraints: always in one line, wrap if it does not fit, wrap above a number of elements, always wrap),
+  and the tab Spacing the spaces around the constraint operators (`..`, `|`, `^`, `!`), the comma and the colon
+* A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
+  value), with a quickfix that writes it in one line with the same value
 
 ### IDE Compatibility
 
@@ -71,7 +90,27 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-08
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-09
+
+### Breadcrumbs
+
+| Feature                                                          | Status      |
+|------------------------------------------------------------------|-------------|
+| Modules, value assignments and components, nested               | Implemented |
+| Enumeration items, named bits and parts of values                | Implemented |
+| Type assignments                                                 | Planned     |
+
+### Structure View
+
+| Feature                                                          | Status      |
+|------------------------------------------------------------------|-------------|
+| Modules and value assignments                                    | Implemented |
+| Components of `SEQUENCE`, `SET` and `CHOICE`, nested             | Implemented |
+| Element type and elements of `SEQUENCE OF` and `SET OF`          | Implemented |
+| View options (attributes, constraints, values, compact lists)    | Implemented |
+| Marked errors and warnings                                       | Implemented |
+| Enumeration items and named bits as nodes                        | Planned     |
+| Type assignments                                                 | Planned     |
 
 ### File Types
 
@@ -134,6 +173,24 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Reference to a defined value as component       | Partial     |
 | Completion of the known arcs (partial registry) | Partial     |
 
+### Formatting
+
+| Feature                                                                         | Status      |
+|---------------------------------------------------------------------------------|-------------|
+| Layout of the module header (object identifier, `DEFINITIONS` and its elements, `BEGIN`) | Implemented |
+| Blank lines behind `BEGIN` and in front of `END` (number, keep further ones)    | Implemented |
+| Blank lines before and behind structures, enumerations and bit strings (number per kind, never doubled) | Implemented |
+| Space around `::=`                                                              | Implemented |
+| Space within braces and parentheses, also when empty                            | Implemented |
+| Space in front of opening braces and parentheses (constraint, named number)     | Implemented |
+| Layout of the lists between braces (structures, enumerations, bit strings, object identifier values, `WITH COMPONENTS`): in one line, wrapped, above a number of elements | Implemented |
+| One space between tokens, spaces around constraint operators, comma and colon   | Implemented |
+| Indent options of the IDE (indent, continuation indent, tabs)                   | Implemented |
+| Indent of the module body, `END` without indent                                 | Implemented |
+| Indent between braces                                                           | Implemented |
+| Warning and quickfix for a string over several lines                            | Implemented |
+| Alignment in columns (names, types, `OPTIONAL`, comments), blank lines between value assignments | Planned     |
+
 ### Editor Features
 
 | Feature                                                     | Status      |
@@ -148,7 +205,11 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Completion of builtin types in a value assignment           | Implemented |
 | Quick documentation of known object identifier arcs         | Partial     |
 | Error tolerant parsing while typing                         | Implemented |
-| Further completion, navigation, refactoring, formatting     | Planned     |
+| Sticky lines for modules, `SEQUENCE`, `SET` and `CHOICE`    | Implemented |
+| Code folding of modules, structures and their values         | Implemented |
+| Code folding of object identifier, named bit and enumeration lists | Implemented |
+| Code folding of constraints (collapsed by default)          | Implemented |
+| Further completion, navigation, refactoring                 | Planned     |
 
 ## Getting Started (Development)
 
@@ -182,6 +243,7 @@ used.
 ```
 asn-1
 ├── buildSrc    Gradle convention plugins
+├── resources   Icons and localized texts shared by language and plugin
 ├── language    The ASN.1 language itself (never depends on plugin)
 ├── plugin      IDE specific extensions (settings, build, tool windows); depends on language
 ├── docs        MkDocs documentation

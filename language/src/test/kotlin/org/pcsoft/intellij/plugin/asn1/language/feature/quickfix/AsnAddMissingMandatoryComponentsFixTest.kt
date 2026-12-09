@@ -13,7 +13,7 @@
 package org.pcsoft.intellij.plugin.asn1.language.feature.quickfix
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 
 /**
  * Tests for [AsnAddMissingMandatoryComponentsFix]: inserting placeholder values for the missing mandatory
@@ -24,7 +24,7 @@ class AsnAddMissingMandatoryComponentsFixTest : BasePlatformTestCase() {
         myFixture.configureByText("test.asn", text)
         myFixture.doHighlighting()
         val fix = myFixture.getAllQuickFixes()
-            .first { it.text == PluginBundle.message("quickfix.named-value-list.add-missing-mandatory") }
+            .first { it.text == AsnBundle.message("quickfix.named-value-list.add-missing-mandatory") }
         myFixture.launchAction(fix)
         return myFixture.file.text
     }

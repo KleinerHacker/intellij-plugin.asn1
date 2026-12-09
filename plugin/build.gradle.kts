@@ -20,7 +20,7 @@ import org.jetbrains.intellij.platform.gradle.tasks.SignPluginTask
 import java.time.Duration
 
 // :plugin — the publishable IntelliJ plugin. Contains ONLY IDE specific extensions apart from the language
-// itself (settings, build / run configurations, tool windows) and embeds the :language module.
+// itself (settings, build / run configurations, tool windows) and embeds the :language and :resources modules.
 //
 // Plugins applied WITHOUT a version are already on the build classpath via buildSrc (kotlin.jvm, intellij
 // platform); the rest are versioned here.
@@ -53,8 +53,17 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(21)
 }
 
+// Every JAR is named asn-1-<module>-<version>, see the convention plugin (asn1.platform-module).
+tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach {
+    archiveBaseName.set("asn-1-${project.name}")
+    archiveVersion.set(project.version.toString())
+}
+
 intellijPlatform {
     instrumentCode = false
+
+    // Name of the distribution ZIP and of the folder the plugin is installed into.
+    projectName = "asn-1-plugin"
 
     pluginConfiguration {
         ideaVersion {
@@ -137,8 +146,19 @@ dependencies {
     }
 
     // Bundle the language module as a regular library into the plugin (one shared classloader). It ships
-    // its own content module descriptor (asn-1.language.xml) that the main plugin.xml declares via <content>.
-    implementation(project(":language"))
+    // its own descriptor fragment (META-INF/asn-1-language.xml) that the main plugin.xml pulls in via
+    // <xi:include>.
+    //
+    // Declared in a configuration of its own which `implementation` extends, NOT in `implementation` directly:
+    // since 2.14.0 the IntelliJ Platform Gradle Plugin packs every module project declared there into
+    // lib/modules/ of the distribution, where the main plugin.xml cannot see it.
+    val languageLibrary = configurations.create("languageLibrary") {
+        isCanBeConsumed = false
+        isCanBeResolved = false
+    }
+    configurations.implementation.get().extendsFrom(languageLibrary)
+    add(languageLibrary.name, project(":resources"))
+    add(languageLibrary.name, project(":language"))
 }
 
 kover {

@@ -18,7 +18,7 @@ import com.intellij.openapi.options.colors.AttributesDescriptor
 import com.intellij.openapi.options.colors.ColorDescriptor
 import com.intellij.openapi.options.colors.ColorSettingsPage
 import org.pcsoft.intellij.plugin.asn1.AsnIcons
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnSyntaxHighlighter
 import javax.swing.Icon
 
@@ -27,7 +27,7 @@ import javax.swing.Icon
  * standard keys of the color scheme.
  */
 class AsnColorSettingsPage : ColorSettingsPage {
-    override fun getDisplayName(): String = PluginBundle.message("color-settings.display-name")
+    override fun getDisplayName(): String = AsnBundle.message("color-settings.display-name")
 
     override fun getIcon(): Icon = AsnIcons.FILE
 
@@ -38,31 +38,31 @@ class AsnColorSettingsPage : ColorSettingsPage {
     override fun getAdditionalHighlightingTagToDescriptorMap(): Map<String, TextAttributesKey> = TAGS
 
     override fun getAttributeDescriptors(): Array<AttributesDescriptor> = arrayOf(
-        AttributesDescriptor(PluginBundle.message("color-settings.keyword"), AsnSyntaxHighlighter.KEYWORD),
-        AttributesDescriptor(PluginBundle.message("color-settings.assignment"), AsnSyntaxHighlighter.ASSIGNMENT),
-        AttributesDescriptor(PluginBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
-        AttributesDescriptor(PluginBundle.message("color-settings.number"), AsnSyntaxHighlighter.NUMBER),
-        AttributesDescriptor(PluginBundle.message("color-settings.string"), AsnSyntaxHighlighter.STRING),
+        AttributesDescriptor(AsnBundle.message("color-settings.keyword"), AsnSyntaxHighlighter.KEYWORD),
+        AttributesDescriptor(AsnBundle.message("color-settings.assignment"), AsnSyntaxHighlighter.ASSIGNMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
+        AttributesDescriptor(AsnBundle.message("color-settings.number"), AsnSyntaxHighlighter.NUMBER),
+        AttributesDescriptor(AsnBundle.message("color-settings.string"), AsnSyntaxHighlighter.STRING),
         AttributesDescriptor(
-            PluginBundle.message("color-settings.valid-string-escape"),
+            AsnBundle.message("color-settings.valid-string-escape"),
             AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
         ),
-        AttributesDescriptor(PluginBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
-        AttributesDescriptor(PluginBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
-        AttributesDescriptor(PluginBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
-        AttributesDescriptor(PluginBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
-        AttributesDescriptor(PluginBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),
-        AttributesDescriptor(PluginBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
-        AttributesDescriptor(PluginBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
-        AttributesDescriptor(PluginBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
-        AttributesDescriptor(PluginBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
-        AttributesDescriptor(PluginBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
+        AttributesDescriptor(AsnBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
+        AttributesDescriptor(AsnBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
+        AttributesDescriptor(AsnBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
         AttributesDescriptor(
-            PluginBundle.message("color-settings.unresolved-reference"),
+            AsnBundle.message("color-settings.unresolved-reference"),
             AsnSyntaxHighlighter.UNRESOLVED_REFERENCE,
         ),
         AttributesDescriptor(
-            PluginBundle.message("color-settings.unused-declaration"),
+            AsnBundle.message("color-settings.unused-declaration"),
             AsnSyntaxHighlighter.UNUSED_DECLARATION,
         ),
     )

@@ -6,6 +6,58 @@
 
 ### Added
 
+- **Code formatter.** *Reformat Code* lays out the module header and the module body. Every value assignment stands in
+  a line of its own, indented by one indent, `END` without indent; between braces the lines are indented by one more
+  indent. Strings and comments are never changed. The page Settings > Editor > Code Style > ASN.1 sets the layout of
+  the object identifier (in the line of the module name or in a new line; in one line or one component per line), of `DEFINITIONS` (in a new line, or in the line of
+  the module name), of the elements behind it up to `::=` (always in one line, in one line if only one element is
+  set, or always wrapped), of `::=` (in a new line, or behind the preceding element) and of `BEGIN` (in the line of `::=` or in a new
+  line), the space around `::=`, the space within braces (`{ a }`, on by default) and within parentheses (`(a)`, off by
+  default, also in `iso(1)`), the space within empty braces (`{ }`, on by default) and within empty parentheses
+  (`()`, off by default), the right margin ("Hard wrap at", the global value by default; the formatter does not wrap at it yet) and the
+  indent options of the IDE (4 spaces, continuation indent 8, no tabs, like Java). The number of blank lines behind
+  `BEGIN` and in front of `END` is set in the tab Module (0 to 10, 1 by default); a switch there, on by default, keeps
+  further blank lines that are written instead of removing them.
+  Two braces or parentheses in a row follow the space within the pair (`{ { a } }`). The space in front of an opening
+  brace (`SEQUENCE {`, on by default), in front of the parentheses of a constraint (`INTEGER (1..10)`, on) and of a
+  named number (`iso(1)`, off) is set separately; it is never set twice (`{ {`) and never at the start of a line.
+  The options of the module header and the number of blank lines are in the new tab Module of the code style page; the
+  tab Wrapping and Braces only shows the right margin, the tab Blank Lines is no longer shown.
+- **Blank lines around structures.** The tab Structures sets, for value assignments with a `SEQUENCE`, `SET` or
+  `CHOICE`, an `ENUMERATED` or a `BIT STRING` type that has a list, the number of blank lines before and behind them
+  (0 to 10, 1 by default, per kind). Between two structures the number stands once, never added up; with different
+  numbers the greater one is used. Further blank lines that are written stay while the switch in the tab Module is on.
+- **Layout of lists between braces.** The new tab Structures of the code style page sets, for the components of
+  `SEQUENCE`, `SET` and `CHOICE`, for `ENUMERATED` and `BIT STRING` (type and value), for the values of `SEQUENCE`,
+  `SET`, `SEQUENCE OF` and `SET OF`, for object identifier values and for the list of `WITH COMPONENTS`, whether a
+  list stands in one line, is wrapped if it does not fit the right margin, is wrapped above a number of elements (1 to
+  99) or is always wrapped, with one element per line. Defaults: structures and their values always wrapped,
+  enumerations and bit strings above 3 elements, object identifier values and `WITH COMPONENTS` in one line. Values behind `DEFAULT` follow the same settings as values behind `::=`.
+- **Spaces between tokens.** The formatter writes exactly one space between two tokens of a value assignment (strings,
+  binary values and comments stay untouched, a minus sign has no space behind it). New options in the tab Spacing set
+  the space around `..` (off by default), around `|` and `^` (on) and around `!` (on); the space before and behind a
+  comma and a colon are the standard options of the IDE (none before, one behind).
+- **Strings over several lines.** A character string that spans several lines is reported as a warning, because the
+  line break and the spaces next to it are not part of its value (`"first line` + line break + `second line"` is
+  `first linesecond line`). A quickfix writes the string in one line again with exactly the same value.
+- **Code folding.** A module can be folded from `BEGIN` to `END` (both words included), a multi-line `SEQUENCE`,
+  `SET` or `CHOICE` between its braces, which stay visible. The same applies to multi-line values behind `::=`
+  (`SEQUENCE`/`SET` values and lists of `SEQUENCE OF`/`SET OF`), every nested structure on its own. A folded region
+  is shown as `...`; these regions are expanded by default. A multi-line object identifier value, named bit value,
+  named bit list (`BIT STRING { ... }`) or enumeration item list (`ENUMERATED { ... }`) can be folded as well; it keeps its content in one line (`{ iso(1) member-body(2) 113549 }`) and is collapsed by
+  default, unless the line would become longer than the right margin of the code style. A constraint (`(0..9)`,
+  `(SIZE (1..8) ^ FROM ("a".."z"))`) is always collapsed by default and shown as `(...)`, also if it stands in one
+  line; only the outermost constraint folds.
+- **Sticky lines.** While scrolling, the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and
+  named values) stay visible at the top of the editor, each level with its own line. Values without a name (a bare
+  `{ ... }`) are left out.
+- **Breadcrumbs.** The breadcrumbs bar of the editor shows the path to the caret: module, value assignment,
+  components, enumeration items, named bits and the parts of a value, e.g. the element `[1]` of a list. The tooltip
+  of a declaration shows its type. The crumbs have the icons of the structure view.
+- **Structure view.** The structure view shows the modules, their value assignments and the components and elements
+  of `SEQUENCE`, `SET`, `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons for light and dark themes and
+  alphabetical sorting. `OPTIONAL`/`DEFAULT`, constraints, values and compact nested lists can be switched in the
+  view options. Errors and warnings of the editor are marked.
 - **Constraints.** Types can be restricted (ITU-T X.680, clauses 49 to 53), e.g. `INTEGER (0..9)`, `SIZE`, `FROM`,
   `PATTERN`, `WITH COMPONENTS`, `SETTINGS`, `CONTAINING` and `CONSTRAINED BY`, combined with `UNION`,
   `INTERSECTION` and `EXCEPT`. A constraint that does not fit its type, a wrong value inside a constraint and a value

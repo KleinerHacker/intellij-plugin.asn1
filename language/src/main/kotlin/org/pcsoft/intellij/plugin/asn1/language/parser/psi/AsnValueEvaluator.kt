@@ -87,7 +87,7 @@ object AsnValueEvaluator {
             }
             child = child.nextSibling
         }
-        return AsnValue.Text(content.toString().replace(Regex("[ \\t]*[\\r\\n]+[ \\t]*"), ""))
+        return AsnValue.Text(AsnStringSupport.joined(content.toString()))
     }
 
     private fun bits(binaryValue: PsiElement): AsnValue.Bits? {

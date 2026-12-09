@@ -14,7 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind.CONTAINED_SUBTYPE
@@ -126,7 +126,7 @@ class AsnConstraintApplicabilityTest : BasePlatformTestCase() {
                 val expected = if (kind in allowed) {
                     emptyList()
                 } else {
-                    listOf(PluginBundle.message("annotator.constraint.not-applicable", kind.label, type.phrase))
+                    listOf(AsnBundle.message("annotator.constraint.not-applicable", kind.label, type.phrase))
                 }
                 assertEquals(constrained(type, kind), expected, errors[index].orEmpty())
             }
@@ -157,7 +157,7 @@ class AsnConstraintApplicabilityTest : BasePlatformTestCase() {
             val expected = if (kind in allowed) {
                 emptyList()
             } else {
-                listOf(PluginBundle.message("annotator.constraint.not-in-alphabet", kind.label))
+                listOf(AsnBundle.message("annotator.constraint.not-in-alphabet", kind.label))
             }
             assertEquals(kind.label, expected, errors[index].orEmpty())
         }

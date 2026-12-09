@@ -372,7 +372,7 @@ jobs:
           ./gradlew publishPlugin -Pversion="$TAG" -PpublishChannel="$CHANNEL" --stacktrace
         continue-on-error: true
 
-  # Publish the language modules (:language:script, :language:preprocessor) as Maven artifacts to the
+  # Publish the library modules (:resources, :language) as Maven artifacts to the
   # GitHub Packages registry. Runs after every other release step (build, licences, docs, marketplace)
   # but before the GitHub release page is created (the release job depends on this one).
   publish-packages:

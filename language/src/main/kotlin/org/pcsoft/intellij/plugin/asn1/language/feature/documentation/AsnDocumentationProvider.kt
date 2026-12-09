@@ -19,7 +19,7 @@ import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnOidNode
@@ -66,9 +66,9 @@ class AsnDocumentationProvider : AbstractDocumentationProvider() {
                 .append(DocumentationMarkup.CONTENT_END)
         }
         builder.append(DocumentationMarkup.SECTIONS_START)
-        section(builder, PluginBundle.message("documentation.oid.arc-name"), last.name)
-        section(builder, PluginBundle.message("documentation.oid.arc-number"), last.number.toString())
-        section(builder, PluginBundle.message("documentation.oid.dotted-notation"), dotted(trail))
+        section(builder, AsnBundle.message("documentation.oid.arc-name"), last.name)
+        section(builder, AsnBundle.message("documentation.oid.arc-number"), last.number.toString())
+        section(builder, AsnBundle.message("documentation.oid.dotted-notation"), dotted(trail))
         builder.append(DocumentationMarkup.SECTIONS_END)
         return builder.toString()
     }

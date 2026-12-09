@@ -22,7 +22,7 @@ END
 
 The order of the defaults is: encoding reference, tag default, extension default. A wrong order or a repeated
 default is reported as error. Comments (`-- ...` and nested `/* ... */`) and line breaks are allowed between all
-parts.
+parts. How the header is laid out by the code formatter is described in [Code Formatting](formatting.md).
 
 ## Module Body
 

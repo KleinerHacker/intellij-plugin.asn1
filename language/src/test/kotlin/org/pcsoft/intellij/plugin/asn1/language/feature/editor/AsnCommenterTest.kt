@@ -19,7 +19,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 /**
- * Tests for [AsnCommenter], driven by the editor actions "Comment with Line Comment" and "Comment with Block
+ * Tests for [org.pcsoft.intellij.plugin.asn1.language.feature.AsnCommenter], driven by the editor actions "Comment with Line Comment" and "Comment with Block
  * Comment".
  */
 class AsnCommenterTest : BasePlatformTestCase() {

@@ -18,7 +18,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
@@ -155,7 +155,7 @@ class AsnConstraintParserTest : BasePlatformTestCase() {
      * Expected: one error covering exactly that input and the parenthesis, both assignments are parsed.
      */
     fun testSuperfluousInputIsOneError() {
-        val message = PluginBundle.message("parser.constraint.unexpected")
+        val message = AsnBundle.message("parser.constraint.unexpected")
         assertBroken("x INTEGER (1, 2) ::= 1", message to ", 2)")
         assertBroken("x INTEGER (1 2 3) ::= 1", message to "2 3)")
         assertBroken("x INTEGER (0..9 (1)) ::= 1", message to "(1))")
@@ -166,7 +166,7 @@ class AsnConstraintParserTest : BasePlatformTestCase() {
      * Expected: exactly one "')' expected" error that covers nothing, both assignments are parsed.
      */
     fun testMissingParenthesisIsOneError() {
-        val message = PluginBundle.message("parser.constraint.unclosed")
+        val message = AsnBundle.message("parser.constraint.unclosed")
         assertBroken("x INTEGER (1 ::= 1", message to "")
         assertBroken("x INTEGER (0..9 ::= 1", message to "")
         assertBroken("x IA5String (SIZE (1) ::= \"a\"", message to "")
@@ -199,6 +199,6 @@ class AsnConstraintParserTest : BasePlatformTestCase() {
         val file = parse(module("x SEQUENCE { a INTEGER (1 , b BOOLEAN } ::= { }"))
 
         assertEquals(2, elements(file, AsnTypes.COMPONENT_TYPE).size)
-        assertEquals(listOf(PluginBundle.message("parser.constraint.unclosed")), errors(file))
+        assertEquals(listOf(AsnBundle.message("parser.constraint.unclosed")), errors(file))
     }
 }

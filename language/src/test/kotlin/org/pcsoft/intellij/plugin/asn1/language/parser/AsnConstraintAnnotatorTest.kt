@@ -14,7 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 
 /**
  * Tests for [AsnConstraintAnnotator]: whether constraints fit their type, whether the values written in them are
@@ -39,7 +39,7 @@ class AsnConstraintAnnotatorTest : BasePlatformTestCase() {
     private fun assertError(body: String, text: String, key: String, vararg parameters: Any) {
         assertEquals(
             body,
-            listOf(text to PluginBundle.message(key, *parameters)),
+            listOf(text to AsnBundle.message(key, *parameters)),
             findings(body, HighlightSeverity.ERROR),
         )
     }
@@ -49,7 +49,7 @@ class AsnConstraintAnnotatorTest : BasePlatformTestCase() {
 
     /** The expected error [key] around [text], in the markup of the platform's highlighting check. */
     private fun marked(text: String, key: String, vararg parameters: Any): String {
-        val description = PluginBundle.message(key, *parameters).replace("\"", "\\\"")
+        val description = AsnBundle.message(key, *parameters).replace("\"", "\\\"")
         return "<error descr=\"$description\">$text</error>"
     }
 
@@ -191,7 +191,7 @@ class AsnConstraintAnnotatorTest : BasePlatformTestCase() {
         val body = "x INTEGER (0..9, ...) ::= 10"
         assertEquals(emptyList<String>(), errors(body))
         assertEquals(
-            listOf("10" to PluginBundle.message("annotator.constraint.outside-root", "(0..9, ...)")),
+            listOf("10" to AsnBundle.message("annotator.constraint.outside-root", "(0..9, ...)")),
             findings(body, HighlightSeverity.WARNING),
         )
         assertEquals(

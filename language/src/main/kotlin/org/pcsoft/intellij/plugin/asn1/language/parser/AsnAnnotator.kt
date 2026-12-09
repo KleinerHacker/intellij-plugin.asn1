@@ -24,7 +24,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnAddMissingMandatoryComponentsFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
@@ -52,7 +52,7 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 class AsnAnnotator : Annotator, DumbAware {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
         if (isStrayToken(element)) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.unexpected-token"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.unexpected-token"))
                 .range(element)
                 .create()
             return
@@ -71,7 +71,7 @@ class AsnAnnotator : Annotator, DumbAware {
                     color(element, holder, AsnSyntaxHighlighter.VALUE_NAME)
                 } else if (element.parent?.node?.elementType == AsnTypes.MODULE_IDENTIFIER) {
                     color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
-                    holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.module.name.lowercase"))
+                    holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.module.name.lowercase"))
                         .range(element)
                         .create()
                 }
@@ -139,7 +139,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkEnumeratedHasItemList(typeNotation: PsiElement, holder: AnnotationHolder) {
         if (AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) != AsnBuiltinType.ENUMERATED) return
         if (typeNotation.node?.findChildByType(AsnTypes.ENUMERATION_ITEM_LIST) != null) return
-        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.list-missing"))
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.enumeration-item.list-missing"))
             .range(typeNotation)
             .create()
     }
@@ -156,7 +156,7 @@ class AsnAnnotator : Annotator, DumbAware {
         if (componentTypeList != null && AsnComponentTypeSupport.componentTypesOf(componentTypeList).isNotEmpty()) {
             return
         }
-        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.component-type.choice-empty"))
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.component-type.choice-empty"))
             .range(typeNotation)
             .create()
     }
@@ -175,7 +175,7 @@ class AsnAnnotator : Annotator, DumbAware {
             if (nameElement != null && !seenNames.add(nameElement.text)) {
                 holder.newAnnotation(
                     HighlightSeverity.ERROR,
-                    PluginBundle.message("annotator.value-assignment.name.duplicate"),
+                    AsnBundle.message("annotator.value-assignment.name.duplicate"),
                 ).range(nameElement).create()
             }
         }
@@ -196,7 +196,7 @@ class AsnAnnotator : Annotator, DumbAware {
             val nameElement = valueAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
             holder.newAnnotation(
                 HighlightSeverity.WEAK_WARNING,
-                PluginBundle.message("annotator.value-assignment.unused", nameElement.text),
+                AsnBundle.message("annotator.value-assignment.unused", nameElement.text),
             ).range(nameElement)
                 .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
                 .withFix(AsnRemoveUnusedDeclarationFix(valueAssignment))
@@ -215,7 +215,7 @@ class AsnAnnotator : Annotator, DumbAware {
             if (nameElement != null && !seenNames.add(nameElement.text)) {
                 holder.newAnnotation(
                     HighlightSeverity.ERROR,
-                    PluginBundle.message("annotator.component-type.name.duplicate"),
+                    AsnBundle.message("annotator.component-type.name.duplicate"),
                 ).range(nameElement).create()
             }
         }
@@ -247,7 +247,7 @@ class AsnAnnotator : Annotator, DumbAware {
             val nameElement = componentType.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
             holder.newAnnotation(
                 HighlightSeverity.WEAK_WARNING,
-                PluginBundle.message("annotator.component-type.unused", nameElement.text),
+                AsnBundle.message("annotator.component-type.unused", nameElement.text),
             ).range(nameElement)
                 .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
                 .withFix(AsnRemoveUnusedDeclarationFix(componentType))
@@ -266,7 +266,7 @@ class AsnAnnotator : Annotator, DumbAware {
         if (!AsnComponentTypeSupport.isOwnerChoice(componentTypeList)) return
         holder.newAnnotation(
             HighlightSeverity.ERROR,
-            PluginBundle.message("annotator.component-type.optionality-not-allowed-in-choice"),
+            AsnBundle.message("annotator.component-type.optionality-not-allowed-in-choice"),
         ).range(componentOptionality).create()
     }
 
@@ -296,7 +296,7 @@ class AsnAnnotator : Annotator, DumbAware {
         for (namedValue in AsnComponentTypeSupport.namedValuesOf(namedValueList)) {
             val ref = namedValue.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: continue
             if (!seenNames.add(ref.text)) {
-                holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.name.duplicate"))
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-value.name.duplicate"))
                     .range(ref)
                     .create()
             }
@@ -324,7 +324,7 @@ class AsnAnnotator : Annotator, DumbAware {
         val names = missing.mapNotNull { AsnComponentTypeSupport.nameOf(it) }
         holder.newAnnotation(
             HighlightSeverity.ERROR,
-            PluginBundle.message("annotator.named-value-list.missing-mandatory", names.joinToString(", ")),
+            AsnBundle.message("annotator.named-value-list.missing-mandatory", names.joinToString(", ")),
         ).range(namedValueList)
             .withFix(AsnAddMissingMandatoryComponentsFix(namedValueList, missing))
             .create()
@@ -346,7 +346,7 @@ class AsnAnnotator : Annotator, DumbAware {
             return
         }
         if (!reference.isOwnerSequenceOrSet()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-value.wrong-kind"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-value.wrong-kind"))
                 .range(namedValueRef)
                 .create()
             return
@@ -368,7 +368,7 @@ class AsnAnnotator : Annotator, DumbAware {
         val valueList = namedValueRef.parent?.parent ?: return
         val typeNotation = AsnCollectionTypeSupport.ownerTypeNotationOfValueList(valueList) ?: return
         if (AsnCollectionTypeSupport.namedElementOf(typeNotation) == null) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value-list.element-unnamed"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value-list.element-unnamed"))
                 .range(namedValueRef)
                 .create()
         } else if (reference.resolve() == null) {
@@ -410,7 +410,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkChoiceValueRef(choiceValueRef: PsiElement, holder: AnnotationHolder) {
         val reference = AsnChoiceValueReference(choiceValueRef)
         if (!reference.isOwnerChoice()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.choice-value.wrong-kind"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.choice-value.wrong-kind"))
                 .range(choiceValueRef)
                 .create()
             return
@@ -456,7 +456,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkValueMatchesType(typeNotation: PsiElement, valueNotation: PsiElement, holder: AnnotationHolder) {
         val type = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return
         if (!AsnValueTypeSupport.isMismatch(type, valueNotation)) return
-        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value.type-mismatch"))
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
             .create()
     }
@@ -516,7 +516,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkNumber(element: PsiElement, holder: AnnotationHolder) {
         val text = element.text
         if (text.length > 1 && text.startsWith('0')) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.number.leading-zero"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.number.leading-zero"))
                 .range(element)
                 .create()
         }
@@ -536,12 +536,12 @@ class AsnAnnotator : Annotator, DumbAware {
                 if (!seen.add(rank)) {
                     holder.newAnnotation(
                         HighlightSeverity.ERROR,
-                        PluginBundle.message("annotator.module.default.duplicate"),
+                        AsnBundle.message("annotator.module.default.duplicate"),
                     ).range(child).create()
                 } else if (rank < highestRank) {
                     holder.newAnnotation(
                         HighlightSeverity.ERROR,
-                        PluginBundle.message("annotator.module.default.order"),
+                        AsnBundle.message("annotator.module.default.order"),
                     ).range(child).create()
                 }
                 highestRank = maxOf(highestRank, rank)
@@ -567,13 +567,13 @@ class AsnAnnotator : Annotator, DumbAware {
         for (namedBit in AsnNamedBitSupport.namedBitsOf(namedBitList)) {
             val nameElement = namedBit.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi
             if (nameElement != null && !seenNames.add(nameElement.text)) {
-                holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.name.duplicate"))
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-bit.name.duplicate"))
                     .range(nameElement)
                     .create()
             }
             val numberElement = namedBit.node?.findChildByType(AsnTypes.BIT_NUMBER)?.psi
             if (numberElement != null && !seenNumbers.add(numberElement.text)) {
-                holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.number.duplicate"))
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-bit.number.duplicate"))
                     .range(numberElement)
                     .create()
             }
@@ -599,7 +599,7 @@ class AsnAnnotator : Annotator, DumbAware {
             val nameElement = namedBit.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
             holder.newAnnotation(
                 HighlightSeverity.WEAK_WARNING,
-                PluginBundle.message("annotator.named-bit.unused", nameElement.text),
+                AsnBundle.message("annotator.named-bit.unused", nameElement.text),
             ).range(nameElement)
                 .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
                 .withFix(AsnRemoveUnusedDeclarationFix(namedBit))
@@ -617,7 +617,7 @@ class AsnAnnotator : Annotator, DumbAware {
         if (AsnNamedBitSupport.ownerTypeNotation(namedBitValueRef) == null) return
         val reference = AsnNamedBitValueReference(namedBitValueRef)
         if (!reference.isOwnerBitString()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.named-bit.wrong-kind"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-bit.wrong-kind"))
                 .range(namedBitValueRef)
                 .create()
             return
@@ -639,7 +639,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkEnumerationItemList(enumerationItemList: PsiElement, holder: AnnotationHolder) {
         val items = AsnEnumerationSupport.enumerationItemsOf(enumerationItemList)
         if (items.isEmpty()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.enumeration-item.list-empty"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.enumeration-item.list-empty"))
                 .range(enumerationItemList)
                 .create()
             return
@@ -651,14 +651,14 @@ class AsnAnnotator : Annotator, DumbAware {
             if (nameElement != null && !seenNames.add(nameElement.text)) {
                 holder.newAnnotation(
                     HighlightSeverity.ERROR,
-                    PluginBundle.message("annotator.enumeration-item.name.duplicate"),
+                    AsnBundle.message("annotator.enumeration-item.name.duplicate"),
                 ).range(nameElement).create()
             }
             val valueElement = enumerationItem.node?.findChildByType(AsnTypes.ENUMERATION_VALUE)?.psi
             if (valueElement != null && !seenValues.add(valueElement.text)) {
                 holder.newAnnotation(
                     HighlightSeverity.ERROR,
-                    PluginBundle.message("annotator.enumeration-item.value.duplicate"),
+                    AsnBundle.message("annotator.enumeration-item.value.duplicate"),
                 ).range(valueElement).create()
             }
         }
@@ -683,7 +683,7 @@ class AsnAnnotator : Annotator, DumbAware {
             val nameElement = item.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: continue
             holder.newAnnotation(
                 HighlightSeverity.WEAK_WARNING,
-                PluginBundle.message("annotator.enumeration-item.unused", nameElement.text),
+                AsnBundle.message("annotator.enumeration-item.unused", nameElement.text),
             ).range(nameElement)
                 .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
                 .withFix(AsnRemoveUnusedDeclarationFix(item))
@@ -719,7 +719,7 @@ class AsnAnnotator : Annotator, DumbAware {
             actual == null || impliedType?.isAssignableFrom(actual) != false
         }
         if (compatible) return
-        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.value-reference.wrong-kind"))
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value-reference.wrong-kind"))
             .range(enumeratedValueRef)
             .create()
     }
@@ -762,7 +762,7 @@ class AsnAnnotator : Annotator, DumbAware {
             return
         }
         if (!reference.isTargetInteger()) {
-            holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message("annotator.defined-value.wrong-kind"))
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.defined-value.wrong-kind"))
                 .range(definedValue)
                 .create()
         }

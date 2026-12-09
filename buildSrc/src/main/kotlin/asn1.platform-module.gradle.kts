@@ -57,6 +57,13 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(21)
 }
 
+// Every JAR is named asn-1-<module>-<version>. Set on the tasks themselves: the platform plugin names its JARs
+// on its own, so base.archivesName does not reach them.
+tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach {
+    archiveBaseName.set("asn-1-${project.name}")
+    archiveVersion.set(project.version.toString())
+}
+
 // Publish the language modules (:language) as regular Maven artifacts to
 // the GitHub Packages registry. Wired into the release workflow after all other release steps but before
 // the GitHub release page is created. Credentials come from the CI environment (GITHUB_ACTOR/GITHUB_TOKEN).

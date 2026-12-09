@@ -14,6 +14,7 @@ import org.jetbrains.intellij.platform.gradle.extensions.intellijPlatform
 
 rootProject.name = "asn-1"
 
+include(":resources")
 include(":language")
 include(":plugin")
 

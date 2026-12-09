@@ -18,7 +18,7 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintEvaluator
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
@@ -52,7 +52,7 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
     }
 
     private fun error(holder: AnnotationHolder, element: PsiElement, key: String, vararg parameters: Any) {
-        holder.newAnnotation(HighlightSeverity.ERROR, PluginBundle.message(key, *parameters))
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message(key, *parameters))
             .range(element)
             .create()
     }
@@ -93,7 +93,7 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
         val outside = results.firstOrNull { it.second == AsnConstraintResult.OUTSIDE_ROOT } ?: return
         holder.newAnnotation(
             HighlightSeverity.WARNING,
-            PluginBundle.message("annotator.constraint.outside-root", outside.first.text),
+            AsnBundle.message("annotator.constraint.outside-root", outside.first.text),
         ).range(valueNotation).create()
     }
 

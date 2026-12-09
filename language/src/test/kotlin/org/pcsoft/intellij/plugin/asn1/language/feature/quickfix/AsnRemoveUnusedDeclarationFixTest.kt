@@ -13,7 +13,7 @@
 package org.pcsoft.intellij.plugin.asn1.language.feature.quickfix
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import org.pcsoft.intellij.plugin.asn1.PluginBundle
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
 
 /**
  * Tests for [AsnRemoveUnusedDeclarationFix]: removing an unused `valueAssignment`, `namedBit`, `enumerationItem`
@@ -24,7 +24,7 @@ class AsnRemoveUnusedDeclarationFixTest : BasePlatformTestCase() {
         myFixture.configureByText("test.asn", text)
         myFixture.doHighlighting()
         val fix = myFixture.getAllQuickFixes()
-            .first { it.text == PluginBundle.message("quickfix.declaration.remove-unused") }
+            .first { it.text == AsnBundle.message("quickfix.declaration.remove-unused") }
         myFixture.launchAction(fix)
         return myFixture.file.text
     }
