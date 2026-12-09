@@ -20,6 +20,8 @@ DEFINITIONS
     nothing SEQUENCE { } ::= { }
 END
 
-Other-Module DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+Other-Module
+DEFINITIONS AUTOMATIC TAGS
+::= BEGIN
     number INTEGER ::= 1
 END

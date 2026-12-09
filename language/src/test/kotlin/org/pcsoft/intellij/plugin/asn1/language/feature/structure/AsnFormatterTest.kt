@@ -18,15 +18,20 @@ import com.intellij.psi.codeStyle.CodeStyleManager
 import com.intellij.psi.codeStyle.CodeStyleSettings
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnAssignPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettings
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
 
 /**
  * Tests for [AsnFormattingModelBuilder]: the layout of the module header with every option of the code style
  * settings, the module body, the space around `::=`, comments and strings. Every test formats a text with
- * `CodeStyleManager.reformat`, on a copy of the code style settings that is dropped again afterwards.
+ * `CodeStyleManager.reformat`, on a copy of the code style settings that is dropped again afterwards. Every test
+ * starts with `DEFINITIONS` in the line of the module name and `::=` behind the part in front of it (the default is a
+ * new line for both, see [testDefinitionsInNewLineByDefault]), so the expectations of the other options stay short.
  */
 class AsnFormatterTest : BasePlatformTestCase() {
     private lateinit var settings: CodeStyleSettings
@@ -35,6 +40,8 @@ class AsnFormatterTest : BasePlatformTestCase() {
         super.setUp()
         settings = CodeStyle.createTestSettings(CodeStyle.getSettings(project))
         CodeStyle.setTemporarySettings(project, settings)
+        custom.DEFINITIONS_POSITION = AsnDefinitionsPosition.SAME_LINE.id
+        custom.ASSIGN_POSITION = AsnAssignPosition.SAME_LINE.id
     }
 
     override fun tearDown() {
@@ -57,11 +64,41 @@ class AsnFormatterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the module header of the example, written in one line, with the default settings.
-     * Expected: the object identifier stays in the line of the module name, `DEFINITIONS` and every one of the three
-     * elements stand in a line of their own (indented), `::= BEGIN` stands in a line of its own, `END` in the last.
+     * Use case: the module header of the example, written in one line, with `::=` in a line of its own.
+     * Expected: the object identifier and `DEFINITIONS` stay in the line of the module name, every one of the three
+     * elements stands in a line of its own (indented), `::= BEGIN` stands in a line of its own, `END` in the last.
      */
     fun testHeaderWithThreeElementsIsWrappedByDefault() {
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
+
+        val result = format(
+            "Complete-Module { iso(1) identified-organization(3) dod 6 } DEFINITIONS XER INSTRUCTIONS " +
+                "AUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN END",
+        )
+
+        assertEquals(
+            """
+            Complete-Module { iso(1) identified-organization(3) dod 6 } DEFINITIONS
+                XER INSTRUCTIONS
+                AUTOMATIC TAGS
+                EXTENSIBILITY IMPLIED
+            ::= BEGIN
+            END
+            """.trimIndent(),
+            result,
+        )
+    }
+
+    /**
+     * Use case: the module header of the example, written in one line, with `DEFINITIONS` in a new line and the
+     * elements always wrapped.
+     * Expected: exactly the layout of the example: the object identifier in the line of the module name, `DEFINITIONS`
+     * in a line of its own, every element in a line of its own (indented), `::= BEGIN` in a line of its own.
+     */
+    fun testHeaderOfTheExample() {
+        custom.DEFINITIONS_POSITION = AsnDefinitionsPosition.NEW_LINE.id
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
+
         val result = format(
             "Complete-Module { iso(1) identified-organization(3) dod 6 } DEFINITIONS XER INSTRUCTIONS " +
                 "AUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN END",
@@ -79,6 +116,162 @@ class AsnFormatterTest : BasePlatformTestCase() {
             """.trimIndent(),
             result,
         )
+    }
+
+    /**
+     * Use case: `DEFINITIONS` in a line of its own in the source, with the setting "in the line of the module
+     * definition".
+     * Expected: `DEFINITIONS` is joined to the line of the module name.
+     */
+    fun testDefinitionsInTheLineOfTheModuleIsJoined() {
+        assertEquals(
+            "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN\nEND",
+            format("M\nDEFINITIONS AUTOMATIC TAGS ::= BEGIN\nEND"),
+        )
+    }
+
+    /**
+     * Use case: the code style settings of ASN.1 as they are delivered, without any change.
+     * Expected: `DEFINITIONS` and `::=` stand in a line of their own, with three elements (wrapped, indented), with one
+     * element and without any element (the elements in the line of `DEFINITIONS`).
+     */
+    fun testDefinitionsInNewLineByDefault() {
+        custom.DEFINITIONS_POSITION = AsnCodeStyleSettings(settings).DEFINITIONS_POSITION
+        custom.ASSIGN_POSITION = AsnCodeStyleSettings(settings).ASSIGN_POSITION
+
+        assertEquals(
+            "M\nDEFINITIONS\n    XER INSTRUCTIONS\n    AUTOMATIC TAGS\n::= BEGIN\nEND",
+            format("M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN END"),
+        )
+        assertEquals("M\nDEFINITIONS AUTOMATIC TAGS\n::= BEGIN\nEND", format("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN END"))
+        assertEquals("M\nDEFINITIONS\n::= BEGIN\nEND", format("M DEFINITIONS ::= BEGIN END"))
+    }
+
+    /**
+     * Use case: the setting "`::=` behind the preceding element" with wrapped elements, with the elements in one line and
+     * without any element.
+     * Expected: `::=` stands behind the last element, behind `DEFINITIONS` without elements; the layout of the elements
+     * does not decide about it.
+     */
+    fun testAssignBehindThePrecedingElement() {
+        custom.ASSIGN_POSITION = AsnAssignPosition.SAME_LINE.id
+
+        assertEquals(
+            "M DEFINITIONS\n    XER INSTRUCTIONS\n    AUTOMATIC TAGS ::= BEGIN\nEND",
+            format("M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN END"),
+        )
+        assertEquals("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN\nEND", format("M DEFINITIONS AUTOMATIC TAGS\n::=\nBEGIN\nEND"))
+        assertEquals("M DEFINITIONS ::= BEGIN\nEND", format("M DEFINITIONS\n::= BEGIN END"))
+    }
+
+    /**
+     * Use case: the setting "`::=` in a new line" with the elements in one line, with one element and without any
+     * element.
+     * Expected: `::=` starts a line in every case, without indent, `BEGIN` follows in its line.
+     */
+    fun testAssignInNewLine() {
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
+
+        assertEquals("M DEFINITIONS AUTOMATIC TAGS\n::= BEGIN\nEND", format("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN END"))
+        assertEquals("M DEFINITIONS\n::= BEGIN\nEND", format("M DEFINITIONS ::= BEGIN END"))
+
+        custom.DEFINITIONS_WRAP = AsnDefinitionsWrap.SINGLE_LINE.id
+
+        assertEquals(
+            "M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS\n::= BEGIN\nEND",
+            format("M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN END"),
+        )
+    }
+
+    /**
+     * Use case: `::=` and `BEGIN` both in a line of their own.
+     * Expected: `::=` and `BEGIN` stand in lines of their own, one below the other.
+     */
+    fun testAssignInNewLineAndBeginInNewLine() {
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
+        custom.BEGIN_WRAP = AsnBeginWrap.NEW_LINE.id
+
+        assertEquals("M DEFINITIONS\n::=\nBEGIN\nEND", format("M DEFINITIONS ::= BEGIN END"))
+    }
+
+    /**
+     * Use case: a header is formatted twice, with every combination of the position of `DEFINITIONS`, the position of
+     * `::=` and the layout of the elements.
+     * Expected: nothing changes any more.
+     */
+    fun testAssignPositionIsIdempotent() {
+        val text = "M { iso(1) 3 } DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN a INTEGER ::= 1 END"
+        for (position in AsnDefinitionsPosition.entries) {
+            for (assign in AsnAssignPosition.entries) {
+                for (definitions in AsnDefinitionsWrap.entries) {
+                    custom.DEFINITIONS_POSITION = position.id
+                    custom.ASSIGN_POSITION = assign.id
+                    custom.DEFINITIONS_WRAP = definitions.id
+
+                    val once = format(text)
+                    val twice = format(once)
+
+                    assertEquals("$position $assign $definitions", once, twice)
+                }
+            }
+        }
+    }
+
+    /**
+     * Use case: the setting "DEFINITIONS in a new line", with a header of one element, of none and of three elements
+     * that are all kept in the line of `DEFINITIONS`.
+     * Expected: `DEFINITIONS` starts a line, the elements and `::= BEGIN` follow in its line unless they are wrapped; the
+     * setting for the elements decides about them only.
+     */
+    fun testDefinitionsInNewLine() {
+        custom.DEFINITIONS_POSITION = AsnDefinitionsPosition.NEW_LINE.id
+
+        assertEquals("M\nDEFINITIONS AUTOMATIC TAGS ::= BEGIN\nEND", format("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN END"))
+        assertEquals("M\nDEFINITIONS ::= BEGIN\nEND", format("M DEFINITIONS ::= BEGIN END"))
+
+        custom.DEFINITIONS_WRAP = AsnDefinitionsWrap.SINGLE_LINE.id
+
+        assertEquals(
+            "M\nDEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN\nEND",
+            format("M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN END"),
+        )
+    }
+
+    /**
+     * Use case: the setting "DEFINITIONS in a new line" together with a wrapped object identifier.
+     * Expected: `}` ends the object identifier in a line of its own, `DEFINITIONS` starts the next line.
+     */
+    fun testDefinitionsInNewLineWithWrappedObjectIdentifier() {
+        custom.DEFINITIONS_POSITION = AsnDefinitionsPosition.NEW_LINE.id
+        custom.OID_WRAP = AsnOidWrap.WRAPPED.id
+
+        assertEquals(
+            "M {\n    iso(1)\n    3\n}\nDEFINITIONS ::= BEGIN\nEND",
+            format("M { iso(1) 3 } DEFINITIONS ::= BEGIN END"),
+        )
+    }
+
+    /**
+     * Use case: a header is formatted twice, with every combination of the position of `DEFINITIONS`, the layout of the
+     * elements and the position of `BEGIN`.
+     * Expected: nothing changes any more.
+     */
+    fun testDefinitionsPositionIsIdempotent() {
+        val text = "M { iso(1) 3 } DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN a INTEGER ::= 1 END"
+        for (position in AsnDefinitionsPosition.entries) {
+            for (definitions in AsnDefinitionsWrap.entries) {
+                for (begin in AsnBeginWrap.entries) {
+                    custom.DEFINITIONS_POSITION = position.id
+                    custom.DEFINITIONS_WRAP = definitions.id
+                    custom.BEGIN_WRAP = begin.id
+
+                    val once = format(text)
+                    val twice = format(once)
+
+                    assertEquals("$position $definitions $begin", once, twice)
+                }
+            }
+        }
     }
 
     /**
@@ -115,15 +308,107 @@ class AsnFormatterTest : BasePlatformTestCase() {
 
     /**
      * Use case: option "always wrapped" for the elements behind `DEFINITIONS`, a header with one element.
-     * Expected: `DEFINITIONS`, the element (indented) and `::= BEGIN` stand in lines of their own.
+     * Expected: `DEFINITIONS` stays in the line of the module name, the element (indented) and `::= BEGIN` stand in
+     * lines of their own.
      */
     fun testSingleElementIsWrappedIfAlwaysWrapped() {
         custom.DEFINITIONS_WRAP = AsnDefinitionsWrap.ALWAYS_WRAPPED.id
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
 
         assertEquals(
-            "M\nDEFINITIONS\n    AUTOMATIC TAGS\n::= BEGIN\nEND",
+            "M DEFINITIONS\n    AUTOMATIC TAGS\n::= BEGIN\nEND",
             format("M DEFINITIONS AUTOMATIC TAGS ::= BEGIN END"),
         )
+    }
+
+    /**
+     * Use case: the object identifier in a line of its own, in one line and with one component per line, with
+     * `DEFINITIONS` in the line of the module name.
+     * Expected: the object identifier starts the line below the module name, without indent; the components stay
+     * indented if they are wrapped; `DEFINITIONS` follows the closing brace.
+     */
+    fun testObjectIdentifierInNewLine() {
+        custom.OID_POSITION = AsnOidPosition.NEW_LINE.id
+
+        assertEquals(
+            "M\n{ iso(1) 3 } DEFINITIONS ::= BEGIN\nEND",
+            format("M { iso(1) 3 } DEFINITIONS ::= BEGIN END"),
+        )
+
+        custom.OID_WRAP = AsnOidWrap.WRAPPED.id
+
+        assertEquals(
+            "M\n{\n    iso(1)\n    3\n} DEFINITIONS ::= BEGIN\nEND",
+            format("M { iso(1) 3 } DEFINITIONS ::= BEGIN END"),
+        )
+    }
+
+    /**
+     * Use case: the object identifier of a module header is in a line of its own in the source, with the default
+     * setting (in the line of the module name), and a module without object identifier is formatted with the setting
+     * "in a new line".
+     * Expected: the object identifier is joined to the module name; without object identifier nothing is added.
+     */
+    fun testObjectIdentifierInTheLineOfTheModuleName() {
+        assertEquals(
+            "M { iso(1) 3 } DEFINITIONS ::= BEGIN\nEND",
+            format("M\n{ iso(1) 3 }\nDEFINITIONS ::= BEGIN END"),
+        )
+
+        custom.OID_POSITION = AsnOidPosition.NEW_LINE.id
+
+        assertEquals("M DEFINITIONS ::= BEGIN\nEND", format("M DEFINITIONS ::= BEGIN END"))
+    }
+
+    /**
+     * Use case: the object identifier and `DEFINITIONS` both in a line of their own.
+     * Expected: the module name, the object identifier and `DEFINITIONS` stand one below the other, all without indent.
+     */
+    fun testObjectIdentifierAndDefinitionsInNewLine() {
+        custom.OID_POSITION = AsnOidPosition.NEW_LINE.id
+        custom.DEFINITIONS_POSITION = AsnDefinitionsPosition.NEW_LINE.id
+
+        assertEquals(
+            "M\n{ iso(1) 3 }\nDEFINITIONS ::= BEGIN\nEND",
+            format("M { iso(1) 3 } DEFINITIONS ::= BEGIN END"),
+        )
+    }
+
+    /**
+     * Use case: a comment between the module name and the object identifier, with the object identifier in a line of
+     * its own.
+     * Expected: the comment stays, nothing but whitespace changes, the result is stable.
+     */
+    fun testCommentBeforeTheObjectIdentifierInNewLine() {
+        custom.OID_POSITION = AsnOidPosition.NEW_LINE.id
+
+        val once = format("M -- name\n{ iso(1) 3 } DEFINITIONS ::= BEGIN END")
+
+        assertTrue(once.contains("-- name"))
+        assertEquals(once, format(once))
+    }
+
+    /**
+     * Use case: a header is formatted twice, with every combination of the position and the layout of the object
+     * identifier and the position of `DEFINITIONS`.
+     * Expected: nothing changes any more.
+     */
+    fun testObjectIdentifierPositionIsIdempotent() {
+        val text = "M { iso(1) 3 } DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN a INTEGER ::= 1 END"
+        for (position in AsnOidPosition.entries) {
+            for (wrap in AsnOidWrap.entries) {
+                for (definitions in AsnDefinitionsPosition.entries) {
+                    custom.OID_POSITION = position.id
+                    custom.OID_WRAP = wrap.id
+                    custom.DEFINITIONS_POSITION = definitions.id
+
+                    val once = format(text)
+                    val twice = format(once)
+
+                    assertEquals("$position $wrap $definitions", once, twice)
+                }
+            }
+        }
     }
 
     /**
@@ -180,9 +465,10 @@ class AsnFormatterTest : BasePlatformTestCase() {
      */
     fun testBeginInNewLineWithWrappedHeader() {
         custom.BEGIN_WRAP = AsnBeginWrap.NEW_LINE.id
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
 
         assertEquals(
-            "M\nDEFINITIONS\n    XER INSTRUCTIONS\n    AUTOMATIC TAGS\n::=\nBEGIN\nEND",
+            "M DEFINITIONS\n    XER INSTRUCTIONS\n    AUTOMATIC TAGS\n::=\nBEGIN\nEND",
             format("M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN END"),
         )
     }
@@ -255,10 +541,11 @@ class AsnFormatterTest : BasePlatformTestCase() {
      */
     fun testNoSpaceAroundAssignInWrappedHeader() {
         custom.SPACE_AROUND_ASSIGN = false
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
 
         val result = format("M DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS ::= BEGIN END")
 
-        assertEquals("M\nDEFINITIONS\n    XER INSTRUCTIONS\n    AUTOMATIC TAGS\n::=BEGIN\nEND", result)
+        assertEquals("M DEFINITIONS\n    XER INSTRUCTIONS\n    AUTOMATIC TAGS\n::=BEGIN\nEND", result)
     }
 
     /**
@@ -276,12 +563,13 @@ class AsnFormatterTest : BasePlatformTestCase() {
      * Expected: the comment is indented like the elements and stays in its line.
      */
     fun testCommentsInWrappedHeader() {
+        custom.ASSIGN_POSITION = AsnAssignPosition.NEW_LINE.id
         val result = format(
             "M DEFINITIONS XER INSTRUCTIONS\n-- tags\nAUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN END",
         )
 
         assertEquals(
-            "M\nDEFINITIONS\n    XER INSTRUCTIONS\n    -- tags\n    AUTOMATIC TAGS\n    EXTENSIBILITY IMPLIED\n::= BEGIN\nEND",
+            "M DEFINITIONS\n    XER INSTRUCTIONS\n    -- tags\n    AUTOMATIC TAGS\n    EXTENSIBILITY IMPLIED\n::= BEGIN\nEND",
             result,
         )
     }
@@ -551,7 +839,7 @@ class AsnFormatterTest : BasePlatformTestCase() {
 
     /**
      * Use case: two braces in a row (`{ {` and `} }`) in the list of two object identifiers, with every combination of
-     * the settings "space within braces" and "space before the braces of a value", written tight and written loose.
+     * the settings "space within braces" and "space before braces", written tight and written loose.
      * Expected: the space between the two opening and between the two closing braces is the one within braces, the
      * space before a brace never adds a second space.
      */
@@ -559,7 +847,7 @@ class AsnFormatterTest : BasePlatformTestCase() {
         for (within in listOf(true, false)) {
             for (before in listOf(true, false)) {
                 common.SPACE_WITHIN_BRACES = within
-                custom.SPACE_BEFORE_VALUE_BRACES = before
+                custom.SPACE_BEFORE_BRACES = before
                 val s = space(within)
                 fun brace(inner: String) = "{$s$inner$s}"
                 val expected = "M DEFINITIONS ::= BEGIN\n    p SEQUENCE OF OBJECT IDENTIFIER ::= ${brace(brace("1 2") + ", " + brace("3"))}\nEND"
@@ -599,7 +887,7 @@ class AsnFormatterTest : BasePlatformTestCase() {
     /**
      * Use case: an opening brace and a closing brace each at the start of a line, an opening brace at the end of a line
      * and a closing brace behind content, with every combination of the settings "space within braces" and "space
-     * before the braces of a type".
+     * before braces".
      * Expected: the line breaks stay, a brace at the start of a line has no space in front of it (the indent is all
      * there is), no space stands at the end of a line, the space within the braces is only set on the same line.
      */
@@ -607,7 +895,7 @@ class AsnFormatterTest : BasePlatformTestCase() {
         for (within in listOf(true, false)) {
             for (before in listOf(true, false)) {
                 common.SPACE_WITHIN_BRACES = within
-                custom.SPACE_BEFORE_TYPE_BRACES = before
+                custom.SPACE_BEFORE_BRACES = before
                 val s = space(within)
 
                 val result = format("M DEFINITIONS ::= BEGIN\nx SEQUENCE\n{a INTEGER\n} ::= {\na 1 }\nEND")
@@ -674,40 +962,21 @@ class AsnFormatterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the braces of a type (`SEQUENCE{`, `SEQUENCE {`), with the setting "space before the braces of a type"
-     * on and off.
-     * Expected: a space stands in front of the opening brace exactly if the setting is on; the braces of the value
-     * behind `::=` are not affected.
+     * Use case: braces of a type (`SEQUENCE{`), of a value behind the name of a component (`ids{1 2}`) and of the object
+     * identifier of the module header (`M{`), with the setting "space before braces" on and off.
+     * Expected: braces behave the same everywhere, a space stands in front of every opening brace exactly if the
+     * setting is on; the brace of the value behind `::=` is not affected, there the space around `::=` decides.
      */
-    fun testSpaceBeforeTypeBraces() {
+    fun testSpaceBeforeBraces() {
         for (before in listOf(true, false)) {
-            custom.SPACE_BEFORE_TYPE_BRACES = before
+            custom.SPACE_BEFORE_BRACES = before
+            val s = space(before)
 
-            for (input in listOf("x SEQUENCE{a INTEGER} ::= {a 1}", "x SEQUENCE   {a INTEGER} ::= {a 1}")) {
-                assertEquals(
-                    "$input $before",
-                    "M DEFINITIONS ::= BEGIN\n    x SEQUENCE${space(before)}{ a INTEGER } ::= { a 1 }\nEND",
-                    format("M DEFINITIONS ::= BEGIN $input END"),
-                )
-            }
-        }
-    }
-
-    /**
-     * Use case: the braces of a value that is not behind `::=` but behind the name of a component (`ids{1 2}`), with the
-     * setting "space before the braces of a value" on and off.
-     * Expected: a space stands in front of the opening brace exactly if the setting is on, the space behind `::=` is
-     * the one around `::=`.
-     */
-    fun testSpaceBeforeValueBraces() {
-        for (before in listOf(true, false)) {
-            custom.SPACE_BEFORE_VALUE_BRACES = before
-
-            val result = format("M DEFINITIONS ::= BEGIN x SEQUENCE {ids OBJECT IDENTIFIER} ::= {ids{1 2}} END")
+            val result = format("M{iso(1) 3} DEFINITIONS ::= BEGIN x SEQUENCE{ids OBJECT IDENTIFIER} ::= {ids{1 2}} END")
 
             assertEquals(
                 "$before",
-                "M DEFINITIONS ::= BEGIN\n    x SEQUENCE { ids OBJECT IDENTIFIER } ::= { ids${space(before)}{ 1 2 } }\nEND",
+                "M$s{ iso(1) 3 } DEFINITIONS ::= BEGIN\n    x SEQUENCE$s{ ids OBJECT IDENTIFIER } ::= { ids$s{ 1 2 } }\nEND",
                 result,
             )
         }
@@ -767,27 +1036,24 @@ class AsnFormatterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a module with every kind of opening bracket is formatted twice, with every combination of the four
+     * Use case: a module with every kind of opening bracket is formatted twice, with every combination of the three
      * settings in front of an opening brace or parenthesis.
      * Expected: nothing changes any more.
      */
     fun testSpaceBeforeOpeningBracketsIsIdempotent() {
         val text = "M {iso (1) 3} DEFINITIONS ::= BEGIN x SEQUENCE{a INTEGER(1..2)} ::= {a 1} e ENUMERATED {red (0)} ::= red " +
             "p SEQUENCE OF OBJECT IDENTIFIER ::= {{1 2},{3}} END"
-        for (type in listOf(true, false)) {
-            for (value in listOf(true, false)) {
-                for (constraint in listOf(true, false)) {
-                    for (number in listOf(true, false)) {
-                        custom.SPACE_BEFORE_TYPE_BRACES = type
-                        custom.SPACE_BEFORE_VALUE_BRACES = value
-                        custom.SPACE_BEFORE_CONSTRAINT_PARENTHESES = constraint
-                        custom.SPACE_BEFORE_NUMBER_PARENTHESES = number
+        for (brace in listOf(true, false)) {
+            for (constraint in listOf(true, false)) {
+                for (number in listOf(true, false)) {
+                    custom.SPACE_BEFORE_BRACES = brace
+                    custom.SPACE_BEFORE_CONSTRAINT_PARENTHESES = constraint
+                    custom.SPACE_BEFORE_NUMBER_PARENTHESES = number
 
-                        val once = format(text)
-                        val twice = format(once)
+                    val once = format(text)
+                    val twice = format(once)
 
-                        assertEquals("$type $value $constraint $number", once, twice)
-                    }
+                    assertEquals("$brace $constraint $number", once, twice)
                 }
             }
         }

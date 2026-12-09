@@ -21,9 +21,15 @@ import com.intellij.psi.codeStyle.CustomCodeStyleSettings
  * IDE; ITU-T X.680 does not prescribe any layout, the defaults here are the layout of the plugin.
  *
  * The fields are persisted by name through reflection, so they are public, mutable and of a simple type (the choices
- * as the `id` of their option, see [AsnOidWrap], [AsnDefinitionsWrap] and [AsnBeginWrap]).
+ * as the `id` of their option, see [AsnOidPosition], [AsnOidWrap], [AsnDefinitionsPosition], [AsnDefinitionsWrap], [AsnAssignPosition] and [AsnBeginWrap]).
  */
 class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettings(TAG, container) {
+    /**
+     * The stored [AsnOidPosition] of the object identifier in the module header.
+     */
+    @JvmField
+    var OID_POSITION: Int = AsnOidPosition.SAME_LINE.id
+
     /**
      * The stored [AsnOidWrap] of the object identifier in the module header.
      */
@@ -31,10 +37,22 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var OID_WRAP: Int = AsnOidWrap.SINGLE_LINE.id
 
     /**
+     * The stored [AsnDefinitionsPosition] of `DEFINITIONS`.
+     */
+    @JvmField
+    var DEFINITIONS_POSITION: Int = AsnDefinitionsPosition.NEW_LINE.id
+
+    /**
      * The stored [AsnDefinitionsWrap] of the elements behind `DEFINITIONS`.
      */
     @JvmField
     var DEFINITIONS_WRAP: Int = AsnDefinitionsWrap.SINGLE_LINE_IF_ONE.id
+
+    /**
+     * The stored [AsnAssignPosition] of the `::=` of the module header.
+     */
+    @JvmField
+    var ASSIGN_POSITION: Int = AsnAssignPosition.NEW_LINE.id
 
     /**
      * The stored [AsnBeginWrap] of `BEGIN`.
@@ -49,17 +67,11 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var SPACE_AROUND_ASSIGN: Boolean = true
 
     /**
-     * Whether a space stands in front of the `{` of a type (`SEQUENCE {`) or none (`SEQUENCE{`).
+     * Whether a space stands in front of every opening brace (`SEQUENCE {`, `ids { 1 2 }`) or none (`SEQUENCE{`). Behind
+     * `::=` the space around `::=` decides.
      */
     @JvmField
-    var SPACE_BEFORE_TYPE_BRACES: Boolean = true
-
-    /**
-     * Whether a space stands in front of the `{` of a value (`ids { 1 2 }`) or none (`ids{ 1 2 }`). Behind `::=` the
-     * space around `::=` decides.
-     */
-    @JvmField
-    var SPACE_BEFORE_VALUE_BRACES: Boolean = true
+    var SPACE_BEFORE_BRACES: Boolean = true
 
     /**
      * Whether a space stands in front of the `(` of a constraint (`INTEGER (1..10)`) or none (`INTEGER(1..10)`).
@@ -86,16 +98,34 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var SPACE_IN_EMPTY_PARENTHESES: Boolean = false
 
     /**
+     * The position of the object identifier in the module header.
+     */
+    val oidPosition: AsnOidPosition
+        get() = AsnOidPosition.of(OID_POSITION)
+
+    /**
      * The layout of the object identifier in the module header.
      */
     val oidWrap: AsnOidWrap
         get() = AsnOidWrap.of(OID_WRAP)
 
     /**
+     * The position of `DEFINITIONS`.
+     */
+    val definitionsPosition: AsnDefinitionsPosition
+        get() = AsnDefinitionsPosition.of(DEFINITIONS_POSITION)
+
+    /**
      * The layout of the elements behind `DEFINITIONS`.
      */
     val definitionsWrap: AsnDefinitionsWrap
         get() = AsnDefinitionsWrap.of(DEFINITIONS_WRAP)
+
+    /**
+     * The position of the `::=` of the module header.
+     */
+    val assignPosition: AsnAssignPosition
+        get() = AsnAssignPosition.of(ASSIGN_POSITION)
 
     /**
      * The position of `BEGIN`.
@@ -113,14 +143,29 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         const val TAG: String = "AsnCodeStyleSettings"
 
         /**
+         * The name of the field [OID_POSITION].
+         */
+        const val FIELD_OID_POSITION: String = "OID_POSITION"
+
+        /**
          * The name of the field [OID_WRAP].
          */
         const val FIELD_OID_WRAP: String = "OID_WRAP"
 
         /**
+         * The name of the field [DEFINITIONS_POSITION].
+         */
+        const val FIELD_DEFINITIONS_POSITION: String = "DEFINITIONS_POSITION"
+
+        /**
          * The name of the field [DEFINITIONS_WRAP].
          */
         const val FIELD_DEFINITIONS_WRAP: String = "DEFINITIONS_WRAP"
+
+        /**
+         * The name of the field [ASSIGN_POSITION].
+         */
+        const val FIELD_ASSIGN_POSITION: String = "ASSIGN_POSITION"
 
         /**
          * The name of the field [BEGIN_WRAP].
@@ -133,14 +178,9 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         const val FIELD_SPACE_AROUND_ASSIGN: String = "SPACE_AROUND_ASSIGN"
 
         /**
-         * The name of the field [SPACE_BEFORE_TYPE_BRACES].
+         * The name of the field [SPACE_BEFORE_BRACES].
          */
-        const val FIELD_SPACE_BEFORE_TYPE_BRACES: String = "SPACE_BEFORE_TYPE_BRACES"
-
-        /**
-         * The name of the field [SPACE_BEFORE_VALUE_BRACES].
-         */
-        const val FIELD_SPACE_BEFORE_VALUE_BRACES: String = "SPACE_BEFORE_VALUE_BRACES"
+        const val FIELD_SPACE_BEFORE_BRACES: String = "SPACE_BEFORE_BRACES"
 
         /**
          * The name of the field [SPACE_BEFORE_CONSTRAINT_PARENTHESES].

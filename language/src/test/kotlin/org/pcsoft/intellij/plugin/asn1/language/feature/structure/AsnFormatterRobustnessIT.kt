@@ -20,6 +20,7 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettings
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
 
 /**
@@ -97,13 +98,16 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
         )
         val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
         for (oid in AsnOidWrap.entries) {
-            for (definitions in AsnDefinitionsWrap.entries) {
-                for (begin in AsnBeginWrap.entries) {
-                    custom.OID_WRAP = oid.id
-                    custom.DEFINITIONS_WRAP = definitions.id
-                    custom.BEGIN_WRAP = begin.id
-                    for (text in texts) {
-                        assertOnlyWhitespaceChanged(text)
+            for (position in AsnOidPosition.entries) {
+                for (definitions in AsnDefinitionsWrap.entries) {
+                    for (begin in AsnBeginWrap.entries) {
+                        custom.OID_WRAP = oid.id
+                        custom.OID_POSITION = position.id
+                        custom.DEFINITIONS_WRAP = definitions.id
+                        custom.BEGIN_WRAP = begin.id
+                        for (text in texts) {
+                            assertOnlyWhitespaceChanged(text)
+                        }
                     }
                 }
             }

@@ -18,23 +18,47 @@ DEFINITIONS
 ::= BEGIN
 ```
 
+With `DEFINITIONS` in the line of the module definition (the option *DEFINITIONS*) it is laid out like this:
+
+```asn1
+Complete-Module { iso(1) identified-organization(3) dod 6 } DEFINITIONS
+    XER INSTRUCTIONS
+    AUTOMATIC TAGS
+    EXTENSIBILITY IMPLIED
+::= BEGIN
+```
+
 The options are:
 
 | Option                         | Tab                  | Choices                                                      | Default                         |
 |--------------------------------|----------------------|--------------------------------------------------------------|---------------------------------|
+| Object identifier position     | Wrapping and Braces  | In the line of the module name; in a new line                | In the line of the module name  |
 | Object identifier              | Wrapping and Braces  | In one line; one component per line                          | In one line                     |
-| Elements behind `DEFINITIONS`  | Wrapping and Braces  | Always in one line; in one line if only one element is set; always wrapped | In one line if only one element |
+| `DEFINITIONS`                  | Wrapping and Braces  | In the line of the module definition; in a new line          | In a new line                   |
+| Elements behind `DEFINITIONS`, up to `::=` | Wrapping and Braces | Always in one line; in one line if only one element is set; always wrapped | In one line if only one element |
+| `::=`                          | Wrapping and Braces  | In a new line; behind the preceding element                  | In a new line                   |
 | `BEGIN`                        | Wrapping and Braces  | In the line of `::=`; in a new line after `::=`              | In the line of `::=`            |
+| Hard wrap at                   | Wrapping and Braces  | Columns of the right margin (also the visual guide); the formatter does not wrap at it yet | The global setting |
 | Around `::=`                   | Spacing              | A space before and behind `::=`, or none                     | A space                         |
 | Indent, continuation, tabs     | Tabs and Indents     | The standard indent options of the IDE                       | 4, 8, spaces (like Java)        |
 | Within braces `{ }`            | Spacing              | A space behind `{` and in front of `}`, or none              | A space                         |
 | Within parentheses `( )`       | Spacing              | A space behind `(` and in front of `)`, or none              | No space                        |
-| Before `{` of a type           | Spacing              | `SEQUENCE {` or `SEQUENCE{`                                  | A space                         |
-| Before `{` of a value          | Spacing              | `ids { 1 2 }` or `ids{ 1 2 }`                                | A space                         |
+| Before `{`                     | Spacing              | `SEQUENCE {` or `SEQUENCE{`, the same for every brace        | A space                         |
 | Before `(` of a constraint     | Spacing              | `INTEGER (1..10)` or `INTEGER(1..10)`                        | A space                         |
 | Before `(` of a named number   | Spacing              | `iso (1)` or `iso(1)`                                        | No space                        |
 | Within empty braces            | Spacing              | `{ }` or `{}`                                                | `{ }`                           |
 | Within empty parentheses       | Spacing              | `( )` or `()`                                                | `()`                            |
+
+### Object identifier position
+
+In the line of the module name (default): `Module { iso(1) 3 }`. In a new line: the object identifier starts the line
+below the module name, without indent, and `DEFINITIONS` follows the closing brace (or starts a line of its own, see
+below):
+
+```asn1
+Module
+{ iso(1) identified-organization(3) dod 6 } DEFINITIONS
+```
 
 ### Object identifier
 
@@ -52,6 +76,11 @@ Module {
 } DEFINITIONS ::= BEGIN
 ```
 
+### `DEFINITIONS`
+
+In a new line (default): the module name (with its object identifier) stands in a line of its own, `DEFINITIONS` starts
+the next line, without indent. In the line of the module definition: `M DEFINITIONS` or `M { iso(1) 3 } DEFINITIONS`.
+
 ### Elements behind `DEFINITIONS`
 
 The elements are the encoding reference (`XER INSTRUCTIONS`), the tag default (`AUTOMATIC TAGS`) and the extension
@@ -59,12 +88,19 @@ default (`EXTENSIBILITY IMPLIED`).
 
 | Choice                                  | Result                                                                     |
 |-----------------------------------------|----------------------------------------------------------------------------|
-| Always in one line                      | `M DEFINITIONS AUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN`             |
-| In one line if only one element is set  | `M DEFINITIONS AUTOMATIC TAGS ::= BEGIN`; two or more elements are wrapped |
-| Always wrapped                          | `DEFINITIONS`, every element and `::=` in a line of their own, as above    |
+| Always in one line                      | the elements stand in the line of `DEFINITIONS`: `DEFINITIONS AUTOMATIC TAGS EXTENSIBILITY IMPLIED` |
+| In one line if only one element is set  | `DEFINITIONS AUTOMATIC TAGS`; two or more elements are wrapped |
+| Always wrapped                          | every element in a line of its own (indented), as above    |
 
-A header without any element is always written in one line (`M DEFINITIONS ::= BEGIN`). A wrapped element is
-indented by one indent, `DEFINITIONS` and `::=` are not.
+This option only decides how the elements behind `DEFINITIONS` are laid out; where `DEFINITIONS` itself stands is
+decided by the option *DEFINITIONS*, where `::=` stands by the option *`::=`*. A header without any element is never
+wrapped. A wrapped element is indented by one indent, `DEFINITIONS` and `::=` are not.
+
+### `::=`
+
+In a new line (default): `::=` starts a line, without indent, `BEGIN` follows in the same line (see below). Behind the
+preceding element: `::=` stands behind the last element, or behind `DEFINITIONS` if there is no element, e.g.
+`DEFINITIONS AUTOMATIC TAGS ::= BEGIN`. This does not depend on the option for the elements.
 
 ### `BEGIN`
 
@@ -88,12 +124,11 @@ constraints, the name and number form `iso(1)`):
   if the space within braces is off. A mixed pair (`{(`, `)}`) follows the outer brace or parenthesis.
 * A line break behind `{` or in front of `}` stays, no space is added at the end of a line. A wrapped object
   identifier keeps `{` at the end of its line.
-* The space in front of an opening brace or parenthesis is set per kind: the braces of a type (`SEQUENCE`, `CHOICE`,
-  `ENUMERATED`, `INTEGER { ... }`), the braces of a value (not behind `::=`, there the space around `::=` decides),
-  the parentheses of a constraint (`INTEGER (1..10)`, `SIZE (1..4)`) and the parentheses of a named number (`iso(1)`,
-  `red(0)`). Behind an opening brace or parenthesis (`{ {`), behind a comma and behind `::=` it is not set again, so
-  there are never two spaces. A brace or parenthesis that starts a line gets no space in front of it, the line break
-  stays.
+* The space in front of an opening brace is one setting for every brace (`SEQUENCE {`, `ids { 1 2 }`, `M { ... }`;
+  behind `::=` the space around `::=` decides). For parentheses it is set per kind: the parentheses of a constraint
+  (`INTEGER (1..10)`, `SIZE (1..4)`) and the parentheses of a named number (`iso(1)`, `red(0)`). Behind an opening
+  brace or parenthesis (`{ {`), behind a comma and behind `::=` it is not set again, so there are never two spaces. A
+  brace or parenthesis that starts a line gets no space in front of it, the line break stays.
 * With the space within parentheses on, `iso(1)` of an object identifier is written `iso( 1 )`.
 
 ## Module Body

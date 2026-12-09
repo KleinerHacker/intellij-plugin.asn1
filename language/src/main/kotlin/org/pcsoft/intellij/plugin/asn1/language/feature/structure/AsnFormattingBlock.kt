@@ -21,8 +21,11 @@ import com.intellij.psi.TokenType
 import com.intellij.psi.formatter.common.AbstractBlock
 import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnAssignPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnDefinitionsWrap
+import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
 
 /**
@@ -32,8 +35,10 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *
  * The formatter changes whitespace only, never a token: the content of a string stays as it is, it is a single
  * token. What is laid out is
- * * the module header: the object identifier, the elements behind `DEFINITIONS`, `::=` and `BEGIN`, as chosen in the
- *   code style settings,
+ * * the module header: the object identifier (in the line of the module name or in a line of its own, in one line or
+ *   one component per line), `DEFINITIONS` (in the line of the module name or in a line of its own),
+ *   the elements behind it, `::=` (in a line of its own or behind the part in front of it) and `BEGIN`, as chosen in
+ *   the code style settings,
  * * the module body: every value assignment in a line of its own, indented by one indent, `END` without indent,
  * * the space around every `::=`,
  * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
@@ -91,7 +96,8 @@ internal class AsnFormattingBlock(
         return when (myNode.elementType) {
             AsnTypes.MODULE_DEFINITION -> moduleSpacing(left, right)
             AsnTypes.MODULE_BODY -> bodySpacing(left, right)
-            AsnTypes.MODULE_IDENTIFIER -> commentSpacing(left, right) ?: oneSpace()
+            AsnTypes.MODULE_IDENTIFIER ->
+                commentSpacing(left, right) ?: oidPositionSpacing(right) ?: joinedBeforeOpeningSpacing(left, right) ?: oneSpace()
             AsnTypes.DEFINITIVE_IDENTIFIER ->
                 commentSpacing(left, right) ?: if (options.oidWrap == AsnOidWrap.WRAPPED) {
                     lineBreak()
@@ -246,13 +252,12 @@ internal class AsnFormattingBlock(
      */
     private fun spacesBeforeOpening(left: ASTNode, right: ASTNode): Int? {
         val spaces = when (openingOf(right)) {
-            Opening.TYPE_BRACE -> options.spaceBeforeTypeBraces
-            Opening.VALUE_BRACE -> options.spaceBeforeValueBraces
+            Opening.BRACE -> options.spaceBeforeBraces
             Opening.CONSTRAINT_PARENTHESIS -> options.spaceBeforeConstraintParentheses
             Opening.NUMBER_PARENTHESIS -> options.spaceBeforeNumberParentheses
             null -> return null
         }
-        if (lastLeaf(left)?.elementType in PUNCTUATION) {
+        if (lastLeaf(left).elementType in PUNCTUATION) {
             return null
         }
         return if (spaces) 1 else 0
@@ -270,11 +275,7 @@ internal class AsnFormattingBlock(
         }
         val owner = leaf.treeParent?.elementType ?: return null
         return when (leaf.elementType) {
-            AsnTypes.LBRACE -> when (owner) {
-                in TYPE_BRACE_OWNERS -> Opening.TYPE_BRACE
-                in VALUE_BRACE_OWNERS -> Opening.VALUE_BRACE
-                else -> null
-            }
+            AsnTypes.LBRACE -> Opening.BRACE
 
             AsnTypes.LPAREN -> when (owner) {
                 in CONSTRAINT_PARENTHESIS_OWNERS -> Opening.CONSTRAINT_PARENTHESIS
@@ -335,6 +336,17 @@ internal class AsnFormattingBlock(
         commentSpacing(left, right) ?: bracketSpacing(left, right) ?: assignSpacing(left, right)
 
     /**
+     * A line break in front of the object identifier of the module header if it is set to stand in a line of its own,
+     * `null` otherwise.
+     */
+    private fun oidPositionSpacing(right: ASTNode): Spacing? =
+        if (right.elementType == AsnTypes.DEFINITIVE_IDENTIFIER && options.oidPosition == AsnOidPosition.NEW_LINE) {
+            lineBreak()
+        } else {
+            null
+        }
+
+    /**
      * The space around `::=` in the module header, where the parts are joined to one line.
      */
     private fun headerAssignSpacing(): Spacing = if (options.spaceAroundAssign) oneSpace() else noSpace()
@@ -357,7 +369,9 @@ internal class AsnFormattingBlock(
         return when {
             r == AsnTypes.MODULE_BODY || r == AsnTypes.END -> lineBreak()
             r == AsnTypes.BEGIN && options.beginWrap == AsnBeginWrap.NEW_LINE -> lineBreak()
-            isWrapped() && (r == AsnTypes.DEFINITIONS || r in DEFAULTS || r == AsnTypes.ASSIGN) -> lineBreak()
+            r == AsnTypes.DEFINITIONS && options.definitionsPosition == AsnDefinitionsPosition.NEW_LINE -> lineBreak()
+            r in DEFAULTS && isWrapped() -> lineBreak()
+            r == AsnTypes.ASSIGN && options.assignPosition == AsnAssignPosition.NEW_LINE -> lineBreak()
             else -> commentSpacing(left, right) ?: when {
                 r == AsnTypes.ASSIGN || (l == AsnTypes.ASSIGN && r == AsnTypes.BEGIN) -> headerAssignSpacing()
                 l == AsnTypes.BEGIN -> lineBreak()
@@ -382,11 +396,8 @@ internal class AsnFormattingBlock(
      * The kinds of opening braces and parentheses, each with an option for the space in front of it.
      */
     private enum class Opening {
-        /** The `{` of a type: `SEQUENCE {`, `ENUMERATED {`, `INTEGER {`. */
-        TYPE_BRACE,
-
-        /** The `{` of a value: `ids { 1 2 }`. */
-        VALUE_BRACE,
+        /** The `{`, the same everywhere: `SEQUENCE {`, `ids { 1 2 }`, `M { iso(1) }`. */
+        BRACE,
 
         /** The `(` of a constraint: `INTEGER (1..10)`. */
         CONSTRAINT_PARENTHESIS,
@@ -400,18 +411,6 @@ internal class AsnFormattingBlock(
          * The types of the elements behind `DEFINITIONS`.
          */
         val DEFAULTS = setOf(AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT)
-
-        /**
-         * The nodes that own the braces of a type.
-         */
-        val TYPE_BRACE_OWNERS = setOf(AsnTypes.COMPONENT_TYPE_LIST, AsnTypes.NAMED_BIT_LIST, AsnTypes.ENUMERATION_ITEM_LIST)
-
-        /**
-         * The nodes that own the braces of a value.
-         */
-        val VALUE_BRACE_OWNERS = setOf(
-            AsnTypes.VALUE_LIST, AsnTypes.NAMED_VALUE_LIST, AsnTypes.NAMED_BIT_VALUE_LIST, AsnTypes.OBJECT_IDENTIFIER_VALUE,
-        )
 
         /**
          * The nodes that own the parentheses of a constraint.

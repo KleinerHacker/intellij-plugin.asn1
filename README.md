@@ -74,10 +74,10 @@ IDEs.
 * Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default
 * Code formatter (Reformat Code) for the module header (object identifier, the elements behind `DEFINITIONS`, `::=`,
   `BEGIN`) and the module body (one indent per value assignment, `END` without indent), with a code style page
-  (Settings > Editor > Code Style > ASN.1) for the layout of the object identifier, of the elements behind
-  `DEFINITIONS` and of `BEGIN`, the space around `::=`, within braces and within parentheses (also when empty), in front of
-  opening braces and parentheses (separately for types, values, constraints and named numbers) and the indent options
-  of the IDE
+  (Settings > Editor > Code Style > ASN.1) for the position and the layout of the object identifier, of the elements behind
+  `DEFINITIONS`, of `DEFINITIONS` itself, of `::=` and of `BEGIN`, the space around `::=`, within braces and within parentheses
+  (also when empty), in front of opening braces and parentheses (braces, constraints, named numbers), the right margin
+  (hard wrap) and the indent options of the IDE
 * A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
   value), with a quickfix that writes it in one line with the same value
 
@@ -174,10 +174,10 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 
 | Feature                                                                         | Status      |
 |---------------------------------------------------------------------------------|-------------|
-| Layout of the module header (object identifier, `DEFINITIONS` elements, `BEGIN`) | Implemented |
+| Layout of the module header (object identifier, `DEFINITIONS` and its elements, `BEGIN`) | Implemented |
 | Space around `::=`                                                              | Implemented |
 | Space within braces and parentheses, also when empty                            | Implemented |
-| Space in front of opening braces (type, value) and parentheses (constraint, named number) | Implemented |
+| Space in front of opening braces and parentheses (constraint, named number)     | Implemented |
 | Indent options of the IDE (indent, continuation indent, tabs)                   | Implemented |
 | Indent of the module body, `END` without indent                                 | Implemented |
 | Indent between braces                                                           | Partial     |

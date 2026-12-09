@@ -9,15 +9,16 @@
 - **Code formatter.** *Reformat Code* lays out the module header and the module body. Every value assignment stands in
   a line of its own, indented by one indent, `END` without indent; between braces the lines are indented by one more
   indent. Strings and comments are never changed. The page Settings > Editor > Code Style > ASN.1 sets the layout of
-  the object identifier (in one line or one component per line), of the elements behind `DEFINITIONS` (always in one
-  line, in one line if only one element is set, or always wrapped) and of `BEGIN` (in the line of `::=` or in a new
+  the object identifier (in the line of the module name or in a new line; in one line or one component per line), of `DEFINITIONS` (in a new line, or in the line of
+  the module name), of the elements behind it up to `::=` (always in one line, in one line if only one element is
+  set, or always wrapped), of `::=` (in a new line, or behind the preceding element) and of `BEGIN` (in the line of `::=` or in a new
   line), the space around `::=`, the space within braces (`{ a }`, on by default) and within parentheses (`(a)`, off by
   default, also in `iso(1)`), the space within empty braces (`{ }`, on by default) and within empty parentheses
-  (`()`, off by default), and the indent options of the IDE (4 spaces, continuation indent 8, no tabs, like Java).
+  (`()`, off by default), the right margin ("Hard wrap at", the global value by default; the formatter does not wrap at it yet) and the
+  indent options of the IDE (4 spaces, continuation indent 8, no tabs, like Java).
   Two braces or parentheses in a row follow the space within the pair (`{ { a } }`). The space in front of an opening
-  brace or parenthesis is set separately for the braces of a type (`SEQUENCE {`, on by default), the braces of a
-  value (on), the parentheses of a constraint (`INTEGER (1..10)`, on) and the parentheses of a named number
-  (`iso(1)`, off); it is never set twice (`{ {`) and never at the start of a line.
+  brace (`SEQUENCE {`, on by default), in front of the parentheses of a constraint (`INTEGER (1..10)`, on) and of a
+  named number (`iso(1)`, off) is set separately; it is never set twice (`{ {`) and never at the start of a line.
 - **Strings over several lines.** A character string that spans several lines is reported as a warning, because the
   line break and the spaces next to it are not part of its value (`"first line` + line break + `second line"` is
   `first linesecond line`). A quickfix writes the string in one line again with exactly the same value.
