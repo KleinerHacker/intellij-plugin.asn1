@@ -89,7 +89,7 @@ object AsnConstraintEvaluator {
         element: PsiElement?,
         governor: AsnGovernor,
         alphabet: Boolean,
-    ): AsnConstraintResult = when (element?.node?.elementType) {
+    ): AsnConstraintResult = if (element == null) UNKNOWN else when (element.node?.elementType) {
         AsnTypes.SINGLE_VALUE -> singleValue(value, element, governor, alphabet)
         AsnTypes.VALUE_RANGE -> range(value, element, governor, alphabet)
         AsnTypes.CONTAINED_SUBTYPE -> containedSubtype(value, element, governor)

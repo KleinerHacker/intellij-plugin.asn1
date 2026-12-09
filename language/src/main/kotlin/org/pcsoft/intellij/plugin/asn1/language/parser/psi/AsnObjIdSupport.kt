@@ -82,6 +82,7 @@ object AsnObjIdSupport {
         // list, or a SEQUENCE/SET named value list/CHOICE value, while a completion dummy identifier is typed) -
         // the concretely declared type decides whether arcs actually apply here, not just the fact that something
         // parsed as OBJECT_IDENTIFIER_VALUE.
+        if (open == null) return null
         if (openType == AsnTypes.OBJECT_IDENTIFIER_VALUE && !isDeclaredObjectIdentifierType(open)) return null
 
         tokens.reverse()
