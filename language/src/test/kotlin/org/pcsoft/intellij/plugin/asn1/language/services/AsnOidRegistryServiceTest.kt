@@ -12,30 +12,36 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.services
 
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
 import com.intellij.openapi.components.service
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import com.networknt.schema.JsonSchema
-import com.networknt.schema.JsonSchemaFactory
-import com.networknt.schema.SpecVersion
+import com.networknt.schema.InputFormat
+import com.networknt.schema.Schema
+import com.networknt.schema.SchemaRegistry
+import com.networknt.schema.SpecificationVersion
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnOidNode
+import tools.jackson.dataformat.yaml.YAMLMapper
 
 /**
  * Tests for [AsnOidRegistryService] and the registry file `oid/oid-registry.yaml` with its JSON Schema.
  */
 class AsnOidRegistryServiceTest : BasePlatformTestCase() {
-    private val mapper = YAMLMapper()
+    private val mapper = YAMLMapper.builder().build()
 
     private fun resource(path: String) =
         requireNotNull(AsnOidRegistryServiceTest::class.java.getResourceAsStream(path)) { "Missing resource $path" }
 
-    private fun schema(): JsonSchema =
-        JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012).getSchema(resource("/oid/oid-registry.schema.json"))
+    private fun schema(): Schema =
+        SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12)
+            .getSchema(resource("/oid/oid-registry.schema.json").use { it.readBytes().toString(Charsets.UTF_8) })
+
+    /**
+     * Validates a YAML document against the schema. The YAML is converted to JSON text with the YAML mapper of the
+     * project, so the validator needs no YAML support of its own.
+     */
+    private fun violations(yaml: String): List<String> =
+        schema().validate(mapper.readTree(yaml).toString(), InputFormat.JSON).map { it.message }
 
     private fun parse(yaml: String) = service<AsnOidRegistryService>().parse(yaml.byteInputStream())
-
-    private fun errors(yaml: String): Set<String> =
-        schema().validate(mapper.readTree(yaml)).map { it.message }.toSet()
 
     /**
      * Use case: the registry is loaded from the resource file that ships with the plugin.
@@ -72,8 +78,9 @@ class AsnOidRegistryServiceTest : BasePlatformTestCase() {
      * Expected: no violation.
      */
     fun testRegistryFileMatchesSchema() {
-        val violations = schema().validate(mapper.readTree(resource("/oid/oid-registry.yaml")))
-        assertTrue(violations.joinToString("\n") { it.message }, violations.isEmpty())
+        val yaml = resource("/oid/oid-registry.yaml").use { it.readBytes().toString(Charsets.UTF_8) }
+        val violations = violations(yaml)
+        assertTrue(violations.joinToString("\n"), violations.isEmpty())
     }
 
     /**
@@ -92,7 +99,7 @@ class AsnOidRegistryServiceTest : BasePlatformTestCase() {
             "roots: [ { name: iso, number: 1, description: d, children: [ { name: x } ] } ]",
             "other: []",
             "{}",
-        ).forEach { yaml -> assertFalse("Accepted: $yaml", errors(yaml).isEmpty()) }
+        ).forEach { yaml -> assertFalse("Accepted: $yaml", violations(yaml).isEmpty()) }
     }
 
     /**
@@ -100,7 +107,7 @@ class AsnOidRegistryServiceTest : BasePlatformTestCase() {
      * Expected: no violation.
      */
     fun testSchemaAcceptsValidDocument() {
-        assertTrue(errors("roots: [ { name: iso, number: 1, description: d, children: [ { name: a-b, number: 2, description: e } ] } ]").isEmpty())
+        assertTrue(violations("roots: [ { name: iso, number: 1, description: d, children: [ { name: a-b, number: 2, description: e } ] } ]").isEmpty())
     }
 
     /**

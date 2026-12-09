@@ -14,9 +14,12 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.ASTNode
 import com.intellij.lang.PsiBuilderFactory
+import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
@@ -163,6 +166,23 @@ class AsnObjectIdentifierValueTest : BasePlatformTestCase() {
         for (start in 0..text.length) {
             assertEquals(text.substring(start), parseValue(text.substring(start)).text)
         }
+    }
+
+    /**
+     * Use case: an object identifier value followed by further list entries, as the `DEFAULT` of a component and as
+     * a named value of a `SEQUENCE` value.
+     * Expected: the comma behind the value separates the list entries, no error is reported.
+     */
+    fun testValueFollowedByCommaInList() {
+        val text = "M DEFINITIONS ::= BEGIN " +
+            "a SEQUENCE { o OBJECT IDENTIFIER DEFAULT { 1 2 }, n INTEGER } ::= { o { 1 3 }, n 1 } END"
+        val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+
+        assertEquals(text, file.text)
+        assertFalse(PsiTreeUtil.hasErrorElements(file))
+        assertEquals(2, count(file.node, AsnTypes.OBJECT_IDENTIFIER_VALUE))
+        assertEquals(2, count(file.node, AsnTypes.COMPONENT_TYPE))
+        assertEquals(2, count(file.node, AsnTypes.NAMED_VALUE))
     }
 
     /**

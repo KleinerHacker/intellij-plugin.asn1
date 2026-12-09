@@ -17,8 +17,8 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
-import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
-import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedTypeScanner
+import org.pcsoft.intellij.plugin.asn1.language.parser.AsnPrecedingTokens
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
@@ -155,51 +155,15 @@ object AsnObjIdSupport {
     }
 
     /**
-     * Whether [openBrace] (an `LBRACE` already known to be the `{` of an `objectIdentifierValue`) is actually
-     * written where an `OBJECT IDENTIFIER`/`RELATIVE-OID` value is expected: directly behind the `::=` of a value
-     * assignment, behind the `DEFAULT` of a component, behind the `:` of a chosen `CHOICE` alternative, or behind
-     * the name of an enclosing `SEQUENCE`/`SET` value's own component - the same governing-context search
-     * [AsnComponentTypeSupport.governingTypeNotation] uses on an intact tree, done here at leaf level instead,
-     * since the completion dummy identifier can make the real parser classify this very brace as
-     * `OBJECT_IDENTIFIER_VALUE` even though it governs a `SEQUENCE`/`SET`/`CHOICE` value instead (that tolerant
-     * fallback does not know or care about the declared type). `true` for a brace whose governing context cannot
-     * be resolved at all (e.g. reused in a test, parsed on its own, or discarded by error recovery), so only a
-     * definitely different declared type excludes it.
+     * Whether [openBrace] (an `LBRACE` already known to be the `{` of an `objectIdentifierValue`) is actually written
+     * where an `OBJECT IDENTIFIER`/`RELATIVE-OID` value is expected ([AsnExpectedTypeScanner]). The completion dummy
+     * identifier can make the parser read braces as `OBJECT_IDENTIFIER_VALUE` although they belong to another type,
+     * since that is its tolerant fallback. `true` if the expected type cannot be determined at all (e.g. discarded by
+     * error recovery), so only a definitely different declared type excludes it.
      */
     private fun isDeclaredObjectIdentifierType(openBrace: PsiElement): Boolean {
-        val before = prevSignificant(openBrace)
-        val typeNotation = when (typeOf(before)) {
-            AsnTypes.ASSIGN -> {
-                var valueAssignment: PsiElement? = before
-                while (valueAssignment != null && valueAssignment.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
-                    valueAssignment = valueAssignment.parent
-                }
-                valueAssignment?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-            }
-
-            AsnTypes.DEFAULT_KEYWORD -> {
-                val componentType = before?.parent?.parent
-                componentType?.takeIf { it.node?.elementType == AsnTypes.COMPONENT_TYPE }
-                    ?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-            }
-
-            AsnTypes.COLON -> {
-                val choiceValueRef = before?.parent?.takeIf { it.node?.elementType == AsnTypes.CHOICE_VALUE }
-                    ?.node?.findChildByType(AsnTypes.CHOICE_VALUE_REF)?.psi
-                choiceValueRef?.let { AsnChoiceValueReference(it).resolve() }
-                    ?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-            }
-
-            AsnTypes.IDENTIFIER -> {
-                val namedValueRef = before?.parent?.takeIf { it.node?.elementType == AsnTypes.NAMED_VALUE_REF }
-                namedValueRef?.let { AsnNamedValueReference(it).resolve() }
-                    ?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-            }
-
-            else -> null
-        } ?: return true
-
-        val declaredType = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return true
+        val declaredType = AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(openBrace))?.builtinType
+            ?: return true
         return declaredType == AsnBuiltinType.OBJECT_IDENTIFIER || declaredType == AsnBuiltinType.RELATIVE_OID
     }
 

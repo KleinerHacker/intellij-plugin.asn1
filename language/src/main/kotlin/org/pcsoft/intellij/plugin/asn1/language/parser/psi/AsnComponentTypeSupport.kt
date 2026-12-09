@@ -76,10 +76,12 @@ object AsnComponentTypeSupport {
      * grammatical position rather than a search for the nearest enclosing `valueAssignment`, since a
      * `namedValue`/`choiceValue` may recurse arbitrarily deep into a nested `namedValueList`/`choiceValue` of its
      * own: a top level value's type sits right next to it in its `valueAssignment`, a `DEFAULT` value's type is
-     * its own `componentType`'s type, and a `namedValue`/`choiceValue`'s own value is typed by whichever
+     * its own `componentType`'s type, a `namedValue`/`choiceValue`'s own value is typed by whichever
      * `componentType` its `namedValueRef`/`choiceValueRef` resolves to - so resolving that reference is itself
-     * part of finding the answer. Returns `null` if [valueNotation] is not in one of these positions, or the
-     * reference it would need to resolve does not resolve.
+     * part of finding the answer - and an element of a `valueList`, named or not, has the element type of the
+     * list's `SEQUENCE OF`/`SET OF` type. A value written in a constraint belongs to the constrained type
+     * ([AsnConstraintSupport.governorOfValue]). Returns `null` if [valueNotation] is not in one of these positions,
+     * the reference it would need to resolve does not resolve, or the type is only implied.
      */
     fun governingTypeNotation(valueNotation: PsiElement): PsiElement? {
         val parent = valueNotation.parent ?: return null
@@ -88,7 +90,13 @@ object AsnComponentTypeSupport {
             AsnTypes.COMPONENT_OPTIONALITY ->
                 parent.parent?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
 
+            AsnTypes.VALUE_LIST -> AsnCollectionTypeSupport.elementTypeNotationOfValueList(parent)
+
             AsnTypes.NAMED_VALUE -> {
+                val list = parent.parent
+                if (list?.node?.elementType == AsnTypes.VALUE_LIST) {
+                    return AsnCollectionTypeSupport.elementTypeNotationOfValueList(list)
+                }
                 val ref = parent.node?.findChildByType(AsnTypes.NAMED_VALUE_REF)?.psi ?: return null
                 AsnNamedValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
             }
@@ -98,8 +106,20 @@ object AsnComponentTypeSupport {
                 AsnChoiceValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
             }
 
-            else -> null
+            else -> AsnConstraintSupport.governorOfValue(valueNotation)?.typeNotation
         }
+    }
+
+    /**
+     * The `typeNotation` governing a reference [reference] written somewhere inside a value (an enumeration item, a
+     * named bit or a value reference): the [governingTypeNotation] of the innermost `valueNotation` around it, so a
+     * reference in a `DEFAULT` or in a nested value is typed by its component, not by the value assignment. `null`
+     * if there is no such `valueNotation` or its type cannot be determined.
+     */
+    fun governingTypeNotationOfReference(reference: PsiElement): PsiElement? {
+        val valueNotation = generateSequence(reference.parent) { it.parent }
+            .firstOrNull { it.node?.elementType == AsnTypes.VALUE_NOTATION } ?: return null
+        return governingTypeNotation(valueNotation)
     }
 
     /**

@@ -9,9 +9,9 @@ It documents the plugin's behaviour, not the ASN.1 standard itself: see
 the number types (`INTEGER`, `REAL`), the character string types, `BOOLEAN`, `NULL`, `BIT STRING`/`OCTET STRING`,
 either as the simple literal form (`'...'B`/`'...'H`) or, for `BIT STRING`, as the list of its set named bits
 (`{ urgent, active }`, see below), `ENUMERATED`, as the name of one of its enumeration items (`no`, see below), and
-`SEQUENCE`/`SET`/`CHOICE`, as a named value list resp. a chosen alternative (see below), have a real, checked
-value notation; a value that does not match is reported as an error. The value of every other type (e.g.
-`SET`/`SEQUENCE`(`OF`)) is accepted as written, without any check. A type that is not in this list (a user
+`SEQUENCE`/`SET`/`CHOICE`, as a named value list resp. a chosen alternative, and `SEQUENCE OF`/`SET OF`, as a list
+of element values (see below), have a real, checked value notation; a value that does not match is reported as an
+error. The value of every other type (e.g. `EXTERNAL` or `DATE`) is accepted as written, without any check. A type that is not in this list (a user
 defined type or a class reference) is accepted the same way syntactically, but is not highlighted as a keyword
 and its value is never checked.
 
@@ -27,9 +27,9 @@ and its value is never checked.
 | `OBJECT IDENTIFIER`  | `myOid OBJECT IDENTIFIER ::= { iso(1) member-body(2) 276 }`    | Yes |
 | `RELATIVE-OID`       | `relOid RELATIVE-OID ::= { 2 276 }`                             | No  |
 | `SEQUENCE`           | `person SEQUENCE ::= { name "Max", age 42 }`                    | Yes |
-| `SEQUENCE OF`        | `numbers SEQUENCE OF ::= { 1, 2, 3 }`                           | No  |
+| `SEQUENCE OF`        | `numbers SEQUENCE OF INTEGER ::= { 1, 2, 3 }`                   | Yes |
 | `SET`                | `person SET ::= { name "Max", age 42 }`                         | Yes |
-| `SET OF`             | `numbers SET OF ::= { 1, 2, 3 }`                                | No  |
+| `SET OF`             | `names SET OF UTF8String ::= { "a", "b" }`                      | Yes |
 | `CHOICE`             | `option CHOICE ::= choiceName: 42`                              | Yes |
 | `EXTERNAL`           | `ext EXTERNAL ::= { identification oid:{1 2 3}, data-value '00'H }` | No  |
 | `EMBEDDED PDV`       | `pdv EMBEDDED PDV ::= { identification fixed, data-value '00'H }`  | No  |
@@ -48,6 +48,7 @@ and its value is never checked.
 | `ObjectDescriptor`   | `descr ObjectDescriptor ::= "A description"`                    | Yes |
 | `GeneralizedTime`    | `moment GeneralizedTime ::= "20261204120000Z"`                  | No  |
 | `UTCTime`            | `moment UTCTime ::= "261204120000Z"`                             | No  |
+| `TIME`               | `moment TIME ::= "2026-12-04T12:00:00"`                          | No  |
 | `DATE`               | `day DATE ::= "2026-12-04"`                                      | No  |
 | `TIME-OF-DAY`        | `time TIME-OF-DAY ::= "12:00:00"`                                | No  |
 | `DATE-TIME`          | `moment DATE-TIME ::= "2026-12-04T12:00:00"`                     | No  |
@@ -90,8 +91,7 @@ Each name in such a value list resolves to its declaration in the named bit list
   every one of several such commas in a row gets its own diagnostic. A *missing* `,` between two entries of a
   named bit value list is the one case this does not cover: unlike the declaration, its entries are bare names
   with no value of their own, indistinguishable by token shape alone from `OBJECT IDENTIFIER`'s own bare name
-  form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead, the same pre-existing behavior as
-  for a single bare name with no comma at all.
+  form, so it stays ambiguous and is parsed as `OBJECT IDENTIFIER` instead.
 * A named bit that no named bit value in the same value assignment's own value ever uses is reported too, with a
   quickfix that removes it, together with whichever neighboring comma separated it from the rest of the list.
 
@@ -117,7 +117,7 @@ notation:
 * **Rename refactoring** on a declared name renames every usage along with it.
 * **Completion** directly behind `::=` offers exactly the names declared for that value's own type.
 * A name that is not declared is shown in red letters, like an unresolved symbol.
-* An enumerated value written on a type other than `ENUMERATED` is reported as an error.
+* On a type other than `ENUMERATED`, a bare name is read as a [value reference](#value-references).
 * A duplicate item name, or the same explicit value assigned twice, is reported as an error.
 * Unlike `BIT STRING`'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
   requires `ENUMERATED` to always carry a braced `Enumerations` list with at least one item, so a plain
@@ -162,7 +162,7 @@ contact CHOICE {
 * A component that no `namedValue`/`choiceValue` anywhere in the same value assignment ever uses - including
   inside a nested component's own `DEFAULT` value - is reported too, with a quickfix that removes it, together
   with whichever neighboring comma separated it from the rest of the list.
-* `SEQUENCE OF`/`SET OF`, and a standalone type assignment (`Name ::= Type`), are not supported yet.
+* A standalone type assignment (`Name ::= Type`) is not supported yet.
 
 ### `SEQUENCE`/`SET`/`CHOICE` Values
 
@@ -191,15 +191,48 @@ value's own type notation, the same reference pattern as a named bit or enumerat
 * A missing or superfluous `,` between two named values, or a superfluous one directly in front of the closing
   `}`, is reported the same way as for the component list above, instead of ending the named value list early.
 
-One thing is deliberately **not** checked, noted here rather than left silent:
+Braces with a single entry whose value is a bare number or name (`{ age 42 }`, `{ state busy }`) look exactly like
+an `OBJECT IDENTIFIER` value. The declared type decides: for a `SEQUENCE`/`SET` they are a named value list.
 
-* A named value list with a single entry and no comma, whose own value is itself a bare number or identifier
-  (e.g. `{ age 42 }`), is indistinguishable by token shape alone from an `OBJECT IDENTIFIER` value (clause 32's
-  `ObjIdComponentsList`, which never contains a comma either) and is parsed as that instead. Two or more entries,
-  or a single entry whose value is anything else (a string, `TRUE`/`FALSE`/`NULL`, a bit/octet string literal, a
-  negative number, or a nested `{ }`), are unambiguous and always parse as the named value list. A literal empty
-  `{ }` is unambiguous too, the other way around: clause 32's `ObjIdComponentsList` requires at least one
-  component, so an empty brace pair can never be an `OBJECT IDENTIFIER` value in the first place.
+## `SEQUENCE OF` and `SET OF`
+
+Both are followed by their element type (ITU-T X.680, clauses 25 and 27), which is any type notation: a simple type, a
+type with its own list (`SEQUENCE`, `SET`, `CHOICE`, `ENUMERATED`, `BIT STRING`) or a further collection. The element
+may have a name, which is then written in front of the element values:
+
+```asn1
+matrix SEQUENCE OF SEQUENCE OF INTEGER ::= { { 1, 2 }, { 3 }, { } }
+people SET OF SEQUENCE { name UTF8String, age INTEGER OPTIONAL } ::= { { name "Max" }, { name "Eve", age 42 } }
+ports SET OF port INTEGER ::= { port 80, port 443 }
+```
+
+* Every element is checked against the element type, with everything that applies to a value of that type: type
+  mismatches, missing mandatory components, references, navigation, rename and completion.
+* The declared type decides what the braces mean: for a collection of `INTEGER`, `{ low, high }` are two value
+  references rather than named bits, and `{ 80 }` is a list with one element rather than an object identifier.
+* A name in front of an element whose type has no name is reported as an error, a name other than the declared one is
+  shown in red letters.
+* A missing or superfluous `,` is reported as for the other lists.
+* A referenced list has to have a compatible element type.
+* The list and its elements can be restricted, e.g. `SEQUENCE SIZE (1..10) OF INTEGER (0..9)`, see
+  [Constraints](constraints.md).
+
+## Value References
+
+Wherever a value is expected, including a `DEFAULT` and the entries of a nested value, the name of another value
+assignment of the same module may be written instead:
+
+```asn1
+maxAge INTEGER ::= 99
+person SEQUENCE { age INTEGER DEFAULT maxAge, limit INTEGER } ::= { age maxAge, limit 1 }
+```
+
+Completion offers the values of a fitting type, and likewise enumeration items, named bits, `CHOICE` alternatives
+and `TRUE`/`FALSE`/`NULL` in `DEFAULT` and nested positions.
+
+Enumeration items and named bits are resolved against the type of their own component. An enumeration item takes
+precedence over a value of the same name. A name declared nowhere is shown in red, a referenced value of another
+type is reported as an error, and navigation and rename work as for other names.
 
 ## Defined Value References
 
