@@ -12,13 +12,14 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.services
 
-import com.fasterxml.jackson.databind.DeserializationFeature
-import com.fasterxml.jackson.dataformat.yaml.YAMLMapper
-import com.fasterxml.jackson.module.kotlin.KotlinModule
 import com.intellij.openapi.diagnostic.Logger
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnOidRegistry
 import java.io.IOException
 import java.io.InputStream
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.dataformat.yaml.YAMLMapper
+import tools.jackson.module.kotlin.KotlinModule
 
 /**
  * Application service that provides the known object identifier arcs. The registry is read once from the
@@ -38,6 +39,9 @@ class AsnOidRegistryService {
     fun parse(stream: InputStream): AsnOidRegistry =
         try {
             stream.use { MAPPER.readValue(it, AsnOidRegistry::class.java) } ?: AsnOidRegistry()
+        } catch (e: JacksonException) {
+            LOG.warn("Cannot read the object identifier registry", e)
+            AsnOidRegistry()
         } catch (e: IOException) {
             LOG.warn("Cannot read the object identifier registry", e)
             AsnOidRegistry()
