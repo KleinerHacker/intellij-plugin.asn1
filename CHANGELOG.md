@@ -182,6 +182,18 @@
   component that is never referenced anywhere in its own scope is now reported, with a weak warning and a struck
   through look. A quickfix removes the unused declaration, together with whichever neighboring comma separated it
   from the rest of its list, so no dangling or doubled comma is left behind.
+- **Module and file name check.** A file whose first module is named differently from the file (without its
+  extension) is reported with a weak warning on the module name. Quickfixes rename the module to the file name or
+  the file to the module name, keeping the extension. A file name that is no valid module name is adapted, and module
+  and file are renamed to it together, e.g. `test.asn` becomes `Test.asn` with the module `Test`.
+- **One module per file check.** Every module behind the first one of a file is reported with a weak warning on its
+  module name. A quickfix moves the module into a new file of its own, named like the module, in the same directory.
+- Both checks are inspections and can be switched off or set to another severity under Settings > Editor >
+  Inspections > ASN.1.
+- **Paste modules as files.** ASN.1 text pasted into a directory of the project view (Ctrl+V) becomes one `.asn`
+  file per module definition, named like the module, and the new files are opened. A comment in front of a module
+  goes with that module. Nothing is created if a file of that name already exists or a module name occurs twice; an
+  error names the conflict instead. Undo removes all new files in one step.
 
 ### Fixed
 

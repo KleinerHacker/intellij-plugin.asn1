@@ -136,6 +136,13 @@
             <li><b>Unused declarations</b> &mdash; a value assignment, named bit, enumeration item or
                 <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> component with no usage referencing it
                 anywhere in its own scope is shown struck through, with a quickfix that removes it.</li>
+            <li><b>Module and file name</b> &mdash; a first module named differently from its file is reported as
+                weak warning, with quickfixes that rename the module to the file name or the file to the module
+                name (the extension is kept).</li>
+            <li><b>One module per file</b> &mdash; every module behind the first one of a file is reported as weak
+                warning, with a quickfix that moves it into a file of its own named like the module.</li>
+            <li><b>Paste modules as files</b> &mdash; ASN.1 text pasted into a directory of the project view
+                becomes one <code>.asn</code> file per module, named like the module.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>
@@ -150,5 +157,7 @@
         <lang.psiStructureViewFactory language="ASN.1"
                                       implementationClass="org.pcsoft.intellij.plugin.asn1.structure.AsnStructureViewFactory"/>
         <breadcrumbsInfoProvider implementation="org.pcsoft.intellij.plugin.asn1.structure.AsnBreadcrumbsProvider"/>
+        <!-- First: the Java paste provider accepts ASN.1 text as well (implicitly declared class), but creates nothing. -->
+        <filePasteProvider implementation="org.pcsoft.intellij.plugin.asn1.action.AsnFilePasteProvider" order="first"/>
     </extensions>
 </idea-plugin>

@@ -35,6 +35,22 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnConstraintAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnMultiLineStringAnnotator"/>
+        <localInspection language="ASN.1"
+                         shortName="AsnModuleFileName"
+                         bundle="messages.AsnBundle"
+                         key="inspection.module.file-name.display-name"
+                         groupKey="inspection.group"
+                         level="WEAK WARNING"
+                         enabledByDefault="true"
+                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnModuleFileNameInspection"/>
+        <localInspection language="ASN.1"
+                         shortName="AsnMultipleModules"
+                         bundle="messages.AsnBundle"
+                         key="inspection.module.multiple.display-name"
+                         groupKey="inspection.group"
+                         level="WEAK WARNING"
+                         enabledByDefault="true"
+                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnMultipleModulesInspection"/>
         <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
         <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>

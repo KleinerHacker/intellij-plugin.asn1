@@ -10,14 +10,14 @@
  * See the License for the specific language governing permissions and limitations.
  */
 
-import org.jetbrains.grammarkit.tasks.GenerateLexerTask
-import org.jetbrains.grammarkit.tasks.GenerateParserTask
-
 // :language — the ASN.1 language itself (lexer, parser, PSI, syntax highlighting and language related editor
 // features). MUST NEVER depend on :plugin. Carries its own descriptor fragment (META-INF/asn-1-language.xml).
 plugins {
     id("asn1.platform-module")
-    alias(libs.plugins.grammarkit)
+    // Grammar-Kit sub plugin of the IntelliJ Platform Gradle Plugin (on the classpath through buildSrc, so it takes
+    // the same version). Replaces the archived standalone plugin org.jetbrains.grammarkit, which scanned every bundled
+    // plugin of the target IDE on each configuration cache miss and stalled the build for minutes.
+    id("org.jetbrains.intellij.platform.grammarkit")
     id("org.jetbrains.dokka") version "2.3.0"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
@@ -64,35 +64,25 @@ dependencies {
 }
 
 val parsingRoot = "src/main/resources/parsing"
-val parserPackage = "org/pcsoft/intellij/plugin/asn1/language/parser"
 
+// The generators of the Grammar-Kit sub plugin. Each one exclusively owns its default output root below
+// build/generated/sources, so both may purge stale files without touching the output of the other. The packages
+// come from the sources themselves: the package declaration of the lexer and the parserClass/psiPackage
+// attributes of the grammar.
 tasks {
-    register<GenerateParserTask>("generateAsnParser") {
-        group = "grammar-kit"
+    generateParser {
         description = "Generates the ASN.1 parser and PSI classes from AsnGrammar.bnf"
         sourceFile.set(layout.projectDirectory.file("$parsingRoot/AsnGrammar.bnf"))
-        targetRootOutputDir.set(layout.buildDirectory.dir("generated"))
-        pathToParser.set("$parserPackage/AsnParser.java")
-        pathToPsiRoot.set("$parserPackage/psi")
-        purgeOldFiles.set(true)
     }
 
-    register<GenerateLexerTask>("generateAsnLexer") {
-        group = "grammar-kit"
+    generateLexer {
         description = "Generates the ASN.1 lexer from AsnLexer.flex"
         sourceFile.set(layout.projectDirectory.file("$parsingRoot/AsnLexer.flex"))
-        targetOutputDir.set(layout.buildDirectory.dir("generated/$parserPackage"))
-        // MUST stay false: the lexer shares its output directory with the parser task, whose PSI classes live in
-        // the …/psi subdirectory. A purging lexer wipes that subdirectory recursively; with no ordering between
-        // the two generate tasks this deletes the parser's PSI output whenever the lexer runs last.
-        purgeOldFiles.set(false)
     }
-
-    val generators = listOf("generateAsnLexer", "generateAsnParser")
-    compileJava { dependsOn(generators) }
-    compileKotlin { dependsOn(generators) }
 }
 
+// Registering the tasks themselves as source directories also makes every compilation depend on them.
 sourceSets.main {
-    java.srcDir(layout.buildDirectory.dir("generated"))
+    java.srcDir(tasks.generateLexer)
+    java.srcDir(tasks.generateParser)
 }

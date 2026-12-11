@@ -9,6 +9,13 @@ updates:
       timezone: Europe/Berlin
     # Limit parallel PRs (and therefore parallel CI runs) to avoid rate limits on Maven Central
     open-pull-requests-limit: 3
+    # Kotlin is pinned to the version bundled with the target IDE (see gradle/libs.versions.toml): a newer Kotlin
+    # breaks every platform test. Only patch updates are allowed; raise it manually together with the target IDE.
+    ignore:
+      - dependency-name: "org.jetbrains.kotlin:*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "org.jetbrains.kotlin.jvm*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     # Bundle minor and patch updates into one PR; major updates stay separate
     groups:
       gradle-minor-patch:

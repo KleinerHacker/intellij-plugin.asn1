@@ -1,0 +1,13 @@
+<html>
+<body>
+Reports a file whose first module is named differently from the file (without its extension).
+<!-- tooltip end -->
+<p>ITU-T X.680 does not prescribe any relation between a file and the modules in it, but naming a file like its
+    module is a common convention of tools and module collections. Only the first module of a file is checked.</p>
+<p>Quick fixes: rename the module to the file name (a file name that is no valid module reference is adapted: the
+    first letter becomes upper case and invalid characters become a hyphen, e.g. <code>my_module</code> becomes
+    <code>My-module</code>, and the file is then renamed to the adapted name as well, correcting e.g. its case), or
+    rename the file to the module name (the extension is kept; only if no such file exists
+    yet).</p>
+</body>
+</html>

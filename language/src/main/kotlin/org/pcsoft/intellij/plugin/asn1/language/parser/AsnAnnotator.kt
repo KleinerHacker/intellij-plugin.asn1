@@ -25,8 +25,8 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
-import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnAddMissingMandatoryComponentsFix
-import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnRemoveUnusedDeclarationFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnAddMissingMandatoryComponentsFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference

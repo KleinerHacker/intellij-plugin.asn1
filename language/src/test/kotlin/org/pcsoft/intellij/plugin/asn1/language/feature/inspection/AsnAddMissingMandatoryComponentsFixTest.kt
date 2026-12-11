@@ -10,7 +10,7 @@
  * See the License for the specific language governing permissions and limitations.
  */
 
-package org.pcsoft.intellij.plugin.asn1.language.feature.quickfix
+package org.pcsoft.intellij.plugin.asn1.language.feature.inspection
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.AsnBundle

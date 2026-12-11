@@ -29,13 +29,15 @@ name: architecture
     * `build` - Everything around building ASN.1, e.g. run config, building, ...
     * `structure` - The structure view and the breadcrumbs (module `plugin`)
         * NOT to be confused with `language.feature.structure` (see below)
+    * `action` - IDE actions and paste providers outside of the editor, e.g. `AsnFilePasteProvider` (module `plugin`)
 * The language units of `language` are split further; the editor features reside below `language.feature`
   (`org.pcsoft.intellij.plugin.asn1.language.feature`):
     * `feature` (the package itself) - Small, topic-less editor features that fit no sub package (e.g. `AsnCommenter`)
     * `feature.completion` - Code completion (e.g. `AsnCompletionContributor`)
     * `feature.documentation` - Quick documentation (e.g. `AsnDocumentationProvider`)
     * `feature.editor` - Look and feel of the editor itself (e.g. `AsnColorSettingsPage`)
-    * `feature.quickfix` - Intentions and quick fixes (e.g. `AsnRemoveUnusedDeclarationFix`)
+    * `feature.inspection` - Inspections, intentions and quick fixes (e.g. `AsnModuleFileNameInspection`,
+      `AsnRemoveUnusedDeclarationFix`)
     * `feature.reference` - References and their contributor (e.g. `AsnReferenceContributor`, `AsnDefinedValueReference`)
     * `feature.structure` - Handling of the text structure while typing and reading, i.e. everything that works on
       brackets, quotes, regions and the code formatter (e.g. `AsnBraceMatcher`, `AsnQuoteHandler`, `AsnFoldingBuilder`,

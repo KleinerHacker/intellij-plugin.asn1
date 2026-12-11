@@ -59,6 +59,12 @@ IDEs.
   every missing component, recursing into nested structures
 * An unused value assignment, named bit, enumeration item or `SEQUENCE`/`SET`/`CHOICE` component is reported, with
   a quickfix that removes it
+* A first module named differently from its file is reported as weak warning, with quickfixes that rename the module
+  to the file name or the file to the module name (keeping the extension)
+* Every module behind the first one of a file is reported as weak warning, with a quickfix that moves it into a file
+  of its own named like the module
+* ASN.1 text pasted into a directory of the project view (Ctrl+V) becomes one `.asn` file per module, named like the
+  module; nothing is created if a file of that name already exists
 * Constraints behind every type (`INTEGER (0..9)`, `SIZE`, `FROM`, `PATTERN`, `WITH COMPONENTS`, `CONTAINING`,
   set arithmetic, extension marker, ...), checked for whether they fit the type, with highlighting and completion
 * Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
@@ -117,6 +123,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Feature                     | Status      |
 |-----------------------------|-------------|
 | `.asn` / `.asn1` file types | Implemented |
+| Paste module text as new files in the project view | Implemented |
 
 ### Module Definition (X.680, clause 13)
 
@@ -129,6 +136,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Extension default (`EXTENSIBILITY IMPLIED`)                      | Implemented |
 | IRI value behind the object identifier                           | Planned     |
 | Module body (exports, imports, assignments)                      | Partial     |
+| Hint: module name differs from the file name (first module)      | Implemented |
+| Hint: more than one module in a file                             | Implemented |
 
 ### Value Assignment (X.680, clause 16)
 

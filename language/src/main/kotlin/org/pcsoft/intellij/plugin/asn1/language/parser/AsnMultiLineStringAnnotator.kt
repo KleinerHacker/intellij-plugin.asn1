@@ -18,7 +18,7 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
-import org.pcsoft.intellij.plugin.asn1.language.feature.quickfix.AsnJoinMultiLineStringFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnJoinMultiLineStringFix
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnStringSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 

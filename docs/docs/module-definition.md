@@ -43,6 +43,25 @@ module ever uses (see [Builtin Types](builtin-types.md) for the equivalent check
 or `SEQUENCE`/`SET`/`CHOICE` component) is reported too, with a quickfix that removes it. Type assignments
 (`Name ::= Type`) and exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
 
+## Modules and Files
+
+ITU-T X.680 knows no files: a file may hold any number of modules, and the name of a file has no meaning for the
+modules in it. Common tools and module collections follow the convention of one module per file, named like the
+module. Two inspections (*Settings → Editor → Inspections → ASN.1*, weak warning by default) point to a deviation:
+
+| Inspection                                | Marked                                    | Quickfixes                                                                 |
+|-------------------------------------------|-------------------------------------------|----------------------------------------------------------------------------|
+| Module name differs from the file name    | Name of the first module of the file only | Rename the module to the file name; rename the file to the module name     |
+| More than one module in a file            | Name of every module behind the first one | Move the module into a file of its own, named like the module              |
+
+The comparison of module and file name is case sensitive and ignores the extension. Renaming the file keeps its
+extension (`.asn` or `.asn1`), a moved module gets the extension of the file it comes from. A quickfix is only
+offered if it can succeed: a file name that is no valid module name is adapted for the module (the first letter
+becomes upper case, every run of other characters than letters and digits becomes one hyphen, so `my_module.asn`
+offers `My-module`; nothing is offered for a file name starting with a digit). In that case the file is renamed to
+the adapted name as well, so `test.asn` becomes `Test.asn` together with its module `Test`. No file is renamed or
+created if a file of that name already exists in the same directory.
+
 ## Object Identifier
 
 The object identifier of a module is a path in the worldwide tree of identifiers. Every component is one of:
