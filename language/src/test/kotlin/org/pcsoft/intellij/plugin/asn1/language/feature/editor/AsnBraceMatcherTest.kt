@@ -23,17 +23,35 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 class AsnBraceMatcherTest : BasePlatformTestCase() {
     /**
      * Use case: the platform asks which brace pairs ASN.1 knows.
-     * Expected: `{` with `}` and `(` with `)`, both structural.
+     * Expected: `{` with `}` and `(` with `)`, both structural, and the square brackets of a tag `[` with `]`, which are
+     * not structural.
      */
     fun testPairs() {
         val pairs = AsnBraceMatcher().pairs
-        assertEquals(2, pairs.size)
+        assertEquals(3, pairs.size)
         assertEquals(AsnTypes.LBRACE, pairs[0].leftBraceType)
         assertEquals(AsnTypes.RBRACE, pairs[0].rightBraceType)
         assertTrue(pairs[0].isStructural)
         assertEquals(AsnTypes.LPAREN, pairs[1].leftBraceType)
         assertEquals(AsnTypes.RPAREN, pairs[1].rightBraceType)
         assertTrue(pairs[1].isStructural)
+        assertEquals(AsnTypes.LBRACKET, pairs[2].leftBraceType)
+        assertEquals(AsnTypes.RBRACKET, pairs[2].rightBraceType)
+        assertFalse(pairs[2].isStructural)
+    }
+
+    /**
+     * Use case: the caret stands at the brackets of a tag, `[APPLICATION 5]`.
+     * Expected: the partner bracket is found in both directions.
+     */
+    fun testMatchingBracketOfTagIsFound() {
+        val text = "M DEFINITIONS ::= BEGIN x [APPLICATION 5] INTEGER ::= 1 END"
+        val open = text.indexOf('[')
+        val close = text.indexOf(']')
+        myFixture.configureByText("test.asn", text.substring(0, open) + "<caret>" + text.substring(open))
+        assertEquals(close, BraceMatchingUtil.getMatchedBraceOffset(myFixture.editor, true, myFixture.file))
+        myFixture.configureByText("test.asn", text.substring(0, close) + "<caret>" + text.substring(close))
+        assertEquals(open, BraceMatchingUtil.getMatchedBraceOffset(myFixture.editor, false, myFixture.file))
     }
 
     /**

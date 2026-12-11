@@ -1,0 +1,3 @@
+M DEFINITIONS ::= BEGIN
+    id <spot>[1]</spot> INTEGER ::= 1
+END

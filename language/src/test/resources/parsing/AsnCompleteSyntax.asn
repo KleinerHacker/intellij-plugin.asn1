@@ -293,6 +293,24 @@ END
 
 Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     answer INTEGER ::= 42
+
+    -- Tagged types: every tag class, both modes, a referenced number and nested tags
+    tagNumber INTEGER ::= 7
+    contextTag [0] INTEGER ::= 1
+    applicationTag [APPLICATION 5] IMPLICIT INTEGER ::= 2
+    privateTag [PRIVATE 1] EXPLICIT BOOLEAN ::= TRUE
+    universalTag [UNIVERSAL 30] IMPLICIT UTF8String ::= "tagged"
+    referencedTag [APPLICATION tagNumber] INTEGER ::= 3
+    nestedTags [10] EXPLICIT [11] EXPLICIT INTEGER ::= 1
+    taggedChoice [0] IMPLICIT [1] CHOICE { a INTEGER, b BOOLEAN } ::= a: 1
+    explicitChoice [2] CHOICE { a INTEGER, b BOOLEAN } ::= b: TRUE
+    taggedRecord [APPLICATION 2] SEQUENCE {
+        id [0] IMPLICIT INTEGER,
+        name [1] UTF8String OPTIONAL,
+        flag [2] BOOLEAN DEFAULT FALSE
+    } ::= { id 1, name "x" }
+    taggedSet SET { a [0] INTEGER, b [1] INTEGER } ::= { a 1, b 2 }
+    taggedList SEQUENCE OF [0] INTEGER (0..9) ::= { 1, 2 }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

@@ -87,7 +87,7 @@ class AsnConstraintApplicabilityTest : BasePlatformTestCase() {
     /** The errors reported per line of [lines], which are written as the lines of one module. */
     private fun errorsPerLine(lines: List<String>): Map<Int, List<String>> {
         val body = lines.joinToString(",\n")
-        myFixture.configureByText("test.asn", "M DEFINITIONS ::= BEGIN x SEQUENCE {\n$body\n} ::= { }\nEND")
+        myFixture.configureByText("test.asn", "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN x SEQUENCE {\n$body\n} ::= { }\nEND")
         val document = myFixture.editor.document
         return myFixture.doHighlighting()
             .filter { it.severity == HighlightSeverity.ERROR }

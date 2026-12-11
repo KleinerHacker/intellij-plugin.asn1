@@ -255,6 +255,18 @@ Test DEFINITIONS ::= BEGIN
 END
 ```
 
+## Tags
+
+A tag always stands in one line, together with its mode: a line break inside it is removed. There is no space inside
+its brackets and one space between its class and its number, in front of its mode and in front of the type behind it:
+
+```asn1
+id [APPLICATION 10] IMPLICIT INTEGER ::= 1
+```
+
+A block comment inside a tag is joined into its line with one space around it. Only a line comment ends the line,
+since nothing can follow it in the same line.
+
 ## Spaces between tokens
 
 Between two tokens of a line stands exactly one space; this has no option. The exceptions are the options above and

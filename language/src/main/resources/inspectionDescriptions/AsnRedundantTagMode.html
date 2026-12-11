@@ -1,0 +1,14 @@
+<html>
+<body>
+Reports tagging that only repeats what applies anyway.
+<!-- tooltip end -->
+<p>Following ITU-T X.680 clauses 12.2 and 30.6, these are greyed out:</p>
+<ul>
+    <li><code>EXPLICIT</code> behind a tag in a module with <code>EXPLICIT TAGS</code> or without a tag default, and in
+        front of an untagged <code>CHOICE</code>, whose tag is always explicit.</li>
+    <li><code>IMPLICIT</code> behind a tag in a module with <code>IMPLICIT TAGS</code> or <code>AUTOMATIC TAGS</code>.</li>
+    <li>The tag default <code>EXPLICIT TAGS</code>, which applies to a module without a tag default anyway.</li>
+</ul>
+<p>Quick fix: remove the redundant keyword or tag default.</p>
+</body>
+</html>

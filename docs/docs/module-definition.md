@@ -17,7 +17,7 @@ END
 | Module name (wrong case) | A name starting with a lower case letter is still parsed as the module name, but reported as an error |
 | Object identifier   | Optional, in braces; at least one component                                    |
 | Encoding reference  | Optional, e.g. `XER INSTRUCTIONS`                                              |
-| Tag default         | Optional: `EXPLICIT TAGS`, `IMPLICIT TAGS` or `AUTOMATIC TAGS`                 |
+| Tag default         | Optional: `EXPLICIT TAGS`, `IMPLICIT TAGS` or `AUTOMATIC TAGS`, see [Tagging](tagging.md) |
 | Extension default   | Optional: `EXTENSIBILITY IMPLIED`                                              |
 
 The order of the defaults is: encoding reference, tag default, extension default. A wrong order or a repeated
@@ -85,7 +85,7 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 
 | Element                                  | Color of                   |
 |------------------------------------------|----------------------------|
-| Keywords (`DEFINITIONS`, `BEGIN`, ...)   | Keyword                    |
+| Keywords (`DEFINITIONS`, `BEGIN`, ...), tag classes (`APPLICATION`, ...) | Keyword    |
 | `::=`                                    | Operator                   |
 | Numbers                                  | Number                     |
 | Strings, bit strings and octet strings   | String                     |
@@ -97,9 +97,10 @@ The colors are taken from the standard color scheme (the Java / Kotlin look) and
 | Enumeration items, named bits, references | Constant                  |
 | Builtin type of a value assignment       | Keyword                    |
 | Comments                                 | Line / block comment       |
-| `{` `}` and `(` `)`                      | Braces                     |
+| `{` `}`, `(` `)` and `[` `]`             | Braces                     |
 
-Curly braces and parentheses are treated alike: they share one color and the matching partner is highlighted.
+Curly braces, parentheses and the square brackets of a tag are treated alike: they share one color and the matching
+partner is highlighted.
 
 ## Completion
 

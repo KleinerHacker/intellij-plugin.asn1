@@ -27,7 +27,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * Tests for `SEQUENCE OF`/`SET OF`: the element type, the value lists, their checks and incomplete input.
  */
 class AsnCollectionTypeTest : BasePlatformTestCase() {
-    private fun module(body: String) = "M DEFINITIONS ::= BEGIN $body END"
+    // AUTOMATIC TAGS: components of the same type do not clash in their tags (X.680 (07/2002) 24.5.1, 26.3, 28.3).
+    private fun module(body: String) = "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN $body END"
 
     private fun parse(body: String): PsiFile = myFixture.configureByText(AsnFileType, module(body))
 

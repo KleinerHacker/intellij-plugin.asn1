@@ -61,7 +61,7 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
 
     /**
      * Use case: unusual files: empty, only whitespace, only a comment, only braces, only keywords, text ending
-     * inside a comment, binary-like characters.
+     * inside a comment, binary-like characters, lone or broken tag brackets.
      * Expected: no exception, the whole text is covered.
      */
     fun testUnusualFiles() {
@@ -70,6 +70,8 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
             "DEFINITIONS", "BEGIN END", "::=", "::", ":", "END END END", "1 2 3", "a b c", "A", "A {",
             "A { 1", "A { 1 }", "A { iso(", "A { iso(1", "A DEFINITIONS XER", "A DEFINITIONS XER INSTRUCTIONS",
             "A DEFINITIONS ::= BEGIN /*", "\u0000\u0001§☃", "😀", "\r\n\t\u000B\u000C",
+            "[", "]", "[]", "[[0]]", "[APPLICATION", "A DEFINITIONS ::= BEGIN [ END", "A DEFINITIONS ::= BEGIN x [0] /* open",
+            "A DEFINITIONS ::= BEGIN x [0] -- line", "A DEFINITIONS ::= BEGIN x [ /* c */ 0 ] INTEGER ::= 1 END",
         ).forEach { assertParsesCompletely(it) }
     }
 
@@ -242,6 +244,39 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
             "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1), ",
             "M DEFINITIONS ::= BEGIN flag ENUMERATED { yes(1) } ::=",
         ).forEach { assertParsesCompletely(it) }
+    }
+
+    /**
+     * Use case: the user types tagged value assignments character by character (every tag class, both modes, a
+     * referenced and a negative number, nested tags, tags of components and of a collection element), and deletes
+     * them from the start.
+     * Expected: every prefix and every suffix parses without exception and the tree covers the whole text.
+     */
+    fun testEveryPrefixAndSuffixOfTaggedValueAssignment() {
+        val text = "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN n INTEGER ::= 1 x [APPLICATION 5] IMPLICIT [n] EXPLICIT " +
+            "SEQUENCE { a [0] INTEGER, b [PRIVATE -1] BOOLEAN OPTIONAL } ::= { a 1 } " +
+            "y SEQUENCE OF [UNIVERSAL 2] INTEGER (0..9) ::= { } END"
+        for (length in 0..text.length) {
+            assertParsesCompletely(text.substring(0, length))
+        }
+        for (start in 0..text.length) {
+            assertParsesCompletely(text.substring(start))
+        }
+    }
+
+    /**
+     * Use case: a broken tag (opening bracket only, no number, no closing bracket) in front of a type, followed by
+     * another, well formed value assignment in the same module.
+     * Expected: no exception, the whole text is covered, and the value assignment behind it still parses as its own
+     * `valueAssignment`.
+     */
+    fun testBrokenTagDoesNotBreakRestOfModule() {
+        for (tag in listOf("[", "[0", "[]", "[APPLICATION]", "[APPLICATION 1 IMPLICIT")) {
+            val text = "M DEFINITIONS ::= BEGIN x $tag INTEGER ::= 1 y INTEGER ::= 3 END"
+            assertParsesCompletely(text)
+            val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+            assertEquals(text, 2, count(file.node, AsnTypes.VALUE_ASSIGNMENT))
+        }
     }
 
     /**

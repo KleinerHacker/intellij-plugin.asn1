@@ -1,0 +1,3 @@
+M DEFINITIONS ::= BEGIN
+    p <spot>SEQUENCE</spot> { name [0] UTF8String, age [1] IMPLICIT INTEGER } ::= { name "Max", age 42 }
+END

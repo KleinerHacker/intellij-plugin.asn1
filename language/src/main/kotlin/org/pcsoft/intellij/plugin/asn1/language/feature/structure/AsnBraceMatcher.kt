@@ -19,7 +19,8 @@ import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
- * Matches `{` with `}` and `(` with `)`. Missing or surplus braces are no problem, they simply have no partner.
+ * Matches `{` with `}`, `(` with `)` and the brackets `[` with `]` of a tag. Missing or surplus braces are no problem,
+ * they simply have no partner.
  */
 class AsnBraceMatcher : PairedBraceMatcher {
     override fun getPairs(): Array<BracePair> = PAIRS
@@ -32,6 +33,7 @@ class AsnBraceMatcher : PairedBraceMatcher {
         val PAIRS: Array<BracePair> = arrayOf(
             BracePair(AsnTypes.LBRACE, AsnTypes.RBRACE, true),
             BracePair(AsnTypes.LPAREN, AsnTypes.RPAREN, true),
+            BracePair(AsnTypes.LBRACKET, AsnTypes.RBRACKET, false),
         )
     }
 }

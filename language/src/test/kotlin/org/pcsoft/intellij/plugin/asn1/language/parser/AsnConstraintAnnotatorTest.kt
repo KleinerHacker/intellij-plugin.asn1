@@ -22,7 +22,7 @@ import org.pcsoft.intellij.plugin.asn1.AsnBundle
  */
 class AsnConstraintAnnotatorTest : BasePlatformTestCase() {
     private fun findings(body: String, severity: HighlightSeverity): List<Pair<String, String>> {
-        myFixture.configureByText("test.asn", "M DEFINITIONS ::= BEGIN $body END")
+        myFixture.configureByText("test.asn", "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN $body END")
         return myFixture.doHighlighting()
             .filter { it.severity == severity }
             .map { it.text to it.description.orEmpty() }
@@ -58,7 +58,7 @@ class AsnConstraintAnnotatorTest : BasePlatformTestCase() {
      * message. Type constraints are written on an `OPTIONAL` component without value, so no value adds an error.
      */
     private fun checkErrors(body: String) {
-        myFixture.configureByText("test.asn", "M DEFINITIONS ::= BEGIN $body END")
+        myFixture.configureByText("test.asn", "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN $body END")
         myFixture.checkHighlighting(false, false, false)
     }
 

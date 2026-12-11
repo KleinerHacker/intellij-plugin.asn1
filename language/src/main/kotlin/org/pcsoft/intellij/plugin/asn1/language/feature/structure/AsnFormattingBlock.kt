@@ -62,6 +62,9 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   indented, and `}` in a line of its own. An empty list is never wrapped,
  * * the space around the operators of a constraint (`..`, `|`, `^`, `!`), the comma and the colon, and none behind a
  *   minus sign,
+ * * a tag: always in one line (a line break inside it is removed, a block comment inside it is joined), no space
+ *   inside its brackets, one space between its class and its number (`[APPLICATION 5]`), and one space behind it in
+ *   front of its mode and its type (`[0] IMPLICIT INTEGER`); only a line comment inside it ends the line,
  * * exactly one space between any other two tokens of a line (a line break stays as it is).
  *
  * Strings, binary values, comments and text that is not parsed are never touched by the last rule. Works on incomplete
@@ -130,6 +133,8 @@ internal class AsnFormattingBlock(
 
             AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT ->
                 commentSpacing(left, right) ?: oneSpace()
+
+            AsnTypes.TAG -> if (isError(left) || isError(right)) null else tagSpacing(left, right)
 
             TokenType.ERROR_ELEMENT, AsnTypes.STRING_VALUE, AsnTypes.BINARY_VALUE -> null
 
@@ -480,6 +485,19 @@ internal class AsnFormattingBlock(
             return bracketAndAssignSpacing(left, right)
         }
         return bracketAndAssignSpacing(left, right) ?: operatorSpacing(left, right) ?: keepLineBreaks(1)
+    }
+
+    /**
+     * The space inside a tag, which always stands in one line: none behind `[`, in front of `]` and behind the minus
+     * sign of a number, one between the class and the number, in front of the mode and around a block comment. Only a
+     * line comment is followed by a line break, since nothing can be joined to it.
+     */
+    private fun tagSpacing(left: ASTNode, right: ASTNode): Spacing = when {
+        left.elementType == AsnTypes.LINE_COMMENT -> lineBreak()
+        isComment(left) || isComment(right) -> oneSpace()
+        left.elementType == AsnTypes.LBRACKET || right.elementType == AsnTypes.RBRACKET -> noSpace()
+        left.elementType == AsnTypes.MINUS -> noSpace()
+        else -> oneSpace()
     }
 
     /**

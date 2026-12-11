@@ -15,8 +15,8 @@ DEFINITIONS
     flag BOOLEAN ::= TRUE -- trailing comment
 
     shape SEQUENCE {
-        width INTEGER,
-        height INTEGER
+        width [0] INTEGER,
+        height [1] INTEGER
     } ::= {
         width 4,
         height 2
@@ -37,6 +37,9 @@ DEFINITIONS
 
     path OBJECT IDENTIFIER ::= { iso(1) member-body(2) 840 }
     checked INTEGER (1..10 | 20..30 ! 5) ::= 5
+    tagged [APPLICATION 10] EXPLICIT INTEGER ::= 1
+    nested [10] EXPLICIT [11] EXPLICIT INTEGER ::= 2
+    commented [ /* class */ PRIVATE 3] INTEGER ::= 3
 
 END
 

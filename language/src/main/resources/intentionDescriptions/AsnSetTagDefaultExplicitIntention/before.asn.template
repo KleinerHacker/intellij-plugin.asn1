@@ -1,0 +1,3 @@
+M DEFINITIONS <spot>IMPLICIT TAGS</spot> ::= BEGIN
+    id [0] INTEGER ::= 1
+END

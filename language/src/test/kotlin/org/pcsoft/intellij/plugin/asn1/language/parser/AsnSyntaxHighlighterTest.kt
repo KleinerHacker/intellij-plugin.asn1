@@ -28,20 +28,22 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     private val highlighter = AsnSyntaxHighlighter()
 
     /**
-     * Use case: the keywords of the module header, and `OPTIONAL`/`DEFAULT` of a `SEQUENCE`/`SET` component.
+     * Use case: the keywords of the module header, `OPTIONAL`/`DEFAULT` of a `SEQUENCE`/`SET` component and the tag
+     * classes `UNIVERSAL`, `APPLICATION` and `PRIVATE`.
      * Expected: they get the keyword key, which falls back to the standard keyword color.
      */
     fun testKeywords() {
         listOf(
             AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
             AsnTypes.AUTOMATIC, AsnTypes.TAGS, AsnTypes.EXTENSIBILITY, AsnTypes.IMPLIED, AsnTypes.INSTRUCTIONS,
-            AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD,
+            AsnTypes.OPTIONAL_KEYWORD, AsnTypes.DEFAULT_KEYWORD, AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD,
+            AsnTypes.PRIVATE_KEYWORD,
         ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(it).toList()) }
         assertSame(DefaultLanguageHighlighterColors.KEYWORD, AsnSyntaxHighlighter.KEYWORD.fallbackAttributeKey)
     }
 
     /**
-     * Use case: operators, numbers, comments and brackets.
+     * Use case: operators, numbers, comments, braces, parentheses and the square brackets of a tag.
      * Expected: each token type maps to its own key with the matching standard fallback.
      */
     fun testOtherTokens() {
@@ -54,6 +56,8 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.RBRACE).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.LPAREN).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.RPAREN).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.LBRACKET).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.RBRACKET).toList())
 
         assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.ASSIGNMENT.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.NUMBER, AsnSyntaxHighlighter.NUMBER.fallbackAttributeKey)

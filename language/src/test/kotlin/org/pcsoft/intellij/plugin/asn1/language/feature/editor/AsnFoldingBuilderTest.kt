@@ -146,6 +146,19 @@ class AsnFoldingBuilderTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a tagged `SEQUENCE` and a `SET` with tagged components span several lines.
+     * Expected: they fold between their braces like untagged ones; the tags do not get a region.
+     */
+    fun testTaggedStructuresFold() {
+        val text = "Test DEFINITIONS ::= BEGIN\n  a [APPLICATION 1] IMPLICIT SEQUENCE {\n    x [0] INTEGER\n  } ::= { x 1 }\n" +
+            "  b [1] [2] SET {\n    y INTEGER\n  } ::= { y 1 }\nEND"
+        assertEquals(
+            listOf("\n    x [0] INTEGER\n  ", "\n    y INTEGER\n  "),
+            regions(text).filter { it.text.startsWith("\n") }.map { it.text },
+        )
+    }
+
+    /**
      * Use case: the module is not complete yet, `END` is missing.
      * Expected: the module has no region, the multi-line structure inside still folds.
      */

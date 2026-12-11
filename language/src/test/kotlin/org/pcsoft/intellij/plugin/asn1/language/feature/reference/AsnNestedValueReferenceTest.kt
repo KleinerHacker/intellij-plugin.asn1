@@ -22,7 +22,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * expected type is the one of the component and not the one of the surrounding value assignment.
  */
 class AsnNestedValueReferenceTest : BasePlatformTestCase() {
-    private fun module(body: String) = "M DEFINITIONS ::= BEGIN $body END"
+    // AUTOMATIC TAGS: components of the same type do not clash in their tags (X.680 (07/2002) 24.5.1, 26.3, 28.3).
+    private fun module(body: String) = "M DEFINITIONS AUTOMATIC TAGS ::= BEGIN $body END"
 
     private fun errors(body: String): List<String> {
         myFixture.configureByText("test.asn", module(body))

@@ -83,6 +83,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>flags</value> <builtin>BIT STRING</builtin> { <constant>urgent</constant>(0)<comma>,</comma> <unused>active</unused>(1) } ::= { <constant>urgent</constant><comma>,</comma> <unresolved>unknown</unresolved> }
             <value>person</value> <builtin>SEQUENCE</builtin> { <field>admin</field> <builtin>BOOLEAN</builtin> } ::= { <field>admin</field> <value>flag</value> }
             <value>limit</value> <builtin>INTEGER</builtin> (0..<10 | 20, ...) ::= 5
+            <value>tagged</value> [APPLICATION 1] EXPLICIT <builtin>INTEGER</builtin> ::= 7
             <value>code</value> <builtin>IA5String</builtin> (SIZE (1..4) ^ FROM ("A".."Z")) ::= <string>"AB"</string>
 
             END

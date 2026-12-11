@@ -9,8 +9,9 @@ greeting UTF8String ::=   "Hello"
         second line"
   flag BOOLEAN ::= TRUE   -- trailing comment
 shape SEQUENCE {
-width INTEGER,
-height INTEGER
+width [ 0 ]INTEGER,
+height [
+1] INTEGER
 } ::= {width 4, height 2}
 limited INTEGER ( 0..10 )::=5
  nothing SEQUENCE{} ::= {  }
@@ -18,6 +19,12 @@ state ENUMERATED {idle,running,stopped,failed} ::= idle
 status BIT STRING {urgent(0),active(1)} ::= {urgent,active}
 path OBJECT IDENTIFIER ::= { iso (1)   member-body(2) 840 }
 checked INTEGER (1..10|20..30 !5) ::= 5
+tagged [  APPLICATION
+  10 ]
+ EXPLICIT INTEGER::=1
+nested [ 10 ]EXPLICIT [11]   EXPLICIT INTEGER ::= 2
+commented [
+/* class */ PRIVATE 3 ] INTEGER ::= 3
 END
 
 Other-Module DEFINITIONS AUTOMATIC TAGS::=BEGIN

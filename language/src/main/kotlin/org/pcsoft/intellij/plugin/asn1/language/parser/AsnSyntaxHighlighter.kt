@@ -39,7 +39,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.COMPONENTS_KEYWORD, AsnTypes.PRESENT_KEYWORD, AsnTypes.ABSENT_KEYWORD, AsnTypes.MIN_KEYWORD,
         AsnTypes.MAX_KEYWORD, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD, AsnTypes.EXCEPT_KEYWORD,
         AsnTypes.ALL_KEYWORD, AsnTypes.CONTAINING_KEYWORD, AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD,
-        AsnTypes.CONSTRAINED_KEYWORD, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER ->
+        AsnTypes.CONSTRAINED_KEYWORD, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER,
+        AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD, AsnTypes.PRIVATE_KEYWORD ->
             KEYWORD_KEYS
 
         AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION ->
@@ -53,7 +54,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.STRING_ESCAPE -> VALID_STRING_ESCAPE_KEYS
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
-        AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN -> BRACES_KEYS
+        AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN, AsnTypes.LBRACKET, AsnTypes.RBRACKET ->
+            BRACES_KEYS
         AsnTypes.COMMA -> COMMA_KEYS
         AsnTypes.BAD_CHARACTER, TokenType.BAD_CHARACTER -> BAD_CHARACTER_KEYS
         else -> EMPTY_KEYS
@@ -64,7 +66,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
      */
     companion object {
         /**
-         * Keywords such as `DEFINITIONS`, `BEGIN` or `AUTOMATIC`.
+         * Keywords such as `DEFINITIONS`, `BEGIN`, `AUTOMATIC` or the tag classes `UNIVERSAL`, `APPLICATION` and
+         * `PRIVATE`.
          */
         @JvmField
         val KEYWORD: TextAttributesKey = createTextAttributesKey("ASN1_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD)
@@ -104,7 +107,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_BLOCK_COMMENT", DefaultLanguageHighlighterColors.BLOCK_COMMENT)
 
         /**
-         * All braces: curly braces `{ }` and parentheses `( )`.
+         * All braces: curly braces `{ }`, parentheses `( )` and the brackets `[ ]` of a tag.
          */
         @JvmField
         val BRACES: TextAttributesKey = createTextAttributesKey("ASN1_BRACES", DefaultLanguageHighlighterColors.BRACES)

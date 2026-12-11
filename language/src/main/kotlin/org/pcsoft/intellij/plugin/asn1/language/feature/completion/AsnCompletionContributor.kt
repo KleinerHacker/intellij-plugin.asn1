@@ -45,8 +45,9 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
  * (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), the structural keywords of a module definition
  * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, the known arcs inside an
  * object identifier, the builtin types of a value assignment's type notation,
- * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, the keywords of constraints ([ConstraintProvider])
- * and everything that may be written at a value position ([ValueProvider]).
+ * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, the keywords of constraints ([ConstraintProvider]),
+ * the classes and modes of a tag ([TagProvider]) and everything that may be written at a value position
+ * ([ValueProvider]).
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -69,6 +70,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             BuiltinTypeProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            TagProvider,
         )
         // In front of the providers that stop the completion once they offered something.
         extend(
@@ -262,9 +268,49 @@ class AsnCompletionContributor : CompletionContributor() {
     }
 
     /**
+     * Offers the parts of a tag (X.680 (07/2002) clause 30.1): the classes `APPLICATION`, `PRIVATE` and `UNIVERSAL`
+     * directly behind its `[`, the modes `IMPLICIT` and `EXPLICIT` directly behind its `]`. Works on tokens, so it also
+     * serves a tag that is not finished yet.
+     */
+    object TagProvider : CompletionProvider<CompletionParameters>() {
+        private val CLASSES: List<Pair<String, String>> = listOf(
+            "APPLICATION" to "completion.tag-class.application",
+            "PRIVATE" to "completion.tag-class.private",
+            "UNIVERSAL" to "completion.tag-class.universal",
+        )
+
+        private val MODES: List<Pair<String, String>> = listOf(
+            "IMPLICIT" to "completion.tag-default.implicit",
+            "EXPLICIT" to "completion.tag-default.explicit",
+        )
+
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val keywords = when (AsnPrecedingTokens.of(position).typeAt(1)) {
+                AsnTypes.LBRACKET -> CLASSES
+                AsnTypes.RBRACKET -> MODES
+                else -> return
+            }
+            for ((keyword, messageKey) in keywords) {
+                result.addElement(
+                    LookupElementBuilder.create(keyword)
+                        .bold()
+                        .withTypeText(AsnBundle.message(messageKey), true),
+                )
+            }
+        }
+    }
+
+    /**
      * Offers every builtin type ([AsnBuiltinType]) at the position where the type notation of a value assignment
      * starts or continues: directly behind the name (`myOid <caret>`), while a multi-word type is still being
-     * typed (`myOid OBJECT <caret>`) or where the element type of a collection is due (`SEQUENCE OF <caret>`).
+     * typed (`myOid OBJECT <caret>`), where the element type of a collection is due (`SEQUENCE OF <caret>`) or
+     * behind a tag (`myId [0] IMPLICIT <caret>`).
      */
     object BuiltinTypeProvider : CompletionProvider<CompletionParameters>() {
         override fun addCompletions(
@@ -295,6 +341,8 @@ class AsnCompletionContributor : CompletionContributor() {
             val previous = previousSignificantLeaf(position) ?: return false
             val type = previous.node?.elementType
             val parentType = previous.parent?.node?.elementType
+            // Behind a complete tag, with or without its mode, the tagged type is due.
+            if (parentType == AsnTypes.TAG) return type in TAG_ENDS
             if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_NOTATION &&
                 parentType != AsnTypes.NAMED_TYPE && parentType != AsnTypes.MODULE_BODY
             ) {
@@ -314,6 +362,8 @@ class AsnCompletionContributor : CompletionContributor() {
                 else -> false
             }
         }
+
+        private val TAG_ENDS = setOf(AsnTypes.RBRACKET, AsnTypes.IMPLICIT, AsnTypes.EXPLICIT)
     }
 
     /**
@@ -605,7 +655,9 @@ class AsnCompletionContributor : CompletionContributor() {
         }
 
         private fun declaredNamesOf(typeNotation: PsiElement): List<String> =
-            typeNotation.children.firstOrNull { it.node?.elementType != AsnTypes.CONSTRAINT }?.children
+            typeNotation.children
+                .firstOrNull { it.node?.elementType != AsnTypes.CONSTRAINT && it.node?.elementType != AsnTypes.TAG }
+                ?.children
                 ?.mapNotNull { it.node?.findChildByType(AsnTypes.IDENTIFIER)?.text }
                 .orEmpty()
     }

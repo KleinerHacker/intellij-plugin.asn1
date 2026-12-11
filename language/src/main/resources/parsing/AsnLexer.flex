@@ -81,8 +81,8 @@ IDENTIFIER      = [a-z] ("-"? [A-Za-z0-9])*
 // X.680 12.6: a line comment ends at the next "--" or at the end of the line
 LINE_COMMENT    = "--" ([^\r\n\-] | "-" [^\r\n\-])* ("--" | "-")?
 
-// All remaining ASCII punctuation. Needed by the (not yet parsed) module body, e.g. ';' '[' ']'.
-OTHER_SYMBOL    = [!-/:-@\[-`{-~]
+// All remaining ASCII punctuation, e.g. ';'. The brackets '[' and ']' of a tag are tokens of their own.
+OTHER_SYMBOL    = [!-/:-@\\\^-`{-~]
 
 %%
 
@@ -118,6 +118,11 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   // X.680 clauses 25/27: "SEQUENCE OF" and "SET OF". A dedicated token, so it ends the type phrase in front of it and
   // the element type behind it is parsed as an ordinary type notation.
   "OF"               { return OF_KEYWORD; }
+  // X.680 clause 30.1: the classes of a tag, e.g. [APPLICATION 5]. Reserved words, so they never become part of a
+  // type phrase.
+  "UNIVERSAL"        { return UNIVERSAL_KEYWORD; }
+  "APPLICATION"      { return APPLICATION_KEYWORD; }
+  "PRIVATE"          { return PRIVATE_KEYWORD; }
   // X.680 clauses 49 to 51 and X.682: the keywords of constraints. All of them are reserved words, so a type phrase
   // ends in front of them.
   "SIZE"               { return SIZE_KEYWORD; }
@@ -150,6 +155,9 @@ OTHER_SYMBOL    = [!-/:-@\[-`{-~]
   "}"                { return RBRACE; }
   "("                { return LPAREN; }
   ")"                { return RPAREN; }
+  // X.680 clause 30.1: the brackets around a tag, e.g. [APPLICATION 5].
+  "["                { return LBRACKET; }
+  "]"                { return RBRACKET; }
   "-"                { return MINUS; }
   ","                { return COMMA; }
   // X.680 clause 29.6: separates a CHOICE value's chosen alternative from its value, e.g. telephone: "...".

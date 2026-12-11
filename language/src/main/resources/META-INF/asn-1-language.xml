@@ -35,6 +35,8 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnConstraintAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnMultiLineStringAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnTagAnnotator"/>
         <localInspection language="ASN.1"
                          shortName="AsnModuleFileName"
                          bundle="messages.AsnBundle"
@@ -51,6 +53,80 @@
                          level="WEAK WARNING"
                          enabledByDefault="true"
                          implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnMultipleModulesInspection"/>
+        <localInspection language="ASN.1"
+                         shortName="AsnRedundantTagMode"
+                         bundle="messages.AsnBundle"
+                         key="inspection.tag.redundant-mode.display-name"
+                         groupKey="inspection.group"
+                         level="WEAK WARNING"
+                         enabledByDefault="true"
+                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRedundantTagModeInspection"/>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnToggleTagModeIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagClassContextSpecificIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagClassApplicationIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagClassPrivateIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagClassUniversalIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagDefaultExplicitIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagDefaultImplicitIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnSetTagDefaultAutomaticIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveTagDefaultIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnNumberComponentTagsIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveComponentTagsIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
         <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
         <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>

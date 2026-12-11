@@ -19,6 +19,8 @@
 
   // The names parser errors use instead of the rule names, e.g. "<upper bound> expected".
   name("typeNotation")="type"
+  name("typeBody")="type"
+  name("tagNumber")="tag number"
   name("containedSubtype")="type"
   name("valueNotation")="value"
   name("singleValue")="value"
@@ -74,12 +76,17 @@
     OPTIONAL_KEYWORD = "OPTIONAL"
     DEFAULT_KEYWORD  = "DEFAULT"
     OF_KEYWORD       = "OF"
+    UNIVERSAL_KEYWORD   = "UNIVERSAL"
+    APPLICATION_KEYWORD = "APPLICATION"
+    PRIVATE_KEYWORD     = "PRIVATE"
 
     ASSIGN         = "::="
     LBRACE         = "{"
     RBRACE         = "}"
     LPAREN         = "("
     RPAREN         = ")"
+    LBRACKET       = "["
+    RBRACKET       = "]"
     MINUS          = "-"
     COMMA          = ","
     COLON          = ":"
@@ -207,7 +214,33 @@ valueAssignment ::= IDENTIFIER typeNotation <<isBehindValueAssignmentType>> <<as
 //
 // Any number of constraints may follow (X.680 clause 49). Behind a collection they are consumed by the element type,
 // as clause 49.2 requires; the constraint of the collection itself stands in front of OF (clause 49.5).
-typeNotation ::= typeBody constraint*
+//
+// X.680 clause 30.1: any number of tags may stand in front of the type, e.g. "[APPLICATION 5] IMPLICIT [0] INTEGER";
+// a tagged type is a type again (clause 16.2), so the tags simply nest from left to right. They stay direct children
+// of the same typeNotation, so every reader of the type phrase (AsnBuiltinType.typeTokensOf) skips the composite tag
+// elements on its own. Once a tag has been typed, a missing type behind it is reported right there.
+typeNotation ::= (&LBRACKET taggedTypeNotation) | (typeBody constraint*)
+
+private taggedTypeNotation ::= tagList typeBody constraint* { pin=1 }
+
+// Only tried in front of "[": the recoverWhile of tag would otherwise run without a tag and skip tokens.
+private tagList ::= tag (&LBRACKET tag)*
+
+// X.680 clause 30.1: "[" Class ClassNumber "]", optionally followed by IMPLICIT or EXPLICIT. The class is empty
+// (context-specific), UNIVERSAL, APPLICATION or PRIVATE; the number is a literal or a reference to an INTEGER value.
+// A minus sign is tolerated here and reported by AsnTagAnnotator (clause 30.2 requires a non-negative number).
+// Pinned on "[": whatever is missing behind it is reported, the recovery stops in front of the type.
+tag ::= LBRACKET tagClass? tagNumber RBRACKET tagMode? { pin=1 recoverWhile=tagRecover }
+
+private tagClass ::= UNIVERSAL_KEYWORD | APPLICATION_KEYWORD | PRIVATE_KEYWORD
+
+private tagNumber ::= (MINUS? NUMBER) | definedValue
+
+private tagMode ::= IMPLICIT | EXPLICIT
+
+// The start of the tagged type (another tag or the type itself) and everything that ends the surrounding construct.
+private tagRecover ::= !(LBRACKET | UPPER_REFERENCE | NULL_KEYWORD | IDENTIFIER | LBRACE | RBRACE | COMMA | DEFINITIONS
+                        | ASSIGN | BEGIN | END | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | constraintFollower)
 
 private typeBody ::= (&<<isCollectionKeyword>> collectionTypeNotation)
                    | (&<<isEnumeratedKeyword>> enumeratedTypeNotation)
@@ -433,7 +466,8 @@ private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AU
                     | IMPLIED | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | OF_KEYWORD
                     | ASSIGN | LPAREN | RPAREN | MINUS | COLON | NUMBER | REAL_NUMBER | STRING_START | STRING_TEXT
                     | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END | UPPER_REFERENCE
-                    | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
+                    | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER | LBRACKET | RBRACKET
+                    | UNIVERSAL_KEYWORD | APPLICATION_KEYWORD | PRIVATE_KEYWORD
                     | SIZE_KEYWORD | FROM_KEYWORD | PATTERN_KEYWORD | SETTINGS_KEYWORD | INCLUDES_KEYWORD
                     | WITH_KEYWORD | COMPONENT_KEYWORD | COMPONENTS_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD
                     | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
@@ -447,7 +481,8 @@ private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TA
                     | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | OF_KEYWORD | ASSIGN
                     | LBRACE | RBRACE | LPAREN | RPAREN | MINUS | COMMA | COLON | NUMBER | REAL_NUMBER | STRING_START
                     | STRING_TEXT | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END
-                    | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER
+                    | UPPER_REFERENCE | IDENTIFIER | OTHER_SYMBOL | BAD_CHARACTER | LBRACKET | RBRACKET
+                    | UNIVERSAL_KEYWORD | APPLICATION_KEYWORD | PRIVATE_KEYWORD
                     | SIZE_KEYWORD | FROM_KEYWORD | PATTERN_KEYWORD | SETTINGS_KEYWORD | INCLUDES_KEYWORD
                     | WITH_KEYWORD | COMPONENT_KEYWORD | COMPONENTS_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD
                     | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD

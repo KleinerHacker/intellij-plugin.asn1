@@ -31,6 +31,14 @@ IDEs.
   assignments like static fields, in declarations and references
 * Commenting and uncommenting of the marked lines (`--`) or of a selection (`/* */`)
 * Completion of the tag default (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`)
+* Tagged types (`[APPLICATION 5] IMPLICIT INTEGER`, also several tags in a row) in front of every type, component
+  and collection element, with highlighting, bracket matching, completion of classes and modes and formatting in one
+  line
+* Tag checks: `IMPLICIT` in front of an untagged `CHOICE` (with quickfix), negative tag numbers, duplicate tags in
+  `SET`, `CHOICE` and optional `SEQUENCE` components, warning for the class `UNIVERSAL`; redundant modes and a redundant
+  `EXPLICIT TAGS` are greyed out with a quickfix
+* Tag intentions: switch `IMPLICIT`/`EXPLICIT`, change the class, set or remove the tag default of the module, number
+  all components with `[0]`, `[1]`, ... or remove their tags
 * Completion of the module keywords `DEFINITIONS`, `BEGIN` and `END`
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
   the object identifier of a module header, based on the registry `oid-registry.yaml`
@@ -160,6 +168,18 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
 | `SEQUENCE OF`/`SET OF` (element type, named element, value list, checks, completion) | Implemented |
 | Type assignment (`Name ::= Type`)                          | Planned     |
+
+### Tagging (X.680, clause 30)
+
+| Feature | Status |
+|---------|--------|
+| Tagged types with class, number (literal or value reference) and mode, several tags in a row | Implemented |
+| Tags of components and collection elements, values checked against the type behind the tags | Implemented |
+| Effective mode from the tag default, automatic tagging of component lists | Implemented |
+| Checks: `IMPLICIT` on untagged `CHOICE`, negative number, duplicate tags, class `UNIVERSAL` | Implemented |
+| Greyed out redundant mode and `EXPLICIT TAGS`, with quickfix | Implemented |
+| Intentions: mode, class, tag default, number or remove component tags | Implemented |
+| Tags of referenced types (type assignments) in the duplicate check | Planned |
 
 ### Constraints (X.680, clauses 49 to 53; X.682)
 

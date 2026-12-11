@@ -126,6 +126,13 @@ object AsnExpectedTypeScanner {
     )
 
     private val TYPE_WORDS = setOf(AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD)
+
+    // The tokens between the brackets of a tag (X.680 (07/2002) clause 30.1) and the modes behind it.
+    private val TAG_CONTENT = setOf(
+        AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD, AsnTypes.PRIVATE_KEYWORD, AsnTypes.NUMBER,
+        AsnTypes.MINUS, AsnTypes.IDENTIFIER,
+    )
+    private val TAG_MODES = setOf(AsnTypes.IMPLICIT, AsnTypes.EXPLICIT)
     private val COMPONENT_OWNERS = setOf(AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET, AsnBuiltinType.CHOICE)
 
     // The tokens that may stand directly in front of a value inside a constraint.
@@ -354,8 +361,12 @@ object AsnExpectedTypeScanner {
             distance = (enclosingBrace(tokens, distance) ?: return null) + 1
         }
         while (true) {
+            val tagOpener = tagOpenerOf(tokens, distance)
             if (isPartOfTypePhrase(tokens, distance)) {
                 distance++
+            } else if (tagOpener != null) {
+                // A tag in front of the type, "x [0] IMPLICIT INTEGER".
+                distance = tagOpener + 1
             } else if (tokens.typeAt(distance) == AsnTypes.RPAREN && tokens.typeAt(distance - 1) == AsnTypes.OF_KEYWORD) {
                 // The constraint of a collection in front of OF.
                 distance = (enclosingOpener(tokens, distance) ?: return null) + 1
@@ -367,6 +378,32 @@ object AsnExpectedTypeScanner {
         return distance
     }
 
+    /**
+     * The distance of the `[` of the tag that ends at distance [end] with its `]` or with the `IMPLICIT`/`EXPLICIT`
+     * behind it, `null` if no tag ends there.
+     */
+    private fun tagOpenerOf(tokens: AsnPrecedingTokens, end: Int): Int? {
+        var distance = end
+        if (tokens.typeAt(distance) in TAG_MODES) distance++
+        if (tokens.typeAt(distance) != AsnTypes.RBRACKET) return null
+        distance++
+        while (tokens.typeAt(distance) in TAG_CONTENT) distance++
+        return distance.takeIf { tokens.typeAt(it) == AsnTypes.LBRACKET }
+    }
+
+    /** The distance behind the tags that start at distance [start], read towards the position. */
+    private fun behindTags(tokens: AsnPrecedingTokens, start: Int): Int {
+        var distance = start
+        while (tokens.typeAt(distance) == AsnTypes.LBRACKET) {
+            distance--
+            while (tokens.typeAt(distance) in TAG_CONTENT) distance--
+            if (tokens.typeAt(distance) != AsnTypes.RBRACKET) return distance
+            distance--
+            if (tokens.typeAt(distance) in TAG_MODES) distance--
+        }
+        return distance
+    }
+
     private fun isPartOfTypePhrase(tokens: AsnPrecedingTokens, distance: Int): Boolean {
         val type = tokens.typeAt(distance)
         return type in TYPE_WORDS || type == AsnTypes.OF_KEYWORD ||
@@ -374,9 +411,9 @@ object AsnExpectedTypeScanner {
                 (type == AsnTypes.IDENTIFIER && tokens.typeAt(distance + 1) == AsnTypes.OF_KEYWORD)
     }
 
-    /** The type notation that starts at distance [start], read towards the position. */
+    /** The type notation that starts at distance [start], read towards the position; its tags are skipped. */
     private fun typeStartingAt(tokens: AsnPrecedingTokens, start: Int): ScannedType? {
-        var distance = start
+        var distance = behindTags(tokens, start)
         val words = ArrayList<String>()
         while (tokens.typeAt(distance) in TYPE_WORDS) {
             words.add(tokens[distance]?.text ?: break)

@@ -23,7 +23,8 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 /**
  * Integration test of the formatter over two files: `formatting/AsnUnformatted.asn` is badly formatted on purpose
  * (wrong spaces, line breaks and indents in the header and in the body, `::=` without spaces, comments, a string over
- * two lines, a structure without any indent), `formatting/AsnFormatted.asn` is what the formatter makes of it with
+ * two lines, a structure without any indent, tags spread over lines or with superfluous spaces, also with a block
+ * comment inside), `formatting/AsnFormatted.asn` is what the formatter makes of it with
  * the default code style settings of ASN.1.
  */
 class AsnFormatterFileTest : BasePlatformTestCase() {

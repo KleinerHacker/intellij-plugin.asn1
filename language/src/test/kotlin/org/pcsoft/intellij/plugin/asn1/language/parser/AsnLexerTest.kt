@@ -131,8 +131,36 @@ class AsnLexerTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "::"), lex("::"))
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "§"), lex("§"))
         assertEquals(
-            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "["),
-            lex("; ["),
+            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "@", AsnTypes.OTHER_SYMBOL to "\\"),
+            lex("; @ \\"),
+        )
+    }
+
+    /**
+     * Use case: a tagged type with each tag class, a negative number and a mode is typed.
+     * Expected: the brackets and the class keywords get their own token types; a bracket is no ordinary symbol any
+     * more, also without a space next to it.
+     */
+    fun testTagTokens() {
+        assertEquals(
+            listOf(
+                AsnTypes.LBRACKET, AsnTypes.APPLICATION_KEYWORD, AsnTypes.NUMBER, AsnTypes.RBRACKET, AsnTypes.IMPLICIT,
+                AsnTypes.LBRACKET, AsnTypes.PRIVATE_KEYWORD, AsnTypes.MINUS, AsnTypes.NUMBER, AsnTypes.RBRACKET,
+                AsnTypes.LBRACKET, AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.IDENTIFIER, AsnTypes.RBRACKET, AsnTypes.UPPER_REFERENCE,
+            ),
+            types("[APPLICATION 5] IMPLICIT [PRIVATE -1][UNIVERSAL n]INTEGER"),
+        )
+        assertEquals(listOf(AsnTypes.LBRACKET, AsnTypes.LBRACKET, AsnTypes.RBRACKET), types("[[]"))
+    }
+
+    /**
+     * Use case: names that only start like a tag class, and the class keywords in lower case.
+     * Expected: they are ordinary references and identifiers, not keywords.
+     */
+    fun testTagClassKeywordsAreWholeWords() {
+        assertEquals(
+            listOf(AsnTypes.UPPER_REFERENCE, AsnTypes.UPPER_REFERENCE, AsnTypes.IDENTIFIER),
+            types("APPLICATIONS UNIVERSAL-Type private"),
         )
     }
 

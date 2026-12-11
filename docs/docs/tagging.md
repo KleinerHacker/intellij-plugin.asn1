@@ -1,0 +1,88 @@
+# Tagging
+
+Every type may be preceded by one or more tags (ITU-T X.680, clause 30). A tag consists of an optional class, a number
+and an optional mode:
+
+```asn1
+Tagged-Module DEFINITIONS ::= BEGIN
+    contextTag [0] INTEGER ::= 1
+    applicationTag [APPLICATION 5] IMPLICIT INTEGER ::= 2
+    privateTag [PRIVATE 1] EXPLICIT BOOLEAN ::= TRUE
+    nestedTags [10] EXPLICIT [11] EXPLICIT INTEGER ::= 1
+    record SEQUENCE {
+        id [0] IMPLICIT INTEGER,
+        name [1] UTF8String OPTIONAL
+    } ::= { id 1 }
+    list SEQUENCE OF [0] INTEGER ::= { 1, 2 }
+END
+```
+
+| Part   | Meaning                                                                                               |
+|--------|-------------------------------------------------------------------------------------------------------|
+| Class  | `UNIVERSAL`, `APPLICATION` or `PRIVATE`; without a class the tag is context-specific (`[0]`)          |
+| Number | A non-negative number, or the name of an `INTEGER` value of the module (`[APPLICATION tagNumber]`)    |
+| Mode   | `IMPLICIT` or `EXPLICIT`; without a mode the tag default of the module decides                        |
+
+Tags may stand in front of the type of a value assignment, of a component of `SEQUENCE`, `SET` and `CHOICE` and of the
+element of `SEQUENCE OF` and `SET OF`. The value behind `::=` is written and checked as for the type behind the tags.
+
+## Tag Default
+
+The tag default of the [module header](module-definition.md) decides the mode of a tag without `IMPLICIT` or
+`EXPLICIT` (X.680, clauses 12.2 and 30.6):
+
+| Tag default                     | Mode of a tag without mode                                  |
+|---------------------------------|-------------------------------------------------------------|
+| none or `EXPLICIT TAGS`         | explicit                                                    |
+| `IMPLICIT TAGS`                 | implicit, explicit in front of an untagged `CHOICE`         |
+| `AUTOMATIC TAGS`                | implicit, explicit in front of an untagged `CHOICE`         |
+
+With `AUTOMATIC TAGS` the components of a `SEQUENCE`, `SET` or `CHOICE` without any written tag are tagged
+automatically with `[0]`, `[1]`, ... (X.680, clauses 24.2, 26.2 and 28.2). As soon as one component is tagged, the
+components keep the tags they are written with.
+
+## Checks
+
+| Check                                                                 | Severity | X.680       |
+|-----------------------------------------------------------------------|----------|-------------|
+| `IMPLICIT` in front of an untagged `CHOICE` (quickfix: remove it)     | Error    | 30.8        |
+| Negative tag number, also as a referenced value                       | Error    | 30.2        |
+| Two alternatives of a `CHOICE` or two components of a `SET` with the same tag | Error | 26.3, 28.3 |
+| An optional component of a `SEQUENCE` with the same tag as a following component up to the next mandatory one | Error | 24.5.1 |
+| The class `UNIVERSAL`, which is reserved for X.680 itself             | Warning  | 30.4        |
+
+The tags are compared with the universal tags of the builtin types (`INTEGER` is `[UNIVERSAL 2]`, ...); an untagged
+`CHOICE` counts with the tags of all of its alternatives. Components whose tag cannot be determined, e.g. a reference to
+a type, are not compared.
+
+## Redundant Modes
+
+A mode that the tag has anyway is greyed out, with a quickfix to remove it:
+
+* `EXPLICIT` in a module without tag default or with `EXPLICIT TAGS`, and in front of an untagged `CHOICE`
+* `IMPLICIT` in a module with `IMPLICIT TAGS` or `AUTOMATIC TAGS`
+* The tag default `EXPLICIT TAGS` itself, which applies to a module without tag default anyway
+
+The inspection is named *Redundant tag mode or tag default* (Settings > Editor > Inspections > ASN.1).
+
+## Intentions
+
+The following intentions are offered with Alt+Enter:
+
+| Intention                                  | Where                                       | Effect                                                         |
+|--------------------------------------------|---------------------------------------------|----------------------------------------------------------------|
+| Make tag `IMPLICIT` / `EXPLICIT`           | In a tag                                    | Switches the mode or writes the opposite of the current mode; `IMPLICIT` is not offered in front of an untagged `CHOICE` |
+| Change tag class to ... / Make tag context-specific | In a tag                           | Changes the class, number and mode are kept                    |
+| Set tag default of the module to ...       | In the module header                        | Writes or replaces the tag default; the tags are not changed   |
+| Remove the tag default of the module       | In the module header                        | Removes the tag default, `EXPLICIT TAGS` applies               |
+| Tag all components consecutively           | On `SEQUENCE`/`SET`/`CHOICE` or in its list | Tags every component with `[0]`, `[1]`, ...; written tags are replaced |
+| Remove the tags of all components          | On `SEQUENCE`/`SET`/`CHOICE` or in its list | Removes all tags, with their modes, of the components          |
+
+## Editor Support
+
+* The classes `UNIVERSAL`, `APPLICATION` and `PRIVATE` are highlighted as keywords, `[` and `]` like braces.
+* The brackets of a tag are matched like braces and parentheses.
+* Behind `[` the classes are completed, behind `]` the modes `IMPLICIT` and `EXPLICIT` and the builtin types, behind
+  the mode the builtin types.
+* The formatter keeps a tag in one line (see [Code Formatting](formatting.md#tags)).
+* Incomplete tags (`[`, `[0`, `[APPLICATION]`) are reported, the type behind them is still recognised.

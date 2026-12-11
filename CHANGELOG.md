@@ -194,6 +194,19 @@
   file per module definition, named like the module, and the new files are opened. A comment in front of a module
   goes with that module. Nothing is created if a file of that name already exists or a module name occurs twice; an
   error names the conflict instead. Undo removes all new files in one step.
+- **Tagging (X.680 clause 30).** Tagged types `[APPLICATION 5] IMPLICIT INTEGER` in front of every type, of
+  components and of the element of `SEQUENCE OF`/`SET OF`, also several tags in a row (`[10] EXPLICIT [11] EXPLICIT
+  INTEGER`); the number may name an `INTEGER` value. The classes `UNIVERSAL`, `APPLICATION` and `PRIVATE` are
+  highlighted as keywords, `[` and `]` like braces and matched as a pair; classes and modes are completed.
+- Errors for `IMPLICIT` in front of an untagged `CHOICE` (with a quickfix that removes it), a negative tag number and
+  equal tags of `SET` components, `CHOICE` alternatives and optional `SEQUENCE` components (respecting automatic
+  tagging); a warning for the class `UNIVERSAL`.
+- A mode that the tag has anyway by the tag default of the module, and `EXPLICIT TAGS` in the module header, are greyed
+  out, with a quickfix that removes them (inspection *Redundant tag mode or tag default*).
+- Intentions to switch a tag between `IMPLICIT` and `EXPLICIT`, to change its class, to set or remove the tag default of
+  the module, and to tag all components of a `SEQUENCE`/`SET`/`CHOICE` with `[0]`, `[1]`, ... or remove their tags.
+- The formatter keeps a tag together with its mode in one line (`[APPLICATION 10] IMPLICIT`), without spaces inside
+  the brackets.
 
 ### Fixed
 

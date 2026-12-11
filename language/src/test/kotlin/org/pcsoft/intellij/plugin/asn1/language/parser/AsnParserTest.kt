@@ -185,8 +185,9 @@ class AsnParserTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the module body already contains text (the body grammar does not exist yet).
-     * Expected: the body is accepted without validation, including keywords such as `EXPLICIT` and braces.
+     * Use case: the module body contains a type assignment (`Foo ::= ...`), which has no grammar yet, with a tagged
+     * component.
+     * Expected: the body is accepted without validation, including the tag `[0] EXPLICIT` and the braces.
      */
     fun testModuleBodyIsAcceptedUnchecked() {
         val text = "M DEFINITIONS ::= BEGIN Foo ::= SEQUENCE { a [0] EXPLICIT INTEGER, b BOOLEAN } END"
