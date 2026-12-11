@@ -201,5 +201,42 @@ class AsnTagSupportTest : BasePlatformTestCase() {
         assertNull(AsnTagSupport.typeNotationOf(element))
         assertFalse(AsnTagSupport.isUntaggedChoiceBehind(element))
         assertNull(AsnTagSupport.typeNotationOfComponent(element))
+        assertNull(AsnTagSupport.tagDefaultAnchorOf(element))
+        assertEmpty(AsnTagSupport.automaticTagsOf(element))
+    }
+
+    /**
+     * Use case: the tags automatic tagging gives the components of a list without tags under `AUTOMATIC TAGS`, with
+     * an untagged `CHOICE` among them.
+     * Expected: one tag per component, numbered by position, `EXPLICIT` for the `CHOICE` and `IMPLICIT` otherwise,
+     * written like `[1] EXPLICIT`; none for a list with a tagged component or under another tag default.
+     */
+    fun testAutomaticTags() {
+        val automatic = AsnTagSupport.automaticTagsOf(
+            list("x SEQUENCE { a INTEGER, b CHOICE { c INTEGER } } ::= { a 1, b c: 2 }", "AUTOMATIC TAGS "),
+        )
+        assertEquals(listOf(0, 1), automatic.map { it.number })
+        assertEquals(listOf(AsnTagMode.IMPLICIT, AsnTagMode.EXPLICIT), automatic.map { it.mode })
+        assertEquals(listOf("INTEGER", "CHOICE"), automatic.map { it.typeNotation.text.substringBefore(' ') })
+        assertEquals(listOf("[0] IMPLICIT", "[1] EXPLICIT"), automatic.map { it.text })
+        assertEquals(AsnTagMode.EXPLICIT, AsnTagSupport.automaticModeOf(automatic[1].typeNotation))
+        assertEquals(AsnTagMode.IMPLICIT, AsnTagSupport.automaticModeOf(automatic[0].typeNotation))
+
+        assertEmpty(AsnTagSupport.automaticTagsOf(list("x SEQUENCE { a [0] INTEGER, b INTEGER } ::= { a 1, b 2 }", "AUTOMATIC TAGS ")))
+        assertEmpty(AsnTagSupport.automaticTagsOf(list("x SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, b 2 }", "IMPLICIT TAGS ")))
+    }
+
+    /**
+     * Use case: the place of the tag default in module headers with and without encoding reference default.
+     * Expected: the encoding reference default if written, otherwise `DEFINITIONS`.
+     */
+    fun testTagDefaultAnchor() {
+        val plain = parse("x INTEGER ::= 1")
+        val plainModule = checkNotNull(elements(plain, AsnTypes.MODULE_DEFINITION).firstOrNull())
+        assertEquals("DEFINITIONS", AsnTagSupport.tagDefaultAnchorOf(plainModule)?.text)
+
+        val encoded = myFixture.configureByText(AsnFileType, "M DEFINITIONS XER INSTRUCTIONS ::= BEGIN x INTEGER ::= 1 END")
+        val encodedModule = checkNotNull(elements(encoded, AsnTypes.MODULE_DEFINITION).firstOrNull())
+        assertEquals(AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTagSupport.tagDefaultAnchorOf(encodedModule)?.node?.elementType)
     }
 }

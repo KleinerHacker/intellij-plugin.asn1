@@ -200,7 +200,7 @@
   highlighted as keywords, `[` and `]` like braces and matched as a pair; classes and modes are completed.
 - Errors for `IMPLICIT` in front of an untagged `CHOICE` (with a quickfix that removes it), a negative tag number and
   equal tags of `SET` components, `CHOICE` alternatives and optional `SEQUENCE` components (respecting automatic
-  tagging); a warning for the class `UNIVERSAL`.
+  tagging); a warning for the class `UNIVERSAL`, with a quickfix that removes it (`[UNIVERSAL 2]` becomes `[2]`).
 - A mode that the tag has anyway by the tag default of the module, and `EXPLICIT TAGS` in the module header, are greyed
   out, with a quickfix that removes them (inspection *Redundant tag mode or tag default*).
 - Intentions to switch a tag between `IMPLICIT` and `EXPLICIT`, to change its class, to set or remove the tag default of
@@ -211,6 +211,11 @@
   automatically tagged component lists change their meaning, whether to keep their meaning (writing the previous mode
   or the automatic tags `[0]`, `[1]`, ...) or to change only the tag default; a checkbox also removes the modes that
   become redundant. Tags inside type assignments are not changed yet.
+- Inlay hints for tags, each with its own option under Settings > Editor > Inlay Hints > Other > ASN.1 > Tag modes:
+  the mode a tag without `IMPLICIT`/`EXPLICIT` has by the tag default (`[0]`‹`EXPLICIT`›), the tags `AUTOMATIC TAGS`
+  gives the components of a list without tags (‹`[0] IMPLICIT`›), and `EXPLICIT TAGS` in a module header without tag
+  default. Ctrl+Click (Cmd+Click on macOS) on the hint of a tag or of the module header opens a popup with the intentions to switch the mode or
+  to set the tag default. Tags inside type assignments get no hints yet.
 
 ### Fixed
 

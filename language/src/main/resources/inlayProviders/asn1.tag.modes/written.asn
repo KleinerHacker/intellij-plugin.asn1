@@ -1,0 +1,5 @@
+Example DEFINITIONS IMPLICIT TAGS ::= BEGIN
+    count [0]/*<# IMPLICIT #>*/ INTEGER ::= 1
+    flag [1] EXPLICIT BOOLEAN ::= TRUE
+    choice [2]/*<# EXPLICIT #>*/ CHOICE { a INTEGER, b BOOLEAN } ::= a: 2
+END

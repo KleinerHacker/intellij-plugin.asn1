@@ -1,0 +1,9 @@
+Example DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    person SEQUENCE {
+        name /*<# [0] IMPLICIT #>*/UTF8String,
+        contact /*<# [1] EXPLICIT #>*/CHOICE {
+            phone /*<# [0] IMPLICIT #>*/INTEGER,
+            mail /*<# [1] IMPLICIT #>*/UTF8String
+        }
+    } ::= { name "Ann", contact mail: "ann@example.org" }
+END

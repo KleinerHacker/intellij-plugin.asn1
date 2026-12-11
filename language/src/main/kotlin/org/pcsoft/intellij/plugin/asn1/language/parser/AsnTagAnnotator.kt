@@ -17,6 +17,7 @@ import com.intellij.lang.annotation.Annotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.psi.PsiElement
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveTagClassFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveTagModeFix
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
@@ -29,7 +30,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagValue
 /**
  * Checks tagged types against ITU-T X.680 (07/2002) clause 30 and the distinct tags of component lists:
  * * clause 30.2: the number of a tag must not be negative,
- * * clause 30.4: the class `UNIVERSAL` is reserved for the types of X.680 itself (warning),
+ * * clause 30.4: the class `UNIVERSAL` is reserved for the types of X.680 itself (warning), with a quickfix removing
+ *   it,
  * * clause 30.8: `IMPLICIT` must not stand in front of an untagged `CHOICE`, with a quickfix removing it,
  * * clauses 26.3 and 28.3: the components of a `SET` and the alternatives of a `CHOICE` have distinct tags,
  * * clause 24.5.1: a run of `OPTIONAL`/`DEFAULT` components of a `SEQUENCE` and the component behind it have
@@ -56,6 +58,7 @@ class AsnTagAnnotator : Annotator {
         val classToken = AsnTagSupport.classTokenOf(tag) ?: return
         holder.newAnnotation(HighlightSeverity.WARNING, AsnBundle.message("annotator.tag.universal"))
             .range(classToken)
+            .withFix(AsnRemoveTagClassFix(classToken))
             .create()
     }
 

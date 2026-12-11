@@ -49,7 +49,7 @@ components keep the tags they are written with.
 | Negative tag number, also as a referenced value                       | Error    | 30.2        |
 | Two alternatives of a `CHOICE` or two components of a `SET` with the same tag | Error | 26.3, 28.3 |
 | An optional component of a `SEQUENCE` with the same tag as a following component up to the next mandatory one | Error | 24.5.1 |
-| The class `UNIVERSAL`, which is reserved for X.680 itself             | Warning  | 30.4        |
+| The class `UNIVERSAL`, which is reserved for X.680 itself (quickfix: remove it, the tag becomes context-specific) | Warning | 30.4 |
 
 The tags are compared with the universal tags of the builtin types (`INTEGER` is `[UNIVERSAL 2]`, ...); an untagged
 `CHOICE` counts with the tags of all of its alternatives. Components whose tag cannot be determined, e.g. a reference to
@@ -100,6 +100,34 @@ Limits:
 * A list without tags that `AUTOMATIC TAGS` tags automatically cannot keep its meaning; the dialog points this out.
 * Only value assignments are parsed so far; tags inside type assignments (`T ::= SEQUENCE { ... }`) stay unchanged.
   A type reference is treated as not being a `CHOICE`.
+
+## Inlay Hints
+
+Inlay hints show how tags are tagged where the text does not say it. Each kind has its own option under
+*Settings | Editor | Inlay Hints | Other | ASN.1 | Tag modes*; all are on by default.
+
+| Option                                   | Hint                                                                                         |
+|------------------------------------------|----------------------------------------------------------------------------------------------|
+| Mode of tags without IMPLICIT or EXPLICIT | Behind the `]` of a tag without mode, the mode it has by the tag default: `[0]`‹`EXPLICIT`›  |
+| Automatic tags                           | Under `AUTOMATIC TAGS`, in front of each component of a list without tags, the tag it gets: ‹`[0] IMPLICIT`›, ‹`[1] EXPLICIT`› for an untagged `CHOICE` |
+| Tag default of the module                | In a module header without tag default, the one that applies: `DEFINITIONS`‹`EXPLICIT TAGS`› |
+
+```asn1
+Example DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    count [0]‹IMPLICIT› INTEGER ::= 1
+    person SEQUENCE {
+        name ‹[0] IMPLICIT›UTF8String,
+        contact ‹[1] EXPLICIT›CHOICE { phone ‹[0] IMPLICIT›INTEGER, mail ‹[1] IMPLICIT›UTF8String }
+    } ::= { name "Ann", contact mail: "ann@example.org" }
+END
+```
+
+Ctrl+Click (Cmd+Click on macOS) on the hint of a tag or of the module header opens a popup with the matching
+intentions; while Ctrl is held, the hint is shown as a link. The popup offers behind a tag the switch to the
+other mode (not offered where it is forbidden, e.g. `IMPLICIT` in front of an untagged `CHOICE`), in
+the module header setting `EXPLICIT`, `IMPLICIT` or `AUTOMATIC TAGS`, with the dialog of
+[Changing the Tag Default](#changing-the-tag-default). Only value assignments are parsed so far, so tags inside type
+assignments get no hints yet.
 
 ## Editor Support
 

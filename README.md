@@ -35,10 +35,13 @@ IDEs.
   and collection element, with highlighting, bracket matching, completion of classes and modes and formatting in one
   line
 * Tag checks: `IMPLICIT` in front of an untagged `CHOICE` (with quickfix), negative tag numbers, duplicate tags in
-  `SET`, `CHOICE` and optional `SEQUENCE` components, warning for the class `UNIVERSAL`; redundant modes and a redundant
+  `SET`, `CHOICE` and optional `SEQUENCE` components, warning for the class `UNIVERSAL` (with quickfix); redundant modes and a redundant
   `EXPLICIT TAGS` are greyed out with a quickfix
 * Tag intentions: switch `IMPLICIT`/`EXPLICIT`, change the class, set or remove the tag default of the module (asking
   whether the tags keep their meaning), number all components with `[0]`, `[1]`, ... or remove their tags
+* Tag inlay hints, each switchable under Settings | Editor | Inlay Hints: the mode of tags without `IMPLICIT`/`EXPLICIT`,
+  the automatic tags of component lists and the tag default of a module header without one; Ctrl+Click on a mode or tag
+  default hint offers the matching intentions
 * Completion of the module keywords `DEFINITIONS`, `BEGIN` and `END`
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
   the object identifier of a module header, based on the registry `oid-registry.yaml`
@@ -181,6 +184,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Intentions: mode, class, tag default, number or remove component tags | Implemented |
 | Changing the tag default keeps the meaning of the tags (value assignments) | Implemented |
 | Changing the tag default keeps the meaning of tags in type assignments | Planned |
+| Inlay hints for implied modes, automatic tags and the tag default (value assignments) | Implemented |
+| Inlay hints for tags in type assignments | Planned |
 | Tags of referenced types (type assignments) in the duplicate check | Planned |
 
 ### Constraints (X.680, clauses 49 to 53; X.682)

@@ -73,10 +73,12 @@
                 in a row) in front of every type, component and collection element, with highlighting, bracket
                 matching, completion of classes and modes and formatting in one line. <code>IMPLICIT</code> in front
                 of an untagged <code>CHOICE</code>, negative tag numbers and duplicate tags in <code>SET</code>,
-                <code>CHOICE</code> and optional <code>SEQUENCE</code> components are reported; redundant modes and a
+                <code>CHOICE</code> and optional <code>SEQUENCE</code> components are reported, the class <code>UNIVERSAL</code> is warned with a quickfix removing it; redundant modes and a
                 redundant <code>EXPLICIT TAGS</code> are greyed out with a quickfix. Intentions switch the mode,
                 change the class, set or remove the tag default (asking whether the tags keep their meaning) and number
-                or remove the tags of all components.</li>
+                or remove the tags of all components. Inlay hints, each switchable, show the mode of tags without
+                <code>IMPLICIT</code>/<code>EXPLICIT</code>, the automatic tags of component lists and the tag default
+                of a module header without one; Ctrl+Click on them offers the matching intentions.</li>
             <li><b>Object identifier completion</b> &mdash; the known arcs (<code>iso(1)</code>,
                 <code>identified-organization(3)</code>, <code>dod(6)</code>, ...) inside the object identifier of a
                 module header.</li>

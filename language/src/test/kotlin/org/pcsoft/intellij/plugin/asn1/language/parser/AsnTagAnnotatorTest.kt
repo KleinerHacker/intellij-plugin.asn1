@@ -43,7 +43,7 @@ class AsnTagAnnotatorTest : BasePlatformTestCase() {
 
     /**
      * Use case: a tag of the class `UNIVERSAL` (X.680 (07/2002) clause 30.4).
-     * Expected: a warning on the class keyword; the other classes are not reported.
+     * Expected: a warning on the class keyword with the quick fix to remove it; the other classes are not reported.
      */
     fun testUniversalClassIsWarned() {
         val infos = highlight("x [UNIVERSAL 2] INTEGER ::= 1")
@@ -52,6 +52,29 @@ class AsnTagAnnotatorTest : BasePlatformTestCase() {
         assertEquals(AsnBundle.message("annotator.tag.universal"), infos.single().description)
         assertEquals(listOf("UNIVERSAL"), texts("x [UNIVERSAL 2] INTEGER ::= 1"))
         assertEmpty(highlight("x [APPLICATION 2] INTEGER ::= 1 y [PRIVATE 2] INTEGER ::= 1 z [2] INTEGER ::= 1"))
+    }
+
+    /**
+     * Use case: the quick fix of the class `UNIVERSAL` is applied, with one or several spaces behind it, with a line
+     * break behind it and in an incomplete tag without number.
+     * Expected: `UNIVERSAL` is removed together with the whitespace behind it, the tag becomes context-specific.
+     */
+    fun testRemoveUniversalFix() {
+        val cases = mapOf(
+            "x [UNIVER<caret>SAL 2] INTEGER ::= 1" to "x [2] INTEGER ::= 1",
+            "x [UNIVER<caret>SAL   2] IMPLICIT INTEGER ::= 1" to "x [2] IMPLICIT INTEGER ::= 1",
+            "x [UNIVER<caret>SAL
+ 2] INTEGER ::= 1" to "x [2] INTEGER ::= 1",
+            "x [UNIVER<caret>SAL] INTEGER ::= 1" to "x [] INTEGER ::= 1",
+        )
+        for ((body, expected) in cases) {
+            myFixture.configureByText(AsnFileType, "M DEFINITIONS ::= BEGIN $body END")
+            myFixture.doHighlighting()
+            val fix = myFixture.getAllQuickFixes().single { it.text == AsnBundle.message("quickfix.tag.remove-class", "UNIVERSAL") }
+            assertEquals(AsnBundle.message("quickfix.tag.remove-class.family"), fix.familyName)
+            myFixture.launchAction(fix)
+            myFixture.checkResult("M DEFINITIONS ::= BEGIN $expected END")
+        }
     }
 
     /**

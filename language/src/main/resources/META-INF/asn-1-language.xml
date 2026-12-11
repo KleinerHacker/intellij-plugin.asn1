@@ -127,6 +127,26 @@
             <bundleName>messages.AsnBundle</bundleName>
             <categoryKey>intention.category</categoryKey>
         </intentionAction>
+        <codeInsight.declarativeInlayProvider language="ASN.1"
+                                              implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayHintsProvider"
+                                              isEnabledByDefault="true"
+                                              group="OTHER_GROUP"
+                                              providerId="asn1.tag.modes"
+                                              bundle="messages.AsnBundle"
+                                              nameKey="inlay.tag-modes.name"
+                                              descriptionKey="inlay.tag-modes.description">
+            <option optionId="written" enabledByDefault="true" bundle="messages.AsnBundle"
+                    nameKey="inlay.tag-modes.option.written.name"
+                    descriptionKey="inlay.tag-modes.option.written.description"/>
+            <option optionId="automatic" enabledByDefault="true" bundle="messages.AsnBundle"
+                    nameKey="inlay.tag-modes.option.automatic.name"
+                    descriptionKey="inlay.tag-modes.option.automatic.description"/>
+            <option optionId="module" enabledByDefault="true" bundle="messages.AsnBundle"
+                    nameKey="inlay.tag-modes.option.module.name"
+                    descriptionKey="inlay.tag-modes.option.module.description"/>
+        </codeInsight.declarativeInlayProvider>
+        <codeInsight.inlayActionHandler handlerId="asn1.tag.modes.click"
+                                        implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayActionHandler"/>
         <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
         <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>

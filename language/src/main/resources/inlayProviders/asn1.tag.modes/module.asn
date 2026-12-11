@@ -1,0 +1,3 @@
+Example DEFINITIONS/*<# EXPLICIT TAGS #>*/ ::= BEGIN
+    count [0] INTEGER ::= 1
+END

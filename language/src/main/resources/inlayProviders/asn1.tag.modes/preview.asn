@@ -1,0 +1,10 @@
+Explicit DEFINITIONS/*<# EXPLICIT TAGS #>*/ ::= BEGIN
+    count [0]/*<# EXPLICIT #>*/ INTEGER ::= 1
+END
+
+Automatic DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    person SEQUENCE {
+        name /*<# [0] IMPLICIT #>*/UTF8String,
+        age /*<# [1] IMPLICIT #>*/INTEGER
+    } ::= { name "Ann", age 42 }
+END

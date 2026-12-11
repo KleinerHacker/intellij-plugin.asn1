@@ -209,9 +209,39 @@ object AsnTagSupport {
     fun effectiveTagDefaultOf(element: PsiElement): AsnTagDefault =
         AsnTagDefault.effective(writtenTagDefaultOf(element))
 
+    /**
+     * The token of the header of [module] the tag default follows: the encoding reference default if written,
+     * otherwise `DEFINITIONS`. `null` if neither is there.
+     */
+    fun tagDefaultAnchorOf(module: PsiElement): PsiElement? =
+        module.node?.findChildByType(AsnTypes.ENCODING_REFERENCE_DEFAULT)?.psi
+            ?: module.node?.findChildByType(AsnTypes.DEFINITIONS)?.psi
+
     // ---------------------------------------------------------------------------------------------------------
     // Tags of types and component lists
     // ---------------------------------------------------------------------------------------------------------
+
+    /**
+     * The mode of the tag automatic tagging gives a component of the type [typeNotation] (X.680 (07/2002) clauses
+     * 24.7 and 28.4 via 30.6): `EXPLICIT` in front of an untagged `CHOICE`, `IMPLICIT` otherwise.
+     */
+    fun automaticModeOf(typeNotation: PsiElement): AsnTagMode =
+        if (AsnConstraintSupport.builtinTypeOf(typeNotation) == AsnBuiltinType.CHOICE) {
+            AsnTagMode.EXPLICIT
+        } else {
+            AsnTagMode.IMPLICIT
+        }
+
+    /**
+     * The tags automatic tagging gives the components of [componentTypeList], one per component with a type, numbered
+     * by the position of the component. Empty if automatic tagging is not applied ([isAutomaticallyTagged]).
+     */
+    fun automaticTagsOf(componentTypeList: PsiElement): List<AsnAutomaticTag> {
+        if (!isAutomaticallyTagged(componentTypeList)) return emptyList()
+        return AsnComponentTypeSupport.componentTypesOf(componentTypeList).mapIndexedNotNull { index, component ->
+            typeNotationOfComponent(component)?.let { AsnAutomaticTag(index, it, automaticModeOf(it)) }
+        }
+    }
 
     /**
      * Whether automatic tagging is applied to [componentTypeList] (X.680 (07/2002) clauses 24.2 and 28.2): the module

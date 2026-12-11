@@ -18,10 +18,8 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
-import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTagSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
-import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagDefault
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagMode
 
@@ -112,9 +110,7 @@ object AsnTagDefaultRewriter {
             tagDefault != null && target != null -> AsnTextEdit(tagDefault.textRange, target.phrase)
             tagDefault != null -> AsnTextEdit(AsnTagEditing.rangeWithLeadingWhitespace(tagDefault), "")
             target != null -> {
-                val anchor = module.node?.findChildByType(AsnTypes.ENCODING_REFERENCE_DEFAULT)?.psi
-                    ?: module.node?.findChildByType(AsnTypes.DEFINITIONS)?.psi
-                    ?: return null
+                val anchor = AsnTagSupport.tagDefaultAnchorOf(module) ?: return null
                 AsnTextEdit(TextRange.from(anchor.textRange.endOffset, 0), " ${target.phrase}")
             }
 
@@ -161,11 +157,9 @@ object AsnTagDefaultRewriter {
      * explicit for an untagged `CHOICE`) where [tagDefault] does not imply it.
      */
     private fun automaticTagEditsOf(list: PsiElement, tagDefault: AsnTagDefault): List<AsnTextEdit> =
-        typesOf(list).mapIndexedNotNull { index, type ->
-            if (type == null) return@mapIndexedNotNull null
-            val untaggedChoice = AsnConstraintSupport.builtinTypeOf(type) == AsnBuiltinType.CHOICE
-            val automaticMode = if (untaggedChoice) AsnTagMode.EXPLICIT else AsnTagMode.IMPLICIT
-            val mode = if (automaticMode == tagDefault.impliedMode(untaggedChoice)) "" else " ${automaticMode.keyword}"
-            AsnTextEdit(TextRange.from(type.textRange.startOffset, 0), "[$index]$mode ")
+        AsnTagSupport.automaticTagsOf(list).map { tag ->
+            val untaggedChoice = tag.mode == AsnTagMode.EXPLICIT
+            val mode = if (tag.mode == tagDefault.impliedMode(untaggedChoice)) "" else " ${tag.mode.keyword}"
+            AsnTextEdit(TextRange.from(tag.typeNotation.textRange.startOffset, 0), "[${tag.number}]$mode ")
         }
 }
