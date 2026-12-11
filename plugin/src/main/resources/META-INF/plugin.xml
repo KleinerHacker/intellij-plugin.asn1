@@ -75,7 +75,8 @@
                 of an untagged <code>CHOICE</code>, negative tag numbers and duplicate tags in <code>SET</code>,
                 <code>CHOICE</code> and optional <code>SEQUENCE</code> components are reported; redundant modes and a
                 redundant <code>EXPLICIT TAGS</code> are greyed out with a quickfix. Intentions switch the mode,
-                change the class, set or remove the tag default and number or remove the tags of all components.</li>
+                change the class, set or remove the tag default (asking whether the tags keep their meaning) and number
+                or remove the tags of all components.</li>
             <li><b>Object identifier completion</b> &mdash; the known arcs (<code>iso(1)</code>,
                 <code>identified-organization(3)</code>, <code>dod(6)</code>, ...) inside the object identifier of a
                 module header.</li>

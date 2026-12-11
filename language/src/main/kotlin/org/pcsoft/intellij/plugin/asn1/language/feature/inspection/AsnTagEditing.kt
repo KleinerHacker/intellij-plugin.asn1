@@ -43,9 +43,18 @@ internal object AsnTagEditing {
      * The same as [removeWithLeadingWhitespace], but on [document].
      */
     fun removeWithLeadingWhitespace(document: Document, element: PsiElement) {
+        val range = rangeWithLeadingWhitespace(element)
+        document.deleteString(range.startOffset, range.endOffset)
+    }
+
+    /**
+     * The range of [element] together with the whitespace directly in front of it, the text
+     * [removeWithLeadingWhitespace] removes.
+     */
+    fun rangeWithLeadingWhitespace(element: PsiElement): TextRange {
         val previous = element.prevSibling
         val start = if (previous is PsiWhiteSpace) previous.textRange.startOffset else element.textRange.startOffset
-        document.deleteString(start, element.textRange.endOffset)
+        return TextRange(start, element.textRange.endOffset)
     }
 
     /**

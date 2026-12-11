@@ -207,6 +207,10 @@
   the module, and to tag all components of a `SEQUENCE`/`SET`/`CHOICE` with `[0]`, `[1]`, ... or remove their tags.
 - The formatter keeps a tag together with its mode in one line (`[APPLICATION 10] IMPLICIT`), without spaces inside
   the brackets.
+- Changing the tag default of the module with an intention asks, if tags without `IMPLICIT`/`EXPLICIT` or
+  automatically tagged component lists change their meaning, whether to keep their meaning (writing the previous mode
+  or the automatic tags `[0]`, `[1]`, ...) or to change only the tag default; a checkbox also removes the modes that
+  become redundant. Tags inside type assignments are not changed yet.
 
 ### Fixed
 

@@ -73,10 +73,33 @@ The following intentions are offered with Alt+Enter:
 |--------------------------------------------|---------------------------------------------|----------------------------------------------------------------|
 | Make tag `IMPLICIT` / `EXPLICIT`           | In a tag                                    | Switches the mode or writes the opposite of the current mode; `IMPLICIT` is not offered in front of an untagged `CHOICE` |
 | Change tag class to ... / Make tag context-specific | In a tag                           | Changes the class, number and mode are kept                    |
-| Set tag default of the module to ...       | In the module header                        | Writes or replaces the tag default; the tags are not changed   |
-| Remove the tag default of the module       | In the module header                        | Removes the tag default, `EXPLICIT TAGS` applies               |
+| Set tag default of the module to ...       | In the module header                        | Writes or replaces the tag default; see [Changing the Tag Default](#changing-the-tag-default) |
+| Remove the tag default of the module       | In the module header                        | Removes the tag default, `EXPLICIT TAGS` applies; see [Changing the Tag Default](#changing-the-tag-default) |
 | Tag all components consecutively           | On `SEQUENCE`/`SET`/`CHOICE` or in its list | Tags every component with `[0]`, `[1]`, ...; written tags are replaced |
 | Remove the tags of all components          | On `SEQUENCE`/`SET`/`CHOICE` or in its list | Removes all tags, with their modes, of the components          |
+
+## Changing the Tag Default
+
+Changing the tag default with an intention changes the meaning of every tag without `IMPLICIT` or `EXPLICIT` whose
+mode differs under the new tag default, and of the component lists that are tagged automatically before or after the
+change. If the change touches such a tag or list, or makes a written mode redundant, a dialog names how many of them
+are affected and offers:
+
+| Button                 | Effect                                                                                     |
+|------------------------|--------------------------------------------------------------------------------------------|
+| Keep Meaning of Tags   | Changes the tag default and writes the previous mode behind every affected tag; a list that loses its automatic tags gets them written as `[0]`, `[1]`, ..., with `IMPLICIT` where the new tag default does not imply it |
+| Change Default Only    | Changes only the tag default; the affected tags and lists change their meaning             |
+| Cancel                 | Changes nothing                                                                            |
+
+The checkbox *Remove the IMPLICIT or EXPLICIT that become redundant* is shown if the new tag default makes written
+modes redundant; with *Keep Meaning of Tags* it removes them as well. Its state is remembered. All changes are undone
+in one step. Without an affected tag or list the tag default is changed without asking.
+
+Limits:
+
+* A list without tags that `AUTOMATIC TAGS` tags automatically cannot keep its meaning; the dialog points this out.
+* Only value assignments are parsed so far; tags inside type assignments (`T ::= SEQUENCE { ... }`) stay unchanged.
+  A type reference is treated as not being a `CHOICE`.
 
 ## Editor Support
 
