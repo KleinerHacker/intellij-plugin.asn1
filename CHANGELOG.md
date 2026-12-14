@@ -6,6 +6,16 @@
 
 ### Added
 
+- **New ASN.1 file dialog.** *New → ASN.1 File* in the project view (below *File*) asks for the module name and the
+  properties of the module: the object identifier, the encoding reference, the tag default (`EXPLICIT TAGS`,
+  `IMPLICIT TAGS`, `AUTOMATIC TAGS` or none, a single choice) and `EXTENSIBILITY IMPLIED`; and for the file name and
+  extension (`.asn` or `.asn1`). The file name follows the module name as long as both are equal; once it differs,
+  it is no longer changed with the module name. The object identifier is shown fully qualified
+  (`iso(1) identified-organization(3)`) in a read-only field; the button `...` opens a dialog that composes it
+  arc by arc, suggests the known arcs, offers only `itu-t(0)`, `iso(1)` and `joint-iso-itu-t(2)` as first arc,
+  checks the second arc (0 to 39) and leaves unknown arcs open. A preview shows the new file. A module name that
+  is not a valid module reference or a reserved word, an invalid or existing file name, an invalid object
+  identifier and an invalid encoding reference are rejected.
 - **Code formatter.** *Reformat Code* lays out the module header and the module body. Every value assignment stands in
   a line of its own, indented by one indent, `END` without indent; between braces the lines are indented by one more
   indent. Strings and comments are never changed. The page Settings > Editor > Code Style > ASN.1 sets the layout of

@@ -17,3 +17,32 @@ Ctrl+V). Every module definition of the text becomes a new file `<module name>.a
   than once in the text; an error names the conflicting files or modules instead.
 * Text without a module definition is pasted by the IDE as usual. A module counts once its name and the keyword
   `DEFINITIONS` are present, so Java or Kotlin code is still pasted as Java or Kotlin file.
+
+## New ASN.1 File
+
+*New → ASN.1 File* in the context menu of a directory of the project view (below *File*) opens a dialog that creates
+a new module file. Every input is validated while typing; OK is only possible if all of them are valid.
+
+| Input               | Meaning                                                                                  |
+|---------------------|------------------------------------------------------------------------------------------|
+| Module name         | A module reference: upper case letter first, letters, digits and single hyphens, none at the end; reserved words are rejected |
+| Object identifier   | Optional; shown fully qualified, e.g. `iso(1) identified-organization(3)`, composed with the button `...` |
+| Encoding reference  | Optional, e.g. `XER` for `XER INSTRUCTIONS`                                              |
+| Tag default         | `EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS` or none; exactly one, they exclude each other |
+| Extensibility       | `EXTENSIBILITY IMPLIED` on or off, independent of the tag default                        |
+| File name           | Follows the module name as long as both are equal; once it differs it stays as typed. Extension `.asn` (default) or `.asn1` |
+
+A preview shows the text of the new file. The file is created in one undoable step and opened; an existing file is
+never overwritten, the dialog rejects its name instead.
+
+### Composing the Object Identifier
+
+The button `...` next to the object identifier opens a dialog with one row per arc. Each row offers the arcs known at
+that position and takes a name and a number:
+
+* The first arc can only be `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)`; it is selected, not typed.
+* Below `itu-t(0)` and `iso(1)` the second arc is a number from 0 to 39.
+* A position with exactly one known arc is preset with it.
+* A name known at a position takes its registered number; a different number is rejected.
+* Unknown arcs stay open. The object identifier ends in front of the first open arc, the dialog shows how many are
+  left out.

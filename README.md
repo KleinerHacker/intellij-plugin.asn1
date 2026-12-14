@@ -76,6 +76,9 @@ IDEs.
   of its own named like the module
 * ASN.1 text pasted into a directory of the project view (Ctrl+V) becomes one `.asn` file per module, named like the
   module; nothing is created if a file of that name already exists
+* *New → ASN.1 File* in the project view asks for the module name, the object identifier (composed in a dialog
+  with the known arcs), the encoding reference, the tag default and `EXTENSIBILITY IMPLIED`, and for the file
+  name, which follows the module name until it is changed; all inputs are validated
 * Constraints behind every type (`INTEGER (0..9)`, `SIZE`, `FROM`, `PATTERN`, `WITH COMPONENTS`, `CONTAINING`,
   set arithmetic, extension marker, ...), checked for whether they fit the type, with highlighting and completion
 * Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
@@ -135,6 +138,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 |-----------------------------|-------------|
 | `.asn` / `.asn1` file types | Implemented |
 | Paste module text as new files in the project view | Implemented |
+| New ASN.1 file dialog (module name, object identifier, tag default, ...) | Implemented |
 
 ### Module Definition (X.680, clause 13)
 
