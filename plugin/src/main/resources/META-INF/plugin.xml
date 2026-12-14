@@ -157,6 +157,9 @@
                 the module properties (object identifier composed in a dialog with the known arcs, encoding reference,
                 tag default, <code>EXTENSIBILITY IMPLIED</code>) and for the file name, which follows the module name
                 until it is changed; every input is validated.</li>
+            <li><b>Object identifier editor</b> &mdash; a gutter icon in front of every object identifier of a module header
+                or an <code>OBJECT IDENTIFIER</code> value that can be read without any error; a click opens the
+                editor with the current arcs and writes the result back into the code.</li>
         </ul>
     ]]></description>
     <version>0.1.0</version>

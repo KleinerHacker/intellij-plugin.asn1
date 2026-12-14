@@ -16,6 +16,8 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ValidationInfo
 import com.intellij.ui.components.JBTextField
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnObjectIdentifierDialog
+import org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnObjectIdentifierSupport
 import javax.swing.JButton
 import javax.swing.JPanel
 import java.awt.BorderLayout

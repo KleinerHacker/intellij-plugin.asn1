@@ -10,13 +10,14 @@
  * See the License for the specific language governing permissions and limitations.
  */
 
-package org.pcsoft.intellij.plugin.asn1.action
+package org.pcsoft.intellij.plugin.asn1.language.feature.editor
 
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.ValidationInfo
+import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextField
@@ -30,6 +31,8 @@ import javax.swing.DefaultComboBoxModel
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
+import javax.swing.event.DocumentEvent
+import javax.swing.text.JTextComponent
 
 /**
  * Dialog to compose an object identifier arc by arc according to ITU-T X.660 and X.680. Every row is one arc with
@@ -217,4 +220,13 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
         const val NAME_COLUMNS = 18
         const val NUMBER_COLUMNS = 6
     }
+}
+
+/**
+ * Calls [action] after every change of the text of this component.
+ */
+private fun JTextComponent.onTextChange(action: () -> Unit) {
+    document.addDocumentListener(object : DocumentAdapter() {
+        override fun textChanged(e: DocumentEvent) = action()
+    })
 }

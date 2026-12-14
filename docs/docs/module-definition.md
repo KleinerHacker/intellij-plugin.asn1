@@ -129,6 +129,17 @@ The quick documentation (hover or `Ctrl+Q`) of an arc shows its description, nam
 of its path, e.g. `1.3.6` for `dod`. It works on the name and on the number of an arc. Arcs that are not in the
 registry have no documentation.
 
+### Object Identifier Editor
+
+A gutter icon appears in front of every object identifier, in the module header and in the value of an
+`OBJECT IDENTIFIER` value assignment, including such values nested in a structured value. It appears only if the
+object identifier can be read completely and without any error: no syntax error, no comment between the arcs, no
+reference to another value, and arcs that satisfy the rules of ITU-T X.660 (see below). A click opens the object
+identifier editor, filled with the arcs of the code. It is the same editor as the one of the *New ASN.1 File* dialog:
+every row is one arc, the known arcs of the registry are suggested and unknown arcs stay open. With *OK* the text
+between the braces is replaced by the result; this is one step that *Undo* reverts. *Cancel* changes nothing, and so
+does a result without any arc.
+
 The arcs come from the registry file `oid/oid-registry.yaml` inside the plugin (described by the JSON Schema
 `oid-registry.schema.json`). It lists the three root arcs and the arcs below them that are fixed by a standard; it
 is NOT complete, since most arcs are assigned by their owners. Nothing is offered below an arc that the registry does

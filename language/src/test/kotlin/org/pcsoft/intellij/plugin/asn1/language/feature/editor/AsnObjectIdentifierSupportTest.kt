@@ -10,7 +10,7 @@
  * See the License for the specific language governing permissions and limitations.
  */
 
-package org.pcsoft.intellij.plugin.asn1.action
+package org.pcsoft.intellij.plugin.asn1.language.feature.editor
 
 import junit.framework.TestCase
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnOidNode
