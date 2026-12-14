@@ -17,9 +17,9 @@ import com.intellij.codeInsight.daemon.LineMarkerInfo
 import com.intellij.codeInsight.daemon.LineMarkerProviderDescriptor
 import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.psi.PsiElement
+import com.intellij.util.Function
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.AsnIcons
-import java.util.function.Function
 import java.util.function.Supplier
 import javax.swing.Icon
 
