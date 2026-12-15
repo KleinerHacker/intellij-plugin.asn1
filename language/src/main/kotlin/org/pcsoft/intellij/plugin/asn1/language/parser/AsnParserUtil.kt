@@ -111,11 +111,11 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     }
 
     /**
-     * Whether the current word starts a value assignment whose name is spelled with an uppercase first letter
-     * (`Limit INTEGER ::= 5`): words follow up to a `::=`, behind which stands a value, not a type. A word of a
-     * builtin type never is such a name.
+     * Whether the word [skip] tokens ahead (0 is the current one) starts a value assignment whose name is spelled with
+     * an uppercase first letter (`Limit INTEGER ::= 5`): words follow up to a `::=`, behind which stands a value, not a
+     * type. A word of a builtin type never is such a name.
      */
-    private fun startsValueAssignmentWithWrongName(builder: PsiBuilder): Boolean {
+    private fun startsValueAssignmentWithWrongName(builder: PsiBuilder, skip: Int = 0): Boolean {
         val types = ArrayList<IElementType>()
         val texts = ArrayList<String>()
         var raw = 0
@@ -127,7 +127,9 @@ object AsnParserUtil : GeneratedParserUtilBase() {
             }
             raw++
         }
-        return isNameOfValueAssignment({ types.getOrNull(it) }, { texts.getOrElse(it) { "" } }) { declaresTypeNamed(builder, it) }
+        return isNameOfValueAssignment({ types.getOrNull(it + skip) }, { texts.getOrElse(it + skip) { "" } }) {
+            declaresTypeNamed(builder, it)
+        }
     }
 
     private const val MAX_NAME_LOOKAHEAD = 64
@@ -236,12 +238,14 @@ object AsnParserUtil : GeneratedParserUtilBase() {
 
     /**
      * Whether, inside a type assignment, the word behind the current one is the name of the next type assignment
-     * (`Grade ::= level Mark ::= Level`): then the current word ends the type, it is no name in front of a type. A word
-     * of a builtin type is never such a name (`level INTEGER ::= 1` is a value assignment).
+     * (`Grade ::= level Mark ::= Level`) or of a value assignment with an uppercase name (`Grade ::= level V Mark ::= 5`):
+     * then the current word ends the type, it is no name in front of a type. A word of a builtin type is never such a
+     * name (`level INTEGER ::= 1` is a value assignment).
      */
     private fun nextDeclarationFollows(builder: PsiBuilder): Boolean =
         builder.getUserData(IN_TYPE_ASSIGNMENT) == true && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
-            builder.lookAhead(2) == AsnTypes.ASSIGN && wordAhead(builder, 1)?.second !in BUILTIN_TYPE_WORDS
+            ((builder.lookAhead(2) == AsnTypes.ASSIGN && wordAhead(builder, 1)?.second !in BUILTIN_TYPE_WORDS) ||
+                startsValueAssignmentWithWrongName(builder, 1))
 
     private fun declaresTypeNamed(builder: PsiBuilder, name: String): Boolean {
         val index = builder.getUserData(DECLARED_TYPES)

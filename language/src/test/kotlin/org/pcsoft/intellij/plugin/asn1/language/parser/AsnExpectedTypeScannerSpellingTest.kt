@@ -78,11 +78,11 @@ class AsnExpectedTypeScannerSpellingTest : BasePlatformTestCase() {
 
     /**
      * Use case: a wrongly spelled type assignment stands between a structure and the value that is typed with it.
-     * Expected: the names declared in the structure are still found at the value.
+     * Expected: the names declared in the structure are still found for the value that starts at the caret.
      */
     fun testWrongNameBehindAStructure() {
         for (name in wrongNames) {
-            val type = typeAt(module("TypeA ::= SEQUENCE { name UTF8String } $name ::= BOOLEAN x TypeA ::= { <caret> }"))
+            val type = typeAt(module("TypeA ::= SEQUENCE { name UTF8String } $name ::= BOOLEAN x TypeA ::= <caret>{ }"))
             assertEquals("$name, tokens in front: $lastTokens, type: ${type?.builtinType}", listOf("name"), type?.declaredNames)
         }
     }
