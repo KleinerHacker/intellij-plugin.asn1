@@ -82,6 +82,11 @@
             <li><b>Object identifier completion</b> &mdash; the known arcs (<code>iso(1)</code>,
                 <code>identified-organization(3)</code>, <code>dod(6)</code>, ...) inside the object identifier of a
                 module header.</li>
+            <li><b>Object identifier checks</b> &mdash; errors right at the wrong arc of an object identifier (module
+                header and <code>OBJECT IDENTIFIER</code> values): a first arc that is not <code>itu-t(0)</code>,
+                <code>iso(1)</code> or <code>joint-iso-itu-t(2)</code>, a second arc above 39, an unknown name
+                without number and a name that contradicts its number; an arc the registry does not know at its
+                position is a weak warning.</li>
             <li><b>Object identifier documentation</b> &mdash; quick documentation of an arc with description, number
                 and dotted notation.</li>
             <li><b>Value assignment</b> &mdash; <code>name type ::= value</code> in the module body, with checked

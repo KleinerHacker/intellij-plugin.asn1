@@ -44,6 +44,26 @@ module ever uses (see [Builtin Types](builtin-types.md) for the equivalent check
 or `SEQUENCE`/`SET`/`CHOICE` component) is reported too, with a quickfix that removes it. Type assignments
 (`Name ::= Type`) and exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
 
+## Object Identifier Checks
+
+The object identifier of the module header and the value of an `OBJECT IDENTIFIER` are checked against the rules of
+ITU-T X.660 and X.680 clause 32. An error is marked right at the name or the number that is wrong:
+
+| Error                                                              | Marked            | Example          |
+|--------------------------------------------------------------------|-------------------|------------------|
+| The first arc is not `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)`  | Name or number    | `{ itu(0) 5 }`   |
+| The second arc below `itu-t(0)` and `iso(1)` is above 39           | Number            | `{ iso(1) 40 }`  |
+| A name without number that is not known at this position           | Name              | `{ iso foo }`    |
+| A name and a number that contradict the known arcs                 | Number            | `{ iso(2) }`     |
+
+An arc that follows these rules but that the object identifier registry does not know at its position, although it
+knows other arcs there (e.g. `{ 1 30 }`), is marked as weak warning, because it may be a mistake or an arc the
+registry does not list yet.
+
+The same rules apply in the object identifier editor. Not checked are `RELATIVE-OID` values, an object identifier
+that is still incomplete, and an arc that refers to a value assignment of the module (`{ base 5 }`) together with
+every arc behind it.
+
 ## Modules and Files
 
 ITU-T X.680 knows no files: a file may hold any number of modules, and the name of a file has no meaning for the

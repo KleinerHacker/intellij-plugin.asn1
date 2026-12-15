@@ -13,25 +13,28 @@
 package org.pcsoft.intellij.plugin.asn1.action
 
 import com.intellij.ide.util.PropertiesComponent
+import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.ValidationInfo
 import com.intellij.openapi.vfs.VirtualFile
-import com.intellij.ui.components.JBScrollPane
-import com.intellij.ui.components.JBTextArea
+import com.intellij.ui.EditorTextField
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.JBUI
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagDefault
 import javax.swing.JComponent
 
 /**
  * Dialog to create a new ASN.1 file: it asks for the module name and the properties of the module (object
  * identifier, encoding reference, tag default, extensibility) and for the file name, which follows the module name
- * until it is changed, see [AsnFileNameSync]. Every input is a component of its own and validated while the user
- * types, so OK is only possible for a valid module name, an existing-file-free target and a valid object identifier.
- * A preview shows the text of the new file. The last chosen tag default, extensibility and extension are remembered.
+ * until it is changed, see [AsnFileNameSync]. Every input is a component of its own. Every error is shown directly
+ * at the box it belongs to, for all inputs at once, and is checked again after every change, so typing corrects it;
+ * OK is only possible for a valid module name, an existing-file-free target, a valid object identifier and a valid
+ * encoding reference. A syntax highlighted preview shows the text of the new file. The last chosen tag default,
+ * extensibility and extension are remembered.
  *
  * @param project The project the dialog belongs to.
  * @param directory The directory the file is created in, used to find an already existing file.
@@ -72,10 +75,19 @@ class AsnNewFileDialog(project: Project, private val directory: VirtualFile?) : 
      */
     val extensibilityBox = AsnExtensibilityCheckBox()
 
-    private val preview = JBTextArea(PREVIEW_ROWS, PREVIEW_COLUMNS).apply {
-        isEditable = false
-        font = JBUI.Fonts.create(java.awt.Font.MONOSPACED, font.size)
+    /**
+     * The read-only preview of the text of the new file, highlighted like an ASN.1 file in the editor.
+     */
+    val previewField = EditorTextField(EditorFactory.getInstance().createDocument(""), project, AsnFileType, true, false).apply {
+        setFontInheritedFromLAF(false)
+        addSettingsProvider { editor ->
+            editor.setVerticalScrollbarVisible(true)
+            editor.setHorizontalScrollbarVisible(true)
+        }
+        preferredSize = JBUI.size(PREVIEW_WIDTH, PREVIEW_HEIGHT)
     }
+
+    private var ready = false
 
     init {
         title = AsnBundle.message("new-file.dialog.title")
@@ -87,14 +99,24 @@ class AsnNewFileDialog(project: Project, private val directory: VirtualFile?) : 
         moduleNameField.onChange {
             fileNameField.followModuleName(it)
             refreshPreview()
+            validateAgain()
         }
-        fileNameField.onChange { }
-        objectIdentifierField.onChange { refreshPreview() }
-        encodingReferenceField.onChange { refreshPreview() }
+        fileNameField.onChange { validateAgain() }
+        extensionBox.addActionListener { validateAgain() }
+        objectIdentifierField.onChange {
+            refreshPreview()
+            validateAgain()
+        }
+        encodingReferenceField.onChange {
+            refreshPreview()
+            validateAgain()
+        }
         tagDefaultBox.addActionListener { refreshPreview() }
         extensibilityBox.addActionListener { refreshPreview() }
         init()
+        ready = true
         refreshPreview()
+        validateAgain()
     }
 
     /**
@@ -118,6 +140,11 @@ class AsnNewFileDialog(project: Project, private val directory: VirtualFile?) : 
      */
     val text: String get() = AsnModuleTemplate.render(settings())
 
+    /**
+     * Every error of the input, each one attached to the box it is shown at; empty if the input is valid.
+     */
+    fun validationInfos(): List<ValidationInfo> = doValidateAll()
+
     override fun createCenterPanel(): JComponent = panel {
         group(AsnBundle.message("new-file.group.module")) {
             row(AsnBundle.message("new-file.module-name")) { cell(moduleNameField).align(AlignX.FILL) }
@@ -133,17 +160,18 @@ class AsnNewFileDialog(project: Project, private val directory: VirtualFile?) : 
             }
         }
         group(AsnBundle.message("new-file.preview")) {
-            row { cell(JBScrollPane(preview)).align(AlignX.FILL) }
+            row { cell(previewField).align(AlignX.FILL) }
         }
     }
 
     override fun getPreferredFocusedComponent(): JComponent = moduleNameField
 
-    override fun doValidate(): ValidationInfo? =
-        moduleNameField.validateValue()
-            ?: fileNameField.validateValue(extensionBox.value, directory)
-            ?: objectIdentifierField.validateValue()
-            ?: encodingReferenceField.validateValue()
+    override fun doValidateAll(): List<ValidationInfo> = listOfNotNull(
+        moduleNameField.validateValue(),
+        fileNameField.validateValue(extensionBox.value, directory),
+        objectIdentifierField.validateValue(),
+        encodingReferenceField.validateValue(),
+    )
 
     override fun doOKAction() {
         val properties = PropertiesComponent.getInstance()
@@ -154,13 +182,19 @@ class AsnNewFileDialog(project: Project, private val directory: VirtualFile?) : 
     }
 
     private fun refreshPreview() {
-        preview.text = text
-        preview.caretPosition = 0
+        if (ready) previewField.text = text
+    }
+
+    /**
+     * Checks the input again, so a typed correction removes the error at its box and a new error shows up at once.
+     */
+    private fun validateAgain() {
+        if (ready && !isDisposed) initValidation()
     }
 
     private companion object {
-        const val PREVIEW_ROWS = 5
-        const val PREVIEW_COLUMNS = 60
+        const val PREVIEW_WIDTH = 520
+        const val PREVIEW_HEIGHT = 120
         const val KEY_EXTENSION = "org.pcsoft.asn1.newfile.extension"
         const val KEY_TAG_DEFAULT = "org.pcsoft.asn1.newfile.tagDefault"
         const val KEY_EXTENSIBILITY = "org.pcsoft.asn1.newfile.extensibility"

@@ -21,7 +21,8 @@ Ctrl+V). Every module definition of the text becomes a new file `<module name>.a
 ## New ASN.1 File
 
 *New → ASN.1 File* in the context menu of a directory of the project view (below *File*) opens a dialog that creates
-a new module file. Every input is validated while typing; OK is only possible if all of them are valid.
+a new module file. Every input is validated while typing; an error is shown directly at the box it belongs to, all errors at once, and
+disappears as soon as the input is corrected. OK is only possible if all inputs are valid.
 
 | Input               | Meaning                                                                                  |
 |---------------------|------------------------------------------------------------------------------------------|
@@ -32,7 +33,7 @@ a new module file. Every input is validated while typing; OK is only possible if
 | Extensibility       | `EXTENSIBILITY IMPLIED` on or off, independent of the tag default                        |
 | File name           | Follows the module name as long as both are equal; once it differs it stays as typed. Extension `.asn` (default) or `.asn1` |
 
-A preview shows the text of the new file. The file is created in one undoable step and opened; an existing file is
+A preview shows the text of the new file, highlighted like an ASN.1 file in the editor. The file is created in one undoable step and opened; an existing file is
 never overwritten, the dialog rejects its name instead.
 
 ### Composing the Object Identifier
@@ -44,5 +45,7 @@ that position and takes a name and a number:
 * Below `itu-t(0)` and `iso(1)` the second arc is a number from 0 to 39.
 * A position with exactly one known arc is preset with it.
 * A name known at a position takes its registered number; a different number is rejected.
+* An arc that follows the rules but that the registry does not know at its position (e.g. `30` below `iso(1)`) is
+  accepted; the dialog only shows a warning at its box, like the editor does with a weak warning.
 * Unknown arcs stay open. The object identifier ends in front of the first open arc, the dialog shows how many are
   left out.

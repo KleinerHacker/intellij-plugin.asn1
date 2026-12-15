@@ -132,4 +132,91 @@ class AsnNewFileActionTest : BasePlatformTestCase() {
         assertTrue(dialog.text.contains("EXPLICIT TAGS"))
         assertFalse(dialog.text.contains("IMPLICIT TAGS"))
     }
+
+    private fun components(dialog: AsnNewFileDialog) = dialog.validationInfos().map { it.component }
+
+    /**
+     * Use case: the dialog is opened (module and file name are empty), then an invalid object identifier and an
+     * invalid encoding reference are entered.
+     * Expected: every error is attached to the box it belongs to, all at once: the module name and the file name
+     * at their fields, the object identifier inside its field, the encoding reference at its field.
+     */
+    fun testErrorsAreShownAtTheirBoxes() = withDialog(directory()) { dialog ->
+        assertEquals(listOf<Any?>(dialog.moduleNameField, dialog.fileNameField), components(dialog))
+
+        dialog.moduleNameField.text = "Valid"
+        assertTrue(dialog.validationInfos().isEmpty())
+
+        dialog.objectIdentifierField.value = "iso("
+        dialog.encodingReferenceField.text = "xer"
+        val infos = dialog.validationInfos()
+        assertEquals(2, infos.size)
+        assertTrue(javax.swing.SwingUtilities.isDescendingFrom(infos[0].component, dialog.objectIdentifierField))
+        assertSame(dialog.encodingReferenceField, infos[1].component)
+        assertTrue(infos.all { it.message.isNotEmpty() })
+    }
+
+    /**
+     * Use case: the user types a wrong module name, a wrong file name and a name of an existing file, and corrects
+     * each by typing; the existing file is then avoided by the other extension (the choice of the extension is
+     * crossed with the existing files of both extensions).
+     * Expected: after every correction the error of that box is gone; an existing file is only an error for the
+     * extension it exists with.
+     */
+    fun testTypingCorrectsErrors() {
+        val directory = directory()
+        myFixture.addFileToProject("newfile/Taken.asn", "")
+        withDialog(directory) { dialog ->
+            dialog.moduleNameField.text = "lower"
+            assertEquals(listOf<Any?>(dialog.moduleNameField), components(dialog))
+            dialog.moduleNameField.text = "Lower"
+            assertTrue(dialog.validationInfos().isEmpty())
+
+            dialog.fileNameField.text = "bad/name"
+            assertEquals(listOf<Any?>(dialog.fileNameField), components(dialog))
+            dialog.fileNameField.text = "Fine"
+            assertTrue(dialog.validationInfos().isEmpty())
+
+            dialog.extensionBox.value = "asn"
+            dialog.fileNameField.text = "Taken"
+            assertEquals(listOf<Any?>(dialog.fileNameField), components(dialog))
+            dialog.extensionBox.value = "asn1"
+            assertTrue(dialog.validationInfos().isEmpty())
+            dialog.extensionBox.value = "asn"
+            assertEquals(listOf<Any?>(dialog.fileNameField), components(dialog))
+            dialog.fileNameField.text = "Free"
+            assertTrue(dialog.validationInfos().isEmpty())
+
+            dialog.encodingReferenceField.text = "X"
+            assertTrue(dialog.validationInfos().isEmpty())
+            dialog.encodingReferenceField.text = "xer"
+            assertEquals(listOf<Any?>(dialog.encodingReferenceField), components(dialog))
+            dialog.encodingReferenceField.text = "XER"
+            assertTrue(dialog.validationInfos().isEmpty())
+        }
+    }
+
+    /**
+     * Use case: the preview of the dialog follows the input; it is highlighted with the highlighter of the ASN.1
+     * file type, like a file in the editor.
+     * Expected: the preview shows the text of the new file; the highlighter of the ASN.1 file type splits that text
+     * into several kinds of tokens (keywords, names, punctuation) instead of one plain text token.
+     */
+    fun testPreviewIsHighlighted() = withDialog(directory()) { dialog ->
+        dialog.tagDefaultBox.value = AsnTagDefault.AUTOMATIC
+        dialog.moduleNameField.text = "Shown"
+        val preview = dialog.previewField
+        assertEquals(dialog.text, preview.text)
+
+        val highlighter = com.intellij.openapi.editor.highlighter.EditorHighlighterFactory.getInstance()
+            .createEditorHighlighter(project, org.pcsoft.intellij.plugin.asn1.language.AsnFileType)
+        highlighter.setText(preview.document.immutableCharSequence)
+        val iterator = highlighter.createIterator(0)
+        val tokens = HashSet<Any>()
+        while (!iterator.atEnd()) {
+            tokens.add(iterator.tokenType)
+            iterator.advance()
+        }
+        assertTrue("tokens: $tokens", tokens.size > 2)
+    }
 }

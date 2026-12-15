@@ -6,6 +6,13 @@
 
 ### Added
 
+- **Object identifier errors in the editor.** The parts of an object identifier that break the rules of ITU-T X.660 and
+  X.680 clause 32 are marked as error right at the wrong name or number, in the module header and in `OBJECT
+  IDENTIFIER` values: a first arc that is not `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)` (e.g. `itu(0)`), a second arc
+  above 39 below the first two, a name without number that is not known, and a name and a number that contradict the
+  known arcs. An arc that the registry does not know at its position (e.g. `{ 1 30 }`) is marked as weak warning, as
+  it may still be correct. Arcs that refer to a value assignment, `RELATIVE-OID` values and incomplete object identifiers are not
+  checked.
 - **Object identifier editor in the gutter.** A new icon appears in front of every object identifier in the module
   header and in `OBJECT IDENTIFIER` values, but only if it can be read completely and without any error. A click opens
   the object identifier editor with the current arcs; with *OK* the object identifier in the code is replaced.
@@ -232,6 +239,11 @@
 
 ### Fixed
 
+- **Errors in the New ASN.1 File dialog and the object identifier editor.** Errors and missing inputs are now shown
+  directly at the box they belong to (module name, file name, object identifier, encoding reference; name or
+  number of an arc), all of them at once, and are checked again after every keystroke, so typing corrects them. Before,
+  the New ASN.1 File dialog did not check again while typing. The preview of the New ASN.1 File dialog is now
+  syntax highlighted.
 - **Stray token inside a module body reported.** A token that cannot start a value assignment (e.g. a stray `,`)
   used to be silently accepted inside a module body, the same leniency the parser already needs to recover from
   one broken value assignment without losing the rest of the file. It is now reported as an unexpected token, the

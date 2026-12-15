@@ -215,6 +215,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Name, number and name with number forms         | Implemented |
 | Reference to a defined value as component       | Partial     |
 | Completion of the known arcs (partial registry) | Partial     |
+| Errors for a wrong first arc, second arc above 39, unknown name without number and name/number contradicting the registry | Implemented |
+| Weak warning for an arc the registry does not know at its position | Implemented |
 
 ### Formatting
 

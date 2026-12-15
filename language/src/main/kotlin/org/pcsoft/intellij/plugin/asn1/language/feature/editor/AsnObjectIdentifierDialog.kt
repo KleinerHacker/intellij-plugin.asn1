@@ -41,6 +41,13 @@ import javax.swing.text.JTextComponent
  * and is selected, not typed. Anything unknown stays open: an open arc is left empty and the result ends in front
  * of it.
  *
+ * The selection of a row shows the known arc the row stands for, also if only its number or only its name is given
+ * (`{ 1 3 6 1 }`): the text of the arcs is never changed by this, only by picking a selection.
+ *
+ * Every error and every missing input is shown directly at the box (name or number) it belongs to, for all rows at
+ * once, and is checked again after every change, so typing corrects it. An arc that the registry does not know is no
+ * error: it is only warned about, and OK stays possible.
+ *
  * @param project The project the dialog belongs to.
  * @param initial The arcs to start with, an empty list starts with one open arc.
  */
@@ -75,6 +82,28 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
      * The first error of the arcs as message, `null` if there is none.
      */
     fun validationMessage(): String? = AsnObjectIdentifierSupport.errors(registry, arcs()).firstOrNull { it != null }
+
+    /**
+     * Every error and every warning of the arcs, each one attached to the box it is shown at; empty if the arcs are
+     * valid and known.
+     */
+    fun validationInfos(): List<ValidationInfo> = doValidateAll()
+
+    /**
+     * The input of the name of row [index].
+     */
+    fun nameField(index: Int): JComponent = rows[index].component(AsnOidArcField.NAME)
+
+    /**
+     * The input of the number of row [index].
+     */
+    fun numberField(index: Int): JComponent = rows[index].component(AsnOidArcField.NUMBER)
+
+    /**
+     * The known arc that is selected in row [index], `null` if the row is open or its arc is not known at that
+     * position.
+     */
+    fun suggestionOf(index: Int): AsnOidNode? = rows[index].selectedNode
 
     /**
      * Sets the arc of row [index], as if the user had typed it.
@@ -119,10 +148,25 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
 
     override fun getPreferredFocusedComponent(): JComponent? = rows.firstOrNull()?.focusTarget
 
-    override fun doValidate(): ValidationInfo? {
-        val errors = AsnObjectIdentifierSupport.errors(registry, arcs())
-        val index = errors.indexOfFirst { it != null }
-        return if (index < 0) null else ValidationInfo(errors[index].orEmpty(), rows[index].focusTarget)
+    /**
+     * The errors of the arcs at their boxes, and a warning that does not block OK at an arc that follows the rules
+     * but that the registry does not know at its position: the dialog lets the user type such an arc, it only points
+     * out the possible inaccuracy.
+     */
+    override fun doValidateAll(): List<ValidationInfo> {
+        val arcs = arcs()
+        return AsnObjectIdentifierSupport.fieldErrors(registry, arcs).mapIndexedNotNull { index, error ->
+            when {
+                error != null -> ValidationInfo(error.message, rows[index].component(error.field))
+                AsnObjectIdentifierSupport.isUnknownArc(registry, arcs.subList(0, index), arcs[index]) -> {
+                    val field = if (arcs[index].number.isNotEmpty()) AsnOidArcField.NUMBER else AsnOidArcField.NAME
+                    ValidationInfo(AsnBundle.message("annotator.oid.arc-unknown", arcs[index].text), rows[index].component(field))
+                        .asWarning()
+                        .withOKEnabled()
+                }
+                else -> null
+            }
+        }
     }
 
     override fun doOKAction() {
@@ -153,6 +197,8 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
         resultLabel.text = AsnBundle.message("oid.result", AsnObjectIdentifierSupport.result(registry, arcs))
         val open = AsnObjectIdentifierSupport.openCount(arcs)
         hintLabel.text = if (open > 0) AsnBundle.message("oid.open-hint", open) else " "
+        // Check the input again, so a typed correction removes the error at the box and a new error shows up at once
+        if (!isDisposed) initValidation()
     }
 
     private class Choice(val node: AsnOidNode?)
@@ -167,9 +213,14 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
         val arc: AsnOidArc get() = AsnOidArc(name.text.trim(), number.text.trim())
 
         /**
+         * The known arc that is selected, `null` for the open entry.
+         */
+        val selectedNode: AsnOidNode? get() = (combo.selectedItem as? Choice)?.node
+
+        /**
          * The component an error of this row is shown at: the name, or the selection if the name is locked.
          */
-        val focusTarget: JComponent get() = if (name.isEnabled) name else combo
+        val focusTarget: JComponent get() = component(AsnOidArcField.NAME)
 
         init {
             name.text = initial.name
@@ -187,6 +238,14 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
             panel.add(number)
         }
 
+        /**
+         * The box of [field]; the selection instead if that input is locked by a selection.
+         */
+        fun component(field: AsnOidArcField): JComponent = when (field) {
+            AsnOidArcField.NAME -> if (name.isEnabled) name else combo
+            AsnOidArcField.NUMBER -> if (number.isEnabled) number else combo
+        }
+
         fun set(arc: AsnOidArc) {
             updating = true
             name.text = arc.name
@@ -199,8 +258,12 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
             val current = arc
             val choices = listOf(Choice(null)) + known.map { Choice(it) }
             combo.model = DefaultComboBoxModel(choices.toTypedArray())
+            // The arc stands for the known arc that agrees in everything that is given: a number alone (1 3 6 1) or a
+            // name alone is enough, an open arc stands for none
             combo.selectedItem = choices.firstOrNull {
-                it.node != null && it.node.name == current.name && it.node.number.toString() == current.number
+                it.node != null && !current.isOpen &&
+                    (current.name.isEmpty() || it.node.name == current.name) &&
+                    (current.number.isEmpty() || it.node.number.toString() == current.number)
             } ?: choices.first()
             combo.isEnabled = known.isNotEmpty()
             name.isEnabled = !locked

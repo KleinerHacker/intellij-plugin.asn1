@@ -136,4 +136,30 @@ class AsnObjectIdentifierSupportTest : TestCase() {
         assertNull(errors[1])
         assertNotNull(errors[2])
     }
+
+    /**
+     * Use case: arcs with different mistakes are checked for the input (name or number) the error belongs to, so a
+     * dialog can show the error directly at that box.
+     * Expected: a wrong name is reported at the name, a wrong or missing number and a second arc out of range at
+     * the number, an unknown name with a number at the name, an arc behind a gap at the input that is filled; the
+     * messages are the same as the ones of [AsnObjectIdentifierSupport.errors].
+     */
+    fun testFieldOfError() {
+        fun field(text: String, index: Int) = AsnObjectIdentifierSupport.fieldErrors(registry, arcs(text))[index]?.field
+
+        assertEquals(AsnOidArcField.NAME, field("iso(1) Bad", 1))
+        assertEquals(AsnOidArcField.NUMBER, field("iso(1) madeup", 1))
+        assertEquals(AsnOidArcField.NUMBER, field("iso(1) 40", 1))
+        assertEquals(AsnOidArcField.NUMBER, field("iso(1) 01", 1))
+        assertEquals(AsnOidArcField.NUMBER, field("iso(1) identified-organization(4)", 1))
+        assertEquals(AsnOidArcField.NUMBER, field("7", 0))
+        assertEquals(AsnOidArcField.NAME, field("madeup(1)", 0))
+        assertNull(field("iso(1) identified-organization(3)", 1))
+
+        val gap = listOf(AsnOidArc("iso", "1"), AsnOidArc(), AsnOidArc("", "5"), AsnOidArc("name", ""))
+        val errors = AsnObjectIdentifierSupport.fieldErrors(registry, gap)
+        assertEquals(AsnOidArcField.NUMBER, errors[2]?.field)
+        assertEquals(AsnOidArcField.NAME, errors[3]?.field)
+        assertEquals(AsnObjectIdentifierSupport.errors(registry, gap), errors.map { it?.message })
+    }
 }

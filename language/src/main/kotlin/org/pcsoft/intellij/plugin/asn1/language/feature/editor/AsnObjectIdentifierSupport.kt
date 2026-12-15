@@ -85,7 +85,15 @@ object AsnObjectIdentifierSupport {
      * [registry], and the rules of X.660: the first arc is `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)`, the second
      * arc below the first two is a number from 0 to 39.
      */
-    fun errors(registry: AsnOidRegistry, arcs: List<AsnOidArc>): List<String?> {
+    fun errors(registry: AsnOidRegistry, arcs: List<AsnOidArc>): List<String?> =
+        fieldErrors(registry, arcs).map { it?.message }
+
+    /**
+     * Like [errors], but every error also names the input of the arc (name or number) it belongs to, so a user
+     * interface can show the error directly at that box. An arc without a name or with a name and no number that is
+     * missing gets its error at the number; an arc behind a gap at the input that is filled.
+     */
+    fun fieldErrors(registry: AsnOidRegistry, arcs: List<AsnOidArc>): List<AsnOidArcError?> {
         var gap = false
         val rootNumber = arcs.firstOrNull()?.takeIf { !it.isOpen }?.let { numberOf(registry.roots, it) }
         return arcs.mapIndexed { index, arc ->
@@ -98,26 +106,45 @@ object AsnObjectIdentifierSupport {
         }
     }
 
-    private fun error(registry: AsnOidRegistry, before: List<AsnOidArc>, arc: AsnOidArc, rootNumber: Long?, gap: Boolean): String? {
-        if (gap) return AsnBundle.message("oid.error.gap")
-        if (arc.name.isNotEmpty() && !NAME.matches(arc.name)) return AsnBundle.message("oid.error.name")
+    private fun error(registry: AsnOidRegistry, before: List<AsnOidArc>, arc: AsnOidArc, rootNumber: Long?, gap: Boolean): AsnOidArcError? {
+        val filled = if (arc.name.isNotEmpty()) AsnOidArcField.NAME else AsnOidArcField.NUMBER
+        val numberOrName = if (arc.number.isNotEmpty()) AsnOidArcField.NUMBER else AsnOidArcField.NAME
+        if (gap) return AsnOidArcError(AsnBundle.message("oid.error.gap"), filled)
+        if (arc.name.isNotEmpty() && !NAME.matches(arc.name)) {
+            return AsnOidArcError(AsnBundle.message("oid.error.name"), AsnOidArcField.NAME)
+        }
         if (arc.number.isNotEmpty() && (!NUMBER.matches(arc.number) || arc.number.toLongOrNull() == null)) {
-            return AsnBundle.message("oid.error.number")
+            return AsnOidArcError(AsnBundle.message("oid.error.number"), AsnOidArcField.NUMBER)
         }
         val level = siblings(registry, before)
         val known = level.firstOrNull { arc.name.isNotEmpty() && it.name == arc.name }
-        if (arc.number.isEmpty() && known == null) return AsnBundle.message("oid.error.number-required", arc.name)
+        if (arc.number.isEmpty() && known == null) {
+            return AsnOidArcError(AsnBundle.message("oid.error.number-required", arc.name), AsnOidArcField.NUMBER)
+        }
         if (known != null && arc.number.isNotEmpty() && known.number.toString() != arc.number) {
-            return AsnBundle.message("oid.error.conflict", known.name, known.number)
+            return AsnOidArcError(AsnBundle.message("oid.error.conflict", known.name, known.number), AsnOidArcField.NUMBER)
         }
         val number = numberOf(level, arc)
         if (before.isEmpty() && (number == null || number !in 0..2 || (arc.name.isNotEmpty() && known == null))) {
-            return AsnBundle.message("oid.error.root")
+            return AsnOidArcError(AsnBundle.message("oid.error.root"), if (arc.name.isNotEmpty() && known == null) AsnOidArcField.NAME else numberOrName)
         }
         if (before.size == 1 && rootNumber != null && rootNumber in 0..1 && number != null && number > 39) {
-            return AsnBundle.message("oid.error.second")
+            return AsnOidArcError(AsnBundle.message("oid.error.second"), numberOrName)
         }
         return null
+    }
+
+    /**
+     * Whether the [registry] knows arcs below the path [before], but neither the name nor the number of [arc] among
+     * them. Such an arc follows the rules of X.660 but may still be a mistake, since the registry is incomplete: it is
+     * no error, only worth a warning. Nothing is unknown below an arc the registry does not know itself, and an open
+     * arc is never unknown.
+     */
+    fun isUnknownArc(registry: AsnOidRegistry, before: List<AsnOidArc>, arc: AsnOidArc): Boolean {
+        if (arc.isOpen) return false
+        val level = siblings(registry, before)
+        if (level.isEmpty()) return false
+        return level.none { (arc.name.isNotEmpty() && it.name == arc.name) || (arc.number.isNotEmpty() && it.number.toString() == arc.number) }
     }
 
     private fun find(level: List<AsnOidNode>, arc: AsnOidArc): AsnOidNode? =
