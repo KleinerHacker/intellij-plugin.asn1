@@ -313,8 +313,8 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
             args = listOf(AsnConstraintKind.SIZE.label, AsnBuiltinType.BOOLEAN.phrase),
         ),
         Case(
-            "annotator.constraint.not-in-alphabet", "x IA5String (FROM (SIZE (1))) ::= \"a\"",
-            args = listOf(AsnConstraintKind.SIZE.label),
+            "annotator.constraint.not-in-alphabet", component("IA5String (FROM (PATTERN \"a\"))"),
+            args = listOf(AsnConstraintKind.PATTERN.label),
         ),
         Case("annotator.constraint.violated", "x INTEGER (0..9) ::= ${OPEN}10$CLOSE", args = listOf("(0..9)")),
         Case(
