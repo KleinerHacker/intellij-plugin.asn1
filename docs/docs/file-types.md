@@ -39,7 +39,8 @@ never overwritten, the dialog rejects its name instead.
 ### Composing the Object Identifier
 
 The button `...` next to the object identifier opens a dialog with one row per arc. Each row offers the arcs known at
-that position and takes a name and a number:
+that position and takes a name and a number. The rows look like a table: under a header with the column titles the
+selection, the name and the number have the same fixed width in every row, whatever they contain.
 
 * The first arc can only be `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)`; it is selected, not typed.
 * Below `itu-t(0)` and `iso(1)` the second arc is a number from 0 to 39.

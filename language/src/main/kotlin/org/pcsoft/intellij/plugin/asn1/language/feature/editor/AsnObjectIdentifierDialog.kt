@@ -18,6 +18,7 @@ import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.ValidationInfo
 import com.intellij.ui.DocumentAdapter
+import com.intellij.ui.JBColor
 import com.intellij.ui.SimpleListCellRenderer
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextField
@@ -27,6 +28,7 @@ import com.intellij.util.ui.JBUI
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnOidNode
+import java.awt.Dimension
 import javax.swing.DefaultComboBoxModel
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -43,6 +45,9 @@ import javax.swing.text.JTextComponent
  *
  * The selection of a row shows the known arc the row stands for, also if only its number or only its name is given
  * (`{ 1 3 6 1 }`): the text of the arcs is never changed by this, only by picking a selection.
+ *
+ * The rows look like a table: below a header with the column titles, the selection, the name and the number of every row
+ * have the same fixed width and height in all rows, whatever they contain, so the boxes line up as columns.
  *
  * Every error and every missing input is shown directly at the box (name or number) it belongs to, for all rows at
  * once, and is checked again after every change, so typing corrects it. An arc that the registry does not know is no
@@ -106,6 +111,11 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
     fun suggestionOf(index: Int): AsnOidNode? = rows[index].selectedNode
 
     /**
+     * The selection of the known arcs of row [index].
+     */
+    fun selectionField(index: Int): JComponent = rows[index].selection
+
+    /**
      * Sets the arc of row [index], as if the user had typed it.
      */
     fun setArc(index: Int, arc: AsnOidArc) {
@@ -139,6 +149,7 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
         }
         return JPanel(VerticalLayout(JBUI.scale(GAP))).apply {
             add(JBLabel(AsnBundle.message("oid.description")))
+            add(columnHeader())
             add(rowsPanel)
             add(buttons)
             add(resultLabel)
@@ -201,14 +212,35 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
         if (!isDisposed) initValidation()
     }
 
+    /**
+     * The titles of the columns, as wide as the boxes below them.
+     */
+    private fun columnHeader(): JComponent = JPanel(HorizontalLayout(JBUI.scale(GAP))).apply {
+        listOf(
+            "oid.column.known" to SELECTION_WIDTH,
+            "oid.column.name" to NAME_WIDTH,
+            "oid.column.number" to NUMBER_WIDTH,
+        ).forEach { (key, width) ->
+            add(JBLabel(AsnBundle.message(key)).apply {
+                foreground = JBColor.GRAY
+                preferredSize = Dimension(JBUI.scale(width), preferredSize.height)
+            })
+        }
+    }
+
     private class Choice(val node: AsnOidNode?)
 
     private inner class ArcRow(initial: AsnOidArc) {
         private val combo = ComboBox<Choice>()
-        private val name = JBTextField(NAME_COLUMNS)
-        private val number = JBTextField(NUMBER_COLUMNS)
+        private val name = JBTextField()
+        private val number = JBTextField()
         private var updating = false
         val panel = JPanel(HorizontalLayout(JBUI.scale(GAP)))
+
+        /**
+         * The selection of the known arcs.
+         */
+        val selection: JComponent get() = combo
 
         val arc: AsnOidArc get() = AsnOidArc(name.text.trim(), number.text.trim())
 
@@ -233,6 +265,11 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
             combo.addActionListener { if (!updating) pick() }
             name.onTextChange { if (!updating) refresh() }
             number.onTextChange { if (!updating) refresh() }
+            // The boxes never adapt to their content: every row has the same columns
+            val height = maxOf(combo.preferredSize.height, name.preferredSize.height)
+            combo.fixSize(SELECTION_WIDTH, height)
+            name.fixSize(NAME_WIDTH, height)
+            number.fixSize(NUMBER_WIDTH, height)
             panel.add(combo)
             panel.add(name)
             panel.add(number)
@@ -280,9 +317,20 @@ class AsnObjectIdentifierDialog(project: Project, initial: List<AsnOidArc>) : Di
 
     private companion object {
         const val GAP = 6
-        const val NAME_COLUMNS = 18
-        const val NUMBER_COLUMNS = 6
+        const val SELECTION_WIDTH = 360
+        const val NAME_WIDTH = 190
+        const val NUMBER_WIDTH = 80
     }
+}
+
+/**
+ * Gives this component the fixed size of [width] (unscaled) and [height], so it does not adapt to its content.
+ */
+private fun JComponent.fixSize(width: Int, height: Int) {
+    val size = Dimension(JBUI.scale(width), height)
+    preferredSize = size
+    minimumSize = size
+    maximumSize = size
 }
 
 /**

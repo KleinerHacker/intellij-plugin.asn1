@@ -15,7 +15,8 @@
   checked.
 - **Object identifier editor in the gutter.** A new icon appears in front of every object identifier in the module
   header and in `OBJECT IDENTIFIER` values, but only if it can be read completely and without any error. A click opens
-  the object identifier editor with the current arcs; with *OK* the object identifier in the code is replaced.
+  the object identifier editor with the current arcs; with *OK* the object identifier in the code is replaced. The
+  editor lists the arcs like a table, with a header and boxes of the same size in every row.
 - **New ASN.1 file dialog.** *New → ASN.1 File* in the project view (below *File*) asks for the module name and the
   properties of the module: the object identifier, the encoding reference, the tag default (`EXPLICIT TAGS`,
   `IMPLICIT TAGS`, `AUTOMATIC TAGS` or none, a single choice) and `EXTENSIBILITY IMPLIED`; and for the file name and

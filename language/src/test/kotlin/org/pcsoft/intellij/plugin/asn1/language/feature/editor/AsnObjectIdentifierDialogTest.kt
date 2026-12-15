@@ -38,6 +38,27 @@ class AsnObjectIdentifierDialogTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the dialog shows rows with very different content (short and long names, a long number, an open
+     * row, a known arc with a long description) so it looks like a table.
+     * Expected: the selection, the name and the number have the same size in every row, so the boxes line up as
+     * columns and do not adapt to their content.
+     */
+    fun testBoxesHaveTheSameSizeInEveryRow() = withDialog(
+        AsnObjectIdentifierSupport.parse("iso(1) identified-organization(3) dod(6) internet(1)"),
+    ) { dialog ->
+        dialog.setArc(1, AsnOidArc("a-very-long-name-that-is-typed-by-the-user", "1234567890123"))
+        dialog.setArc(2, AsnOidArc("x", "1"))
+        dialog.appendArc()
+        dialog.appendArc()
+        val count = dialog.arcs().size
+        assertTrue(count >= 5)
+        assertEquals(1, (0 until count).map { dialog.selectionField(it).preferredSize }.toSet().size)
+        assertEquals(1, (1 until count).map { dialog.nameField(it).preferredSize }.toSet().size)
+        assertEquals(1, (1 until count).map { dialog.numberField(it).preferredSize }.toSet().size)
+        assertTrue(dialog.nameField(1).preferredSize.width > dialog.numberField(1).preferredSize.width)
+    }
+
+    /**
      * Use case: the dialog is opened with an existing object identifier and an arc is appended.
      * Expected: the arcs are shown; the appended arc is open; the open arc does not make the input invalid.
      */
