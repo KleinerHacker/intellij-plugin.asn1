@@ -24,13 +24,14 @@
   check follow the references as well.
 - **Completion of types.** The names of the type assignments of the module are offered in every place where the builtin
   types are offered: behind the name of a value assignment, behind `::=` of a type assignment, behind `OF` and a tag,
-  behind `INCLUDES` and `CONTAINING`, with the new type icon.
+  behind the name of a component, behind `INCLUDES` and `CONTAINING`, with the new type icon.
 - **Unused type assignments.** A type assignment that no type reference of the module uses is reported as unused, with a
   quickfix that removes it. Exports are not supported yet, so a type assignment counts as used only inside its module.
 - **Type assignments in the editor.** Reformat Code, code folding, the tag inlay hints and intentions, the change of the
   tag default, sticky lines and the checks of constraints and tags work for the type of a type assignment exactly like
   for the type of a value assignment. The structure view, the breadcrumbs and the sticky lines show a type assignment
-  with its own icon, whatever type it assigns.
+  with its own icon, whatever type it assigns. The structure view shows the components of a structure only where it is
+  written out, not below a type that merely names a type assignment.
 - **Object identifier errors in the editor.** The parts of an object identifier that break the rules of ITU-T X.660 and
   X.680 clause 32 are marked as error right at the wrong name or number, in the module header and in `OBJECT
   IDENTIFIER` values: a first arc that is not `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)` (e.g. `itu(0)`), a second arc

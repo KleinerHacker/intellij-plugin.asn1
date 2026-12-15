@@ -355,7 +355,7 @@ class AsnCompletionContributor : CompletionContributor() {
 
         /**
          * Whether [position] lies at the start or in the middle of a type notation: the previous significant leaf
-         * is the name of a value assignment, `::=` of a type assignment, or an already typed word of its type notation.
+         * is the name of a value assignment or of a component, `::=` of a type assignment, or an already typed word of its type notation.
          * As long as no type has been typed, the name is still a loose token directly under the module body, otherwise
          * name and type are wrapped in `VALUE_ASSIGNMENT`/`TYPE_ASSIGNMENT`/`TYPE_NOTATION`, so both shapes are
          * accepted. A word that names a type assignment is a `DEFINED_TYPE` of its own.
@@ -369,7 +369,8 @@ class AsnCompletionContributor : CompletionContributor() {
             if (parentType == AsnTypes.TAG) return type in TAG_ENDS
             if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_ASSIGNMENT &&
                 parentType != AsnTypes.TYPE_NOTATION && parentType != AsnTypes.NAMED_TYPE &&
-                parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.DEFINED_TYPE
+                parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.DEFINED_TYPE &&
+                parentType != AsnTypes.COMPONENT_TYPE
             ) {
                 return false
             }

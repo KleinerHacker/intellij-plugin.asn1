@@ -97,23 +97,24 @@ class AsnTypeAssignmentStructureTest : BasePlatformTestCase() {
 
     /**
      * Use case: a type assignment of a structure, and one that only names it.
-     * Expected: the components are shown below both, the label of the second names the referenced type.
+     * Expected: the components are shown below the structure that is written out, nothing is shown below the one that
+     * only names it, whose label names the referenced type.
      */
-    fun testComponentsOfTypeAssignmentAndReference() {
+    fun testComponentsOnlyWhereWrittenOut() {
         assertEquals(
-            listOf("Person : SEQUENCE", "  name : UTF8String", "  age : INTEGER  OPTIONAL", "Alias : Person", "  name : UTF8String", "  age : INTEGER  OPTIONAL"),
+            listOf("Person : SEQUENCE", "  name : UTF8String", "  age : INTEGER  OPTIONAL", "Alias : Person"),
             tree("Person ::= SEQUENCE { name UTF8String, age INTEGER OPTIONAL }\nAlias ::= Person"),
         )
     }
 
     /**
-     * Use case: a type assignment that is a list, with the compact option.
-     * Expected: the list is written in one line like the type of a value assignment, also through a reference.
+     * Use case: a type assignment that is a list, with the compact option, and one that only names it.
+     * Expected: the list is written in one line like the type of a value assignment, the reference shows its name.
      */
-    fun testCompactListThroughReference() {
+    fun testCompactListAndReference() {
         val compact = AsnStructureOptions(compact = true)
         assertEquals(
-            listOf("L : SEQUENCE OF INTEGER", "M : SEQUENCE OF INTEGER"),
+            listOf("L : SEQUENCE OF INTEGER", "M : L"),
             tree("L ::= SEQUENCE OF INTEGER\nM ::= L", compact),
         )
     }
@@ -128,11 +129,11 @@ class AsnTypeAssignmentStructureTest : BasePlatformTestCase() {
 
     /**
      * Use case: a value of a type that names a type assignment, with the values switched on.
-     * Expected: the components of the referenced structure show the assigned values.
+     * Expected: no components are shown below it, so the node shows the value itself.
      */
     fun testValueOfReferencedStructure() {
         assertEquals(
-            listOf("P : SEQUENCE", "  a : INTEGER", "x : P", "  a : INTEGER  = 1"),
+            listOf("P : SEQUENCE", "  a : INTEGER", "x : P  = { a 1 }"),
             tree("P ::= SEQUENCE { a INTEGER }\nx P ::= { a 1 }", all),
         )
     }

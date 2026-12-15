@@ -139,6 +139,8 @@ class AsnStructureNode private constructor(
 
             else -> {
                 val typeNotation = type() ?: return emptyList()
+                // Only structures that are written out are shown, never the ones a type name merely refers to.
+                if (!isWrittenOut(typeNotation)) return emptyList()
                 if (builtinType()?.isCollection == true) collectionChildren(typeNotation, options)
                 else componentNodes(typeNotation)
             }
@@ -165,12 +167,12 @@ class AsnStructureNode private constructor(
         options: AsnStructureOptions,
     ) {
         val separator = if (parts.isEmpty()) "" else " : "
-        val compact = options.compact && AsnConstraintSupport.builtinTypeOf(typeNotation)?.isCollection == true
+        val compact = options.compact && isWrittenCollection(typeNotation)
         if (compact) {
             addCompactType(parts, typeNotation, options, separator)
             return
         }
-        // The name of the type assignment if the type is only a reference to one.
+        // The name of the type assignment if the type is only a reference to one, which is not expanded.
         val phrase = AsnTypeResolver.writtenTypeOf(typeNotation)
         if (phrase.isEmpty()) return
         parts += AsnStructurePart(AsnStructurePartKind.TYPE, separator + phrase)
@@ -186,10 +188,8 @@ class AsnStructureNode private constructor(
     ) {
         var level = typeNotation
         var prefix = separator
-        while (AsnConstraintSupport.builtinTypeOf(level)?.isCollection == true) {
-            // A type assignment that is a list is written out like the list itself.
-            val written = AsnTypeResolver.effective(level)
-            val keyword = AsnBuiltinType.typeTokensOf(written).firstOrNull()?.text ?: return
+        while (isWrittenCollection(level)) {
+            val keyword = AsnBuiltinType.typeTokensOf(level).firstOrNull()?.text ?: return
             parts += AsnStructurePart(AsnStructurePartKind.TYPE, prefix + keyword)
             addConstraints(parts, level, options, COMPACT_CONSTRAINT_LIMIT)
             val elementName = AsnCollectionTypeSupport.namedElementOf(level)?.let(AsnComponentTypeSupport::nameOf)
@@ -218,6 +218,8 @@ class AsnStructureNode private constructor(
     /** Whether the children show [valueNotation] in detail, so the node itself does not repeat it. */
     private fun isShownByChildren(valueNotation: PsiElement): Boolean {
         val typeNotation = type() ?: return false
+        // The children of a type that is only named are not shown, so the node has to show the value itself.
+        if (!isWrittenOut(typeNotation)) return false
         val builtinType = builtinType() ?: return false
         if (builtinType.isCollection) return entriesOf(valueNotation).isNotEmpty()
         if (componentTypesOf(typeNotation).isEmpty()) return false
@@ -242,7 +244,7 @@ class AsnStructureNode private constructor(
 
     private fun innermostElementTypeOf(typeNotation: PsiElement): PsiElement? {
         var level: PsiElement? = typeNotation
-        while (level != null && AsnConstraintSupport.builtinTypeOf(level)?.isCollection == true) {
+        while (level != null && isWrittenCollection(level)) {
             level = AsnCollectionTypeSupport.elementTypeNotationOf(level)
         }
         return level
@@ -275,9 +277,9 @@ class AsnStructureNode private constructor(
             ?.filter { it.elementType() == AsnTypes.VALUE_NOTATION || it.elementType() == AsnTypes.NAMED_VALUE }
             .orEmpty()
 
-    /** The components of [typeNotation], also if it is only a reference to a type assignment that declares them. */
+    /** The components [typeNotation] declares itself; the ones of a type it only names are not part of it. */
     private fun componentTypesOf(typeNotation: PsiElement): List<PsiElement> =
-        AsnTypeResolver.effective(typeNotation).child(AsnTypes.COMPONENT_TYPE_LIST)
+        typeNotation.takeIf(::isWrittenOut)?.child(AsnTypes.COMPONENT_TYPE_LIST)
             ?.let(AsnComponentTypeSupport::componentTypesOf).orEmpty()
 
     private fun componentNodes(typeNotation: PsiElement?, withValues: Boolean = true): List<AsnStructureNode> =
@@ -317,6 +319,12 @@ class AsnStructureNode private constructor(
             AsnStructureNode(role, element, 0, false, { null }, { null })
 
         private fun PsiElement.elementType(): IElementType? = node?.elementType
+
+        /** Whether [typeNotation] is written out, as opposed to the name of a type assignment. */
+        private fun isWrittenOut(typeNotation: PsiElement): Boolean = AsnTypeResolver.definedTypeOf(typeNotation) == null
+
+        private fun isWrittenCollection(typeNotation: PsiElement): Boolean =
+            isWrittenOut(typeNotation) && AsnConstraintSupport.builtinTypeOf(typeNotation)?.isCollection == true
 
         private fun PsiElement.child(type: IElementType): PsiElement? = node?.findChildByType(type)?.psi
 

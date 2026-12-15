@@ -47,12 +47,16 @@ class AsnTypeAssignmentCompletionTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: completion behind a tag, behind `OF` and at the named element type. The start of the type of a
-     * component is no position where builtin types are offered, so it is none for type assignments either.
+     * Use case: completion at the type of a component (behind its name), behind a tag, behind `OF` and at the
+     * named element type.
      * Expected: the names of the type assignments are offered everywhere a builtin type is.
      */
     fun testEveryTypePosition() {
         for (body in listOf(
+            "${types}P ::= SEQUENCE { a <caret> }",
+            "${types}P ::= SEQUENCE { a INTEGER, b <caret> }",
+            "${types}P ::= CHOICE { a <caret> }",
+            "${types}x SET { a <caret> } ::= { }",
             "${types}P ::= [0] <caret>",
             "${types}P ::= SEQUENCE { a [1] <caret> }",
             "${types}P ::= SEQUENCE OF <caret>",

@@ -159,10 +159,11 @@ object AsnTagSupport {
     }
 
     /**
-     * Whether [typeNotation] is a tagged type: it has a tag of its own or names a type assignment whose type is tagged.
+     * Whether [typeNotation] is a tagged type as it is written: it has a tag of its own. A name that refers to a type
+     * assignment with a tag is not tagged here, the automatic tagging of X.680 looks at the notation of the
+     * components only.
      */
-    fun isTagged(typeNotation: PsiElement): Boolean =
-        AsnTypeResolver.resolve(typeNotation).chain.any { tagsOf(it).isNotEmpty() }
+    fun isTagged(typeNotation: PsiElement): Boolean = tagsOf(typeNotation).isNotEmpty()
 
     /**
      * The mode [tag] has without a written `IMPLICIT`/`EXPLICIT`, by the tag default of its module and the type behind

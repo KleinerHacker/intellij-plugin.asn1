@@ -79,15 +79,12 @@ class AsnTypeAssignmentStructureProblemsTest : BasePlatformTestCase() {
             val file = myFixture.configureByText("t.asn", text.substring(0, length))
             myFixture.doHighlighting()
             val problems = AsnStructureProblems(file)
-            // A recursive type has an endless tree, the structure view only builds the levels that are opened.
-            fun walk(node: AsnStructureNode, depth: Int) {
-                if (depth > 6) return
-                node.children(options).forEach {
-                    problems.severityOf(it.ranges())
-                    walk(it, depth + 1)
-                }
+            // The tree of a recursive type is finite, a type that is only named is not expanded.
+            fun walk(node: AsnStructureNode): Unit = node.children(options).forEach {
+                problems.severityOf(it.ranges())
+                walk(it)
             }
-            walk(AsnStructureNode.root(file), 0)
+            walk(AsnStructureNode.root(file))
         }
     }
 }
