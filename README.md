@@ -46,6 +46,9 @@ IDEs.
 * Completion of the known object identifier arcs (`iso(1)`, `identified-organization(3)`, `dod(6)`, ...) inside
   the object identifier of a module header, based on the registry `oid-registry.yaml`
 * Quick documentation of the known object identifier arcs (description, number, dotted notation)
+* Inlay hints completing object identifier arcs in short form (module header and `OBJECT IDENTIFIER` values),
+  switchable as a whole under Settings | Editor | Inlay Hints: the number behind a name (`iso`‹`(1)`›) and the name around
+  a number (‹`iso(`›`1`‹`)`›), for the arcs of the registry
 * Value assignments in the module body (`name type ::= value`), with checked values for `OBJECT IDENTIFIER`,
   number, string, `BOOLEAN`, `NULL` and simple bit/octet string values; a duplicate value assignment name within
   a module is reported as an error
@@ -217,6 +220,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Completion of the known arcs (partial registry) | Partial     |
 | Errors for a wrong first arc, second arc above 39, unknown name without number and name/number contradicting the registry | Implemented |
 | Weak warning for an arc the registry does not know at its position | Implemented |
+| Inlay hints for the number of a name and the name of a number (known arcs, module header and value) | Implemented |
 
 ### Formatting
 

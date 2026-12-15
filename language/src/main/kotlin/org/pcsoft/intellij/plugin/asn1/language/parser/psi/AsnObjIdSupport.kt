@@ -168,6 +168,15 @@ object AsnObjIdSupport {
         return declaredType == AsnBuiltinType.OBJECT_IDENTIFIER || declaredType == AsnBuiltinType.RELATIVE_OID
     }
 
+    /**
+     * Whether [openBrace] (an `LBRACE` already known to be the `{` of an `objectIdentifierValue`) is written where an
+     * `OBJECT IDENTIFIER` value is expected ([AsnExpectedTypeScanner]). Unlike [isDeclaredObjectIdentifierType] a
+     * `RELATIVE-OID` and a type that cannot be determined are excluded: the arcs of such braces do not start at the
+     * root of the object identifier tree, or the braces may only look like an object identifier.
+     */
+    fun isObjectIdentifierValueAt(openBrace: PsiElement): Boolean =
+        AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(openBrace))?.builtinType == AsnBuiltinType.OBJECT_IDENTIFIER
+
     private fun prevSignificant(element: PsiElement?): PsiElement? {
         var leaf = element?.let { PsiTreeUtil.prevLeaf(it, true) }
         while (leaf != null && (leaf is PsiWhiteSpace || leaf is PsiComment)) {

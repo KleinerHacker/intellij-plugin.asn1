@@ -26,9 +26,9 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnObjectIdentifi
 import org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnOidArc
 import org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnOidArcField
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
-import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * Marks the parts of an object identifier that break the rules of ITU-T X.660 and X.680 clause 32 as errors, right
@@ -103,7 +103,7 @@ class AsnObjectIdentifierAnnotator : Annotator, DumbAware {
      */
     private fun isObjectIdentifierValue(value: PsiElement): Boolean {
         val openBrace = value.node?.findChildByType(AsnTypes.LBRACE)?.psi ?: return false
-        return AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(openBrace))?.builtinType == AsnBuiltinType.OBJECT_IDENTIFIER
+        return AsnObjIdSupport.isObjectIdentifierValueAt(openBrace)
     }
 
     /**

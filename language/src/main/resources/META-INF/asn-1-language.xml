@@ -149,6 +149,14 @@
                     nameKey="inlay.tag-modes.option.module.name"
                     descriptionKey="inlay.tag-modes.option.module.description"/>
         </codeInsight.declarativeInlayProvider>
+        <codeInsight.declarativeInlayProvider language="ASN.1"
+                                              implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnOidArcInlayHintsProvider"
+                                              isEnabledByDefault="true"
+                                              group="OTHER_GROUP"
+                                              providerId="asn1.oid.arcs"
+                                              bundle="messages.AsnBundle"
+                                              nameKey="inlay.oid-arcs.name"
+                                              descriptionKey="inlay.oid-arcs.description"/>
         <codeInsight.inlayActionHandler handlerId="asn1.tag.modes.click"
                                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayActionHandler"/>
         <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>

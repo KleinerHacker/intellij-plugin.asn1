@@ -164,6 +164,28 @@ The arcs come from the registry file `oid/oid-registry.yaml` inside the plugin (
 `oid-registry.schema.json`). It lists the three root arcs and the arcs below them that are fixed by a standard; it
 is NOT complete, since most arcs are assigned by their owners. Nothing is offered below an arc that the registry does
 not know.
+### Object Identifier Inlay Hints
+
+Inlay hints complete the arcs of an object identifier that are written in short form, in the module header and in
+every `OBJECT IDENTIFIER` value. Both kinds are switched on and off together with one option under
+*Settings | Editor | Inlay Hints | Other | ASN.1 | Object identifier arcs*; it is on by default.
+
+| Arc written as | Hint                                          |
+|----------------|-----------------------------------------------|
+| Name only      | Behind the name, its number: `iso`‹`(1)`›     |
+| Number only    | Around the number, its name: ‹`iso(`›`1`‹`)`› |
+
+```asn1
+Example { iso‹(1)› ‹identified-organization(›3‹)› dod(6) } DEFINITIONS ::= BEGIN
+    id OBJECT IDENTIFIER ::= { ‹iso(›1‹)› ‹identified-organization(›3‹)› dod‹(6)› internet‹(1)› }
+END
+```
+
+- Only arcs the registry knows at their position get a hint; an unknown name, an unknown number and every arc behind
+  them stay without one. An arc written as `name(number)` needs none.
+- No hints for `RELATIVE-OID` values, values of an unknown type, arcs that refer to a value assignment of the module
+  (and the arcs behind them) and object identifiers that are incomplete or contain a syntax error.
+- The hints are no text of the file: they are not copied.
 
 ## Commenting
 

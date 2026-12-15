@@ -17,6 +17,11 @@
   header and in `OBJECT IDENTIFIER` values, but only if it can be read completely and without any error. A click opens
   the object identifier editor with the current arcs; with *OK* the object identifier in the code is replaced. The
   editor lists the arcs like a table, with a header and boxes of the same size in every row.
+- **Inlay hints for object identifier arcs.** An arc written in short form is completed by an inlay hint, in the module
+  header and in every `OBJECT IDENTIFIER` value: `iso` shows its number (`iso`‹`(1)`›) and `1` shows its name
+  (‹`iso(`›`1`‹`)`›), for all arcs of the registry. Both kinds are switched on and off together under Settings > Editor >
+  Inlay Hints > Other > ASN.1 > Object identifier arcs. Unknown names and numbers, arcs behind them, arcs that refer to
+  a value assignment, `RELATIVE-OID` values and incomplete object identifiers get no hint.
 - **New ASN.1 file dialog.** *New → ASN.1 File* in the project view (below *File*) asks for the module name and the
   properties of the module: the object identifier, the encoding reference, the tag default (`EXPLICIT TAGS`,
   `IMPLICIT TAGS`, `AUTOMATIC TAGS` or none, a single choice) and `EXTENSIBILITY IMPLIED`; and for the file name and

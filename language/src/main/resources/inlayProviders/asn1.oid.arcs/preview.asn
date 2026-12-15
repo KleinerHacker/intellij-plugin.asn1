@@ -1,0 +1,4 @@
+Example { iso/*<# (1) #>*/ identified-organization/*<# (3) #>*/ dod(6) } DEFINITIONS ::= BEGIN
+    name OBJECT IDENTIFIER ::= { iso/*<# (1) #>*/ identified-organization/*<# (3) #>*/ dod/*<# (6) #>*/ internet/*<# (1) #>*/ }
+    number OBJECT IDENTIFIER ::= { /*<# iso( #>*/1/*<# ) #>*/ /*<# identified-organization( #>*/3/*<# ) #>*/ /*<# dod( #>*/6/*<# ) #>*/ /*<# internet( #>*/1/*<# ) #>*/ }
+END
