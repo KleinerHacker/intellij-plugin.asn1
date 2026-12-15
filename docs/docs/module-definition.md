@@ -22,7 +22,8 @@ END
 
 The order of the defaults is: encoding reference, tag default, extension default. A wrong order or a repeated
 default is reported as error. Comments (`-- ...` and nested `/* ... */`) and line breaks are allowed between all
-parts. How the header is laid out by the code formatter is described in [Code Formatting](formatting.md).
+parts. How the header is laid out by the code formatter is described in [Code Formatting](formatting.md). A new
+module with such a header is created by the dialog described in [File Types](file-types.md#new-asn1-file).
 
 ## Module Body
 
@@ -42,6 +43,26 @@ are reported as an error, on every declaration after the first one. A value assi
 module ever uses (see [Builtin Types](builtin-types.md) for the equivalent check on a named bit, enumeration item
 or `SEQUENCE`/`SET`/`CHOICE` component) is reported too, with a quickfix that removes it. Type assignments
 (`Name ::= Type`) and exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
+
+## Object Identifier Checks
+
+The object identifier of the module header and the value of an `OBJECT IDENTIFIER` are checked against the rules of
+ITU-T X.660 and X.680 clause 32. An error is marked right at the name or the number that is wrong:
+
+| Error                                                              | Marked            | Example          |
+|--------------------------------------------------------------------|-------------------|------------------|
+| The first arc is not `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)`  | Name or number    | `{ itu(0) 5 }`   |
+| The second arc below `itu-t(0)` and `iso(1)` is above 39           | Number            | `{ iso(1) 40 }`  |
+| A name without number that is not known at this position           | Name              | `{ iso foo }`    |
+| A name and a number that contradict the known arcs                 | Number            | `{ iso(2) }`     |
+
+An arc that follows these rules but that the object identifier registry does not know at its position, although it
+knows other arcs there (e.g. `{ 1 30 }`), is marked as weak warning, because it may be a mistake or an arc the
+registry does not list yet.
+
+The same rules apply in the object identifier editor. Not checked are `RELATIVE-OID` values, an object identifier
+that is still incomplete, and an arc that refers to a value assignment of the module (`{ base 5 }`) together with
+every arc behind it.
 
 ## Modules and Files
 
@@ -127,6 +148,17 @@ list. If the caret stands in front of an existing `(`, only the name is inserted
 The quick documentation (hover or `Ctrl+Q`) of an arc shows its description, name, number and the dotted notation
 of its path, e.g. `1.3.6` for `dod`. It works on the name and on the number of an arc. Arcs that are not in the
 registry have no documentation.
+
+### Object Identifier Editor
+
+A gutter icon appears in front of every object identifier, in the module header and in the value of an
+`OBJECT IDENTIFIER` value assignment, including such values nested in a structured value. It appears only if the
+object identifier can be read completely and without any error: no syntax error, no comment between the arcs, no
+reference to another value, and arcs that satisfy the rules of ITU-T X.660 (see below). A click opens the object
+identifier editor, filled with the arcs of the code. It is the same editor as the one of the *New ASN.1 File* dialog:
+every row is one arc, the known arcs of the registry are suggested and unknown arcs stay open. With *OK* the text
+between the braces is replaced by the result; this is one step that *Undo* reverts. *Cancel* changes nothing, and so
+does a result without any arc.
 
 The arcs come from the registry file `oid/oid-registry.yaml` inside the plugin (described by the JSON Schema
 `oid-registry.schema.json`). It lists the three root arcs and the arcs below them that are fixed by a standard; it

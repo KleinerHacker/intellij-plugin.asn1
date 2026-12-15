@@ -35,7 +35,9 @@ name: architecture
     * `feature` (the package itself) - Small, topic-less editor features that fit no sub package (e.g. `AsnCommenter`)
     * `feature.completion` - Code completion (e.g. `AsnCompletionContributor`)
     * `feature.documentation` - Quick documentation (e.g. `AsnDocumentationProvider`)
-    * `feature.editor` - Look and feel of the editor itself (e.g. `AsnColorSettingsPage`)
+    * `feature.editor` - Look and feel of the editor itself (e.g. `AsnColorSettingsPage`); also the gutter icon of
+      object identifiers with its editor dialog (`AsnOidLineMarkerProvider`, `AsnObjectIdentifierDialog`), which the
+      `plugin` module reuses for the new file dialog
     * `feature.inspection` - Inspections, intentions and quick fixes (e.g. `AsnModuleFileNameInspection`,
       `AsnRemoveUnusedDeclarationFix`)
     * `feature.reference` - References and their contributor (e.g. `AsnReferenceContributor`, `AsnDefinedValueReference`)

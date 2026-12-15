@@ -76,6 +76,11 @@ IDEs.
   of its own named like the module
 * ASN.1 text pasted into a directory of the project view (Ctrl+V) becomes one `.asn` file per module, named like the
   module; nothing is created if a file of that name already exists
+* *New → ASN.1 File* in the project view asks for the module name, the object identifier (composed in a dialog
+  with the known arcs), the encoding reference, the tag default and `EXTENSIBILITY IMPLIED`, and for the file
+  name, which follows the module name until it is changed; all inputs are validated
+* A gutter icon in front of every object identifier (module header, `OBJECT IDENTIFIER` values) that can be read
+  without any error; a click opens the object identifier editor with the current arcs and writes the result back
 * Constraints behind every type (`INTEGER (0..9)`, `SIZE`, `FROM`, `PATTERN`, `WITH COMPONENTS`, `CONTAINING`,
   set arithmetic, extension marker, ...), checked for whether they fit the type, with highlighting and completion
 * Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
@@ -135,6 +140,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 |-----------------------------|-------------|
 | `.asn` / `.asn1` file types | Implemented |
 | Paste module text as new files in the project view | Implemented |
+| New ASN.1 file dialog (module name, object identifier, tag default, ...) | Implemented |
+| Gutter icon with object identifier editor                           | Implemented |
 
 ### Module Definition (X.680, clause 13)
 
@@ -208,6 +215,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Name, number and name with number forms         | Implemented |
 | Reference to a defined value as component       | Partial     |
 | Completion of the known arcs (partial registry) | Partial     |
+| Errors for a wrong first arc, second arc above 39, unknown name without number and name/number contradicting the registry | Implemented |
+| Weak warning for an arc the registry does not know at its position | Implemented |
 
 ### Formatting
 

@@ -162,7 +162,7 @@ object AsnObjIdSupport {
      * since that is its tolerant fallback. `true` if the expected type cannot be determined at all (e.g. discarded by
      * error recovery), so only a definitely different declared type excludes it.
      */
-    private fun isDeclaredObjectIdentifierType(openBrace: PsiElement): Boolean {
+    internal fun isDeclaredObjectIdentifierType(openBrace: PsiElement): Boolean {
         val declaredType = AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(openBrace))?.builtinType
             ?: return true
         return declaredType == AsnBuiltinType.OBJECT_IDENTIFIER || declaredType == AsnBuiltinType.RELATIVE_OID

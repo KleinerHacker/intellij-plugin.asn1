@@ -6,6 +6,27 @@
 
 ### Added
 
+- **Object identifier errors in the editor.** The parts of an object identifier that break the rules of ITU-T X.660 and
+  X.680 clause 32 are marked as error right at the wrong name or number, in the module header and in `OBJECT
+  IDENTIFIER` values: a first arc that is not `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)` (e.g. `itu(0)`), a second arc
+  above 39 below the first two, a name without number that is not known, and a name and a number that contradict the
+  known arcs. An arc that the registry does not know at its position (e.g. `{ 1 30 }`) is marked as weak warning, as
+  it may still be correct. Arcs that refer to a value assignment, `RELATIVE-OID` values and incomplete object identifiers are not
+  checked.
+- **Object identifier editor in the gutter.** A new icon appears in front of every object identifier in the module
+  header and in `OBJECT IDENTIFIER` values, but only if it can be read completely and without any error. A click opens
+  the object identifier editor with the current arcs; with *OK* the object identifier in the code is replaced. The
+  editor lists the arcs like a table, with a header and boxes of the same size in every row.
+- **New ASN.1 file dialog.** *New → ASN.1 File* in the project view (below *File*) asks for the module name and the
+  properties of the module: the object identifier, the encoding reference, the tag default (`EXPLICIT TAGS`,
+  `IMPLICIT TAGS`, `AUTOMATIC TAGS` or none, a single choice) and `EXTENSIBILITY IMPLIED`; and for the file name and
+  extension (`.asn` or `.asn1`). The file name follows the module name as long as both are equal; once it differs,
+  it is no longer changed with the module name. The object identifier is shown fully qualified
+  (`iso(1) identified-organization(3)`) in a read-only field; the button `...` opens a dialog that composes it
+  arc by arc, suggests the known arcs, offers only `itu-t(0)`, `iso(1)` and `joint-iso-itu-t(2)` as first arc,
+  checks the second arc (0 to 39) and leaves unknown arcs open. A preview shows the new file. A module name that
+  is not a valid module reference or a reserved word, an invalid or existing file name, an invalid object
+  identifier and an invalid encoding reference are rejected.
 - **Code formatter.** *Reformat Code* lays out the module header and the module body. Every value assignment stands in
   a line of its own, indented by one indent, `END` without indent; between braces the lines are indented by one more
   indent. Strings and comments are never changed. The page Settings > Editor > Code Style > ASN.1 sets the layout of
@@ -219,6 +240,11 @@
 
 ### Fixed
 
+- **Errors in the New ASN.1 File dialog and the object identifier editor.** Errors and missing inputs are now shown
+  directly at the box they belong to (module name, file name, object identifier, encoding reference; name or
+  number of an arc), all of them at once, and are checked again after every keystroke, so typing corrects them. Before,
+  the New ASN.1 File dialog did not check again while typing. The preview of the New ASN.1 File dialog is now
+  syntax highlighted.
 - **Stray token inside a module body reported.** A token that cannot start a value assignment (e.g. a stray `,`)
   used to be silently accepted inside a module body, the same leniency the parser already needs to recover from
   one broken value assignment without losing the rest of the file. It is now reported as an unexpected token, the

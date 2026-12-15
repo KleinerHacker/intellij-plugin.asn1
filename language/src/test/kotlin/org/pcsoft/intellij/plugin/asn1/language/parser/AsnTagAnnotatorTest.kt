@@ -63,8 +63,7 @@ class AsnTagAnnotatorTest : BasePlatformTestCase() {
         val cases = mapOf(
             "x [UNIVER<caret>SAL 2] INTEGER ::= 1" to "x [2] INTEGER ::= 1",
             "x [UNIVER<caret>SAL   2] IMPLICIT INTEGER ::= 1" to "x [2] IMPLICIT INTEGER ::= 1",
-            "x [UNIVER<caret>SAL
- 2] INTEGER ::= 1" to "x [2] INTEGER ::= 1",
+            "x [UNIVER<caret>SAL\n 2] INTEGER ::= 1" to "x [2] INTEGER ::= 1",
             "x [UNIVER<caret>SAL] INTEGER ::= 1" to "x [] INTEGER ::= 1",
         )
         for ((body, expected) in cases) {
