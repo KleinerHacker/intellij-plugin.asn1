@@ -13,6 +13,7 @@
 package org.pcsoft.intellij.plugin.asn1.language.parser.psi
 
 import com.intellij.psi.PsiElement
+import com.intellij.psi.tree.TokenSet
 
 /**
  * Null-safe PSI queries around type assignments and references to them (X.680 clause 16.1, `TypeAssignment`). Works
@@ -26,12 +27,19 @@ object AsnTypeAssignmentSupport {
     fun typeAssignmentsOf(moduleBody: PsiElement): List<PsiElement> =
         moduleBody.children.filter { it.node?.elementType == AsnTypes.TYPE_ASSIGNMENT }
 
+    private val NAME_TOKENS = TokenSet.create(AsnTypes.UPPER_REFERENCE, AsnTypes.IDENTIFIER)
+
     /**
-     * The declared name of [typeAssignment] (its leading `UPPER_REFERENCE`), or `null` if it is missing (incomplete
-     * input).
+     * The name token of [typeAssignment] (its leading `UPPER_REFERENCE`, also if the name is spelled with a lowercase
+     * first letter, which the parser accepts and the annotator reports), or `null` if it is missing (incomplete input).
      */
-    fun nameOf(typeAssignment: PsiElement): String? =
-        typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi?.text
+    fun nameElementOf(typeAssignment: PsiElement): PsiElement? =
+        typeAssignment.node?.getChildren(NAME_TOKENS)?.firstOrNull()?.psi
+
+    /**
+     * The declared name of [typeAssignment], or `null` if it is missing (incomplete input).
+     */
+    fun nameOf(typeAssignment: PsiElement): String? = nameElementOf(typeAssignment)?.text
 
     /**
      * The `typeAssignment` declared inside [moduleBody] whose name equals [name], or `null` if there is none. With

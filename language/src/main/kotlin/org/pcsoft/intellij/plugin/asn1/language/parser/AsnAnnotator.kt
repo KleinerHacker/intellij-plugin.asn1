@@ -26,8 +26,10 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnAddMissingMandatoryComponentsFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnCapitalizeTypeNameFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnLowercaseNameFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
@@ -63,6 +65,7 @@ class AsnAnnotator : Annotator, DumbAware {
                 .create()
             return
         }
+        checkNameSpelling(element, holder)
 
         when (element.node?.elementType) {
             AsnTypes.UPPER_REFERENCE -> when (element.parent?.node?.elementType) {
@@ -178,7 +181,7 @@ class AsnAnnotator : Annotator, DumbAware {
      * name (X.680 clause 16.2 defines a `ValueAssignment` as `identifier Type "::=" Value`, clause 16.1 a
      * `TypeAssignment` as `typereference "::=" Type`; reusing the same name for two assignments of one kind in one
      * module makes every reference to that name ambiguous). The two kinds cannot clash, a value name starts with a
-     * lower case and a type name with an upper case letter. The parser accepts any number of assignments with any
+     * lower case and a type name with an upper case letter (a wrong start is reported on its own). The parser accepts any number of assignments with any
      * name, a duplicate is a semantic error checked here, the same pattern as
      * [checkComponentTypeListDuplicates]/[checkNamedValueListDuplicates]/[checkNamedBitList].
      */
@@ -195,7 +198,7 @@ class AsnAnnotator : Annotator, DumbAware {
         }
         val seenTypeNames = mutableSetOf<String>()
         for (typeAssignment in AsnTypeAssignmentSupport.typeAssignmentsOf(moduleBody)) {
-            val nameElement = typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi
+            val nameElement = AsnTypeAssignmentSupport.nameElementOf(typeAssignment)
             if (nameElement != null && !seenTypeNames.add(nameElement.text)) {
                 holder.newAnnotation(
                     HighlightSeverity.ERROR,
@@ -218,7 +221,7 @@ class AsnAnnotator : Annotator, DumbAware {
             .toSet()
         for (typeAssignment in typeAssignments) {
             if (typeAssignment in used) continue
-            val nameElement = typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi ?: continue
+            val nameElement = AsnTypeAssignmentSupport.nameElementOf(typeAssignment) ?: continue
             holder.newAnnotation(
                 HighlightSeverity.WEAK_WARNING,
                 AsnBundle.message("annotator.type-assignment.unused", nameElement.text),
@@ -234,7 +237,7 @@ class AsnAnnotator : Annotator, DumbAware {
      * the parser can never tell from the builtin one.
      */
     private fun checkTypeAssignmentName(typeAssignment: PsiElement, holder: AnnotationHolder) {
-        val nameElement = typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi ?: return
+        val nameElement = AsnTypeAssignmentSupport.nameElementOf(typeAssignment) ?: return
         if (nameElement.text !in BUILTIN_TYPE_WORDS) return
         holder.newAnnotation(
             HighlightSeverity.ERROR,
@@ -613,6 +616,40 @@ class AsnAnnotator : Annotator, DumbAware {
     private companion object {
         /** Every single word a builtin type phrase consists of, e.g. `OCTET` and `STRING`. */
         val BUILTIN_TYPE_WORDS: Set<String> by lazy { AsnBuiltinType.entries.flatMap { it.phrase.split(' ') }.toSet() }
+
+        /** The elements whose leading `IDENTIFIER` declares a name. */
+        val DECLARING_PARENTS = setOf(
+            AsnTypes.VALUE_ASSIGNMENT, AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE, AsnTypes.ENUMERATION_ITEM,
+            AsnTypes.NAMED_BIT,
+        )
+    }
+
+    /**
+     * Checks the spelling of the name of a declaration, which the parser accepts in any spelling (skill `parser`): the
+     * name of a type assignment must start with an uppercase letter (X.680 clause 12.2), the name of a value
+     * assignment, a component, an enumeration item or a named bit with a lowercase one (clause 12.4). Both come with a
+     * quickfix that renames the name.
+     */
+    private fun checkNameSpelling(element: PsiElement, holder: AnnotationHolder) {
+        val type = element.node?.elementType
+        if (type != AsnTypes.UPPER_REFERENCE && type != AsnTypes.IDENTIFIER) return
+        val parent = element.parent?.node?.elementType
+        val first = element.text.firstOrNull() ?: return
+        when (type) {
+            AsnTypes.UPPER_REFERENCE -> if (parent == AsnTypes.TYPE_ASSIGNMENT && first.isLowerCase()) {
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.type-assignment.name.lowercase"))
+                    .range(element)
+                    .withFix(AsnCapitalizeTypeNameFix(element))
+                    .create()
+            }
+
+            AsnTypes.IDENTIFIER -> if (parent in DECLARING_PARENTS && first.isUpperCase()) {
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.name.uppercase"))
+                    .range(element)
+                    .withFix(AsnLowercaseNameFix(element))
+                    .create()
+            }
+        }
     }
 
     private fun color(element: PsiElement, holder: AnnotationHolder, key: TextAttributesKey) {

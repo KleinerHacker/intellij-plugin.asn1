@@ -15,7 +15,12 @@
   Java class (new color setting *Type assignment name and reference*). A reference resolves to its type assignment in
   the same module, wherever in the module it stands, and can be renamed from both sides. A reference without a type
   assignment is shown in red letters, a chain of references that leads back to itself, a type assignment named like a
-  word of a builtin type (`INTEGER ::= BOOLEAN`) and a duplicate type assignment name are marked as error.
+  word of a builtin type (`INTEGER ::= BOOLEAN`) and a duplicate type assignment name are marked as error. A type name
+  that starts with a lowercase letter (`person ::= INTEGER`) is marked as error on the name only, with a quickfix that
+  capitalizes it (references included); the declaration still parses completely and a reference to it still resolves.
+  The same holds the other way round: a value name, component name, enumeration item or named bit that starts with an
+  uppercase letter (`Limit INTEGER ::= 5`) is marked as error on the name only, with a quickfix that makes the first
+  letter lowercase, and the declarations around it are not affected.
 - **Values checked through type references.** A chain of type assignments is followed to any depth (`TypeA ::= INTEGER`,
   `TypeB ::= TypeA`, ...). A value of a type that names a type assignment is checked against the type at the end of
   the chain, including all constraints of the chain, and gets the names, completion, references and tags of that type:

@@ -44,6 +44,11 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
     fun typeTokens(offset: Int, name: String): List<AsnToken>? =
         modules.firstOrNull { offset >= it.start && offset <= it.end }?.types?.get(name)
 
+    /**
+     * Whether a type assignment named [name] is declared in any module of the text.
+     */
+    fun declaresType(name: String): Boolean = modules.any { name in it.types }
+
     companion object {
         private val IGNORED = setOf(TokenType.WHITE_SPACE, AsnTypes.LINE_COMMENT, AsnTypes.BLOCK_COMMENT)
         private val OPENING = setOf(AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.LBRACKET)
@@ -90,14 +95,24 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
         private fun moduleOf(tokens: List<Token>, begin: Int, end: Int, endOffset: Int): Module {
             val body = tokens.subList(begin + 1, end)
             val types = LinkedHashMap<String, List<AsnToken>>()
+            // The names of the type assignments spelled with a lowercase first letter, which can be referenced as a type.
+            val lowerTypes = body.indices
+                .filter { body[it].type == AsnTypes.IDENTIFIER && body.getOrNull(it + 1)?.type == AsnTypes.ASSIGN }
+                .mapTo(HashSet()) { body[it].text }
             var i = 0
             while (i < body.size) {
                 val token = body[i]
                 i = when {
-                    token.type == AsnTypes.IDENTIFIER -> skipValueAssignment(body, i + 1)
-                    token.type == AsnTypes.UPPER_REFERENCE && body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN -> {
-                        val typeEnd = endOfType(body, i + 2)
-                        types.putIfAbsent(token.text, body.subList(i + 2, typeEnd).map { AsnToken(it.type, it.text) })
+                    token.type == AsnTypes.IDENTIFIER && body.getOrNull(i + 1)?.type != AsnTypes.ASSIGN ->
+                        skipValueAssignment(body, i + 1, lowerTypes)
+                    startsValueAssignmentWithWrongName(body, i, lowerTypes) -> skipValueAssignment(body, i + 1, lowerTypes)
+                    (token.type == AsnTypes.UPPER_REFERENCE || token.type == AsnTypes.IDENTIFIER) &&
+                            body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN -> {
+                        val typeEnd = endOfType(body, i + 2, lowerTypes)
+                        types.putIfAbsent(
+                            token.text,
+                            (i + 2 until typeEnd).map { AsnToken(wordType(body, it, i + 2, lowerTypes), body[it].text) },
+                        )
                         typeEnd
                     }
 
@@ -108,11 +123,36 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
         }
 
         /**
+         * The token type of the token at [j] of the type that starts at [from]: a word that names a type assignment with
+         * a lowercase first letter and stands where a type is written is a type reference, as the parser sees it too.
+         */
+        private fun wordType(body: List<Token>, j: Int, from: Int, lowerTypes: Set<String>): IElementType {
+            val token = body[j]
+            if (token.type != AsnTypes.IDENTIFIER || token.text !in lowerTypes) return token.type
+            val previous = body.getOrNull(j - 1)?.type
+            return if (j == from || previous in REFERENCE_PREDECESSORS) AsnTypes.UPPER_REFERENCE else token.type
+        }
+
+        private val REFERENCE_PREDECESSORS = setOf(
+            AsnTypes.IDENTIFIER, AsnTypes.OF_KEYWORD, AsnTypes.RBRACKET, AsnTypes.IMPLICIT, AsnTypes.EXPLICIT,
+        )
+
+        /**
+         * Whether the word at [i] is the name of a value assignment that starts with an uppercase letter
+         * (`Limit INTEGER ::= 5`): more words follow up to a `::=`, behind which stands a value, not a type. A word of
+         * a builtin type never is such a name.
+         */
+        private fun startsValueAssignmentWithWrongName(body: List<Token>, i: Int, lowerTypes: Set<String>): Boolean =
+            AsnParserUtil.isNameOfValueAssignment(
+                { body.getOrNull(i + it)?.type }, { body.getOrNull(i + it)?.text ?: "" }, { it in lowerTypes },
+            )
+
+        /**
          * The index behind the type of a type assignment that starts at [from]: the type ends in front of the next
          * assignment, which is a name followed by `::=`, or a lower case name (a value assignment), unless that name
          * is the one of an element type (`SEQUENCE OF name Type`), or in front of the end of the module.
          */
-        private fun endOfType(body: List<Token>, from: Int): Int {
+        private fun endOfType(body: List<Token>, from: Int, lowerTypes: Set<String>): Int {
             var depth = 0
             var i = from
             while (i < body.size) {
@@ -123,7 +163,9 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                     depth > 0 -> Unit
                     type == AsnTypes.END || type == AsnTypes.ASSIGN -> return i
                     type == AsnTypes.UPPER_REFERENCE && body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN -> return i
-                    type == AsnTypes.IDENTIFIER && body.getOrNull(i - 1)?.type != AsnTypes.OF_KEYWORD -> return i
+                    startsValueAssignmentWithWrongName(body, i, lowerTypes) -> return i
+                    type == AsnTypes.IDENTIFIER && body.getOrNull(i - 1)?.type != AsnTypes.OF_KEYWORD &&
+                            !isLowercaseTypeReference(body, i, from, lowerTypes) -> return i
                 }
                 i++
             }
@@ -134,7 +176,7 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
          * The index behind the value assignment whose name ends in front of [from]: its type up to `::=` and its
          * value. A name in front of `::=` is missing evidently if another assignment starts first.
          */
-        private fun skipValueAssignment(body: List<Token>, from: Int): Int {
+        private fun skipValueAssignment(body: List<Token>, from: Int, lowerTypes: Set<String>): Int {
             var depth = 0
             var i = from
             while (i < body.size) {
@@ -145,12 +187,21 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                     depth > 0 -> Unit
                     type == AsnTypes.ASSIGN -> return skipValue(body, i + 1)
                     type == AsnTypes.END -> return i
-                    type == AsnTypes.IDENTIFIER && body.getOrNull(i - 1)?.type != AsnTypes.OF_KEYWORD -> return i
+                    // The type of the assignment may be a lowercase reference, `::=` follows it right away.
+                    type == AsnTypes.IDENTIFIER && body.getOrNull(i - 1)?.type != AsnTypes.OF_KEYWORD &&
+                            !(i == from && body[i].text in lowerTypes) -> return i
                 }
                 i++
             }
             return body.size
         }
+
+        /**
+         * Whether the word at [i] is a reference to a type assignment that is spelled with a lowercase first letter: it
+         * is the first word of the type that starts at [from] and the name of a declared type, so it is no next declaration.
+         */
+        private fun isLowercaseTypeReference(body: List<Token>, i: Int, from: Int, lowerTypes: Set<String>): Boolean =
+            i == from && body[i].text in lowerTypes && body.getOrNull(i + 1)?.type != AsnTypes.ASSIGN
 
         /** The index behind the value that starts at [from]; [from] itself if no value starts there. */
         private fun skipValue(body: List<Token>, from: Int): Int {

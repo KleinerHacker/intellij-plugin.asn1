@@ -19,11 +19,11 @@ import com.intellij.psi.impl.source.tree.LeafPsiElement
 
 /**
  * Base class of the generated `typeAssignment` PSI element ([AsnTypeAssignmentNameOwner]): the declaration's name is
- * its leading `UPPER_REFERENCE` token (the words of its type are wrapped in the `typeNotation`), renameable like any
- * other named element.
+ * its leading `UPPER_REFERENCE` token (also if the name is spelled with a lowercase first letter, which the annotator
+ * reports; the words of its type are wrapped in the `typeNotation`), renameable like any other named element.
  */
 abstract class AsnTypeAssignmentMixin(node: ASTNode) : ASTWrapperPsiElement(node), AsnTypeAssignmentNameOwner {
-    override fun getNameIdentifier(): PsiElement? = node.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi
+    override fun getNameIdentifier(): PsiElement? = AsnTypeAssignmentSupport.nameElementOf(this)
 
     override fun getName(): String? = nameIdentifier?.text
 

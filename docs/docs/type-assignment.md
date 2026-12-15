@@ -28,6 +28,13 @@ assignment starts at the next `Name ::=`.
   `SEQUENCE OF` that contains its own type (`Tree ::= SEQUENCE OF Tree`) is allowed.
 * A type assignment named like a word of a builtin type (`INTEGER ::= BOOLEAN`) and two type assignments with
   the same name in one module are marked as error.
+* A type name must start with an uppercase letter (X.680 clause 12.2). A name that starts with a lowercase letter
+  (`person ::= INTEGER`) is marked as error on the name only; the declaration, its type and everything behind it are
+  still understood, so rename and the checks of the following assignments keep working. The quickfix *Rename to "Person"*
+  makes the first letter an uppercase one and renames the references with it.
+* The spelling of every name is only checked, never required to parse: a value name, component name, enumeration item or
+  named bit that starts with an uppercase letter (`Limit INTEGER ::= 5`) is marked as error on the name with the quickfix
+  *Rename to "limit"*, and a type assignment with a lowercase name can still be referenced.
 
 ## What follows the Chain
 
