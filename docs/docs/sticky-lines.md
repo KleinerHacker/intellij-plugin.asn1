@@ -10,6 +10,7 @@ line jumps to it.
 | Module                                            | Line with the module name      |
 | Declaration of a `SEQUENCE`, `SET` or `CHOICE`    | Line with the name             |
 | Declaration of a list of such structures          | Line with the name             |
+| Type assignment of such a structure or list       | Line with the name             |
 | Named value of a `SEQUENCE`, `SET` or `CHOICE`    | Line with the name             |
 
 Every level of nested structures gets its own line.

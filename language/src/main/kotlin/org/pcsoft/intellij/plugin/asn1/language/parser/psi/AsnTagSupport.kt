@@ -144,8 +144,25 @@ object AsnTagSupport {
     fun isUntaggedChoiceBehind(tag: PsiElement): Boolean {
         val typeNotation = typeNotationOf(tag) ?: return false
         if (tagsOf(typeNotation).lastOrNull() != tag) return false
-        return AsnConstraintSupport.builtinTypeOf(typeNotation) == AsnBuiltinType.CHOICE
+        return isChoiceWithoutFurtherTags(typeNotation)
     }
+
+    /**
+     * Whether [typeNotation] is a `CHOICE`, written out or named by a type assignment, that has no tag besides the
+     * ones of [typeNotation] itself: a type assignment of the chain that is tagged makes it a tagged type.
+     */
+    private fun isChoiceWithoutFurtherTags(typeNotation: PsiElement): Boolean {
+        val resolved = AsnTypeResolver.resolve(typeNotation)
+        return resolved.status == AsnTypeStatus.RESOLVED &&
+                AsnConstraintSupport.builtinTypeOf(resolved.target) == AsnBuiltinType.CHOICE &&
+                resolved.chain.drop(1).all { tagsOf(it).isEmpty() }
+    }
+
+    /**
+     * Whether [typeNotation] is a tagged type: it has a tag of its own or names a type assignment whose type is tagged.
+     */
+    fun isTagged(typeNotation: PsiElement): Boolean =
+        AsnTypeResolver.resolve(typeNotation).chain.any { tagsOf(it).isNotEmpty() }
 
     /**
      * The mode [tag] has without a written `IMPLICIT`/`EXPLICIT`, by the tag default of its module and the type behind
@@ -226,7 +243,7 @@ object AsnTagSupport {
      * 24.7 and 28.4 via 30.6): `EXPLICIT` in front of an untagged `CHOICE`, `IMPLICIT` otherwise.
      */
     fun automaticModeOf(typeNotation: PsiElement): AsnTagMode =
-        if (AsnConstraintSupport.builtinTypeOf(typeNotation) == AsnBuiltinType.CHOICE) {
+        if (isChoiceWithoutFurtherTags(typeNotation)) {
             AsnTagMode.EXPLICIT
         } else {
             AsnTagMode.IMPLICIT
@@ -250,7 +267,7 @@ object AsnTagSupport {
     fun isAutomaticallyTagged(componentTypeList: PsiElement): Boolean {
         if (effectiveTagDefaultOf(componentTypeList) != AsnTagDefault.AUTOMATIC) return false
         return AsnComponentTypeSupport.componentTypesOf(componentTypeList).none { component ->
-            typeNotationOfComponent(component)?.let { tagsOf(it).isNotEmpty() } ?: false
+            typeNotationOfComponent(component)?.let(::isTagged) ?: false
         }
     }
 
@@ -276,16 +293,22 @@ object AsnTagSupport {
     /**
      * The tags a value of [typeNotation] may be encoded with: the outermost tag if the type is tagged, the universal
      * tag of a builtin type, and the tags of all alternatives of an untagged `CHOICE` (X.680 (07/2002) clause 28.3).
-     * `null` if they cannot be determined, e.g. for a type reference or a tag whose number is unknown.
+     * `null` if they cannot be determined, e.g. for a type reference that cannot be resolved or a tag whose number is
+     * unknown.
      */
     fun tagsOfType(typeNotation: PsiElement): Set<AsnTagValue>? = tagsOfType(typeNotation, mutableSetOf())
 
     private fun tagsOfType(typeNotation: PsiElement, visited: MutableSet<PsiElement>): Set<AsnTagValue>? {
         if (!visited.add(typeNotation)) return null
-        tagsOf(typeNotation).firstOrNull()?.let { outermost -> return valueOf(outermost)?.let { setOf(it) } }
-        val builtinType = AsnConstraintSupport.builtinTypeOf(typeNotation) ?: return null
+        // A type that names a type assignment has the tags of the type behind it, the outermost one first.
+        val resolved = AsnTypeResolver.resolve(typeNotation)
+        if (resolved.status != AsnTypeStatus.RESOLVED) return null
+        resolved.chain.firstNotNullOfOrNull { tagsOf(it).firstOrNull() }
+            ?.let { outermost -> return valueOf(outermost)?.let { setOf(it) } }
+        val terminal = resolved.target
+        val builtinType = AsnConstraintSupport.builtinTypeOf(terminal) ?: return null
         if (builtinType != AsnBuiltinType.CHOICE) return AsnTagValue.universalOf(builtinType)?.let { setOf(it) }
-        val alternatives = typeNotation.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi ?: return null
+        val alternatives = terminal.node?.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi ?: return null
         if (isAutomaticallyTagged(alternatives)) {
             return AsnComponentTypeSupport.componentTypesOf(alternatives).indices
                 .map { AsnTagValue.contextSpecific(it) }.toSet()

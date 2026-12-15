@@ -17,7 +17,8 @@ import com.intellij.psi.PsiElement
 /**
  * Null-safe PSI queries around `SEQUENCE OF`/`SET OF` types and their values (X.680 clauses 25, 27). The element type
  * is an ordinary `typeNotation`, either directly below the collection's `typeNotation` or inside a `namedType`
- * (`SET OF port INTEGER`). Works on incomplete trees: every query answers `null` or an empty list instead of failing
+ * (`SET OF port INTEGER`). A collection type that is named by a type assignment is followed to the end of its
+ * reference chain first ([AsnTypeResolver.effective]); the element type is returned as it is written. Works on incomplete trees: every query answers `null` or an empty list instead of failing
  * when the expected structure is not there.
  */
 object AsnCollectionTypeSupport {
@@ -26,14 +27,16 @@ object AsnCollectionTypeSupport {
      * collection.
      */
     fun namedElementOf(typeNotation: PsiElement): PsiElement? =
-        typeNotation.node?.findChildByType(AsnTypes.NAMED_TYPE)?.psi
+        AsnTypeResolver.effective(typeNotation).node?.findChildByType(AsnTypes.NAMED_TYPE)?.psi
 
     /**
      * The `typeNotation` of the elements of [typeNotation], or `null` if [typeNotation] is no collection or its
      * element type is missing.
      */
-    fun elementTypeNotationOf(typeNotation: PsiElement): PsiElement? =
-        (namedElementOf(typeNotation) ?: typeNotation).node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+    fun elementTypeNotationOf(typeNotation: PsiElement): PsiElement? {
+        val collection = AsnTypeResolver.effective(typeNotation)
+        return (namedElementOf(collection) ?: collection).node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+    }
 
     /**
      * The collection `typeNotation` that the `valueList` [valueList] is a value of, or `null` if it cannot be

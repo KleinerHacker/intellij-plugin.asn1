@@ -52,8 +52,13 @@ IDEs.
 * Value assignments in the module body (`name type ::= value`), with checked values for `OBJECT IDENTIFIER`,
   number, string, `BOOLEAN`, `NULL` and simple bit/octet string values; a duplicate value assignment name within
   a module is reported as an error
-* Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) of a value assignment, and of
-  the `TRUE`/`FALSE`/`NULL` literal values
+* Completion of the builtin types (`BOOLEAN`, `INTEGER`, `OBJECT IDENTIFIER`, ...) and of the type assignments of the
+  module wherever a type is written, and of the `TRUE`/`FALSE`/`NULL` literal values
+* Type assignments (`Name ::= Type`), highlighted like a Java class, with references (resolve, rename) from every
+  type position, followed through any number of further type assignments: values, `DEFAULT` values, constraints,
+  tags and components of a type reference are checked against the type at the end of the chain; an unresolved
+  reference is shown in red letters, a cyclic chain, a duplicate name and a name of a builtin type as error; an unused
+  type assignment is reported, with a removal quickfix
 * `BIT STRING` named bit list (`{ urgent(0), active(1) }`) and named bit values (`{ urgent, active }`), with
   reference resolution, rename support and completion of the declared names
 * Defined value references (`urgent(x)`, `arc(some-value)`) resolving a bit position or object identifier arc
@@ -89,13 +94,15 @@ IDEs.
 * Values written in a constraint and values of a constrained type are checked, e.g. `INTEGER (0..9) ::= 10` is
   reported
 * Error tolerant parsing: incomplete text never breaks the editor
-* Structure view with the modules, their value assignments and the components and elements of `SEQUENCE`, `SET`,
-  `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons for light and dark themes and alphabetical sorting
+* Structure view with the modules, their value and type assignments and the components and elements of `SEQUENCE`,
+  `SET`, `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons (a type assignment always has its own one) for light and
+  dark themes and alphabetical sorting
 * Switchable details in the structure view: `OPTIONAL`/`DEFAULT` (on by default), constraints, values and compact
   nested lists (off by default)
 * Errors and warnings of the editor are marked in the structure view
 * Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
-* Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations and named values)
+* Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations, type assignments and
+  named values)
 * Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default
 * Code formatter (Reformat Code) for the module header (object identifier, the elements behind `DEFINITIONS`, `::=`,
   `BEGIN`) and the module body (one indent per value assignment, `END` without indent), with a code style page
@@ -123,7 +130,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 |------------------------------------------------------------------|-------------|
 | Modules, value assignments and components, nested               | Implemented |
 | Enumeration items, named bits and parts of values                | Implemented |
-| Type assignments                                                 | Planned     |
+| Type assignments, with their own icon                            | Implemented |
 
 ### Structure View
 
@@ -135,7 +142,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | View options (attributes, constraints, values, compact lists)    | Implemented |
 | Marked errors and warnings                                       | Implemented |
 | Enumeration items and named bits as nodes                        | Planned     |
-| Type assignments                                                 | Planned     |
+| Type assignments, with their own icon (also in breadcrumbs and sticky lines) | Implemented |
 
 ### File Types
 
@@ -180,7 +187,22 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Missing mandatory `SEQUENCE`/`SET` component (check and quickfix, recursing into nested structures) | Implemented |
 | Unused value assignment, named bit, enumeration item or component (check and removal quickfix) | Implemented |
 | `SEQUENCE OF`/`SET OF` (element type, named element, value list, checks, completion) | Implemented |
-| Type assignment (`Name ::= Type`)                          | Planned     |
+
+### Type Assignment (X.680, clause 16.1)
+
+| Feature                                                                                  | Status      |
+|-------------------------------------------------------------------------------------------|-------------|
+| `Name ::= Type` with every type of a value assignment (builtin, tagged, constrained, structured) | Implemented |
+| Reference to another type assignment, resolved through any number of levels               | Implemented |
+| Reference (resolve, rename in both directions), forward references                        | Implemented |
+| Highlighting like a Java class, unresolved reference in red letters                       | Implemented |
+| Cyclic chain, duplicate name, name of a builtin type (errors)                             | Implemented |
+| Values, `DEFAULT` values and constraints checked through the chain                        | Implemented |
+| Components, enumeration items and named bits of a referenced type (references, completion) | Implemented |
+| Unused type assignment (check and removal quickfix)                                        | Implemented |
+| Completion of the type names, wherever a builtin type is offered                          | Implemented |
+| Exports and imports of type assignments, `Module.Type` references                         | Planned     |
+| Parameterized type assignments                                                             | Planned     |
 
 ### Tagging (X.680, clause 30)
 
@@ -193,10 +215,10 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Greyed out redundant mode and `EXPLICIT TAGS`, with quickfix | Implemented |
 | Intentions: mode, class, tag default, number or remove component tags | Implemented |
 | Changing the tag default keeps the meaning of the tags (value assignments) | Implemented |
-| Changing the tag default keeps the meaning of tags in type assignments | Planned |
+| Changing the tag default keeps the meaning of tags in type assignments | Implemented |
 | Inlay hints for implied modes, automatic tags and the tag default (value assignments) | Implemented |
-| Inlay hints for tags in type assignments | Planned |
-| Tags of referenced types (type assignments) in the duplicate check | Planned |
+| Inlay hints for tags in type assignments | Implemented |
+| Tags of referenced types (type assignments) in the duplicate check | Implemented |
 
 ### Constraints (X.680, clauses 49 to 53; X.682)
 
@@ -208,7 +230,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Set arithmetic, serial constraints, extension marker, exception identification | Implemented |
 | `SETTINGS` and ranges of time types (not checked against values) | Partial |
 | `CONTAINING`, `ENCODED BY`, `CONSTRAINED BY` (not checked against values) | Partial |
-| References to user defined types inside constraints (not resolved) | Partial |
+| References to type assignments inside constraints (`INCLUDES`) | Implemented |
+| References to class definitions inside constraints (not resolved) | Partial |
 | Table constraints (information object classes) | Planned |
 
 ### Object Identifier Value (X.680, clause 32)
@@ -251,7 +274,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Completion of the tag default                               | Implemented |
 | Completion of `DEFINITIONS`, `BEGIN` and `END`              | Implemented |
 | Completion of known object identifier arcs                  | Partial     |
-| Completion of builtin types in a value assignment           | Implemented |
+| Completion of builtin types and type assignments            | Implemented |
 | Quick documentation of known object identifier arcs         | Partial     |
 | Error tolerant parsing while typing                         | Implemented |
 | Sticky lines for modules, `SEQUENCE`, `SET` and `CHOICE`    | Implemented |

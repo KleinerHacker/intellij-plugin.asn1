@@ -25,6 +25,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnGovernor
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPattern
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPatternTranslator
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueEvaluator
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
@@ -74,14 +75,16 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
             checkConstraintValue(valueNotation, governor, holder)
             return
         }
-        val typeNotation = AsnComponentTypeSupport.governingTypeNotation(valueNotation) ?: return
+        val typeNotation = AsnComponentTypeSupport.writtenGoverningTypeNotation(valueNotation) ?: return
         checkAssignedValue(valueNotation, AsnConstraintSupport.governorOfType(typeNotation), holder)
     }
 
-    /** Checks a value of a constrained type against every constraint of that type. */
+    /**
+     * Checks a value of a constrained type against every constraint of that type, also the ones of the types it
+     * refers to (type assignments).
+     */
     private fun checkAssignedValue(valueNotation: PsiElement, governor: AsnGovernor, holder: AnnotationHolder) {
-        val typeNotation = governor.typeNotation ?: return
-        val constraints = AsnConstraintSupport.constraintsOf(typeNotation)
+        val constraints = AsnConstraintSupport.constraintsOfGovernor(governor)
         if (constraints.isEmpty()) return
         val value = AsnValueEvaluator.evaluate(valueNotation, governor) ?: return
         val results = constraints.map { it to AsnConstraintEvaluator.evaluate(value, it, governor) }
@@ -129,8 +132,10 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
             return
         }
         val typeNotation = constraint.parent?.takeIf { it.node?.elementType == AsnTypes.TYPE_NOTATION } ?: return
-        val excluded = AsnConstraintSupport.constraintsOf(typeNotation)
-            .takeWhile { it != constraint }
+        // The constraints in front of this one and the ones of the types the type refers to restrict it as well.
+        val restricting = AsnConstraintSupport.constraintsOf(typeNotation).takeWhile { it != constraint } +
+            AsnTypeResolver.resolve(typeNotation).chain.drop(1).flatMap(AsnConstraintSupport::constraintsOf)
+        val excluded = restricting
             .any { AsnConstraintEvaluator.evaluate(value, it, governor) == AsnConstraintResult.VIOLATED }
         if (excluded) error(holder, valueNotation, "annotator.constraint.value.not-in-parent")
     }

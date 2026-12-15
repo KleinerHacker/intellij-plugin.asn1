@@ -161,8 +161,9 @@ constraints, the name and number form `iso(1)`):
 
 ## Module Body
 
-* Every value assignment stands in a line of its own, indented by one indent. This is not configurable, the size of
-  the indent is the indent option of the IDE.
+* Every value assignment and every type assignment stands in a line of its own, indented by one indent. This is not
+  configurable, the size of the indent is the indent option of the IDE. The type of a type assignment is laid out like
+  the type of a value assignment, including the blank lines around a structure.
 * `END` stands in a line of its own, without indent.
 * The blank lines behind `BEGIN` and in front of `END` are set (see above).
 * Between the braces of a structure or a value the lines are indented by one more indent, the closing brace is not.

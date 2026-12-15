@@ -9,6 +9,7 @@ element.
 |--------------------------------------------------|-----------------------|
 | Module                                           | Module name           |
 | Value assignment                                 | Name                  |
+| Type assignment                                  | Name                  |
 | Component of `SEQUENCE`, `SET`, `CHOICE`         | Component name        |
 | Named element type of `SEQUENCE OF`, `SET OF`    | Element name          |
 | Enumeration item, named bit                      | Name                  |
@@ -23,7 +24,8 @@ END
 
 With the caret inside `"123"` the bar reads *Test › p › phone › mobile*.
 
-The tooltip of a value assignment, component or element type shows its declared type, e.g. `p : SEQUENCE`.
+The tooltip of a value assignment, type assignment, component or element type shows its declared type, e.g.
+`p : SEQUENCE`; for a type that names a type assignment this is its name. A type assignment always has its own icon.
 
 The crumbs have the same icons as the nodes of the [Structure View](structure-view.md). The crumb of a part of a value
 shows the icon of the type the value belongs to. Enumeration items and named bits have no icon.

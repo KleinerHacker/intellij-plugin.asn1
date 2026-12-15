@@ -98,8 +98,9 @@ in one step. Without an affected tag or list the tag default is changed without 
 Limits:
 
 * A list without tags that `AUTOMATIC TAGS` tags automatically cannot keep its meaning; the dialog points this out.
-* Only value assignments are parsed so far; tags inside type assignments (`T ::= SEQUENCE { ... }`) stay unchanged.
-  A type reference is treated as not being a `CHOICE`.
+* Tags inside type assignments (`T ::= SEQUENCE { ... }`) are changed like the ones of value assignments. A type
+  reference takes the tags of the type assignment behind it; a reference that cannot be resolved has no known tags
+  and is not compared.
 
 ## Inlay Hints
 

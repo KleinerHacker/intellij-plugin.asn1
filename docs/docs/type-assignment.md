@@ -1,0 +1,69 @@
+# Type Assignments
+
+A type assignment (ITU-T X.680, clause 16.1) gives a type a name, which can be used wherever a type is written:
+
+```asn1
+Level   ::= INTEGER (0..9)
+Grade   ::= Level
+Person  ::= SEQUENCE { name UTF8String, level Grade OPTIONAL }
+
+best    Grade  ::= 7
+max     Person ::= { name "Max", level 3 }
+```
+
+The type behind `::=` is the very same type notation a value assignment is typed with, so everything that can be
+written there (see [Builtin Types](builtin-types.md), [Constraints](constraints.md) and [Tagging](tagging.md)) can be
+assigned: a builtin type, tags, constraints, `SEQUENCE`, `SET`, `CHOICE`, `ENUMERATED`, `BIT STRING`,
+`SEQUENCE OF`/`SET OF` and the name of another type assignment. Type assignments need no separator; the next
+assignment starts at the next `Name ::=`.
+
+## References
+
+* A type name resolves to the type assignment of the same module, wherever in the module it is declared, also behind
+  the place where it is used. *Rename* on the declaration changes every reference and the other way round.
+* A name without a type assignment is shown in red letters, like an unresolved symbol.
+* The chain of references is followed to any depth, the type at its end decides. `Grade ::= Level`,
+  `Level ::= INTEGER (0..9)` make `best Grade ::= 10` an error, because all constraints of the chain have to hold.
+* A chain that leads back to itself (`A ::= B`, `B ::= A`) is marked as error at every reference of it. A
+  `SEQUENCE OF` that contains its own type (`Tree ::= SEQUENCE OF Tree`) is allowed.
+* A type assignment named like a word of a builtin type (`INTEGER ::= BOOLEAN`) and two type assignments with
+  the same name in one module are marked as error.
+
+## What follows the Chain
+
+The values of a type that names a type assignment behave exactly as if the type at the end of the chain was written
+in place:
+
+* the check of the value against the type, including the constraints of every type of the chain,
+* the names of `SEQUENCE`/`SET` components, `CHOICE` alternatives, enumeration items and named bits, with references,
+  rename, completion and the check of missing mandatory components (with its quickfix),
+* `DEFAULT` and `OPTIONAL` of components, and the elements of `SEQUENCE OF`/`SET OF`,
+* the tags: a reference takes the tags of the type behind it for the check of duplicate tags and a `CHOICE` behind a
+  reference is still an untagged `CHOICE`.
+
+## Highlighting
+
+The name of a type assignment and every resolved reference are shown like the name of a Java class. The color is set
+under Settings > Editor > Color Scheme > ASN.1 (*Type assignment name and reference*).
+
+## Completion
+
+The names of the type assignments of the module are offered in every place where the builtin types are offered:
+behind the name of a value assignment, behind `::=` of a type assignment, behind `OF` and behind a tag, and behind
+`INCLUDES` and `CONTAINING` in a constraint. The type assignment that is just written is not offered.
+
+## Unused Type Assignments
+
+A module has no exports yet, so a type assignment that no type reference of the module uses is reported as unused,
+with a quickfix that removes it.
+
+## Editor Features
+
+Reformat Code, code folding, the tag inlay hints and intentions, the change of the tag default and the checks of
+constraints work for a type assignment exactly like for the type of a value assignment. The structure view, the
+breadcrumbs and the sticky lines show a type assignment with its own icon, whatever type it assigns.
+
+## Not supported yet
+
+* Exports and imports, `Module.Type` references
+* Parameterized type assignments

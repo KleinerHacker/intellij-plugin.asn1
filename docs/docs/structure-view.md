@@ -5,7 +5,9 @@ its place in the editor.
 
 ## Nodes
 
-- The top level nodes are the **modules** of the file, below them their **value assignments**.
+- The top level nodes are the **modules** of the file, below them their **value assignments** and **type assignments**
+  in the order of the file. A type assignment always has its own icon, whatever type it assigns; the components of its
+  type are shown below it, also if it only names another type assignment.
 - `SEQUENCE`, `SET` and `CHOICE` list all declared **components**, nested to any depth.
 - `SEQUENCE OF` and `SET OF` show their **element type** first. With *Show Values* switched on, one node per element
   follows.

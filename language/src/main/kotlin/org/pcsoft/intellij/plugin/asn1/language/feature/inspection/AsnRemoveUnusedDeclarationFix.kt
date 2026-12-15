@@ -23,9 +23,10 @@ import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
- * Removes an unused declaration - a `valueAssignment`, `namedBit`, `enumerationItem` or `componentType` that the
- * annotator found to have no usage site referencing it. [declaration] sits either directly in a `moduleBody`
- * (`valueAssignment`, no separator between assignments) or in a comma separated sibling list (`namedBit`,
+ * Removes an unused declaration - a `valueAssignment`, `typeAssignment`, `namedBit`, `enumerationItem` or
+ * `componentType` that the annotator found to have no usage site referencing it. [declaration] sits either directly
+ * in a `moduleBody` (`valueAssignment`/`typeAssignment`, no separator between assignments) or in a comma separated
+ * sibling list (`namedBit`,
  * `enumerationItem`, `componentType`); either way, the nearest comma next to it, if any, is removed along with
  * it, so no dangling or doubled comma is left behind. Works on incomplete trees: an invalid [declaration] (e.g.
  * already changed by another write) simply makes the fix unavailable instead of failing.

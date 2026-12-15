@@ -162,7 +162,8 @@ contact CHOICE {
 * A component that no `namedValue`/`choiceValue` anywhere in the same value assignment ever uses - including
   inside a nested component's own `DEFAULT` value - is reported too, with a quickfix that removes it, together
   with whichever neighboring comma separated it from the rest of the list.
-* A standalone type assignment (`Name ::= Type`) is not supported yet.
+* A type can be named by a type assignment (`Name ::= Type`) and used wherever the type is written, see
+  [Type Assignments](type-assignment.md).
 
 ### `SEQUENCE`/`SET`/`CHOICE` Values
 
@@ -255,8 +256,5 @@ myOid OBJECT IDENTIFIER ::= { iso(1) arc(maxBit) }
   reported as an error, per clauses 19.5/22.3/32.3. A reference that is merely unresolved never also gets this
   error's underline, even if the surrounding value as a whole does not match its declared type either.
 
-The named bit list and the enumeration item list are only resolved against the type notation of the same value
-assignment; a `BIT STRING` or `ENUMERATED` type assignment referenced by name is not supported yet (type
-assignments themselves are not implemented, see the
-[Implementation Status](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status) in the
-readme).
+The named bit list and the enumeration item list are resolved against the type notation of the value, also if it is
+only the name of a `BIT STRING` or `ENUMERATED` type assignment (see [Type Assignments](type-assignment.md)).

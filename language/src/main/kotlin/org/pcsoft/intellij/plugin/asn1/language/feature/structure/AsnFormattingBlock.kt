@@ -44,11 +44,11 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   one component per line), `DEFINITIONS` (in the line of the module name or in a line of its own),
  *   the elements behind it, `::=` (in a line of its own or behind the part in front of it) and `BEGIN`, as chosen in
  *   the code style settings,
- * * the module body: every value assignment in a line of its own, indented by one indent, `END` without indent,
- *   the set number of blank lines behind `BEGIN` and in front of `END` (more of them are removed or kept, as chosen;
- *   an empty module has none), and the set number of blank lines before and behind a value assignment whose type is a
- *   structure, an enumeration or a bit string with a list (between two of them it is the greater number, never both
- *   added),
+ * * the module body: every value assignment and every type assignment in a line of its own, indented by one indent,
+ *   `END` without indent, the set number of blank lines behind `BEGIN` and in front of `END` (more of them are removed
+ *   or kept, as chosen; an empty module has none), and the set number of blank lines before and behind an assignment
+ *   whose type is a structure, an enumeration or a bit string with a list (between two of them it is the greater
+ *   number, never both added); the type of a type assignment is laid out exactly like the one of a value assignment,
  * * the space around every `::=`,
  * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
  *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
@@ -601,27 +601,29 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * Inside the module body: every value assignment starts a line, with blank lines around a structure. Other text, e.g.
-     * what is not parsed yet, keeps its line breaks, only the space around `::=` and next to braces and parentheses is set.
+     * Inside the module body: every value assignment and type assignment starts a line, with blank lines around a
+     * structure. Other text, e.g. what is not parsed yet, keeps its line breaks, only the space around `::=` and next to
+     * braces and parentheses is set.
      */
     private fun bodySpacing(left: ASTNode, right: ASTNode): Spacing? = structureSpacing(left, right) ?: when {
-        right.elementType == AsnTypes.VALUE_ASSIGNMENT && left.elementType != AsnTypes.BLOCK_COMMENT -> lineBreak()
+        isAssignment(right) && left.elementType != AsnTypes.BLOCK_COMMENT -> lineBreak()
         else -> bracketAndAssignSpacing(left, right)
     }
 
     /**
-     * The blank lines between the value assignment that ends in [left] (the assignment itself, or a line comment behind
-     * it in its line) and the one that starts with [right] (the assignment itself, or a comment in a line of its own in
-     * front of it), if one of them has a type with a list (a structure): the greater of the two numbers set, so the
-     * blank lines of the two are never added. `null` if [left] and [right] are no such border or if no number is set.
+     * The blank lines between the assignment (value or type assignment) that ends in [left] (the assignment itself, or a
+     * line comment behind it in its line) and the one that starts with [right] (the assignment itself, or a comment in a
+     * line of its own in front of it), if one of them has a type with a list (a structure): the greater of the two
+     * numbers set, so the blank lines of the two are never added. `null` if [left] and [right] are no such border or if
+     * no number is set.
      */
     private fun structureSpacing(left: ASTNode, right: ASTNode): Spacing? {
-        val startsAssignment = right.elementType == AsnTypes.VALUE_ASSIGNMENT || (isComment(right) && hasLineBreakBefore(right))
+        val startsAssignment = isAssignment(right) || (isComment(right) && hasLineBreakBefore(right))
         if (!startsAssignment) {
             return null
         }
         val previous = when {
-            left.elementType == AsnTypes.VALUE_ASSIGNMENT -> left
+            isAssignment(left) -> left
             left.elementType == AsnTypes.LINE_COMMENT && !hasLineBreakBefore(left) -> assignmentAt(left.treePrev, true)
             else -> null
         } ?: return null
@@ -631,14 +633,14 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * The value assignment at [start], looking over whitespace and comments, backwards or forwards; `null` if something
-     * else comes first.
+     * The assignment (value or type assignment) at [start], looking over whitespace and comments, backwards or forwards;
+     * `null` if something else comes first.
      */
     private fun assignmentAt(start: ASTNode?, backwards: Boolean): ASTNode? {
         var current = start
         while (current != null) {
             when {
-                current.elementType == AsnTypes.VALUE_ASSIGNMENT -> return current
+                isAssignment(current) -> return current
                 current.elementType == TokenType.WHITE_SPACE || isComment(current) ->
                     current = if (backwards) current.treePrev else current.treeNext
 
@@ -658,11 +660,19 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * The group of the first list of a type in [assignment], looking at what is in front of its `::=` only.
+     * Whether [node] is a value assignment or a type assignment.
+     */
+    private fun isAssignment(node: ASTNode): Boolean =
+        node.elementType == AsnTypes.VALUE_ASSIGNMENT || node.elementType == AsnTypes.TYPE_ASSIGNMENT
+
+    /**
+     * The group of the first list of the type in [assignment]: in a value assignment the type stands in front of the `::=`
+     * and the value behind it, so only what is in front of it is looked at; the type of a type assignment stands behind it.
      */
     private fun typeListGroup(assignment: ASTNode): AsnListGroup? {
         var found: AsnListGroup? = null
         var ended = false
+        val typeInFrontOfAssign = assignment.elementType == AsnTypes.VALUE_ASSIGNMENT
 
         fun visit(node: ASTNode) {
             var child = node.firstChildNode
@@ -670,7 +680,7 @@ internal class AsnFormattingBlock(
                 val type = child.elementType
                 val group = TYPE_LISTS[type]
                 when {
-                    type == AsnTypes.ASSIGN -> ended = true
+                    type == AsnTypes.ASSIGN && typeInFrontOfAssign -> ended = true
                     group != null -> found = group
                     else -> visit(child)
                 }

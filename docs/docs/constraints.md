@@ -72,7 +72,7 @@ others SET (SIZE (0..3)) OF INTEGER ::= { }                        -- the list
   the constraint is reported as an error. If the constraint is extensible (`...`), it is only a warning.
 
 !!! note "Not checked against values"
-    Time ranges and `SETTINGS`, `CONSTRAINED BY`, `CONTAINING` and `ENCODED BY`, references to user defined types, and
+    Time ranges and `SETTINGS`, `CONSTRAINED BY`, `CONTAINING` and `ENCODED BY`, references to class definitions, and
     `\N{...}` or `{reference}` inside a pattern are accepted without checking the values.
 
 Information object classes are not supported, therefore neither are table constraints.

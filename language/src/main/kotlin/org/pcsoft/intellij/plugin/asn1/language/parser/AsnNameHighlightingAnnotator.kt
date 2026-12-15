@@ -20,6 +20,7 @@ import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedTypeReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
@@ -29,7 +30,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 /**
  * Colors the names whose role depends on what they declare or refer to: component names of structured types like
  * fields, enumeration items and named bits like constants, and every reference like the declaration it resolves to.
- * The names of value assignments themselves are colored by the [AsnAnnotator], which also reports unresolved
+ * The names of value and type assignments themselves are colored by the [AsnAnnotator], which also reports unresolved
  * references: a reference that resolves to nothing is left alone here.
  */
 class AsnNameHighlightingAnnotator : Annotator, DumbAware {
@@ -43,6 +44,8 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
             AsnTypes.NAMED_BIT_VALUE_REF -> keyOfDeclaration(AsnNamedBitValueReference(element).resolve())
             AsnTypes.ENUMERATED_VALUE_REF -> keyOfReference(AsnEnumeratedValueReference(element).resolve())
             AsnTypes.DEFINED_VALUE -> keyOfReference(AsnDefinedValueReference(element).resolve())
+            AsnTypes.DEFINED_TYPE ->
+                AsnSyntaxHighlighter.TYPE_NAME.takeIf { AsnDefinedTypeReference(element).resolve() != null }
             else -> null
         } ?: return
         holder.newSilentAnnotation(HighlightSeverity.INFORMATION)

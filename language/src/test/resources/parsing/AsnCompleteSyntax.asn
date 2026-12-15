@@ -169,6 +169,7 @@ DEFINITIONS
     smallest REAL ::= MINUS-INFINITY
     notNumber REAL ::= NOT-A-NUMBER
     chosenFlag BOOLEAN (TRUE) ::= TRUE
+    SmallNumber ::= INTEGER (1..10)
     userReference INTEGER (SmallNumber) ::= 1
 
     -- Size, permitted alphabet and pattern
@@ -311,6 +312,27 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     } ::= { id 1, name "x" }
     taggedSet SET { a [0] INTEGER, b [1] INTEGER } ::= { a 1, b 2 }
     taggedList SEQUENCE OF [0] INTEGER (0..9) ::= { 1, 2 }
+
+    -- Type assignments: every kind of type, tags and constraints, references through several levels
+    Level ::= INTEGER (0..9)
+    Grade ::= Level
+    Mark ::= Grade
+    Color ::= ENUMERATED { red, green(5) }
+    Shade ::= Color
+    Flags ::= BIT STRING { read(0), write(1) }
+    Person ::= SEQUENCE { name UTF8String, level Mark OPTIONAL, favorite Shade DEFAULT red }
+    Contact ::= CHOICE { phone UTF8String, mail IA5String }
+    TaggedLevel ::= [APPLICATION 3] IMPLICIT Level
+    Levels ::= SEQUENCE OF Level
+    Names ::= SET OF name UTF8String
+    typedLevel Mark ::= 7
+    typedColor Shade ::= green
+    typedFlags Flags ::= { read }
+    typedPerson Person ::= { name "Max", level 3 }
+    typedContact Contact ::= phone: "123"
+    typedLevels Levels ::= { 1, 2 }
+    typedTagged TaggedLevel ::= 5
+    typedNames Names ::= { name "a" }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

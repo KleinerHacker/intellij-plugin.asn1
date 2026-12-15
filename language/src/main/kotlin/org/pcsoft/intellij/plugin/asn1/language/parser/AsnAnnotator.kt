@@ -29,6 +29,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnAddMissing
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedTypeReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
@@ -40,6 +41,9 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSuppor
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignmentSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeStatus
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
@@ -59,10 +63,10 @@ class AsnAnnotator : Annotator, DumbAware {
         }
 
         when (element.node?.elementType) {
-            AsnTypes.UPPER_REFERENCE ->
-                if (element.parent?.node?.elementType == AsnTypes.MODULE_IDENTIFIER) {
-                    color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
-                }
+            AsnTypes.UPPER_REFERENCE -> when (element.parent?.node?.elementType) {
+                AsnTypes.MODULE_IDENTIFIER -> color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
+                AsnTypes.TYPE_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
+            }
 
             AsnTypes.IDENTIFIER ->
                 if (AsnObjIdSupport.isArcName(element)) {
@@ -81,6 +85,7 @@ class AsnAnnotator : Annotator, DumbAware {
             AsnTypes.MODULE_BODY -> {
                 checkModuleBodyDuplicates(element, holder)
                 checkUnusedValueAssignments(element, holder)
+                checkUnusedTypeAssignments(element, holder)
             }
             AsnTypes.TYPE_NOTATION -> {
                 checkBuiltinType(element, holder)
@@ -88,6 +93,8 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkChoiceHasComponents(element, holder)
             }
             AsnTypes.VALUE_ASSIGNMENT -> checkValueAssignmentType(element, holder)
+            AsnTypes.TYPE_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
+            AsnTypes.DEFINED_TYPE -> checkDefinedType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> {
                 checkNamedBitList(element, holder)
                 checkUnusedNamedBits(element, holder)
@@ -162,10 +169,12 @@ class AsnAnnotator : Annotator, DumbAware {
     }
 
     /**
-     * Checks that every top-level `valueAssignment` of [moduleBody] has a unique name (X.680 clause 16.2 defines
-     * a `ValueAssignment` as `identifier Type "::=" Value`; reusing the same identifier for two assignments in
-     * one module makes every reference to that name ambiguous). The parser accepts any number of assignments
-     * with any name, a duplicate is a semantic error checked here, the same pattern as
+     * Checks that every top-level `valueAssignment` and every top-level `typeAssignment` of [moduleBody] has a unique
+     * name (X.680 clause 16.2 defines a `ValueAssignment` as `identifier Type "::=" Value`, clause 16.1 a
+     * `TypeAssignment` as `typereference "::=" Type`; reusing the same name for two assignments of one kind in one
+     * module makes every reference to that name ambiguous). The two kinds cannot clash, a value name starts with a
+     * lower case and a type name with an upper case letter. The parser accepts any number of assignments with any
+     * name, a duplicate is a semantic error checked here, the same pattern as
      * [checkComponentTypeListDuplicates]/[checkNamedValueListDuplicates]/[checkNamedBitList].
      */
     private fun checkModuleBodyDuplicates(moduleBody: PsiElement, holder: AnnotationHolder) {
@@ -179,6 +188,72 @@ class AsnAnnotator : Annotator, DumbAware {
                 ).range(nameElement).create()
             }
         }
+        val seenTypeNames = mutableSetOf<String>()
+        for (typeAssignment in AsnTypeAssignmentSupport.typeAssignmentsOf(moduleBody)) {
+            val nameElement = typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi
+            if (nameElement != null && !seenTypeNames.add(nameElement.text)) {
+                holder.newAnnotation(
+                    HighlightSeverity.ERROR,
+                    AsnBundle.message("annotator.type-assignment.name.duplicate"),
+                ).range(nameElement).create()
+            }
+        }
+    }
+
+    /**
+     * Checks that every `typeAssignment` of [moduleBody] is referenced by at least one `definedType` somewhere in
+     * the same module. A module has no exports (yet), so an assignment that is not referenced inside of it is unused;
+     * it is reported with a quickfix that removes it ([AsnRemoveUnusedDeclarationFix]).
+     */
+    private fun checkUnusedTypeAssignments(moduleBody: PsiElement, holder: AnnotationHolder) {
+        val typeAssignments = AsnTypeAssignmentSupport.typeAssignmentsOf(moduleBody)
+        if (typeAssignments.isEmpty()) return
+        val used = elementsOfType(moduleBody, AsnTypes.DEFINED_TYPE)
+            .mapNotNull { AsnDefinedTypeReference(it).resolve() }
+            .toSet()
+        for (typeAssignment in typeAssignments) {
+            if (typeAssignment in used) continue
+            val nameElement = typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi ?: continue
+            holder.newAnnotation(
+                HighlightSeverity.WEAK_WARNING,
+                AsnBundle.message("annotator.type-assignment.unused", nameElement.text),
+            ).range(nameElement)
+                .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
+                .withFix(AsnRemoveUnusedDeclarationFix(typeAssignment))
+                .create()
+        }
+    }
+
+    /**
+     * Checks that the name of [typeAssignment] is no word of a builtin type: `INTEGER ::= BOOLEAN` would name a type
+     * the parser can never tell from the builtin one.
+     */
+    private fun checkTypeAssignmentName(typeAssignment: PsiElement, holder: AnnotationHolder) {
+        val nameElement = typeAssignment.node?.findChildByType(AsnTypes.UPPER_REFERENCE)?.psi ?: return
+        if (nameElement.text !in BUILTIN_TYPE_WORDS) return
+        holder.newAnnotation(
+            HighlightSeverity.ERROR,
+            AsnBundle.message("annotator.type-assignment.name.reserved", nameElement.text),
+        ).range(nameElement).create()
+    }
+
+    /**
+     * Checks a `definedType` (X.680 clause 16.1, e.g. the "Color" in "x Color ::= red"): an unresolved name (no type
+     * assignment of that name in the same module) is shown in red letters, like an unresolved symbol; a name that
+     * resolves but whose chain of type assignments never ends in a type that is written out is a real error, shown with
+     * the default error underline. A resolved name is colored by the [AsnNameHighlightingAnnotator].
+     */
+    private fun checkDefinedType(definedType: PsiElement, holder: AnnotationHolder) {
+        if (AsnDefinedTypeReference(definedType).resolve() == null) {
+            color(definedType, holder, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+            return
+        }
+        val typeNotation = definedType.parent ?: return
+        if (typeNotation.node?.elementType != AsnTypes.TYPE_NOTATION) return
+        if (AsnTypeResolver.resolve(typeNotation).status != AsnTypeStatus.CYCLE) return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.defined-type.cyclic"))
+            .range(definedType)
+            .create()
     }
 
     /**
@@ -224,14 +299,14 @@ class AsnAnnotator : Annotator, DumbAware {
     /**
      * Checks that every `componentType` of [componentTypeList] (a `SEQUENCE`/`SET` field or a `CHOICE`
      * alternative, X.680 clauses 25.8/26.6/29.6) is referenced by at least one `namedValueRef`/`choiceValueRef`
-     * within the component's own governing value assignment ([enclosingValueAssignment]): the only scope such a
+     * within the component's own governing value assignment ([usageScopeOf]): the only scope such a
      * reference can ever resolve into, since the owning type notation is written inline exactly once. A component
      * with no such usage is reported as unused, with a quickfix that removes it ([AsnRemoveUnusedDeclarationFix]).
      */
     private fun checkUnusedComponentTypes(componentTypeList: PsiElement, holder: AnnotationHolder) {
         val componentTypes = AsnComponentTypeSupport.componentTypesOf(componentTypeList)
         if (componentTypes.isEmpty()) return
-        val scope = enclosingValueAssignment(componentTypeList) ?: return
+        val scope = usageScopeOf(componentTypeList) ?: return
         val usedComponents = mutableSetOf<PsiElement>()
         for (namedValueRef in elementsOfType(scope, AsnTypes.NAMED_VALUE_REF)) {
             AsnNamedValueReference(namedValueRef).resolve()?.let(usedComponents::add)
@@ -448,13 +523,14 @@ class AsnAnnotator : Annotator, DumbAware {
      * Reused for a value assignment's own top level value, a component's own `DEFAULT` value
      * ([checkComponentDefaultValueType]) and, recursively, for a `namedValue`/`choiceValue` inside a
      * `SEQUENCE`/`SET`/`CHOICE` value, checked against whichever `componentType` its
-     * `namedValueRef`/`choiceValueRef` resolved to ([checkNamedValueRef]/[checkChoiceValueRef]). A type that is
-     * not a builtin type, or a builtin type without a value category (e.g. `EXTERNAL` or `DATE`), is not
+     * `namedValueRef`/`choiceValueRef` resolved to ([checkNamedValueRef]/[checkChoiceValueRef]). A type that names
+     * a type assignment is followed to the type at the end of the chain. A type that is not a builtin type, an
+     * unresolved or cyclic type, or a builtin type without a value category (e.g. `EXTERNAL` or `DATE`), is not
      * checked: its value is accepted as written. A missing value is not checked either, it is already reported
      * as a pinned parser error.
      */
     private fun checkValueMatchesType(typeNotation: PsiElement, valueNotation: PsiElement, holder: AnnotationHolder) {
-        val type = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return
+        val type = AsnTypeResolver.builtinTypeOf(typeNotation) ?: return
         if (!AsnValueTypeSupport.isMismatch(type, valueNotation)) return
         holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value.type-mismatch"))
             .range(valueNotation)
@@ -478,17 +554,22 @@ class AsnAnnotator : Annotator, DumbAware {
             .filter { AsnEnumeratedValueReference(it).resolve()?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT }
 
     /**
-     * The nearest ancestor `valueAssignment` of [element], or `null` if [element] is not inside one. Since every
-     * type notation in this grammar is written inline exactly once (there are no named type references yet), the
-     * enclosing `valueAssignment` is also the widest scope any usage site reference into [element]'s own
-     * declaration can ever resolve from, reused by the `checkUnusedXxx` methods below.
+     * The widest scope any usage site reference into the declaration [element] stands in can ever resolve from,
+     * reused by the `checkUnusedXxx` methods below: the nearest ancestor `valueAssignment`, since its type notation
+     * is written inline exactly once and only its own value refers into it. For a `typeAssignment` it is the whole
+     * module body, since every value of the module may be typed by it, also through further type assignments.
+     * `null` if [element] is not inside an assignment.
      */
-    private fun enclosingValueAssignment(element: PsiElement): PsiElement? {
+    private fun usageScopeOf(element: PsiElement): PsiElement? {
         var current: PsiElement? = element
-        while (current != null && current.node?.elementType != AsnTypes.VALUE_ASSIGNMENT) {
+        while (current != null) {
+            when (current.node?.elementType) {
+                AsnTypes.VALUE_ASSIGNMENT -> return current
+                AsnTypes.TYPE_ASSIGNMENT -> return current.parent ?: current
+            }
             current = current.parent
         }
-        return current
+        return null
     }
 
     /**
@@ -504,6 +585,11 @@ class AsnAnnotator : Annotator, DumbAware {
                 element !is PsiWhiteSpace &&
                 element !is PsiComment &&
                 element !is PsiErrorElement
+    }
+
+    private companion object {
+        /** Every single word a builtin type phrase consists of, e.g. `OCTET` and `STRING`. */
+        val BUILTIN_TYPE_WORDS: Set<String> by lazy { AsnBuiltinType.entries.flatMap { it.phrase.split(' ') }.toSet() }
     }
 
     private fun color(element: PsiElement, holder: AnnotationHolder, key: TextAttributesKey) {
@@ -582,7 +668,7 @@ class AsnAnnotator : Annotator, DumbAware {
 
     /**
      * Checks that every `namedBit` of [namedBitList] is referenced by at least one `namedBitValueRef` within the
-     * named bit's own governing value assignment ([enclosingValueAssignment]): the only scope such a reference
+     * named bit's own governing value assignment ([usageScopeOf]): the only scope such a reference
      * can ever resolve from, since the owning `BIT STRING` type notation is written inline exactly once. A named
      * bit with no such usage is reported as unused, with a quickfix that removes it
      * ([AsnRemoveUnusedDeclarationFix]).
@@ -590,7 +676,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkUnusedNamedBits(namedBitList: PsiElement, holder: AnnotationHolder) {
         val namedBits = AsnNamedBitSupport.namedBitsOf(namedBitList)
         if (namedBits.isEmpty()) return
-        val scope = enclosingValueAssignment(namedBitList) ?: return
+        val scope = usageScopeOf(namedBitList) ?: return
         val usedBits = elementsOfType(scope, AsnTypes.NAMED_BIT_VALUE_REF)
             .mapNotNull { AsnNamedBitValueReference(it).resolve() }
             .toSet()
@@ -666,7 +752,7 @@ class AsnAnnotator : Annotator, DumbAware {
 
     /**
      * Checks that every `enumerationItem` of [enumerationItemList] is referenced by at least one
-     * `enumeratedValueRef` within the item's own governing value assignment ([enclosingValueAssignment]): the
+     * `enumeratedValueRef` within the item's own governing value assignment ([usageScopeOf]): the
      * only scope such a reference can ever resolve from, since the owning `ENUMERATED` type notation is written
      * inline exactly once. An item with no such usage is reported as unused, with a quickfix that removes it
      * ([AsnRemoveUnusedDeclarationFix]).
@@ -674,7 +760,7 @@ class AsnAnnotator : Annotator, DumbAware {
     private fun checkUnusedEnumerationItems(enumerationItemList: PsiElement, holder: AnnotationHolder) {
         val items = AsnEnumerationSupport.enumerationItemsOf(enumerationItemList)
         if (items.isEmpty()) return
-        val scope = enclosingValueAssignment(enumerationItemList) ?: return
+        val scope = usageScopeOf(enumerationItemList) ?: return
         val usedItems = elementsOfType(scope, AsnTypes.ENUMERATED_VALUE_REF)
             .mapNotNull { AsnEnumeratedValueReference(it).resolve() }
             .toSet()
@@ -739,9 +825,9 @@ class AsnAnnotator : Annotator, DumbAware {
      * whose values are not checked ([AsnBuiltinType.valueCategory]), is accepted.
      */
     private fun isCompatibleType(expectedType: PsiElement, actualType: PsiElement): Boolean {
-        val expected = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(expectedType)) ?: return true
+        val expected = AsnTypeResolver.builtinTypeOf(expectedType) ?: return true
         if (expected.valueCategory == null) return true
-        val actual = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(actualType)) ?: return true
+        val actual = AsnTypeResolver.builtinTypeOf(actualType) ?: return true
         if (!expected.isAssignableFrom(actual)) return false
         if (!expected.isCollection) return true
         val expectedElement = AsnCollectionTypeSupport.elementTypeNotationOf(expectedType) ?: return true

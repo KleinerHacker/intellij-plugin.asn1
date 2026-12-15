@@ -13,11 +13,15 @@
 package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.PsiBuilder
+import com.intellij.openapi.util.Key
 import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
+import com.intellij.psi.util.CachedValueProvider
+import com.intellij.psi.util.CachedValuesManager
+import com.intellij.psi.util.PsiModificationTracker
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
@@ -34,10 +38,23 @@ class AsnToken(val type: IElementType, val text: String)
  * The significant tokens in front of a position, addressed by their distance to it: `1` is the token directly in
  * front, `2` the one before that. Read lazily and at most [MAX_LOOKBEHIND] tokens far. Works on plain tokens, so it
  * serves the parser, which has no tree yet, as well as completion, where the tree around the caret is broken.
+ *
+ * A source of tokens that stands for the right hand side of a type assignment instead of the text in front of a
+ * position is made by [typeTokens]; there `1` is the last token of the type.
  */
-class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>) {
+class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>, private val types: AsnTypeContext? = null) {
     private val remaining = tokens.take(MAX_LOOKBEHIND).iterator()
     private val read = ArrayList<AsnToken>()
+
+    /**
+     * The tokens of the type the type assignment [name] assigns, as a source of their own, or `null` if the module
+     * around the position has no such type assignment.
+     */
+    internal fun typeTokens(name: String): AsnPrecedingTokens? {
+        val context = types ?: return null
+        val tokens = context.index().typeTokens(context.offset, name) ?: return null
+        return AsnPrecedingTokens(tokens.asReversed().asSequence(), context)
+    }
 
     /**
      * The token [distance] significant tokens in front of the position, or `null` if there is none.
@@ -56,6 +73,8 @@ class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>) {
     companion object {
         private const val MAX_LOOKBEHIND = 10_000
 
+        private val BUILDER_TYPE_INDEX = Key.create<AsnTypeIndex>("asn.type.index")
+
         /**
          * The tokens in front of the current token of [builder].
          */
@@ -72,6 +91,10 @@ class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>) {
                     step--
                 }
             },
+            AsnTypeContext(builder.currentOffset) {
+                builder.getUserData(BUILDER_TYPE_INDEX)
+                    ?: AsnTypeIndex.of(builder.originalText).also { builder.putUserData(BUILDER_TYPE_INDEX, it) }
+            },
         )
 
         /**
@@ -81,6 +104,13 @@ class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>) {
             generateSequence(PsiTreeUtil.prevLeaf(position, true)) { PsiTreeUtil.prevLeaf(it, true) }
                 .filterNot { it is PsiWhiteSpace || it is PsiComment || it.textLength == 0 }
                 .mapNotNull { leaf -> leaf.node?.let { AsnToken(it.elementType, leaf.text) } },
+            position.containingFile?.let { file ->
+                AsnTypeContext(position.textRange.startOffset) {
+                    CachedValuesManager.getCachedValue(file) {
+                        CachedValueProvider.Result.create(AsnTypeIndex.of(file.text), PsiModificationTracker.MODIFICATION_COUNT)
+                    }
+                }
+            },
         )
     }
 }
@@ -91,14 +121,20 @@ class AsnPrecedingTokens private constructor(tokens: Sequence<AsnToken>) {
  * @property builtinType The builtin type, or `null` if the type is not a builtin type.
  * @property declaredNames The names declared in the braces of the type: components, enumeration items or named bits.
  * @property elementName The name of the element type of a `SEQUENCE OF`/`SET OF`, if it has one.
- * @property elementType The element type of a `SEQUENCE OF`/`SET OF`.
+ * @param elementTypeProvider Finds the element type of a `SEQUENCE OF`/`SET OF` on demand: a type assignment may
+ * contain itself as its element type (`Tree ::= SEQUENCE OF Tree`), so the types cannot be built up front.
  */
 class AsnExpectedType(
     val builtinType: AsnBuiltinType?,
     val declaredNames: List<String>,
     val elementName: String? = null,
-    val elementType: AsnExpectedType? = null,
-)
+    elementTypeProvider: () -> AsnExpectedType? = { null },
+) {
+    /**
+     * The element type of a `SEQUENCE OF`/`SET OF`, `null` for every other type.
+     */
+    val elementType: AsnExpectedType? by lazy(elementTypeProvider)
+}
 
 /**
  * The constraint a position is written in.
@@ -118,12 +154,20 @@ class AsnConstraintContext(val type: AsnExpectedType?, val parenthesis: Int, val
  * or unexpected yields `null`.
  */
 object AsnExpectedTypeScanner {
+    /**
+     * A type found in a token source. [list] is the distance of its `{` in [source]; [alias] is the name of the type
+     * assignment it only refers to, if it is nothing but a single name that is no builtin type.
+     */
     private class ScannedType(
+        val source: AsnPrecedingTokens,
         val builtinType: AsnBuiltinType?,
         val list: Int?,
         val elementName: String? = null,
-        val element: ScannedType? = null,
-    )
+        val alias: String? = null,
+        elementProvider: () -> ScannedType? = { null },
+    ) {
+        val element: ScannedType? by lazy(elementProvider)
+    }
 
     private val TYPE_WORDS = setOf(AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD)
 
@@ -152,20 +196,23 @@ object AsnExpectedTypeScanner {
         while (true) {
             val before = start + 1
             when (tokens.typeAt(before)) {
-                AsnTypes.ASSIGN, AsnTypes.DEFAULT_KEYWORD ->
-                    return resolve(tokens, typeEndingBefore(tokens, before), path)
+                AsnTypes.ASSIGN, AsnTypes.DEFAULT_KEYWORD -> {
+                    // The "::=" of a type assignment ("Color ::= ...") is in front of a type, not of a value.
+                    if (tokens.typeAt(before) == AsnTypes.ASSIGN && !isValueAssignmentAt(tokens, before)) return null
+                    return resolve(typeEndingBefore(tokens, before), path)
+                }
 
-                AsnTypes.LPAREN -> return resolve(tokens, constraintType(tokens, before), path)
+                AsnTypes.LPAREN -> return resolve(constraintType(tokens, before), path)
 
                 in CONSTRAINT_OPERATORS ->
-                    return resolve(tokens, enclosingParenthesis(tokens, before)?.let { constraintType(tokens, it) }, path)
+                    return resolve(enclosingParenthesis(tokens, before)?.let { constraintType(tokens, it) }, path)
 
                 AsnTypes.PATTERN_KEYWORD, AsnTypes.SETTINGS_KEYWORD ->
-                    return resolve(tokens, ScannedType(AsnBuiltinType.UTF8_STRING, null), path)
+                    return resolve(ScannedType(tokens, AsnBuiltinType.UTF8_STRING, null), path)
 
-                AsnTypes.BY_KEYWORD -> return resolve(tokens, ScannedType(AsnBuiltinType.OBJECT_IDENTIFIER, null), path)
+                AsnTypes.BY_KEYWORD -> return resolve(ScannedType(tokens, AsnBuiltinType.OBJECT_IDENTIFIER, null), path)
 
-                AsnTypes.EXCLAMATION -> return resolve(tokens, ScannedType(AsnBuiltinType.INTEGER, null), path)
+                AsnTypes.EXCLAMATION -> return resolve(ScannedType(tokens, AsnBuiltinType.INTEGER, null), path)
 
                 AsnTypes.COLON -> {
                     val name = tokens[before + 1]?.takeIf { it.type == AsnTypes.IDENTIFIER } ?: return null
@@ -192,7 +239,7 @@ object AsnExpectedTypeScanner {
                     val opener = enclosingOpener(tokens, before) ?: return null
                     // The "," in front of an extension addition of a constraint.
                     if (tokens.typeAt(opener) == AsnTypes.LPAREN) {
-                        return resolve(tokens, constraintType(tokens, opener), path)
+                        return resolve(constraintType(tokens, opener), path)
                     }
                     path.add(null)
                     start = opener
@@ -207,6 +254,15 @@ object AsnExpectedTypeScanner {
                 else -> return null
             }
         }
+    }
+
+    /**
+     * Whether the `::=` at distance [assign] follows the name and type of a value assignment: the type phrase in front
+     * of it starts behind a lower case name, whereas the name of a type assignment follows another assignment.
+     */
+    private fun isValueAssignmentAt(tokens: AsnPrecedingTokens, assign: Int): Boolean {
+        val behind = behindTypeEndingBefore(tokens, assign) ?: return false
+        return tokens.typeAt(behind) == AsnTypes.IDENTIFIER
     }
 
     /**
@@ -247,7 +303,7 @@ object AsnExpectedTypeScanner {
         // A parenthesis without a determinable type that no other one surrounds belongs to something else, e.g. to a
         // named bit "urgent(0)".
         if (type == null && enclosingParenthesis(tokens, parenthesis) == null) return null
-        return AsnConstraintContext(type?.let { expectedType(tokens, it) }, parenthesis, alphabet)
+        return AsnConstraintContext(type?.let(::expectedType), parenthesis, alphabet)
     }
 
     /**
@@ -281,7 +337,7 @@ object AsnExpectedTypeScanner {
         val before = parenthesis + 1
         fun outer(from: Int): ScannedType? = enclosingParenthesis(tokens, from)?.let { constraintType(tokens, it) }
         return when (tokens.typeAt(before)) {
-            AsnTypes.SIZE_KEYWORD -> ScannedType(AsnBuiltinType.INTEGER, null)
+            AsnTypes.SIZE_KEYWORD -> ScannedType(tokens, AsnBuiltinType.INTEGER, null)
             AsnTypes.FROM_KEYWORD -> outer(before)
             AsnTypes.COMPONENT_KEYWORD -> outer(before)?.element
             AsnTypes.LPAREN, AsnTypes.COMMA, in CONSTRAINT_OPERATORS ->
@@ -296,7 +352,7 @@ object AsnExpectedTypeScanner {
                     "SET" -> AsnBuiltinType.SET_OF
                     else -> null
                 }
-                if (collection != null) ScannedType(collection, null) else type
+                if (collection != null) ScannedType(tokens, collection, null) else type
             }
 
             else -> null
@@ -312,27 +368,26 @@ object AsnExpectedTypeScanner {
             return null
         }
         val owner = enclosingParenthesis(tokens, brace)?.let { constraintType(tokens, it) } ?: return null
-        return memberType(tokens, owner, tokens[name]?.text ?: return null)
+        return memberType(owner, tokens[name]?.text ?: return null)
     }
 
-    private fun resolve(tokens: AsnPrecedingTokens, base: ScannedType?, path: List<String?>): AsnExpectedType? {
+    private fun resolve(base: ScannedType?, path: List<String?>): AsnExpectedType? {
         var type = base ?: return null
         for (name in path.asReversed()) {
-            type = (if (name == null) type.element else memberType(tokens, type, name)) ?: return null
+            type = (if (name == null) type.element else memberType(type, name)) ?: return null
         }
-        return expectedType(tokens, type)
+        return expectedType(type)
     }
 
-    private fun expectedType(tokens: AsnPrecedingTokens, type: ScannedType): AsnExpectedType = AsnExpectedType(
+    private fun expectedType(type: ScannedType): AsnExpectedType = AsnExpectedType(
         type.builtinType,
-        entries(tokens, type).mapNotNull { tokens[it]?.text }.toList(),
+        entries(type).mapNotNull { type.source[it]?.text }.toList(),
         type.elementName,
-        type.element?.let { expectedType(tokens, it) },
-    )
+    ) { type.element?.let(::expectedType) }
 
     /** The type notation whose last token is the one in front of [anchor]. */
-    private fun typeEndingBefore(tokens: AsnPrecedingTokens, anchor: Int): ScannedType? {
-        return typeStartingAt(tokens, (behindTypeEndingBefore(tokens, anchor) ?: return null) - 1)
+    private fun typeEndingBefore(tokens: AsnPrecedingTokens, anchor: Int, follow: Boolean = true): ScannedType? {
+        return typeStartingAt(tokens, (behindTypeEndingBefore(tokens, anchor) ?: return null) - 1, follow)
     }
 
     /**
@@ -411,8 +466,11 @@ object AsnExpectedTypeScanner {
                 (type == AsnTypes.IDENTIFIER && tokens.typeAt(distance + 1) == AsnTypes.OF_KEYWORD)
     }
 
-    /** The type notation that starts at distance [start], read towards the position; its tags are skipped. */
-    private fun typeStartingAt(tokens: AsnPrecedingTokens, start: Int): ScannedType? {
+    /**
+     * The type notation that starts at distance [start], read towards the position; its tags are skipped. A type that
+     * is nothing but the name of a type assignment is followed to the type assigned there if [follow] is set.
+     */
+    private fun typeStartingAt(tokens: AsnPrecedingTokens, start: Int, follow: Boolean = true): ScannedType? {
         var distance = behindTags(tokens, start)
         val words = ArrayList<String>()
         while (tokens.typeAt(distance) in TYPE_WORDS) {
@@ -426,7 +484,13 @@ object AsnExpectedTypeScanner {
         }
         if (tokens.typeAt(distance) != AsnTypes.OF_KEYWORD) {
             val list = distance.takeIf { tokens.typeAt(it) == AsnTypes.LBRACE }
-            return ScannedType(AsnBuiltinType.ofPhrase(words.joinToString(" ")), list)
+            val builtinType = AsnBuiltinType.ofPhrase(words.joinToString(" "))
+            val alias = words.singleOrNull()?.takeIf { builtinType == null && list == null && !isBuiltinWord(it) }
+            // A name that cannot be followed stays an unknown type of its own.
+            if (alias != null && follow) {
+                return followReference(tokens, alias) ?: ScannedType(tokens, null, null, alias = alias)
+            }
+            return ScannedType(tokens, builtinType, list, alias = alias)
         }
         words.add(tokens[distance]?.text ?: return null)
         distance--
@@ -435,13 +499,34 @@ object AsnExpectedTypeScanner {
             elementName = tokens[distance]?.text
             distance--
         }
-        return ScannedType(
-            AsnBuiltinType.ofPhrase(words.joinToString(" ")),
-            null,
-            elementName,
-            typeStartingAt(tokens, distance),
-        )
+        val elementStart = distance
+        return ScannedType(tokens, AsnBuiltinType.ofPhrase(words.joinToString(" ")), null, elementName) {
+            typeStartingAt(tokens, elementStart)
+        }
     }
+
+    /**
+     * The type the type assignment [name] assigns, followed through every further type assignment that only names
+     * another one. Found by a loop, so a chain of any length is no problem; `null` if the chain does not end in a type
+     * that is written out, e.g. for an unknown name or a cycle.
+     */
+    private fun followReference(tokens: AsnPrecedingTokens, name: String): ScannedType? {
+        val seen = hashSetOf(name)
+        var current = name
+        var source = tokens
+        while (true) {
+            val assigned = source.typeTokens(current) ?: return null
+            val type = typeEndingBefore(assigned, 0, follow = false) ?: return null
+            current = type.alias ?: return type
+            if (!seen.add(current)) return null
+            source = assigned
+        }
+    }
+
+    /** Whether [word] is a word of a builtin type phrase, as opposed to the name of a type assignment. */
+    private fun isBuiltinWord(word: String): Boolean = word in BUILTIN_WORDS
+
+    private val BUILTIN_WORDS: Set<String> by lazy { AsnBuiltinType.entries.flatMap { it.phrase.split(' ') }.toSet() }
 
     /** The distance behind the `)` matching the `(` at distance [open], read towards the position. */
     private fun behindParentheses(tokens: AsnPrecedingTokens, open: Int): Int {
@@ -459,15 +544,17 @@ object AsnExpectedTypeScanner {
     }
 
     /** The type of the component, alternative or named list element [name] of [owner]. */
-    private fun memberType(tokens: AsnPrecedingTokens, owner: ScannedType, name: String): ScannedType? {
+    private fun memberType(owner: ScannedType, name: String): ScannedType? {
         if (owner.builtinType?.isCollection == true) return owner.element?.takeIf { owner.elementName == name }
         if (owner.builtinType !in COMPONENT_OWNERS) return null
-        val nameDistance = entries(tokens, owner).firstOrNull { tokens[it]?.text == name } ?: return null
+        val tokens = owner.source
+        val nameDistance = entries(owner).firstOrNull { tokens[it]?.text == name } ?: return null
         return typeStartingAt(tokens, nameDistance - 1)
     }
 
-    /** The distances of the names that start an entry of the braces of [type]. */
-    private fun entries(tokens: AsnPrecedingTokens, type: ScannedType): Sequence<Int> = sequence {
+    /** The distances of the names that start an entry of the braces of [type], in the tokens of its source. */
+    private fun entries(type: ScannedType): Sequence<Int> = sequence {
+        val tokens = type.source
         var distance = (type.list ?: return@sequence) - 1
         var depth = 0
         var atEntryStart = true

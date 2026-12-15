@@ -14,6 +14,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import com.intellij.openapi.util.Key
 import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -65,7 +66,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     /**
      * Whether the name and type just parsed belong to a value assignment: `::=` follows, or it is evidently missing,
      * because the module ends here or a value or the next assignment follows. A `,` or `}` for example shows that
-     * they are something else, such as a component of a not yet supported type assignment.
+     * they are something else, such as a stray component.
      */
     @JvmStatic
     fun isBehindValueAssignmentType(builder: PsiBuilder, level: Int): Boolean {
@@ -77,6 +78,46 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         AsnTypes.ASSIGN, AsnTypes.END, AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS,
         AsnTypes.STRING_START, AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE,
     )
+
+    /**
+     * Parses the [type] of a type assignment (X.680 clause 16.1) and remembers that the builder is inside one, so
+     * [isTypeWordAllowed] can end the type in front of the next assignment. The state is restored whatever the
+     * result is, so it never leaks into the assignment behind.
+     */
+    @JvmStatic
+    fun inTypeAssignment(builder: PsiBuilder, level: Int, type: Parser): Boolean {
+        val outer = builder.getUserData(IN_TYPE_ASSIGNMENT)
+        builder.putUserData(IN_TYPE_ASSIGNMENT, true)
+        try {
+            return type.parse(builder, level)
+        } finally {
+            builder.putUserData(IN_TYPE_ASSIGNMENT, outer)
+        }
+    }
+
+    private val IN_TYPE_ASSIGNMENT = Key.create<Boolean>("asn.in.type.assignment")
+
+    /**
+     * Whether the current token may be a word of a type phrase. In a type assignment `Name ::=` is the start of the
+     * next type assignment ("A ::= INTEGER B ::= A") and ends the type; everywhere else, e.g. in front of the `::=` of
+     * a value assignment ("x OCTET STRING ::= ..."), every word belongs to the type. A zero width guard.
+     */
+    @JvmStatic
+    fun isTypeWordAllowed(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.getUserData(IN_TYPE_ASSIGNMENT) != true) return true
+        return !(builder.tokenType == AsnTypes.UPPER_REFERENCE && builder.lookAhead(1) == AsnTypes.ASSIGN)
+    }
+
+    /**
+     * Whether the current token is a word of a builtin type phrase (e.g. `OBJECT`, `IDENTIFIER`, `UTF8String`), as
+     * opposed to the name of a type assignment. A zero width guard in front of the word.
+     */
+    @JvmStatic
+    fun isBuiltinTypeWord(builder: PsiBuilder, level: Int): Boolean = builder.tokenText in BUILTIN_TYPE_WORDS
+
+    private val BUILTIN_TYPE_WORDS: Set<String> by lazy {
+        AsnBuiltinType.entries.flatMap { it.phrase.split(' ') }.toSet()
+    }
 
     /**
      * Parses the `::=` of a value assignment and the [value] behind it. A missing `::=` is reported on its own and
