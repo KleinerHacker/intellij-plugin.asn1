@@ -27,6 +27,22 @@
   behind the name of a component, behind `INCLUDES` and `CONTAINING`, with the new type icon.
 - **Unused type assignments.** A type assignment that no type reference of the module uses is reported as unused, with a
   quickfix that removes it. Exports are not supported yet, so a type assignment counts as used only inside its module.
+- **Extract a type.** The intention *Extract the type into its own type definition* moves the type of a value assignment
+  or of a type assignment, with its tags, constraints and component lists, into a type assignment of its own in front
+  of it (`limit INTEGER (1..9) ::= 5` becomes `Limit ::= INTEGER (1..9)` and `limit Limit ::= 5`, `P ::= SEQUENCE { ... }`
+  becomes `PType ::= SEQUENCE { ... }` and `P ::= PType`). Afterwards the caret stands in the name of the new type with
+  the in place rename started, so the name can be typed right away; the proposed name is the name of the value
+  assignment with an upper case first letter, for a type assignment its name with `Type` appended (`LimitType2` if
+  taken). The new type can be extracted again, any number of times.
+- **Replace the same type when extracting.** If the module writes the extracted type in further places, a dialog asks
+  whether they are replaced by the new type as well, like the search for the same constant when a constant is
+  introduced: *Replace identical types* replaces every place that writes exactly the same type, with the same tags and
+  constraints (`INTEGER` does not match `INTEGER (1..9)`, whitespace and comments do not matter); *Replace complete
+  types* (with a tooltip) also replaces the type inside of places that add tags or constraints, which stay
+  (`INTEGER (1..9)` becomes `PersonType (1..9)`). Cancelling the dialog cancels the extraction; the choice is remembered.
+- **Structures in value assignments.** A `SEQUENCE`, `SET` or `CHOICE` written out as the type of a value assignment is
+  reported as weak warning, as structures should be defined as their own types. Its quickfix does the same as the
+  intention above, which is therefore not offered there.
 - **Type assignments in the editor.** Reformat Code, code folding, the tag inlay hints and intentions, the change of the
   tag default, sticky lines and the checks of constraints and tags work for the type of a type assignment exactly like
   for the type of a value assignment. The structure view, the breadcrumbs and the sticky lines show a type assignment

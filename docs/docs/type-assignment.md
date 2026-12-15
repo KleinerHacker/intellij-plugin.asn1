@@ -57,6 +57,61 @@ behind the name of a value assignment, behind `::=` of a type assignment, behind
 A module has no exports yet, so a type assignment that no type reference of the module uses is reported as unused,
 with a quickfix that removes it.
 
+## Extract a Type
+
+The intention *Extract the type into its own type definition* (Alt+Enter) is offered at the type of a value assignment
+or of a type assignment, also inside of it, and moves the whole type with its tags, constraints and component lists
+into a type assignment in front of the assignment:
+
+```asn1
+limit INTEGER (1..9) ::= 5
+```
+
+becomes
+
+```asn1
+Limit ::= INTEGER (1..9)
+
+limit Limit ::= 5
+```
+
+Afterwards the caret stands in the name of the new type with the in place rename started, so the name can be typed
+right away. The proposed name is the name of the value assignment with an upper case first letter; if the module has a
+type of that name, `Type` and then a number are appended (`LimitType`, `LimitType2`).
+
+The same works for a type assignment, whose own name is taken, so `Type` is appended to it:
+
+```asn1
+Person ::= SEQUENCE { name UTF8String, age INTEGER }
+```
+
+becomes
+
+```asn1
+PersonType ::= SEQUENCE { name UTF8String, age INTEGER }
+
+Person ::= PersonType
+```
+
+The new type is a type assignment itself, so it can be extracted again and again (`PersonTypeType`, ...). No warning
+is reported for a structure in a type assignment, a structure is what a type assignment is for.
+
+If the module writes the same type in further places, a dialog asks whether they are replaced by the new type as well:
+
+* *Replace identical types* replaces every place that writes exactly the same type. A type is compared with its tags,
+  its words, its lists and its constraints, token by token; whitespace and comments do not matter, a different component
+  name does. As a tag or a constraint makes another type, `INTEGER` does not match `INTEGER (1..9)`.
+* *Replace complete types* also replaces the type inside of places that write it with further tags in front or further
+  constraints behind it (X.680 allows both behind a type reference). Only the same part is replaced, the tags and
+  constraints stay: `INTEGER (1..9)` becomes `PersonType (1..9)` and `[0] INTEGER` becomes `[0] PersonType`.
+
+The dialog is shown only if there is such a place, the state of its checkboxes is remembered, and cancelling it cancels
+the extraction. Only the module of the extracted type is searched.
+
+A `SEQUENCE`, `SET` or `CHOICE` written out as the type of a value assignment is reported as weak warning, as
+structures should be defined as their own types. The quickfix of the warning does the same as the intention, which is
+not offered there.
+
 ## Editor Features
 
 Reformat Code, code folding, the tag inlay hints and intentions, the change of the tag default and the checks of

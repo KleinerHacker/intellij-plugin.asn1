@@ -103,6 +103,12 @@
                 number of levels for the checks of values, components, tags and constraints; unresolved names in red
                 letters, cycles, duplicates and names of builtin types as errors; type assignments that are not
                 referenced are reported as unused.</li>
+            <li><b>Extract type</b> &mdash; an intention moves the type of a value assignment or type assignment, with its
+                tags and constraints, into a type assignment of its own (again and again) and starts the in place rename
+                of the new name, optionally replacing the same type in the whole module (identical types, or
+                complete types that keep their tags and constraints); a
+                <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code> written out in a value assignment is
+                reported as weak warning with the same action as quickfix.</li>
             <li><b>Builtin type completion</b> &mdash; the builtin types (<code>BOOLEAN</code>, <code>INTEGER</code>,
                 <code>OBJECT IDENTIFIER</code>, ...) of a value assignment, highlighted as keywords, and the
                 <code>TRUE</code>/<code>FALSE</code>/<code>NULL</code> literal values.</li>

@@ -67,7 +67,9 @@ class AsnConstraintComponentReferenceTest : BasePlatformTestCase() {
             module("x SEQUENCE { a INTEGER OPTIONAL } (WITH COMPONENTS { ..., a ABSENT }) ::= { }"),
         )
 
-        val unused = myFixture.doHighlighting().filter { it.severity == HighlightSeverity.WEAK_WARNING }
+        // The structure written out in the value assignment is a weak warning of its own (extract it as a type).
+        val unused = myFixture.doHighlighting()
+            .filter { it.severity == HighlightSeverity.WEAK_WARNING && it.text != "SEQUENCE" }
 
         assertEquals(listOf("x"), unused.map { it.text })
     }

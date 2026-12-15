@@ -26,6 +26,8 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnAddMissingMandatoryComponentsFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
@@ -92,7 +94,10 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkEnumeratedHasItemList(element, holder)
                 checkChoiceHasComponents(element, holder)
             }
-            AsnTypes.VALUE_ASSIGNMENT -> checkValueAssignmentType(element, holder)
+            AsnTypes.VALUE_ASSIGNMENT -> {
+                checkValueAssignmentType(element, holder)
+                checkInlineStructure(element, holder)
+            }
             AsnTypes.TYPE_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
             AsnTypes.DEFINED_TYPE -> checkDefinedType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> {
@@ -507,6 +512,24 @@ class AsnAnnotator : Annotator, DumbAware {
         val componentTypeNotation = componentType.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
         val valueNotation = choiceValue.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
         checkValueMatchesType(componentTypeNotation, valueNotation, holder)
+    }
+
+    /**
+     * Reports a structure (`SEQUENCE`, `SET`, `CHOICE`) that is written out as the type of [valueAssignment] with a weak
+     * warning on its keyword: a structure should be defined as a type of its own. The quickfix
+     * [AsnExtractTypeFix] does that; the intention of the same action is not offered there. A type that is a reference,
+     * `SEQUENCE OF`/`SET OF` or no structure at all is not reported.
+     */
+    private fun checkInlineStructure(valueAssignment: PsiElement, holder: AnnotationHolder) {
+        val range = AsnExtractTypeSupport.structureRangeOf(valueAssignment) ?: return
+        if (!AsnExtractTypeSupport.isExtractable(valueAssignment)) return
+        val keyword = valueAssignment.containingFile?.text?.substring(range.startOffset, range.endOffset) ?: return
+        holder.newAnnotation(
+            HighlightSeverity.WEAK_WARNING,
+            AsnBundle.message("annotator.value-assignment.structure-inline", keyword),
+        ).range(range)
+            .withFix(AsnExtractTypeFix(valueAssignment))
+            .create()
     }
 
     /**

@@ -59,6 +59,10 @@ IDEs.
   tags and components of a type reference are checked against the type at the end of the chain; an unresolved
   reference is shown in red letters, a cyclic chain, a duplicate name and a name of a builtin type as error; an unused
   type assignment is reported, with a removal quickfix
+* Intention to extract the type of a value assignment or type assignment (again and again) into a type assignment of its
+  own, with the in place rename started on the new name, optionally replacing the same type everywhere in the module
+  (dialog with identical and complete types); a `SEQUENCE`, `SET` or `CHOICE` written out in a value assignment is reported as weak warning
+  with the same action as quickfix
 * `BIT STRING` named bit list (`{ urgent(0), active(1) }`) and named bit values (`{ urgent, active }`), with
   reference resolution, rename support and completion of the declared names
 * Defined value references (`urgent(x)`, `arc(some-value)`) resolving a bit position or object identifier arc
@@ -200,6 +204,9 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Values, `DEFAULT` values and constraints checked through the chain                        | Implemented |
 | Components, enumeration items and named bits of a referenced type (references, completion) | Implemented |
 | Unused type assignment (check and removal quickfix)                                        | Implemented |
+| Extract the type of a value or type assignment into a type assignment (intention, in place rename) | Implemented |
+| Weak warning for a structure written out in a value assignment, with the extract quickfix   | Implemented |
+| Replace the same type in the module when extracting (identical or complete types, dialog)   | Implemented |
 | Completion of the type names, wherever a builtin type is offered                          | Implemented |
 | Exports and imports of type assignments, `Module.Type` references                         | Planned     |
 | Parameterized type assignments                                                             | Planned     |

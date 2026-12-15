@@ -1,0 +1,5 @@
+M DEFINITIONS ::= BEGIN
+    <spot>Limit</spot> ::= INTEGER (1..9)
+
+    limit Limit ::= 5
+END
