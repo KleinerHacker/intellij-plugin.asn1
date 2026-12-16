@@ -295,7 +295,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Indent of the module body, `END` without indent                                 | Implemented |
 | Indent between braces                                                           | Implemented |
 | Warning and quickfix for a string over several lines                            | Implemented |
-| Alignment in columns (names, types, `OPTIONAL`, comments), blank lines between value assignments | Planned     |
+| Alignment of wrapped lists in columns (names, types, `OPTIONAL`; switches for structures, classes and `WITH COMPONENTS`) | Implemented |
+| Alignment of comments, blank lines between value assignments                    | Planned     |
 
 ### Editor Features
 

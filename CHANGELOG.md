@@ -6,6 +6,10 @@
 
 ### Added
 
+- **Alignment in columns.** The formatter aligns the parts of the elements of a wrapped list in columns (name, type or
+  value, `OPTIONAL`/`DEFAULT`/`UNIQUE`): components and values of `SEQUENCE`, `SET` and `CHOICE`, fields of a `CLASS` and
+  the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Three new switches in the
+  group *Align in columns* of the tab *Wrapping and Braces*.
 - **Repeated keywords.** A leading keyword of a constraint that is written twice (`SIZE SIZE (1)`, `FROM FROM`,
   `WITH COMPONENTS WITH COMPONENTS`, `CONTAINING CONTAINING`, `INCLUDES INCLUDES`, `EXCEPT EXCEPT`, `MIN MIN`,
   `PRESENT PRESENT`), a second `OPTIONAL` or `DEFAULT` of a component and a `UNIQUE`, `OPTIONAL` or `DEFAULT` of a

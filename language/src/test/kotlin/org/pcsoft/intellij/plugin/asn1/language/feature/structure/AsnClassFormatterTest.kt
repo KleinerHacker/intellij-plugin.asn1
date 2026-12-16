@@ -40,6 +40,8 @@ class AsnClassFormatterTest : BasePlatformTestCase() {
         custom.BLANK_LINES_AFTER_BEGIN = 0
         custom.BLANK_LINES_BEFORE_END = 0
         custom.KEEP_EXTRA_BLANK_LINES = false
+        // The alignment in columns has its own tests (AsnColumnFormatterTest); here every part is one space apart.
+        custom.ALIGN_CLASSES = false
         for (group in AsnListGroup.entries) {
             custom.setListWrap(group, AsnListWrap.SINGLE_LINE)
             custom.setTypeBlankLines(group, 0)

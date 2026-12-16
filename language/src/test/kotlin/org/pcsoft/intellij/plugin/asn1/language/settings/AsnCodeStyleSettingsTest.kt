@@ -310,14 +310,23 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
     /**
      * Use case: the settings page asks the provider which options the tab "Wrapping and Braces" shows.
-     * Expected: only the right margin (hard wrap) as standard option of the IDE; the options of the module and of the
-     * lists are in the tabs "Module" and "Structures", which cannot be shown by a standard tab (they need numbers).
+     * Expected: the right margin (hard wrap) as standard option of the IDE and the three switches that align a list in
+     * columns as custom options; the options of the module and of the lists are in the tabs "Module" and "Structures",
+     * which cannot be shown by a standard tab (they need numbers).
      */
     fun testWrappingTabShowsOnlyTheRightMargin() {
         val customizer = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.WRAPPING_AND_BRACES_SETTINGS)
 
         assertEquals(listOf("RIGHT_MARGIN"), customizer.standardOptions)
-        assertTrue(customizer.options.isEmpty())
+        assertEquals(
+            listOf(
+                AsnCodeStyleSettings.FIELD_ALIGN_STRUCTURES,
+                AsnCodeStyleSettings.FIELD_ALIGN_CLASSES,
+                AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
+            ),
+            customizer.options.keys.toList(),
+        )
+        assertTrue(customizer.options.values.all { it.group == AsnBundle.message("codestyle.group.align") })
     }
 
     /**

@@ -49,6 +49,8 @@ internal class AsnListWrapOption(val wrap: AsnListWrap, val count: Int)
  * @property listWraps The layout of the lists between braces, one entry per [AsnListGroup].
  * @property typeBlankLines The number of blank lines before and behind a value assignment whose type has a list of the
  * group, one entry per [AsnListGroup] of the types (a group that is no type has 0).
+ * @property alignGroups Whether the elements of a wrapped list are aligned in columns, one entry per [AsnListGroup] (a
+ * group whose elements are single words has `false`).
  * @property spaceAroundAssign Whether a space stands before and behind every `::=`.
  * @property spaceWithinBraces Whether a space stands behind `{` and in front of `}`.
  * @property spaceWithinParentheses Whether a space stands behind `(` and in front of `)`.
@@ -81,6 +83,7 @@ internal class AsnFormattingOptions(
     val keepExtraBlankLines: Boolean,
     val listWraps: Map<AsnListGroup, AsnListWrapOption>,
     val typeBlankLines: Map<AsnListGroup, Int>,
+    val alignGroups: Map<AsnListGroup, Boolean>,
     val spaceAroundAssign: Boolean,
     val spaceWithinBraces: Boolean,
     val spaceWithinParentheses: Boolean,
@@ -107,6 +110,11 @@ internal class AsnFormattingOptions(
     fun listWrap(group: AsnListGroup): AsnListWrapOption = listWraps.getValue(group)
 
     /**
+     * Whether the elements of a wrapped list of [group] are aligned in columns.
+     */
+    fun alignInColumns(group: AsnListGroup): Boolean = alignGroups.getValue(group)
+
+    /**
      * Reading of the options.
      */
     companion object {
@@ -128,6 +136,7 @@ internal class AsnFormattingOptions(
                 custom.KEEP_EXTRA_BLANK_LINES,
                 AsnListGroup.entries.associateWith { AsnListWrapOption(custom.listWrap(it), custom.listWrapCount(it)) },
                 AsnListGroup.entries.associateWith { custom.typeBlankLines(it) },
+                AsnListGroup.entries.associateWith { custom.alignInColumns(it) },
                 custom.SPACE_AROUND_ASSIGN,
                 common.SPACE_WITHIN_BRACES,
                 common.SPACE_WITHIN_PARENTHESES,

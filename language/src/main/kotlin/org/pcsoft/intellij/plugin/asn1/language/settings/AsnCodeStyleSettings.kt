@@ -27,7 +27,9 @@ import com.intellij.psi.codeStyle.CustomCodeStyleSettings
  *
  * The layout of the lists between braces is stored per [AsnListGroup], in two fields each: the [AsnListWrap] (for
  * example [STRUCTURE_TYPE_WRAP]) and the number of elements above which a list is wrapped (for example
- * [STRUCTURE_TYPE_WRAP_COUNT]); [listWrap] and [listWrapCount] read them by group.
+ * [STRUCTURE_TYPE_WRAP_COUNT]); [listWrap] and [listWrapCount] read them by group. Whether the elements of a wrapped
+ * list are aligned in columns is stored for three sets of groups ([ALIGN_STRUCTURES], [ALIGN_CLASSES] and
+ * [ALIGN_WITH_COMPONENTS]); [alignInColumns] reads it by group.
  */
 class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettings(TAG, container) {
     /**
@@ -291,6 +293,29 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var SPACE_IN_EMPTY_BRACKETS: Boolean = false
 
     /**
+     * Whether the parts of a component of `SEQUENCE`, `SET` and `CHOICE` and of a named value of `SEQUENCE` and `SET`
+     * (name, type or value, `OPTIONAL` or `DEFAULT`) are aligned in columns while the list is wrapped
+     * ([AsnListGroup.STRUCTURE_TYPE] and [AsnListGroup.STRUCTURE_VALUE]).
+     */
+    @JvmField
+    var ALIGN_STRUCTURES: Boolean = true
+
+    /**
+     * Whether the parts of a field of a `CLASS` (name, type, `UNIQUE`, `OPTIONAL` or `DEFAULT`) and the words of the
+     * phrases of its `WITH SYNTAX` list are aligned in columns while the list is wrapped ([AsnListGroup.CLASS_TYPE] and
+     * [AsnListGroup.WITH_SYNTAX]).
+     */
+    @JvmField
+    var ALIGN_CLASSES: Boolean = true
+
+    /**
+     * Whether the parts of an element of `WITH COMPONENTS` (name, constraint, `PRESENT`, `ABSENT` or `OPTIONAL`) are
+     * aligned in columns while the list is wrapped ([AsnListGroup.WITH_COMPONENTS]).
+     */
+    @JvmField
+    var ALIGN_WITH_COMPONENTS: Boolean = false
+
+    /**
      * The position of the object identifier in the module header.
      */
     val oidPosition: AsnOidPosition
@@ -369,6 +394,18 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP_COUNT = count
             AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT = count
         }
+    }
+
+    /**
+     * Whether the elements of a wrapped list of [group] are aligned in columns: the setting of the set of groups [group]
+     * belongs to ([ALIGN_STRUCTURES], [ALIGN_CLASSES] or [ALIGN_WITH_COMPONENTS]); `false` for a group whose elements
+     * are single words (`ENUMERATED`, `BIT STRING`, `OBJECT IDENTIFIER`).
+     */
+    fun alignInColumns(group: AsnListGroup): Boolean = when (group) {
+        AsnListGroup.STRUCTURE_TYPE, AsnListGroup.STRUCTURE_VALUE -> ALIGN_STRUCTURES
+        AsnListGroup.CLASS_TYPE, AsnListGroup.WITH_SYNTAX -> ALIGN_CLASSES
+        AsnListGroup.WITH_COMPONENTS -> ALIGN_WITH_COMPONENTS
+        else -> false
     }
 
     /**
@@ -551,6 +588,21 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field [SPACE_IN_EMPTY_BRACKETS].
          */
         const val FIELD_SPACE_IN_EMPTY_BRACKETS: String = "SPACE_IN_EMPTY_BRACKETS"
+
+        /**
+         * The name of the field [ALIGN_STRUCTURES].
+         */
+        const val FIELD_ALIGN_STRUCTURES: String = "ALIGN_STRUCTURES"
+
+        /**
+         * The name of the field [ALIGN_CLASSES].
+         */
+        const val FIELD_ALIGN_CLASSES: String = "ALIGN_CLASSES"
+
+        /**
+         * The name of the field [ALIGN_WITH_COMPONENTS].
+         */
+        const val FIELD_ALIGN_WITH_COMPONENTS: String = "ALIGN_WITH_COMPONENTS"
 
         /**
          * The name of the field that stores the [AsnListWrap] of [group], e.g. `STRUCTURE_TYPE_WRAP`.

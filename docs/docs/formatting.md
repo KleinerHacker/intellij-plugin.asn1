@@ -233,6 +233,29 @@ The groups, in four sections:
   phrases: a phrase ends in a field (`CODE &code`), in an optional group (`[NAME &name]`) or in a comma, and a wrapped
   list has every phrase in a line of its own; the number of elements of "wrap above" is the number of phrases.
 
+### Align in columns
+
+The tab *Wrapping and Braces* has three switches in the group *Align in columns*. While a list is wrapped, the parts of
+its elements (name, type or value or constraint, modifiers such as `OPTIONAL`, `DEFAULT`, `UNIQUE`, `PRESENT`) start in
+the same column in every line. The names start the line and are not moved. A list in one line is never aligned.
+
+| Switch                                             | Groups                                    | Default |
+|----------------------------------------------------|-------------------------------------------|---------|
+| Components and values of `SEQUENCE`, `SET`, `CHOICE` | Types and values of the structures        | On      |
+| Fields of `CLASS` and phrases of `WITH SYNTAX`     | `CLASS`, `WITH SYNTAX`                    | On      |
+| Elements of `WITH COMPONENTS`                      | `WITH COMPONENTS`                         | Off     |
+
+```asn1
+Person ::= SEQUENCE {
+    name UTF8String,
+    age  INTEGER OPTIONAL,
+    x    REAL    DEFAULT 1
+}
+```
+
+* The rest of a row is not aligned behind a part that is wrapped over several lines itself, or behind a comment.
+* `ENUMERATED`, `BIT STRING` and object identifier lists have one word per element and are never aligned.
+
 ### Blank lines around structures
 
 For the groups of the types (`SEQUENCE`/`SET`/`CHOICE`, `ENUMERATED`, `BIT STRING`, `CLASS`) the tab *Structures* also sets

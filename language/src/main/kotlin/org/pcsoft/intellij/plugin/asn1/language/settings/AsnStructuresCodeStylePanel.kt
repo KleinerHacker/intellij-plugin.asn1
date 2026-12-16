@@ -131,7 +131,7 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
                 contact CHOICE { phone UTF8String, mail UTF8String } ::= phone: "0123"
                 state ENUMERATED { idle, running, stopped, failed } ::= idle
                 flags BIT STRING { urgent(0), active(1), done(2), failed(3) } ::= { urgent, active, done, failed }
-                size SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
+                size SEQUENCE { width INTEGER, height INTEGER OPTIONAL, depth REAL DEFAULT 1 } ::= { width 4, height 2 }
                 limited SEQUENCE { a INTEGER, b INTEGER } (WITH COMPONENTS { a PRESENT, b ABSENT }) ::= { a 1 }
                 path OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) 113549 }
                 two SEQUENCE OF INTEGER ::= { 1, 2 }

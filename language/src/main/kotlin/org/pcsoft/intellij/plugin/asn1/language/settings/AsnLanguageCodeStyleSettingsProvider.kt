@@ -22,11 +22,12 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 /**
  * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs: the indent
  * options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global value by
- * default) in "Wrapping and Braces" and the spaces in "Spacing": around `::=`, within braces and within parentheses (the
- * standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front of the opening
- * braces and parentheses (separately for constraints and named numbers), within empty braces and empty parentheses, around
- * the operators of a constraint (`..`, `|` and `^`, `!`) and around comma and colon (standard options of the IDE). The
- * tab "Blank Lines" has no options of ASN.1 and is not shown.
+ * default) and the three switches that align the elements of a wrapped list in columns (structures, classes,
+ * `WITH COMPONENTS`) in "Wrapping and Braces" and the spaces in "Spacing": around `::=`, within braces and within
+ * parentheses (the standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front
+ * of the opening braces and parentheses (separately for constraints and named numbers), within empty braces and empty
+ * parentheses, around the operators of a constraint (`..`, `|` and `^`, `!`) and around comma and colon (standard options
+ * of the IDE). The tab "Blank Lines" has no options of ASN.1 and is not shown.
  *
  * The options that need a number or belong to the module or to the lists between braces are not shown in a standard
  * tab, which cannot show numbers for custom options: they are in the tabs "Module" ([AsnModuleCodeStylePanel]) and
@@ -45,7 +46,22 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
      */
     override fun customizeSettings(consumer: CodeStyleSettingsCustomizable, settingsType: SettingsType) {
         when (settingsType) {
-            SettingsType.WRAPPING_AND_BRACES_SETTINGS -> consumer.showStandardOptions(OPTION_RIGHT_MARGIN)
+            SettingsType.WRAPPING_AND_BRACES_SETTINGS -> {
+                consumer.showStandardOptions(OPTION_RIGHT_MARGIN)
+                val alignGroup = AsnBundle.message("codestyle.group.align")
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_STRUCTURES,
+                    AsnBundle.message("codestyle.option.align-structures"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_CLASSES,
+                    AsnBundle.message("codestyle.option.align-classes"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
+                    AsnBundle.message("codestyle.option.align-with-components"), alignGroup,
+                )
+            }
 
             SettingsType.SPACING_SETTINGS -> {
                 consumer.showStandardOptions(
@@ -192,6 +208,8 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 limited INTEGER (0..10) ::= 5
                 nothing SEQUENCE { } ::= { }
                 shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
+                person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, active BOOLEAN DEFAULT TRUE } ::= { name "Max", age 42 }
+                limited SEQUENCE { a INTEGER, bbb INTEGER } (WITH COMPONENTS { a PRESENT, bbb ABSENT }) ::= { a 1 }
 
                 -- a class assignment
                 Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL }
