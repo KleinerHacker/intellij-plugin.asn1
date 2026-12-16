@@ -333,6 +333,23 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     typedLevels Levels ::= { 1, 2 }
     typedTagged TaggedLevel ::= 5
     typedNames Names ::= { name "a" }
+
+    -- Information object classes: value fields, type fields, UNIQUE, OPTIONAL, DEFAULT and WITH SYNTAX with optional groups
+    OPERATION ::= CLASS {
+        &code INTEGER UNIQUE,
+        &name UTF8String OPTIONAL,
+        &retries INTEGER DEFAULT 3,
+        &Argument,
+        &Result OPTIONAL,
+        &Fallback DEFAULT INTEGER
+    }
+    WITH SYNTAX {
+        CODE &code
+        [NAME &name [RETRIES &retries]]
+        ARGUMENT &Argument
+        [RESULT &Result, FALLBACK &Fallback]
+    }
+    NOTHING ::= CLASS { }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

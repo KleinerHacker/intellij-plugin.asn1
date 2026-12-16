@@ -6,6 +6,33 @@
 
 ### Added
 
+- **Repeated keywords.** A leading keyword of a constraint that is written twice (`SIZE SIZE (1)`, `FROM FROM`,
+  `WITH COMPONENTS WITH COMPONENTS`, `CONTAINING CONTAINING`, `INCLUDES INCLUDES`, `EXCEPT EXCEPT`, `MIN MIN`,
+  `PRESENT PRESENT`), a second `OPTIONAL` or `DEFAULT` of a component and a `UNIQUE`, `OPTIONAL` or `DEFAULT` of a
+  class field that is superfluous are reported on the superfluous keyword, the rest of the file stays intact.
+- **Information object classes.** The module body parses class assignments (ITU-T X.681 clauses 9 and 10,
+  `OPERATION ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] }`).
+  `CLASS`, `UNIQUE` and `SYNTAX` are keywords. A field starting with a lowercase letter is a value field with a type, a
+  field starting with an uppercase letter is a type field without one; both can be `OPTIONAL` or have a `DEFAULT`,
+  value fields can be `UNIQUE`. The `WITH SYNTAX` list has literal words, fields and optional `[ ]` groups, which can be
+  nested. Incomplete text never breaks the rest of the file.
+- **Checks of classes.** A field written without its ampersand (in the field list and in `WITH SYNTAX`), a type on a type
+  field and `UNIQUE` on a type field are errors with quickfixes (*Write "&code"*, *Remove the type of the type field*,
+  *Remove UNIQUE*); a value field without a type, a duplicate field name, a `CLASS` or `WITH SYNTAX` without its list and
+  a stray token in the `WITH SYNTAX` list are errors, too. A class name shares the namespace of the type assignments and
+  has to start with an uppercase letter.
+- **References and highlighting of class fields.** A field in `WITH SYNTAX` resolves to the field of the class (Ctrl+click,
+  rename from both sides, unknown ones in red letters). A value field (`&code`) is shown like a field of a Java class, a
+  type field (`&Argument`) like a Java generic type (new color setting *Class type field name and reference*).
+- **Completion for classes.** `CLASS` behind `::=`, the builtin types and type assignments for value fields only,
+  `UNIQUE`, `OPTIONAL` and `DEFAULT` behind a field, `WITH SYNTAX` behind the field list and the fields of the class
+  inside `WITH SYNTAX`, which are inserted with their ampersand even if typed without it.
+- **Editor features for classes.** The structure view shows a class with its fields (new icons for the class and the type
+  field) and the phrase of the `WITH SYNTAX` list in gray behind every field; with the caret inside `WITH SYNTAX` the
+  structure view and the breadcrumbs show the field it belongs to. A class is a sticky line. The field list, the
+  `WITH SYNTAX` list and every `[ ]` group fold. The formatter lays out the fields like a `SEQUENCE` and the
+  `WITH SYNTAX` list in phrases, with new code style groups *CLASS* and *WITH SYNTAX* and new spacing options for the
+  brackets of a group (within, within empty brackets, in front of).
 - **Type assignments.** The module body parses type assignments (`Name ::= Type`, ITU-T X.680 clause 16.1). The type is
   the very same type notation a value assignment is typed with, so tags, constraints, `SEQUENCE`, `SET`, `CHOICE`,
   `ENUMERATED`, `BIT STRING`, `SEQUENCE OF`/`SET OF` and a reference to another type assignment can be assigned, in any

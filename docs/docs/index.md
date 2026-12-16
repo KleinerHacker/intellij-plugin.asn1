@@ -31,6 +31,8 @@ module header:
   of the known object identifier arcs
 - **Type assignments** — `Name ::= Type` with references, highlighting like a Java class, checks through any number of
   levels and completion, see [Type Assignments](type-assignment.md)
+- **Information object classes** — `Name ::= CLASS { &field Type }` with `WITH SYNTAX`, field references, checks,
+  quickfixes and completion, see [Information Object Classes](class-assignment.md)
 - **Tagging** — tagged types (`[APPLICATION 5] IMPLICIT INTEGER`) with checks, greyed out redundant modes, intentions
   and completion, see [Tagging](tagging.md)
 - **Structure view** — modules, value and type assignments and the components and elements of structured types, with

@@ -334,13 +334,17 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
         assertEquals(
             listOf(
-                "SPACE_WITHIN_BRACES", "SPACE_WITHIN_PARENTHESES", "SPACE_BEFORE_COMMA", "SPACE_AFTER_COMMA",
+                "SPACE_WITHIN_BRACES", "SPACE_WITHIN_PARENTHESES", "SPACE_WITHIN_BRACKETS", "SPACE_BEFORE_COMMA",
+                "SPACE_AFTER_COMMA",
                 "SPACE_BEFORE_COLON", "SPACE_AFTER_COLON",
             ),
             customizer.standardOptions,
         )
         assertEquals(
-            mapOf("SPACE_WITHIN_BRACES" to AsnBundle.message("codestyle.option.space-within-braces")),
+            mapOf(
+                "SPACE_WITHIN_BRACES" to AsnBundle.message("codestyle.option.space-within-braces"),
+                "SPACE_WITHIN_BRACKETS" to AsnBundle.message("codestyle.option.space-within-brackets"),
+            ),
             customizer.renamedOptions,
         )
         assertEquals(
@@ -349,8 +353,10 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+                AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACKETS,
                 AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES,
                 AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
+                AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACKETS,
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_RANGE,
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_SET_OPERATORS,
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_EXCEPTION_MARK,
@@ -362,10 +368,14 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+            AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACKETS,
         )) {
             assertEquals(AsnBundle.message("codestyle.group.before-brackets"), options.getValue(field).group)
         }
-        for (field in listOf(AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES)) {
+        for (field in listOf(
+            AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
+            AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACKETS,
+        )) {
             assertEquals(AsnBundle.message("codestyle.group.empty-brackets"), options.getValue(field).group)
         }
         for (field in listOf(

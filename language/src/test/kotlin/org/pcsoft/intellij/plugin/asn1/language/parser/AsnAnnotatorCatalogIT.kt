@@ -288,6 +288,41 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
     )
 
+    private val classCases = listOf(
+        Case("annotator.class-assignment.field-list-missing", "OP ::= CLASS"),
+        Case("annotator.class-assignment.syntax-list-missing", "OP ::= CLASS { &a INTEGER } WITH SYNTAX"),
+        Case("annotator.class-field.name.duplicate", "OP ::= CLASS { &a INTEGER, &a INTEGER }"),
+        Case("annotator.class-field.name-missing", "OP ::= CLASS { & }"),
+        Case(
+            "annotator.class-field.ampersand-missing", "OP ::= CLASS { code INTEGER }",
+            fixes = listOf(fix("quickfix.class-field.add-ampersand", "code")), after = "OP ::= CLASS { &code INTEGER }",
+        ),
+        Case("annotator.class-field.type-missing", "OP ::= CLASS { &code }"),
+        Case("annotator.component.optionality-repeated", "x SEQUENCE { a INTEGER OPTIONAL OPTIONAL } ::= { }"),
+        Case("annotator.class-field.keyword-repeated", "OP ::= CLASS { &code INTEGER UNIQUE UNIQUE }"),
+        Case("annotator.class-field.default-value-expected", "OP ::= CLASS { &code INTEGER DEFAULT INTEGER }"),
+        Case("annotator.class-field.default-type-expected", "OP ::= CLASS { &Arg DEFAULT 3 }"),
+        Case(
+            "annotator.class-field.type-not-allowed", "OP ::= CLASS { &Arg INTEGER }",
+            fixes = listOf(fix("quickfix.class-field.remove-type")), after = "OP ::= CLASS { &Arg }",
+        ),
+        Case(
+            "annotator.class-field.unique-not-allowed", "OP ::= CLASS { &Arg UNIQUE }",
+            fixes = listOf(fix("quickfix.class-field.remove-unique")), after = "OP ::= CLASS { &Arg }",
+        ),
+        Case(
+            "annotator.syntax.ampersand-missing", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE code }",
+            fixes = listOf(fix("quickfix.class-field.add-ampersand", "code")),
+            after = "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }",
+        ),
+        Case("annotator.syntax.field-name-missing", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE & }"),
+        Case(
+            "annotator.syntax.field-unknown", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &other }",
+            args = listOf("other"),
+        ),
+        Case("annotator.syntax.unexpected", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code 5 }"),
+    )
+
     private val tagCases = listOf(
         Case(
             "annotator.tag.universal", "x [${OPEN}UNIVERSAL$CLOSE 2] INTEGER ::= 1", severity = HighlightSeverity.WARNING,
@@ -308,6 +343,7 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     private fun component(type: String) = "x SEQUENCE { c $type OPTIONAL } ::= { }"
 
     private val constraintCases = listOf(
+        Case("annotator.constraint.keyword-repeated", "x UTF8String (SIZE SIZE (1)) ::= \"a\"", args = listOf("SIZE")),
         Case(
             "annotator.constraint.not-applicable", "x BOOLEAN (SIZE (1)) ::= TRUE",
             args = listOf(AsnConstraintKind.SIZE.label, AsnBuiltinType.BOOLEAN.phrase),
@@ -402,6 +438,13 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testTagMessages() = check(tagCases)
 
     /**
+     * Use case: the messages about information object classes: missing lists, field names, the type of a field, `UNIQUE`
+     * and the fields of the `WITH SYNTAX` list.
+     * Expected: every message is shown as an error; the quick fixes add the ampersand and remove the type or `UNIQUE`.
+     */
+    fun testClassMessages() = check(classCases)
+
+    /**
      * Use case: the messages about constraints: applicability, violated values, ranges, sizes, component constraints,
      * presence constraints, patterns and time settings.
      * Expected: every message is shown on the range of the offending element.
@@ -421,7 +464,7 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         stream.reader(Charsets.UTF_8).use { bundle.load(it) }
         val keys = bundle.keys.map { it.toString() }
 
-        val cases = moduleCases + declarationCases + valueCases + tagCases + constraintCases
+        val cases = moduleCases + declarationCases + valueCases + classCases + tagCases + constraintCases
         val covered = cases.map { it.key }.toSet()
         val coveredFixes = cases.flatMap { it.fixes }.map { it.key }.toSet()
 

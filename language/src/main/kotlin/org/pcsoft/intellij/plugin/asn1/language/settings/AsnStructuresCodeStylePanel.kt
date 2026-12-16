@@ -21,8 +21,8 @@ import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import javax.swing.JComponent
 
 /**
- * The tab "Structures" of the code style page: how the lists between braces are laid out, in three sections (the lists
- * of the types, of the values and of the constraints) with one line per [AsnListGroup]. Every line has the choice of
+ * The tab "Structures" of the code style page: how the lists between braces are laid out, in four sections (the lists
+ * of the types, of the values, of the constraints and of the classes) with one line per [AsnListGroup]. Every line has the choice of
  * [AsnListWrap] and the number of elements above which a list is wrapped, which can only be changed while that choice
  * is [AsnListWrap.WRAP_ABOVE_COUNT]. The lines of the types also have the number of blank lines before and behind a
  * declaration with such a list.
@@ -135,6 +135,8 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
                 limited SEQUENCE { a INTEGER, b INTEGER } (WITH COMPONENTS { a PRESENT, b ABSENT }) ::= { a 1 }
                 path OBJECT IDENTIFIER ::= { iso(1) member-body(2) us(840) 113549 }
                 two SEQUENCE OF INTEGER ::= { 1, 2 }
+
+                Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
 
             END
         """.trimIndent()

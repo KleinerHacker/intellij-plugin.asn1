@@ -21,7 +21,11 @@ import com.intellij.ide.util.treeView.smartTree.Filter
 import com.intellij.ide.util.treeView.smartTree.Sorter
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.fileEditor.FileEditor
+import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassAssignment
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassField
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignment
@@ -92,5 +96,19 @@ class AsnStructureViewModel private constructor(
             AsnValueAssignment::class.java,
             AsnTypeAssignment::class.java,
             AsnComponentType::class.java,
+            AsnClassAssignment::class.java,
+            AsnClassField::class.java,
         )
+
+    /**
+     * The element the structure view selects for [element] at the caret. Inside the `WITH SYNTAX` list of a class
+     * the view has no node of its own (the syntax is a hint behind the field), so the field the written part belongs
+     * to is selected; everywhere else the platform decides.
+     */
+    override fun findAcceptableElement(element: PsiElement?): PsiElement? {
+        if (element != null && AsnClassSupport.isInSyntax(element)) {
+            AsnClassSupport.fieldOf(element)?.let { return it }
+        }
+        return super.findAcceptableElement(element) as? PsiElement
+    }
 }

@@ -17,6 +17,9 @@ import com.intellij.codeInsight.completion.CompletionParameters
 import com.intellij.codeInsight.completion.CompletionProvider
 import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
+import com.intellij.codeInsight.completion.InsertHandler
+import com.intellij.codeInsight.completion.InsertionContext
+import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.components.service
 import com.intellij.patterns.PlatformPatterns
@@ -32,10 +35,12 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedTypeScanner
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnPrecedingTokens
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignmentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -51,7 +56,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
  * notation of a value assignment, of a type assignment and of a component),
  * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, the keywords of constraints ([ConstraintProvider]),
  * the classes and modes of a tag ([TagProvider]) and everything that may be written at a value position
- * ([ValueProvider]).
+ * ([ValueProvider]) and the parts of an information object class assignment ([ClassProvider]): `CLASS`, the types
+ * and keywords of its fields, `WITH SYNTAX` and the fields inside its `WITH SYNTAX` list.
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -79,6 +85,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             TagProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            ClassProvider,
         )
         // In front of the providers that stop the completion once they offered something.
         extend(
@@ -370,7 +381,7 @@ class AsnCompletionContributor : CompletionContributor() {
             if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_ASSIGNMENT &&
                 parentType != AsnTypes.TYPE_NOTATION && parentType != AsnTypes.NAMED_TYPE &&
                 parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.DEFINED_TYPE &&
-                parentType != AsnTypes.COMPONENT_TYPE
+                parentType != AsnTypes.COMPONENT_TYPE && parentType != AsnTypes.CLASS_FIELD
             ) {
                 return false
             }
@@ -379,6 +390,10 @@ class AsnCompletionContributor : CompletionContributor() {
                 // Behind the `::=` of a type assignment its type is due, behind the one of a value assignment its value.
                 AsnTypes.ASSIGN -> parentType == AsnTypes.TYPE_ASSIGNMENT
                 AsnTypes.UPPER_REFERENCE -> {
+                    // Inside a class field only the unfinished word of a multi word type (`OCTET <caret>`) continues it.
+                    if (generateSequence(previous) { it.parent }.any { it.node?.elementType == AsnTypes.CLASS_FIELD }) {
+                        return continuesMultiWordType(previous)
+                    }
                     // A loose UPPER_REFERENCE only continues a type if it directly follows the value's name, the `::=`
                     // of a type assignment or another word of the type, not if it is unrelated junk.
                     val beforeType = previousSignificantLeaf(previous)?.node?.elementType
@@ -388,6 +403,23 @@ class AsnCompletionContributor : CompletionContributor() {
 
                 else -> false
             }
+        }
+
+        /**
+         * Whether the words of a type that end at [last] are the beginning of a builtin type of several words
+         * (`OCTET`, `BIT`, `OBJECT`, ...): a type that is complete (`INTEGER`) is followed by `UNIQUE`, `OPTIONAL` or
+         * `DEFAULT`, not by another type.
+         */
+        private fun continuesMultiWordType(last: PsiElement): Boolean {
+            val words = ArrayDeque<String>()
+            var leaf: PsiElement? = last
+            while (leaf != null && leaf.node?.elementType == AsnTypes.UPPER_REFERENCE) {
+                words.addFirst(leaf.text)
+                leaf = previousSignificantLeaf(leaf)
+            }
+            if (leaf?.node?.elementType != AsnTypes.IDENTIFIER) return false
+            val written = words.joinToString(" ") + " "
+            return AsnBuiltinType.entries.any { it.phrase.startsWith(written) }
         }
 
         private val TAG_ENDS = setOf(AsnTypes.RBRACKET, AsnTypes.IMPLICIT, AsnTypes.EXPLICIT)
@@ -696,6 +728,155 @@ class AsnCompletionContributor : CompletionContributor() {
                 ?.children
                 ?.mapNotNull { it.node?.findChildByType(AsnTypes.IDENTIFIER)?.text }
                 .orEmpty()
+    }
+
+    /**
+     * Offers the parts of an information object class assignment (X.681 clauses 9 and 10, e.g.
+     * `OPERATION ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code }`): `CLASS` behind the
+     * `::=` of a type assignment, `UNIQUE`, `OPTIONAL` and `DEFAULT` behind the type of a value field (behind a type
+     * field only `OPTIONAL` and `DEFAULT`, it has no type), `WITH SYNTAX` behind the field list, and inside the `WITH
+     * SYNTAX` list the fields of the class that are not used yet. The types of a value field are offered by the
+     * [BuiltinTypeProvider]. A field is always inserted with its ampersand, also if it is typed without one.
+     *
+     * Calls [CompletionResultSet.stopHere] inside the `WITH SYNTAX` list, so the fields are not offered a second time.
+     */
+    object ClassProvider : CompletionProvider<CompletionParameters>() {
+        private val TYPE_ENDS = setOf(AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD, AsnTypes.RPAREN, AsnTypes.RBRACE)
+
+        private val OPTIONALITY = listOf(
+            "OPTIONAL" to "completion.keyword.optional",
+            "DEFAULT" to "completion.keyword.default",
+        )
+
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            if (addSyntaxFields(parameters, position, result)) {
+                result.stopHere()
+                return
+            }
+            for ((keyword, messageKey) in keywordsAt(position)) {
+                result.addElement(
+                    LookupElementBuilder.create(keyword)
+                        .bold()
+                        .withTypeText(AsnBundle.message(messageKey), true),
+                )
+            }
+        }
+
+        /**
+         * The keywords that may be written at [position]: `CLASS`, `WITH SYNTAX` and `SYNTAX` or the keywords behind
+         * the type of a field.
+         */
+        fun keywordsAt(position: PsiElement): List<Pair<String, String>> {
+            val previous = previousSignificantLeaf(position) ?: return emptyList()
+            val previousType = previous.node?.elementType
+            val parentType = previous.parent?.node?.elementType
+            return when {
+                previousType == AsnTypes.ASSIGN && parentType == AsnTypes.TYPE_ASSIGNMENT ->
+                    listOf("CLASS" to "completion.keyword.class")
+
+                previousType == AsnTypes.RBRACE && parentType == AsnTypes.CLASS_FIELD_LIST -> {
+                    val classAssignment = previous.parent?.parent
+                    val written = classAssignment?.node?.findChildByType(AsnTypes.WITH_SYNTAX_CLAUSE) != null ||
+                            nextSignificantLeaf(position)?.node?.elementType == AsnTypes.WITH_KEYWORD
+                    if (classAssignment == null || written) emptyList() else listOf("WITH SYNTAX" to "completion.keyword.with-syntax")
+                }
+
+                previousType == AsnTypes.WITH_KEYWORD && parentType == AsnTypes.WITH_SYNTAX_CLAUSE ->
+                    listOf("SYNTAX" to "completion.keyword.syntax")
+
+                else -> fieldKeywordsAt(previous, position)
+            }
+        }
+
+        /**
+         * The keywords that may follow [previous], the last token in front of the position, inside a field: `UNIQUE`,
+         * `OPTIONAL` and `DEFAULT` behind the type of a value field, `OPTIONAL` and `DEFAULT` behind a type field and
+         * behind `UNIQUE`. Nothing is offered where the field has them already.
+         */
+        private fun fieldKeywordsAt(previous: PsiElement, position: PsiElement): List<Pair<String, String>> {
+            val field = generateSequence(previous) { it.parent }
+                .firstOrNull { it.node?.elementType == AsnTypes.CLASS_FIELD } ?: return emptyList()
+            // Only what stands in front of the position counts: a keyword behind it (the caret is put in front of an
+            // existing `OPTIONAL`) does not hinder the keywords that may be written here.
+            val optionality = AsnClassSupport.optionalityOf(field)
+            if (optionality != null && endsBefore(optionality, position)) return emptyList()
+            val previousType = previous.node?.elementType
+            if (previousType == AsnTypes.UNIQUE_KEYWORD) return OPTIONALITY
+            val kind = AsnClassSupport.kindOf(field)
+            if (kind == AsnClassSupport.FieldKind.TYPE) {
+                return if (previous.parent == field && previousType == AsnTypes.UPPER_REFERENCE) OPTIONALITY else emptyList()
+            }
+            if (kind != AsnClassSupport.FieldKind.VALUE || previousType !in TYPE_ENDS) return emptyList()
+            val typeNotation = AsnClassSupport.typeNotationOf(field) ?: return emptyList()
+            if (!PsiTreeUtil.isAncestor(typeNotation, previous, false)) return emptyList()
+            val written = AsnClassSupport.uniqueOf(field)
+            val unique = if (written == null || !endsBefore(written, position)) listOf("UNIQUE" to "completion.keyword.unique") else emptyList()
+            return unique + OPTIONALITY
+        }
+
+        private fun endsBefore(element: PsiElement, position: PsiElement): Boolean =
+            element.textRange.endOffset <= position.textRange.startOffset
+
+        /**
+         * Offers the fields of the class that are not referenced by the `WITH SYNTAX` list yet, if [position] is
+         * written inside it. Returns whether it is.
+         *
+         * The fields that are used are read from the original file, not from the copy of the completion: its dummy
+         * identifier ends with a blank, so a word that stands behind the caret (`&<caret>code`) would become a reference of
+         * its own and hide the very field that is completed. A reference that touches the caret never counts as used.
+         */
+        private fun addSyntaxFields(parameters: CompletionParameters, position: PsiElement, result: CompletionResultSet): Boolean {
+            val copyList = syntaxListAround(position) ?: return false
+            val offset = parameters.offset
+            val original = parameters.originalFile
+            val originalList = listOf(offset - 1, offset).filter { it >= 0 }
+                .firstNotNullOfOrNull { original.findElementAt(it)?.let(::syntaxListAround) }
+            val list = originalList ?: copyList
+            val classAssignment = AsnClassSupport.ownerClassOf(list) ?: AsnClassSupport.ownerClassOf(copyList) ?: return true
+            val used = PsiTreeUtil.findChildrenOfType(list, AsnSyntaxFieldRef::class.java)
+                .filterNot {
+                    if (originalList != null) it.textRange.startOffset <= offset && offset <= it.textRange.endOffset
+                    else PsiTreeUtil.isAncestor(it, position, false)
+                }
+                .mapNotNull { AsnClassSupport.nameOfRef(it) }
+                .toSet()
+            for (field in AsnClassSupport.fieldsOf(classAssignment)) {
+                val name = AsnClassSupport.nameOf(field) ?: continue
+                if (name in used) continue
+                val isType = AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE
+                result.addElement(
+                    LookupElementBuilder.create(name)
+                        .withPresentableText("&" + name)
+                        .withIcon(if (isType) AsnIcons.TYPE_FIELD else AsnIcons.COMPONENT)
+                        .withTypeText(
+                            AsnBundle.message(if (isType) "completion.class-field.type" else "completion.class-field.value"),
+                            true,
+                        )
+                        .withInsertHandler(AmpersandInsertHandler),
+                )
+            }
+            return true
+        }
+
+        private fun syntaxListAround(element: PsiElement): PsiElement? =
+            generateSequence(element) { it.parent }.firstOrNull { it.node?.elementType == AsnTypes.SYNTAX_LIST }
+
+        /**
+         * Writes the ampersand in front of an inserted field name that is written without one.
+         */
+        private object AmpersandInsertHandler : InsertHandler<LookupElement> {
+            override fun handleInsert(context: InsertionContext, item: LookupElement) {
+                val start = context.startOffset
+                if (start > 0 && context.document.charsSequence[start - 1] == '&') return
+                context.document.insertString(start, "&")
+            }
+        }
     }
 }
 

@@ -250,6 +250,11 @@ enum class AsnListSection(val textKey: String) {
      * The lists of a constraint: `WITH COMPONENTS { ... }`.
      */
     CONSTRAINTS("codestyle.list-section.constraints"),
+
+    /**
+     * The lists of an information object class: `WITH SYNTAX { ... }`.
+     */
+    CLASSES("codestyle.list-section.classes"),
 }
 
 /**
@@ -286,6 +291,11 @@ enum class AsnListGroup(
     BIT_STRING_TYPE(AsnListSection.TYPES, "codestyle.list-group.bit-string-type", AsnListWrap.WRAP_ABOVE_COUNT, 3),
 
     /**
+     * The fields of the information object class `CLASS { &code INTEGER, &Argument }`.
+     */
+    CLASS_TYPE(AsnListSection.TYPES, "codestyle.list-group.class-type", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
      * The values of a `SEQUENCE` or `SET` (`{ a 1, b 2 }`) and of a `SEQUENCE OF` or `SET OF` (`{ 1, 2 }`).
      */
     STRUCTURE_VALUE(AsnListSection.VALUES, "codestyle.list-group.structure-value", AsnListWrap.ALWAYS_WRAPPED, 3),
@@ -304,4 +314,10 @@ enum class AsnListGroup(
      * The list of a `WITH COMPONENTS { ... }` constraint.
      */
     WITH_COMPONENTS(AsnListSection.CONSTRAINTS, "codestyle.list-group.with-components", AsnListWrap.SINGLE_LINE, 1),
+
+    /**
+     * The list of the `WITH SYNTAX { CODE &code [ARGUMENT &Argument] }` of an information object class; the number
+     * of elements is the number of its phrases (a phrase is a clause ending in a field or an optional group).
+     */
+    WITH_SYNTAX(AsnListSection.CLASSES, "codestyle.list-group.with-syntax", AsnListWrap.ALWAYS_WRAPPED, 3),
 }

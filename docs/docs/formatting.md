@@ -145,6 +145,9 @@ constraints, the name and number form `iso(1)`):
 | Within parentheses                | `( 1..10 )`                      | `(1..10)` (default) |
 | Within empty braces               | `{ }` (default)                  | `{}`       |
 | Within empty parentheses          | `( )`                            | `()` (default) |
+| Within the brackets of a `WITH SYNTAX` group | `[ NAME &name ]`       | `[NAME &name]` (default) |
+| Within empty brackets             | `[ ]`                            | `[]` (default) |
+| In front of a `WITH SYNTAX` group | `&code [NAME &name]` (default)   | `&code[NAME &name]` |
 
 * An empty pair is decided by its own option, before the space within the pair: with the space within braces on and
   the space within empty braces off an empty pair is `{}`, a pair with content is `{ a }`.
@@ -158,6 +161,10 @@ constraints, the name and number form `iso(1)`):
   brace or parenthesis (`{ {`), behind a comma and behind `::=` it is not set again, so there are never two spaces. A
   brace or parenthesis that starts a line gets no space in front of it, the line break stays.
 * With the space within parentheses on, `iso(1)` of an object identifier is written `iso( 1 )`.
+* The brackets follow the rule of the parentheses, but only the brackets of an optional group of a `WITH SYNTAX` list
+  (see [Information Object Classes](class-assignment.md)); the brackets of a tag are laid out as described under *Tags*.
+  The groups keep their line breaks, nested groups are laid out the same way.
+* No space stands behind the ampersand of a field (`&code`).
 
 ## Module Body
 
@@ -203,7 +210,7 @@ There are four layouts, which every group chooses from:
 The layouts "if it does not fit" and "if more than x" always wrap the whole list, never a single element. Only the
 elements of the list itself are counted, nested lists decide for themselves.
 
-The groups, in three sections:
+The groups, in four sections:
 
 | Section     | Group                                          | Default                       |
 |-------------|------------------------------------------------|-------------------------------|
@@ -213,18 +220,23 @@ The groups, in three sections:
 | Values      | `SEQUENCE`, `SET` (also `SEQUENCE OF`, `SET OF`) | Always wrap                 |
 | Values      | `BIT STRING`                                   | Wrap if more than 3 elements  |
 | Values      | `OBJECT IDENTIFIER`                            | Always in one line            |
+| Types       | `CLASS` (fields of an information object class) | Always wrap                  |
 | Constraints | `WITH COMPONENTS`                              | Always in one line            |
+| Classes     | `WITH SYNTAX`                                  | Always wrap                   |
 
 * The value of a type follows the group of the value, wherever it stands: behind `::=` and behind `DEFAULT`.
 * The object identifier of a value is set independently of the object identifier of the module header (tab *Module*).
   Its elements are the arcs, there is no comma between them.
 * `ENUMERATED` and `CHOICE` values (`idle`, `phone: "0"`) have no braces, so there is no option for them.
 * The `...,` of `WITH COMPONENTS { ..., a PRESENT }` counts as an element and stands in a line of its own when wrapped.
+* The fields of a `CLASS` are laid out like the components of a `SEQUENCE`. The `WITH SYNTAX` list is laid out in
+  phrases: a phrase ends in a field (`CODE &code`), in an optional group (`[NAME &name]`) or in a comma, and a wrapped
+  list has every phrase in a line of its own; the number of elements of "wrap above" is the number of phrases.
 
 ### Blank lines around structures
 
-For the three groups of the types (`SEQUENCE`/`SET`/`CHOICE`, `ENUMERATED`, `BIT STRING`) the tab *Structures* also sets
-the number of blank lines before and behind a value assignment whose type has such a list (1 by default, 0 to 10). The
+For the groups of the types (`SEQUENCE`/`SET`/`CHOICE`, `ENUMERATED`, `BIT STRING`, `CLASS`) the tab *Structures* also sets
+the number of blank lines before and behind an assignment whose type has such a list (1 by default, 0 to 10). The
 number is set per group, so a `SEQUENCE` can be set off more than an `ENUMERATED`.
 
 * Only a type with a list counts: `b BIT STRING ::= '0'B` or `SEQUENCE OF INTEGER` are no structures, an empty

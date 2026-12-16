@@ -52,11 +52,14 @@ internal class AsnListWrapOption(val wrap: AsnListWrap, val count: Int)
  * @property spaceAroundAssign Whether a space stands before and behind every `::=`.
  * @property spaceWithinBraces Whether a space stands behind `{` and in front of `}`.
  * @property spaceWithinParentheses Whether a space stands behind `(` and in front of `)`.
+ * @property spaceWithinBrackets Whether a space stands behind `[` and in front of `]` of a group of a `WITH SYNTAX` list.
  * @property spaceBeforeBraces Whether a space stands in front of every opening brace.
  * @property spaceBeforeConstraintParentheses Whether a space stands in front of the `(` of a constraint.
  * @property spaceBeforeNumberParentheses Whether a space stands in front of the `(` of a name with its number (`iso (1)`).
  * @property spaceInEmptyBraces Whether a space stands between the braces of an empty pair (`{ }`).
  * @property spaceInEmptyParentheses Whether a space stands between the parentheses of an empty pair (`( )`).
+ * @property spaceInEmptyBrackets Whether a space stands between the brackets of an empty group (`[ ]`).
+ * @property spaceBeforeBrackets Whether a space stands in front of the `[` of a group of a `WITH SYNTAX` list.
  * @property spaceAroundRange Whether a space stands before and behind `..`.
  * @property spaceAroundSetOperators Whether a space stands before and behind `|` and `^`.
  * @property spaceAroundExceptionMark Whether a space stands before and behind `!`.
@@ -81,11 +84,14 @@ internal class AsnFormattingOptions(
     val spaceAroundAssign: Boolean,
     val spaceWithinBraces: Boolean,
     val spaceWithinParentheses: Boolean,
+    val spaceWithinBrackets: Boolean,
     val spaceBeforeBraces: Boolean,
     val spaceBeforeConstraintParentheses: Boolean,
     val spaceBeforeNumberParentheses: Boolean,
     val spaceInEmptyBraces: Boolean,
     val spaceInEmptyParentheses: Boolean,
+    val spaceInEmptyBrackets: Boolean,
+    val spaceBeforeBrackets: Boolean,
     val spaceAroundRange: Boolean,
     val spaceAroundSetOperators: Boolean,
     val spaceAroundExceptionMark: Boolean,
@@ -125,11 +131,14 @@ internal class AsnFormattingOptions(
                 custom.SPACE_AROUND_ASSIGN,
                 common.SPACE_WITHIN_BRACES,
                 common.SPACE_WITHIN_PARENTHESES,
+                common.SPACE_WITHIN_BRACKETS,
                 custom.SPACE_BEFORE_BRACES,
                 custom.SPACE_BEFORE_CONSTRAINT_PARENTHESES,
                 custom.SPACE_BEFORE_NUMBER_PARENTHESES,
                 custom.SPACE_IN_EMPTY_BRACES,
                 custom.SPACE_IN_EMPTY_PARENTHESES,
+                custom.SPACE_IN_EMPTY_BRACKETS,
+                custom.SPACE_BEFORE_BRACKETS,
                 custom.SPACE_AROUND_RANGE,
                 custom.SPACE_AROUND_SET_OPERATORS,
                 custom.SPACE_AROUND_EXCEPTION_MARK,

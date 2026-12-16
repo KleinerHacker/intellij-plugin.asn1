@@ -40,7 +40,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.MAX_KEYWORD, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD, AsnTypes.EXCEPT_KEYWORD,
         AsnTypes.ALL_KEYWORD, AsnTypes.CONTAINING_KEYWORD, AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD,
         AsnTypes.CONSTRAINED_KEYWORD, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER,
-        AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD, AsnTypes.PRIVATE_KEYWORD ->
+        AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD, AsnTypes.PRIVATE_KEYWORD,
+        AsnTypes.CLASS_KEYWORD, AsnTypes.UNIQUE_KEYWORD, AsnTypes.SYNTAX_KEYWORD ->
             KEYWORD_KEYS
 
         AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION ->
@@ -155,6 +156,16 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         @JvmField
         val FIELD_NAME: TextAttributesKey =
             createTextAttributesKey("ASN1_FIELD_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
+
+        /**
+         * The name of a type field of an information object class, e.g. `&Argument` (the ampersand included), and
+         * every reference to it in the `WITH SYNTAX` list (set by the [AsnNameHighlightingAnnotator]). Looks like a
+         * generic type parameter in Java: the platform has no such key to fall back to, so the default color is
+         * bundled in `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`.
+         */
+        @JvmField
+        val TYPE_FIELD_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_TYPE_FIELD_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
 
         /**
          * The name of an enumeration item or of a named bit / named number, and every reference to it (set by the

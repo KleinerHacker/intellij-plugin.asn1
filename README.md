@@ -59,6 +59,12 @@ IDEs.
   tags and components of a type reference are checked against the type at the end of the chain; an unresolved
   reference is shown in red letters, a cyclic chain, a duplicate name and a name of a builtin type as error; an unused
   type assignment is reported, with a removal quickfix
+* Information object class assignments (`Name ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] }`,
+  X.681): value fields (`&lower`, highlighted like a Java field) and type fields (`&Upper`, like a Java generic type),
+  `UNIQUE`/`OPTIONAL`/`DEFAULT`, the optional and nested `[ ]` groups of `WITH SYNTAX`, references from `WITH SYNTAX` to the
+  fields (navigation, rename, unresolved ones in red letters), completion everywhere (types only for value fields, fields
+  inserted with their ampersand), checks with quickfixes (missing `&`, a type on a type field, `UNIQUE` on a type field),
+  folding, formatting, structure view, breadcrumbs and sticky lines for classes
 * Intention to extract the type of a value assignment or type assignment (again and again) into a type assignment of its
   own, with the in place rename started on the new name, optionally replacing the same type everywhere in the module
   (dialog with identical and complete types); a `SEQUENCE`, `SET` or `CHOICE` written out in a value assignment is reported as weak warning
@@ -100,14 +106,15 @@ IDEs.
 * Error tolerant parsing: incomplete text never breaks the editor
 * Structure view with the modules, their value and type assignments and the components and elements of `SEQUENCE`,
   `SET`, `CHOICE`, `SEQUENCE OF` and `SET OF`, with own icons (a type assignment always has its own one) for light and
-  dark themes and alphabetical sorting
+  dark themes and alphabetical sorting; classes with their fields (the phrase of the `WITH SYNTAX` list in gray behind
+  the field)
 * Switchable details in the structure view: `OPTIONAL`/`DEFAULT` (on by default), constraints, values and compact
   nested lists (off by default)
 * Errors and warnings of the editor are marked in the structure view
 * Breadcrumbs with the path from the module to the element at the caret, with the icons of the structure view
-* Sticky lines for the module and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations, type assignments and
-  named values)
-* Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default
+* Sticky lines for the module, every class assignment and every nested `SEQUENCE`, `SET` and `CHOICE` (declarations,
+  type assignments and named values)
+* Code folding of a module (`BEGIN` ... `END`), of multi-line `SEQUENCE`, `SET` and `CHOICE` structures and of their multi-line values (between the braces), expanded by default; multi-line object identifier values, named bit values, named bit lists and enumeration item lists (content kept in one line, collapsed by default up to the right margin); constraints (between their parentheses, `(...)`), always collapsed by default; the field list and the `WITH SYNTAX` list of a class and every `[ ]` group in it, expanded by default
 * Code formatter (Reformat Code) for the module header (object identifier, the elements behind `DEFINITIONS`, `::=`,
   `BEGIN`) and the module body (one indent per value assignment, `END` without indent), with a code style page
   (Settings > Editor > Code Style > ASN.1) for the position and the layout of the object identifier, of the elements behind
@@ -116,7 +123,9 @@ IDEs.
   (hard wrap), the number of blank lines behind `BEGIN` and in front of `END` (with a switch to keep further ones) and the indent options of the IDE;
   the tab Module holds the layout of the module header and the blank lines, the tab Structures the layout of the lists between braces
   (types, values, constraints: always in one line, wrap if it does not fit, wrap above a number of elements, always wrap),
-  and the tab Spacing the spaces around the constraint operators (`..`, `|`, `^`, `!`), the comma and the colon
+  and the tab Spacing the spaces around the constraint operators (`..`, `|`, `^`, `!`), the comma and the colon, and the
+  spaces within, in front of and within empty `[ ]` of a `WITH SYNTAX` group; class fields and `WITH SYNTAX` are laid out
+  like structures
 * A character string spanning several lines is reported (the line break and the spaces next to it are not part of its
   value), with a quickfix that writes it in one line with the same value
 
@@ -126,7 +135,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 2026-12-09
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) — last checked: 2026-12-16
 
 ### Breadcrumbs
 
@@ -135,6 +144,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Modules, value assignments and components, nested               | Implemented |
 | Enumeration items, named bits and parts of values                | Implemented |
 | Type assignments, with their own icon                            | Implemented |
+| Classes and class fields (also from inside `WITH SYNTAX`)        | Implemented |
 
 ### Structure View
 
@@ -147,6 +157,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Marked errors and warnings                                       | Implemented |
 | Enumeration items and named bits as nodes                        | Planned     |
 | Type assignments, with their own icon (also in breadcrumbs and sticky lines) | Implemented |
+| Classes with their fields, the `WITH SYNTAX` phrase as gray tail text (also in breadcrumbs, sticky line for the class) | Implemented |
 
 ### File Types
 
@@ -210,6 +221,22 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) — last checked: 
 | Completion of the type names, wherever a builtin type is offered                          | Implemented |
 | Exports and imports of type assignments, `Module.Type` references                         | Planned     |
 | Parameterized type assignments                                                             | Planned     |
+
+### Information Object Class Assignment (X.681, clauses 9 and 10)
+
+| Feature                                                                                   | Status      |
+|--------------------------------------------------------------------------------------------|-------------|
+| `Name ::= CLASS { ... }` with the keywords `CLASS`, `UNIQUE`, `SYNTAX`                      | Implemented |
+| Value fields (`&name Type`) and type fields (`&Name`), `UNIQUE`, `OPTIONAL`, `DEFAULT`        | Implemented |
+| `WITH SYNTAX` list with literal words, fields and optional, nested `[ ]` groups               | Implemented |
+| Missing ampersand (error, quickfix), type on a type field, missing type on a value field     | Implemented |
+| `UNIQUE` on a type field (error, quickfix), duplicate field, `CLASS` or `WITH SYNTAX` without list | Implemented |
+| Fields in `WITH SYNTAX` resolve to the class fields (navigation, rename, unresolved in red)   | Implemented |
+| Highlighting: value field like a Java field, type field like a Java generic type              | Implemented |
+| Completion: `CLASS`, field types (value fields only), `UNIQUE`/`OPTIONAL`/`DEFAULT`, `WITH SYNTAX`, fields | Implemented |
+| Folding of the field list, the `WITH SYNTAX` list and its groups, formatting like `SEQUENCE`  | Implemented |
+| Information objects, information object sets, use of a class in constraints and parameters     | Planned     |
+| Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |
 
 ### Tagging (X.680, clause 30)
 

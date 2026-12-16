@@ -16,6 +16,9 @@ opened; lists with a short content and all constraints are collapsed.
 | Named bit value                      | Between `{` and `}`, spanning lines only | `{ urgent, active }`, content kept |
 | Named bit list of `BIT STRING`       | Between `{` and `}`, spanning lines only | `{ urgent(0), active(1) }`, content kept |
 | Enumeration list of `ENUMERATED`     | Between `{` and `}`, spanning lines only | `{ red, green(2) }`, content kept |
+| Field list of a `CLASS`              | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
+| `WITH SYNTAX` list                   | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
+| Optional group of `WITH SYNTAX`      | Between `[` and `]`, spanning lines only | `[...]`, brackets visible |
 | Constraint                           | Between `(` and `)`, also in one line    | `(...)`, parentheses visible, collapsed |
 
 ```text
@@ -47,6 +50,7 @@ can be folded on its own.
 * A module without `BEGIN` or `END` (while it is typed) has no region.
 * A `CHOICE` value (`kind: value`) has no braces of its own; a braced value inside of it folds.
 * The object identifier of the module header is not folded.
+* The regions of a class are expanded by default; nested `[ ]` groups fold on their own.
 
 ## Object Identifier, Named Bit and Enumeration Lists
 

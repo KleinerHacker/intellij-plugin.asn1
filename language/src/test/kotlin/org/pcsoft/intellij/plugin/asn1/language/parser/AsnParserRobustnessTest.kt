@@ -21,7 +21,7 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
- * Error tolerance tests (see `.claude/rules/parsing.md`): whatever text is in the editor while the user is
+ * Error tolerance tests (see skill `parser` (`.claude/skills/parser/SKILL.md`)): whatever text is in the editor while the user is
  * typing, parsing never fails and the tree always covers the whole text.
  */
 class AsnParserRobustnessTest : BasePlatformTestCase() {

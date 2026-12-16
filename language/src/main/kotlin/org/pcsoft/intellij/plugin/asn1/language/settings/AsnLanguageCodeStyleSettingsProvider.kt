@@ -49,10 +49,11 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
 
             SettingsType.SPACING_SETTINGS -> {
                 consumer.showStandardOptions(
-                    OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES,
+                    OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES, OPTION_SPACE_WITHIN_BRACKETS,
                     OPTION_SPACE_BEFORE_COMMA, OPTION_SPACE_AFTER_COMMA, OPTION_SPACE_BEFORE_COLON, OPTION_SPACE_AFTER_COLON,
                 )
                 consumer.renameStandardOption(OPTION_SPACE_WITHIN_BRACES, AsnBundle.message("codestyle.option.space-within-braces"))
+                consumer.renameStandardOption(OPTION_SPACE_WITHIN_BRACKETS, AsnBundle.message("codestyle.option.space-within-brackets"))
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
                     AsnBundle.message("codestyle.option.space-around-assign"),
@@ -71,6 +72,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
                     AsnBundle.message("codestyle.option.space-before-number-parentheses"), beforeGroup,
                 )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACKETS,
+                    AsnBundle.message("codestyle.option.space-before-brackets"), beforeGroup,
+                )
                 val emptyGroup = AsnBundle.message("codestyle.group.empty-brackets")
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES,
@@ -79,6 +84,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
                     AsnBundle.message("codestyle.option.space-in-empty-parentheses"), emptyGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACKETS,
+                    AsnBundle.message("codestyle.option.space-in-empty-brackets"), emptyGroup,
                 )
                 val constraintGroup = AsnBundle.message("codestyle.group.constraint-operators")
                 consumer.showCustomOption(
@@ -140,6 +149,11 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
         const val OPTION_SPACE_WITHIN_PARENTHESES: String = "SPACE_WITHIN_PARENTHESES"
 
         /**
+         * The standard option "space within brackets" of the IDE, shown for the groups of a `WITH SYNTAX` list.
+         */
+        const val OPTION_SPACE_WITHIN_BRACKETS: String = "SPACE_WITHIN_BRACKETS"
+
+        /**
          * The standard option "space before comma" of the IDE.
          */
         const val OPTION_SPACE_BEFORE_COMMA: String = "SPACE_BEFORE_COMMA"
@@ -179,6 +193,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 nothing SEQUENCE { } ::= { }
                 shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
 
+                -- a class assignment
+                Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL }
+                    WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
+
             END
         """.trimIndent()
 
@@ -193,6 +211,7 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
                 pick CHOICE { name UTF8String, number INTEGER } ::= number: 5
                 blank INTEGER ( ) ::= 0
+                Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] [ ] }
 
             END
         """.trimIndent()

@@ -70,7 +70,8 @@ class AsnAnnotator : Annotator, DumbAware {
         when (element.node?.elementType) {
             AsnTypes.UPPER_REFERENCE -> when (element.parent?.node?.elementType) {
                 AsnTypes.MODULE_IDENTIFIER -> color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
-                AsnTypes.TYPE_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
+                AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT ->
+                    color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
             }
 
             AsnTypes.IDENTIFIER ->
@@ -101,7 +102,7 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkValueAssignmentType(element, holder)
                 checkInlineStructure(element, holder)
             }
-            AsnTypes.TYPE_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
+            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
             AsnTypes.DEFINED_TYPE -> checkDefinedType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> {
                 checkNamedBitList(element, holder)
@@ -119,9 +120,11 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkUnusedComponentTypes(element, holder)
             }
             AsnTypes.COMPONENT_OPTIONALITY -> {
+                checkOptionalityRepeated(element, holder)
                 checkOptionalityNotAllowedInChoice(element, holder)
                 checkComponentDefaultValueType(element, holder)
             }
+            AsnTypes.CLASS_FIELD_OPTIONALITY -> checkComponentDefaultValueType(element, holder)
             AsnTypes.NAMED_VALUE_LIST -> {
                 checkNamedValueListDuplicates(element, holder)
                 checkMissingMandatoryComponents(element, holder)
@@ -197,7 +200,11 @@ class AsnAnnotator : Annotator, DumbAware {
             }
         }
         val seenTypeNames = mutableSetOf<String>()
-        for (typeAssignment in AsnTypeAssignmentSupport.typeAssignmentsOf(moduleBody)) {
+        // A class assignment shares the name space of the type assignments (X.681 clause 9).
+        val namedTypes = moduleBody.children.filter {
+            it.node?.elementType.let { type -> type == AsnTypes.TYPE_ASSIGNMENT || type == AsnTypes.CLASS_ASSIGNMENT }
+        }
+        for (typeAssignment in namedTypes) {
             val nameElement = AsnTypeAssignmentSupport.nameElementOf(typeAssignment)
             if (nameElement != null && !seenTypeNames.add(nameElement.text)) {
                 holder.newAnnotation(
@@ -336,6 +343,19 @@ class AsnAnnotator : Annotator, DumbAware {
                 .withFix(AsnRemoveUnusedDeclarationFix(componentType))
                 .create()
         }
+    }
+
+    /**
+     * Checks that a component has only one `OPTIONAL` or `DEFAULT`: every `componentOptionality` behind the first one is
+     * reported, the grammar accepts them all.
+     */
+    private fun checkOptionalityRepeated(componentOptionality: PsiElement, holder: AnnotationHolder) {
+        val repeated = generateSequence(componentOptionality.node?.treePrev) { it.treePrev }
+            .any { it.elementType == AsnTypes.COMPONENT_OPTIONALITY }
+        if (!repeated) return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.component.optionality-repeated"))
+            .range(componentOptionality)
+            .create()
     }
 
     /**
@@ -636,7 +656,9 @@ class AsnAnnotator : Annotator, DumbAware {
         val parent = element.parent?.node?.elementType
         val first = element.text.firstOrNull() ?: return
         when (type) {
-            AsnTypes.UPPER_REFERENCE -> if (parent == AsnTypes.TYPE_ASSIGNMENT && first.isLowerCase()) {
+            AsnTypes.UPPER_REFERENCE -> if (
+                (parent == AsnTypes.TYPE_ASSIGNMENT || parent == AsnTypes.CLASS_ASSIGNMENT) && first.isLowerCase()
+            ) {
                 holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.type-assignment.name.lowercase"))
                     .range(element)
                     .withFix(AsnCapitalizeTypeNameFix(element))

@@ -23,4 +23,10 @@
             <option name="STRIKEOUT" value="true"/>
         </value>
     </option>
+    <!-- A type field of an information object class (&Name) looks like a Java generic type parameter. -->
+    <option name="ASN1_TYPE_FIELD_NAME">
+        <value>
+            <option name="FOREGROUND" value="20999d"/>
+        </value>
+    </option>
 </attributes>

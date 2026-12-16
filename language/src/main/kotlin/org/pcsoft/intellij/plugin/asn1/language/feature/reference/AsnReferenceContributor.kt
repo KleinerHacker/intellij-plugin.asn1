@@ -25,13 +25,14 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumeratedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
 
 /**
  * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef`, [AsnEnumeratedValueReference] to every
  * `enumeratedValueRef`, [AsnDefinedValueReference] to every `definedValue`, [AsnDefinedTypeReference] to every
  * `definedType`, [AsnNamedValueReference] to every
- * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef` and [AsnConstraintComponentReference] to
- * every `constraintComponentRef`.
+ * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef`, [AsnConstraintComponentReference] to
+ * every `constraintComponentRef` and [AsnClassFieldReference] to every `syntaxFieldRef`.
  */
 class AsnReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
@@ -45,6 +46,12 @@ class AsnReferenceContributor : PsiReferenceContributor() {
             psiElement(AsnConstraintComponentRef::class.java),
             ConstraintComponentRefProvider,
         )
+        registrar.registerReferenceProvider(psiElement(AsnSyntaxFieldRef::class.java), SyntaxFieldRefProvider)
+    }
+
+    private object SyntaxFieldRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnClassFieldReference(element))
     }
 
     private object ConstraintComponentRefProvider : PsiReferenceProvider() {

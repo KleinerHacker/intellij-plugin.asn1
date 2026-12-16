@@ -18,6 +18,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
@@ -40,11 +41,18 @@ data class AsnStructureOptions(
     val compact: Boolean = false,
 )
 
-/** The kind of a node, which decides its icon. [TYPE] is the one of every type assignment, whatever type it assigns. */
-enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF }
+/**
+ * The kind of a node, which decides its icon. [TYPE] is the one of every type assignment, whatever type it assigns;
+ * [CLASS] is the one of an information object class assignment and [TYPE_FIELD] the one of a type field of a class
+ * (`&Argument`), a value field of a class has the kind [COMPONENT].
+ */
+enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, TYPE_FIELD }
 
-/** The kind of a part of a node's label, which decides its text attributes. */
-enum class AsnStructurePartKind { NAME, TYPE, CONSTRAINT, ATTRIBUTE, VALUE }
+/**
+ * The kind of a part of a node's label, which decides its text attributes. [SYNTAX] is the phrase of the `WITH SYNTAX`
+ * list of a class that belongs to a field, shown in gray behind it.
+ */
+enum class AsnStructurePartKind { NAME, TYPE, CONSTRAINT, ATTRIBUTE, VALUE, SYNTAX }
 
 /**
  * A part of a node's label. The [text] carries its own leading spacing, so the label is the plain concatenation of
@@ -67,7 +75,7 @@ class AsnStructureNode private constructor(
     private val type: () -> PsiElement?,
     private val value: () -> PsiElement?,
 ) {
-    private enum class Role { FILE, MODULE, ASSIGNMENT, COMPONENT, ELEMENT_TYPE, ELEMENT }
+    private enum class Role { FILE, MODULE, ASSIGNMENT, COMPONENT, ELEMENT_TYPE, ELEMENT, CLASS, CLASS_FIELD }
 
     /** The name of the node, or `null` for the unnamed element type of a list and for incomplete input. */
     val name: String?
@@ -80,6 +88,8 @@ class AsnStructureNode private constructor(
                 if (element.elementType() == AsnTypes.NAMED_TYPE) AsnComponentTypeSupport.nameOf(element) else null
 
             Role.ELEMENT -> "[$index]"
+            Role.CLASS -> element.child(AsnTypes.UPPER_REFERENCE)?.text
+            Role.CLASS_FIELD -> AsnClassSupport.nameOf(element)?.let { "&$it" }
         }
 
     /** The key for alphabetical sorting: the element type of a list stays first, the elements keep their order. */
@@ -94,6 +104,9 @@ class AsnStructureNode private constructor(
     val kind: AsnStructureKind
         get() = when {
             role == Role.FILE || role == Role.MODULE -> AsnStructureKind.MODULE
+            role == Role.CLASS -> AsnStructureKind.CLASS
+            role == Role.CLASS_FIELD ->
+                if (AsnClassSupport.kindOf(element) == AsnClassSupport.FieldKind.TYPE) AsnStructureKind.TYPE_FIELD else AsnStructureKind.COMPONENT
             role == Role.ASSIGNMENT && element.elementType() == AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
             role == Role.ASSIGNMENT -> structureKindOf(builtinType(), AsnStructureKind.VALUE)
             else -> structureKindOf(builtinType(), AsnStructureKind.COMPONENT)
@@ -112,6 +125,7 @@ class AsnStructureNode private constructor(
                 parts += AsnStructurePart(AsnStructurePartKind.ATTRIBUTE, "  " + singleLine(it, VALUE_LIMIT))
             }
         }
+        if (role == Role.CLASS_FIELD) addFieldParts(parts, options)
         if (options.values) {
             value()?.takeUnless(::isShownByChildren)?.let {
                 val text = singleLine(it, VALUE_LIMIT)
@@ -127,15 +141,31 @@ class AsnStructureNode private constructor(
         return when (role) {
             Role.FILE -> element.childrenOfType(AsnTypes.MODULE_DEFINITION).map { simple(Role.MODULE, it) }
             Role.MODULE -> element.child(AsnTypes.MODULE_BODY)?.children
-                ?.filter { it.elementType() == AsnTypes.VALUE_ASSIGNMENT || it.elementType() == AsnTypes.TYPE_ASSIGNMENT }
+                ?.filter {
+                    it.elementType() == AsnTypes.VALUE_ASSIGNMENT || it.elementType() == AsnTypes.TYPE_ASSIGNMENT ||
+                        it.elementType() == AsnTypes.CLASS_ASSIGNMENT
+                }
                 .orEmpty()
                 .map { assignment ->
-                    AsnStructureNode(
-                        Role.ASSIGNMENT, assignment, 0, false,
-                        { assignment.child(AsnTypes.TYPE_NOTATION) },
-                        { assignment.child(AsnTypes.VALUE_NOTATION) },
-                    )
+                    if (assignment.elementType() == AsnTypes.CLASS_ASSIGNMENT) {
+                        simple(Role.CLASS, assignment)
+                    } else {
+                        AsnStructureNode(
+                            Role.ASSIGNMENT, assignment, 0, false,
+                            { assignment.child(AsnTypes.TYPE_NOTATION) },
+                            { assignment.child(AsnTypes.VALUE_NOTATION) },
+                        )
+                    }
                 }
+
+            // The fields of a class; the `WITH SYNTAX` list has no node, it is a hint behind its field.
+            Role.CLASS -> AsnClassSupport.fieldsOf(element).map { field ->
+                AsnStructureNode(
+                    Role.CLASS_FIELD, field, 0, false,
+                    { AsnClassSupport.typeNotationOf(field) },
+                    { null },
+                )
+            }
 
             else -> {
                 val typeNotation = type() ?: return emptyList()
@@ -160,6 +190,20 @@ class AsnStructureNode private constructor(
     }
 
     private fun builtinType(): AsnBuiltinType? = type()?.let(AsnConstraintSupport::builtinTypeOf)
+
+    /** The `UNIQUE`, `OPTIONAL` and `DEFAULT` of a field of a class and its phrase of the `WITH SYNTAX` list. */
+    private fun addFieldParts(parts: MutableList<AsnStructurePart>, options: AsnStructureOptions) {
+        if (options.attributes) {
+            AsnClassSupport.uniqueOf(element)?.let { parts += AsnStructurePart(AsnStructurePartKind.ATTRIBUTE, "  UNIQUE") }
+            AsnClassSupport.optionalityOf(element)?.let {
+                parts += AsnStructurePart(AsnStructurePartKind.ATTRIBUTE, "  " + singleLine(it, VALUE_LIMIT))
+            }
+        }
+        AsnClassSupport.syntaxOf(element)?.takeIf { it.isNotEmpty() }?.let {
+            val text = if (it.length > SYNTAX_LIMIT) it.take(SYNTAX_LIMIT).trimEnd() + "…" else it
+            parts += AsnStructurePart(AsnStructurePartKind.SYNTAX, "  $text")
+        }
+    }
 
     private fun addType(
         parts: MutableList<AsnStructurePart>,
@@ -310,6 +354,7 @@ class AsnStructureNode private constructor(
     companion object {
         private const val VALUE_LIMIT = 40
         private const val COMPACT_CONSTRAINT_LIMIT = 20
+        private const val SYNTAX_LIMIT = 60
         private const val SORT_DIGITS = 10
 
         /** The invisible root node of [file], whose children are the modules. */

@@ -171,6 +171,30 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var WITH_COMPONENTS_WRAP_COUNT: Int = AsnListGroup.WITH_COMPONENTS.defaultCount
 
     /**
+     * The stored [AsnListWrap] of the fields of a `CLASS` ([AsnListGroup.CLASS_TYPE]).
+     */
+    @JvmField
+    var CLASS_TYPE_WRAP: Int = AsnListGroup.CLASS_TYPE.defaultWrap.id
+
+    /**
+     * The number of elements of [AsnListGroup.CLASS_TYPE] above which a list is wrapped, if [CLASS_TYPE_WRAP] says so.
+     */
+    @JvmField
+    var CLASS_TYPE_WRAP_COUNT: Int = AsnListGroup.CLASS_TYPE.defaultCount
+
+    /**
+     * The stored [AsnListWrap] of the `WITH SYNTAX` list of a class ([AsnListGroup.WITH_SYNTAX]).
+     */
+    @JvmField
+    var WITH_SYNTAX_WRAP: Int = AsnListGroup.WITH_SYNTAX.defaultWrap.id
+
+    /**
+     * The number of phrases of [AsnListGroup.WITH_SYNTAX] above which a list is wrapped, if [WITH_SYNTAX_WRAP] says so.
+     */
+    @JvmField
+    var WITH_SYNTAX_WRAP_COUNT: Int = AsnListGroup.WITH_SYNTAX.defaultCount
+
+    /**
      * The number of blank lines before and behind a value assignment whose type is `SEQUENCE`, `SET` or `CHOICE` with a
      * list of components ([AsnListGroup.STRUCTURE_TYPE]), from 0 to [MAX_BLANK_LINES].
      */
@@ -190,6 +214,13 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
      */
     @JvmField
     var BIT_STRING_TYPE_BLANK_LINES: Int = DEFAULT_TYPE_BLANK_LINES
+
+    /**
+     * The number of blank lines before and behind a class assignment with a list of fields ([AsnListGroup.CLASS_TYPE]),
+     * from 0 to [MAX_BLANK_LINES].
+     */
+    @JvmField
+    var CLASS_TYPE_BLANK_LINES: Int = DEFAULT_TYPE_BLANK_LINES
 
     /**
      * Whether a space stands before and behind every `::=` (` ::= `) or none (`::=`).
@@ -245,6 +276,19 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
      */
     @JvmField
     var SPACE_AROUND_EXCEPTION_MARK: Boolean = true
+
+    /**
+     * Whether a space stands in front of the `[` of a group of the `WITH SYNTAX` list (`CODE &code [NAME &name]`) or none
+     * (`CODE &code[NAME &name]`).
+     */
+    @JvmField
+    var SPACE_BEFORE_BRACKETS: Boolean = true
+
+    /**
+     * Whether a space stands between the brackets of an empty group (`[ ]`) or none (`[]`).
+     */
+    @JvmField
+    var SPACE_IN_EMPTY_BRACKETS: Boolean = false
 
     /**
      * The position of the object identifier in the module header.
@@ -305,6 +349,8 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.BIT_STRING_VALUE -> BIT_STRING_VALUE_WRAP = wrap.id
             AsnListGroup.OID_VALUE -> OID_VALUE_WRAP = wrap.id
             AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP = wrap.id
+            AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP = wrap.id
+            AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP = wrap.id
         }
     }
 
@@ -320,6 +366,8 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.BIT_STRING_VALUE -> BIT_STRING_VALUE_WRAP_COUNT = count
             AsnListGroup.OID_VALUE -> OID_VALUE_WRAP_COUNT = count
             AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP_COUNT = count
+            AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP_COUNT = count
+            AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT = count
         }
     }
 
@@ -331,6 +379,7 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.STRUCTURE_TYPE -> STRUCTURE_TYPE_BLANK_LINES
         AsnListGroup.ENUMERATED_TYPE -> ENUMERATED_TYPE_BLANK_LINES
         AsnListGroup.BIT_STRING_TYPE -> BIT_STRING_TYPE_BLANK_LINES
+        AsnListGroup.CLASS_TYPE -> CLASS_TYPE_BLANK_LINES
         else -> 0
     }.coerceIn(0, MAX_BLANK_LINES)
 
@@ -343,6 +392,7 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.STRUCTURE_TYPE -> STRUCTURE_TYPE_BLANK_LINES = count
             AsnListGroup.ENUMERATED_TYPE -> ENUMERATED_TYPE_BLANK_LINES = count
             AsnListGroup.BIT_STRING_TYPE -> BIT_STRING_TYPE_BLANK_LINES = count
+            AsnListGroup.CLASS_TYPE -> CLASS_TYPE_BLANK_LINES = count
             else -> Unit
         }
     }
@@ -355,6 +405,8 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.BIT_STRING_VALUE -> BIT_STRING_VALUE_WRAP
         AsnListGroup.OID_VALUE -> OID_VALUE_WRAP
         AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP
+        AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP
+        AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP
     }
 
     private fun storedWrapCount(group: AsnListGroup): Int = when (group) {
@@ -365,6 +417,8 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.BIT_STRING_VALUE -> BIT_STRING_VALUE_WRAP_COUNT
         AsnListGroup.OID_VALUE -> OID_VALUE_WRAP_COUNT
         AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP_COUNT
+        AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP_COUNT
+        AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT
     }
 
     /**
@@ -487,6 +541,16 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field [SPACE_AROUND_EXCEPTION_MARK].
          */
         const val FIELD_SPACE_AROUND_EXCEPTION_MARK: String = "SPACE_AROUND_EXCEPTION_MARK"
+
+        /**
+         * The name of the field [SPACE_BEFORE_BRACKETS].
+         */
+        const val FIELD_SPACE_BEFORE_BRACKETS: String = "SPACE_BEFORE_BRACKETS"
+
+        /**
+         * The name of the field [SPACE_IN_EMPTY_BRACKETS].
+         */
+        const val FIELD_SPACE_IN_EMPTY_BRACKETS: String = "SPACE_IN_EMPTY_BRACKETS"
 
         /**
          * The name of the field that stores the [AsnListWrap] of [group], e.g. `STRUCTURE_TYPE_WRAP`.

@@ -56,6 +56,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(AsnBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.type-name"), AsnSyntaxHighlighter.TYPE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.type-field-name"), AsnSyntaxHighlighter.TYPE_FIELD_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
         AttributesDescriptor(
@@ -88,6 +89,8 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>limit</value> <type>Grade</type> ::= 5
             <value>tagged</value> [APPLICATION 1] EXPLICIT <builtin>INTEGER</builtin> ::= 7
             <value>code</value> <builtin>IA5String</builtin> (SIZE (1..4) ^ FROM ("A".."Z")) ::= <string>"AB"</string>
+            <type>Operation</type> ::= CLASS { <field>&code</field> <builtin>INTEGER</builtin> UNIQUE, <typefield>&Argument</typefield> OPTIONAL }
+                WITH SYNTAX { CODE <field>&code</field> [ARGUMENT <typefield>&Argument</typefield>] }
 
             END
         """.trimIndent()
@@ -98,6 +101,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
             "type" to AsnSyntaxHighlighter.TYPE_NAME,
             "field" to AsnSyntaxHighlighter.FIELD_NAME,
+            "typefield" to AsnSyntaxHighlighter.TYPE_FIELD_NAME,
             "constant" to AsnSyntaxHighlighter.CONSTANT_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,
             "string" to AsnSyntaxHighlighter.STRING,

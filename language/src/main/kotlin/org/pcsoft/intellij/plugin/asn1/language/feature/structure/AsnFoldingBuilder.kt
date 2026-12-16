@@ -22,8 +22,10 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
+import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassFieldList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraint
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemList
@@ -32,6 +34,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectIdentifierValue
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxGroup
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
 
@@ -43,6 +47,9 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  * * A structure folds between its braces, which stay visible (`{...}`). Structures are the component lists of the
  *   types `SEQUENCE`, `SET` and `CHOICE`, and the braced values behind `::=` and inside of other values: the named
  *   value list of a `SEQUENCE`/`SET` and the list of a `SEQUENCE OF`/`SET OF`. Nested structures fold on their own.
+ * * An information object class folds like a structure: the field list of `CLASS` and the list of `WITH SYNTAX`
+ *   between their braces, and every optional group of the `WITH SYNTAX` list between its square brackets (`[...]`).
+ *   Nested groups fold on their own.
  * * A short list folds between its braces as well, but keeps its content, like a one-line method in Java:
  *   `{ iso(1) member-body(2) 113549 }`. This applies to object identifier values, named bit values, the named bit
  *   list of a `BIT STRING` and the enumeration item list of an `ENUMERATED`. The content is shown in one line,
@@ -69,6 +76,10 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         }
         for (structure in structuresOf(root)) {
             braceRange(structure.node, document)?.let { descriptors += descriptor(structure.node, it, PLACEHOLDER, false) }
+        }
+        for (group in PsiTreeUtil.findChildrenOfType(root, AsnSyntaxGroup::class.java)) {
+            braceRange(group.node, document, AsnTypes.LBRACKET, AsnTypes.RBRACKET)
+                ?.let { descriptors += descriptor(group.node, it, PLACEHOLDER, false) }
         }
         val margin = rightMarginOf(root)
         for (list in contentListsOf(root)) {
@@ -107,11 +118,13 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         return length <= margin
     }
 
-    /** All structures below [root]: component lists of types and braced lists of values. */
+    /** All structures below [root]: component lists of types, braced lists of values and the lists of a class. */
     private fun structuresOf(root: PsiElement): List<PsiElement> =
         PsiTreeUtil.findChildrenOfType(root, AsnComponentTypeList::class.java) +
             PsiTreeUtil.findChildrenOfType(root, AsnNamedValueList::class.java) +
-            PsiTreeUtil.findChildrenOfType(root, AsnValueList::class.java)
+            PsiTreeUtil.findChildrenOfType(root, AsnValueList::class.java) +
+            PsiTreeUtil.findChildrenOfType(root, AsnClassFieldList::class.java) +
+            PsiTreeUtil.findChildrenOfType(root, AsnSyntaxList::class.java)
 
     /**
      * All lists below [root] which keep their content when folded: object identifier values, named bit values, named
@@ -140,12 +153,17 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
     }
 
     /**
-     * The range between the braces of [structure], or `null` if a brace is missing or both braces stand in the same
-     * line.
+     * The range between the braces of [structure] (or between the brackets [openType] and [closeType] given), or
+     * `null` if a brace is missing or both braces stand in the same line.
      */
-    private fun braceRange(structure: ASTNode, document: Document): TextRange? {
-        val open = structure.findChildByType(AsnTypes.LBRACE) ?: return null
-        val close = structure.findChildByType(AsnTypes.RBRACE) ?: return null
+    private fun braceRange(
+        structure: ASTNode,
+        document: Document,
+        openType: IElementType = AsnTypes.LBRACE,
+        closeType: IElementType = AsnTypes.RBRACE,
+    ): TextRange? {
+        val open = structure.findChildByType(openType) ?: return null
+        val close = structure.findChildByType(closeType) ?: return null
         val start = open.textRange.endOffset
         val end = close.startOffset
         if (start > end || end > document.textLength) return null

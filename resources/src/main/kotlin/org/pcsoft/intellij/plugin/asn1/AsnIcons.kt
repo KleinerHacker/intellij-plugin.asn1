@@ -63,5 +63,13 @@ object AsnIcons {
     @JvmField
     val SET_OF: Icon = load("set-of")
 
+    /** Icon of an information object class assignment (`CLASS`). */
+    @JvmField
+    val CLASS: Icon = load("class")
+
+    /** Icon of a type field (`&Name`) of an information object class. */
+    @JvmField
+    val TYPE_FIELD: Icon = load("type-field")
+
     private fun load(name: String): Icon = IconLoader.getIcon("/icons/asn1-$name.svg", AsnIcons::class.java)
 }

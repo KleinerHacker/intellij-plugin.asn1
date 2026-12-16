@@ -588,4 +588,25 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         }
         return true
     }
+
+    /**
+     * Whether the current token starts an information object class assignment (X.681 clause 9): a name, `::=` and the
+     * keyword `CLASS`. Used as a zero width guard (`&<<isClassAssignmentStart>>`) in front of `classAssignment`, so it
+     * never consumes anything. The spelling of the name is irrelevant here, see [typeNameWord].
+     */
+    @JvmStatic
+    fun isClassAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        if (type != AsnTypes.UPPER_REFERENCE && type != AsnTypes.IDENTIFIER) return false
+        return builder.lookAhead(1) == AsnTypes.ASSIGN && builder.lookAhead(2) == AsnTypes.CLASS_KEYWORD
+    }
+
+    /**
+     * The separator between two fields of a `classFieldList`, tolerant like [listSeparator]: a missing `,` in front of
+     * the start of another field (`&`, or a word, since a field may be written without its ampersand) is reported
+     * locally and every superfluous `,` is consumed and reported.
+     */
+    @JvmStatic
+    fun classFieldSeparator(builder: PsiBuilder, level: Int): Boolean =
+        separator(builder) { it == AsnTypes.AMPERSAND || it == AsnTypes.IDENTIFIER || it == AsnTypes.UPPER_REFERENCE }
 }

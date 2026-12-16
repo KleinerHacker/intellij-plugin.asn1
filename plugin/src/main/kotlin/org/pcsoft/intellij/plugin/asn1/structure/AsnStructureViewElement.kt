@@ -69,7 +69,7 @@ class AsnStructureViewElement(
             AsnStructurePartKind.NAME, AsnStructurePartKind.TYPE -> SimpleTextAttributes.REGULAR_ATTRIBUTES
             AsnStructurePartKind.CONSTRAINT -> CONSTRAINT_ATTRIBUTES
             AsnStructurePartKind.ATTRIBUTE -> SimpleTextAttributes.GRAY_ITALIC_ATTRIBUTES
-            AsnStructurePartKind.VALUE -> SimpleTextAttributes.GRAY_ATTRIBUTES
+            AsnStructurePartKind.VALUE, AsnStructurePartKind.SYNTAX -> SimpleTextAttributes.GRAY_ATTRIBUTES
         }
         val waveColor = when (severity) {
             AsnStructureSeverity.ERROR -> ERROR_WAVE
