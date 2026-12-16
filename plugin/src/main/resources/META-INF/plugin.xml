@@ -34,13 +34,13 @@
 
         <h3>Navigation</h3>
         <ul>
-            <li><b>Structure view</b> &mdash; modules, their value assignments and the components and elements of
-                structured types, with own icons, alphabetical sorting, switchable attributes, constraints, values
+            <li><b>Structure view</b> &mdash; modules, their value and type assignments (the latter with an icon of their own) and the
+                components and elements of structured types, with own icons, alphabetical sorting, switchable attributes, constraints, values
                 and compact nested lists, and marked errors and warnings.</li>
             <li><b>Breadcrumbs</b> &mdash; the path from the module to the element at the caret, including
                 components, enumeration items, named bits and the parts of a value.</li>
-            <li><b>Sticky lines</b> &mdash; the module and every nested <code>SEQUENCE</code>, <code>SET</code> and
-                <code>CHOICE</code> with a name stay visible at the top of the editor while scrolling.</li>
+            <li><b>Sticky lines</b> &mdash; the module, every type assignment of a structure and every nested
+                <code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> with a name stay visible at the top of the editor while scrolling.</li>
         </ul>
 
         <h3>Language</h3>
@@ -59,7 +59,7 @@
                 default; a multi-line object identifier value, named bit value, named bit list or enumeration item list keeps its content in one line
                 (<code>{ iso(1) 3 }</code>) and is collapsed by default up to the right margin; a constraint
                 folds between its parentheses (<code>(...)</code>) and is always collapsed by default.</li>
-            <li><b>Code formatting</b> &mdash; <i>Reformat Code</i> lays out the module header and the module body (one indent per value assignment). The position and the layout of the object identifier, of <code>DEFINITIONS</code>, of the elements behind it, of <code>::=</code> and of <code>BEGIN</code>, the space around <code>::=</code>, within braces and parentheses (also when empty), in front of opening braces and parentheses, the number of blank lines behind <code>BEGIN</code> and in front of <code>END</code> (and whether further ones are kept), the right margin and the indent options are set in the code style of ASN.1. Lists between braces (structures, enumerations, bit strings, object identifier values, <code>WITH COMPONENTS</code>) are laid out in one line or wrapped, always, if they do not fit or above a number of elements; the spaces around the constraint operators, commas and colons are set as well, and the number of blank lines before and behind structures, enumerations and bit strings.</li>
+            <li><b>Code formatting</b> &mdash; <i>Reformat Code</i> lays out the module header and the module body (one indent per value and type assignment). The position and the layout of the object identifier, of <code>DEFINITIONS</code>, of the elements behind it, of <code>::=</code> and of <code>BEGIN</code>, the space around <code>::=</code>, within braces and parentheses (also when empty), in front of opening braces and parentheses, the number of blank lines behind <code>BEGIN</code> and in front of <code>END</code> (and whether further ones are kept), the right margin and the indent options are set in the code style of ASN.1. Lists between braces (structures, enumerations, bit strings, object identifier values, <code>WITH COMPONENTS</code>) are laid out in one line or wrapped, always, if they do not fit or above a number of elements; the spaces around the constraint operators, commas and colons are set as well, and the number of blank lines before and behind structures, enumerations and bit strings.</li>
             <li><b>Strings over several lines</b> &mdash; a character string that spans several lines is reported (the line break and the spaces next to it are not part of its value), with a quickfix that writes it in one line.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
@@ -97,6 +97,18 @@
                 values for <code>OBJECT IDENTIFIER</code>, number, string, <code>BOOLEAN</code>, <code>NULL</code>
                 and simple bit/octet string values; every other value is accepted without checks. Two value
                 assignments with the same name in one module are reported as an error.</li>
+            <li><b>Type assignment</b> &mdash; <code>Name ::= Type</code> in the module body, reusing the type notation
+                of the value assignment: highlighted like a Java class, also at its references; references with
+                navigation, rename and completion wherever a builtin type is offered; types resolved through any
+                number of levels for the checks of values, components, tags and constraints; unresolved names in red
+                letters, cycles, duplicates and names of builtin types as errors; type assignments that are not
+                referenced are reported as unused.</li>
+            <li><b>Extract type</b> &mdash; an intention moves the type of a value assignment or type assignment, with its
+                tags and constraints, into a type assignment of its own (again and again) and starts the in place rename
+                of the new name, optionally replacing the same type in the whole module (identical types, or
+                complete types that keep their tags and constraints); a
+                <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code> written out in a value assignment is
+                reported as weak warning with the same action as quickfix.</li>
             <li><b>Builtin type completion</b> &mdash; the builtin types (<code>BOOLEAN</code>, <code>INTEGER</code>,
                 <code>OBJECT IDENTIFIER</code>, ...) of a value assignment, highlighted as keywords, and the
                 <code>TRUE</code>/<code>FALSE</code>/<code>NULL</code> literal values.</li>

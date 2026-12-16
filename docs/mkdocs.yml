@@ -50,6 +50,7 @@ nav:
   - File Types: file-types.md
   - Module Definition: module-definition.md
   - Builtin Types: builtin-types.md
+  - Type Assignments: type-assignment.md
   - Constraints: constraints.md
   - Tagging: tagging.md
   - Structure View: structure-view.md

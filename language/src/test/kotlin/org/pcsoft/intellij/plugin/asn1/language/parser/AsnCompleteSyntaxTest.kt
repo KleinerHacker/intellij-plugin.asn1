@@ -20,6 +20,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedTypeReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
@@ -86,8 +87,8 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: all references of the sample (defined values, named bits, enumeration items, named values and
-     * choice alternatives) point to a declaration within the file.
+     * Use case: all references of the sample (defined values, defined types, named bits, enumeration items, named
+     * values and choice alternatives) point to a declaration within the file.
      * Expected: every reference resolves.
      */
     fun testCompleteFileResolvesAllReferences() {
@@ -96,6 +97,7 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
         val unresolved = elements(file).filter { element ->
             val reference = when (element.node?.elementType) {
                 AsnTypes.DEFINED_VALUE -> AsnDefinedValueReference(element)
+                AsnTypes.DEFINED_TYPE -> AsnDefinedTypeReference(element)
                 AsnTypes.NAMED_BIT_VALUE_REF -> AsnNamedBitValueReference(element)
                 AsnTypes.ENUMERATED_VALUE_REF -> AsnEnumeratedValueReference(element)
                 AsnTypes.NAMED_VALUE_REF -> AsnNamedValueReference(element)

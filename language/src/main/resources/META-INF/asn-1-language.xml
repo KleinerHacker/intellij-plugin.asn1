@@ -131,6 +131,14 @@
             <bundleName>messages.AsnBundle</bundleName>
             <categoryKey>intention.category</categoryKey>
         </intentionAction>
+        <intentionAction>
+            <language>ASN.1</language>
+            <className>org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeIntention</className>
+            <bundleName>messages.AsnBundle</bundleName>
+            <categoryKey>intention.category</categoryKey>
+        </intentionAction>
+        <lang.refactoringSupport language="ASN.1"
+                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.AsnRefactoringSupportProvider"/>
         <codeInsight.declarativeInlayProvider language="ASN.1"
                                               implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayHintsProvider"
                                               isEnabledByDefault="true"

@@ -24,6 +24,7 @@ import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.psi.PsiFile
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignment
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -86,5 +87,10 @@ class AsnStructureViewModel private constructor(
         AsnStructureViewOption.entries.map(::AsnStructureViewFilter).toTypedArray<Filter>()
 
     override fun getSuitableClasses(): Array<Class<*>> =
-        arrayOf(AsnModuleDefinition::class.java, AsnValueAssignment::class.java, AsnComponentType::class.java)
+        arrayOf(
+            AsnModuleDefinition::class.java,
+            AsnValueAssignment::class.java,
+            AsnTypeAssignment::class.java,
+            AsnComponentType::class.java,
+        )
 }

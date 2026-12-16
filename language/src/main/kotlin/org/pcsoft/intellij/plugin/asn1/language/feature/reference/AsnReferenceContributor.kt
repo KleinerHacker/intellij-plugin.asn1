@@ -20,6 +20,7 @@ import com.intellij.psi.PsiReferenceRegistrar
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnChoiceValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintComponentRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumeratedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
@@ -27,7 +28,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRef
 
 /**
  * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef`, [AsnEnumeratedValueReference] to every
- * `enumeratedValueRef`, [AsnDefinedValueReference] to every `definedValue`, [AsnNamedValueReference] to every
+ * `enumeratedValueRef`, [AsnDefinedValueReference] to every `definedValue`, [AsnDefinedTypeReference] to every
+ * `definedType`, [AsnNamedValueReference] to every
  * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef` and [AsnConstraintComponentReference] to
  * every `constraintComponentRef`.
  */
@@ -36,6 +38,7 @@ class AsnReferenceContributor : PsiReferenceContributor() {
         registrar.registerReferenceProvider(psiElement(AsnNamedBitValueRef::class.java), NamedBitValueRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnEnumeratedValueRef::class.java), EnumeratedValueRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnDefinedValue::class.java), DefinedValueProvider)
+        registrar.registerReferenceProvider(psiElement(AsnDefinedType::class.java), DefinedTypeProvider)
         registrar.registerReferenceProvider(psiElement(AsnNamedValueRef::class.java), NamedValueRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnChoiceValueRef::class.java), ChoiceValueRefProvider)
         registrar.registerReferenceProvider(
@@ -62,6 +65,11 @@ class AsnReferenceContributor : PsiReferenceContributor() {
     private object DefinedValueProvider : PsiReferenceProvider() {
         override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
             arrayOf(AsnDefinedValueReference(element))
+    }
+
+    private object DefinedTypeProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnDefinedTypeReference(element))
     }
 
     private object NamedValueRefProvider : PsiReferenceProvider() {

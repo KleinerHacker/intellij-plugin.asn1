@@ -107,7 +107,7 @@ class AsnParserErrorMessageTest : BasePlatformTestCase() {
      * Expected: the message does not enumerate every token that could stand in a module body.
      */
     fun testMissingEndIsShort() {
-        assertEquals(listOf("END or identifier expected"), messages("M DEFINITIONS ::= BEGIN"))
+        assertEquals(listOf("END, identifier or upper-case name expected"), messages("M DEFINITIONS ::= BEGIN"))
     }
 
     /**

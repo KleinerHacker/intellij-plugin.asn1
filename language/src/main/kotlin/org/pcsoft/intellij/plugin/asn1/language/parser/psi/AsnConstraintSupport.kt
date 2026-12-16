@@ -19,24 +19,41 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
 /**
  * The type the values of a constraint belong to.
  *
- * @property builtinType The builtin type, or `null` for a user defined type.
- * @property typeNotation The type notation declaring the type, or `null` for an implied type such as the `INTEGER`
- * of a `SIZE` constraint.
+ * @property builtinType The builtin type, or `null` for a type that is no builtin type or cannot be resolved. A type
+ * assigned by a type reference is the builtin type at the end of the reference chain ([AsnTypeResolver]).
+ * @property typeNotation The type notation that carries the structure of the type (its lists, its builtin type
+ * phrase): at the end of the reference chain. `null` for an implied type such as the `INTEGER` of a `SIZE`
+ * constraint.
+ * @property declaredTypeNotation The type notation as it is written where the type is used, whose constraints and
+ * those of its reference chain restrict the values; the same as [typeNotation] unless it is a type reference.
  */
-class AsnGovernor(val builtinType: AsnBuiltinType?, val typeNotation: PsiElement?)
+class AsnGovernor(
+    val builtinType: AsnBuiltinType?,
+    val typeNotation: PsiElement?,
+    val declaredTypeNotation: PsiElement? = typeNotation,
+)
 
 /**
  * Null-safe PSI queries around constraints (X.680 clauses 49 to 53). Works on incomplete trees: every query answers
  * `null` or an empty list instead of failing when the expected structure is not there.
  */
 object AsnConstraintSupport {
-    /** The builtin type [typeNotation] is written as, or `null` if it is no builtin type. */
-    fun builtinTypeOf(typeNotation: PsiElement): AsnBuiltinType? =
-        AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation))
+    /**
+     * The builtin type [typeNotation] is written as, or the one at the end of its reference chain if it names a type
+     * assignment; `null` if it is no builtin type or the chain cannot be resolved.
+     */
+    fun builtinTypeOf(typeNotation: PsiElement): AsnBuiltinType? = AsnTypeResolver.builtinTypeOf(typeNotation)
 
     /** The governor for a constraint applied to [typeNotation]. */
     fun governorOfType(typeNotation: PsiElement): AsnGovernor =
-        AsnGovernor(builtinTypeOf(typeNotation), typeNotation)
+        AsnGovernor(builtinTypeOf(typeNotation), AsnTypeResolver.effective(typeNotation), typeNotation)
+
+    /**
+     * Every constraint a value of [governor]'s type has to satisfy: the ones written at the type and the ones of every
+     * type it refers to. Empty for an implied type.
+     */
+    fun constraintsOfGovernor(governor: AsnGovernor): List<PsiElement> =
+        governor.declaredTypeNotation?.let(AsnTypeResolver::constraintsAlongChain).orEmpty()
 
     /**
      * The constraints applied to [typeNotation], in order: every `constraint` and the `sizeConstraint` of a
@@ -50,7 +67,7 @@ object AsnConstraintSupport {
     /** The innermost `constraint` around [element], or `null`. */
     fun enclosingConstraint(element: PsiElement): PsiElement? =
         generateSequence(element.parent) { it.parent }
-            .takeWhile { it.node?.elementType != AsnTypes.VALUE_ASSIGNMENT }
+            .takeWhile { it.node?.elementType != AsnTypes.VALUE_ASSIGNMENT && it.node?.elementType != AsnTypes.TYPE_ASSIGNMENT }
             .firstOrNull { it.node?.elementType == AsnTypes.CONSTRAINT }
 
     /** The governor of the values written directly in [constraint], or `null` if it cannot be determined. */

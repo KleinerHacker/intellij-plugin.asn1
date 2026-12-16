@@ -22,3 +22,8 @@
 * EVERY newly supported syntax (grammar rule, token, builtin type, value notation) MUST be added to the complete
   sample `language/src/test/resources/parsing/AsnCompleteSyntax.asn`, checked by `AsnCompleteSyntaxTest`
     * The sample MUST stay valid ASN.1 without any parser or annotator error
+
+## Tolerance model
+
+* The three-stage model (lexer, grammar, annotator) is described in skill `parser`
+    * Spelling rules of the specification (e.g. case of the first letter of a name) are checked ONLY in the annotator

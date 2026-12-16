@@ -82,8 +82,18 @@ object AsnComponentTypeSupport {
      * list's `SEQUENCE OF`/`SET OF` type. A value written in a constraint belongs to the constrained type
      * ([AsnConstraintSupport.governorOfValue]). Returns `null` if [valueNotation] is not in one of these positions,
      * the reference it would need to resolve does not resolve, or the type is only implied.
+     *
+     * A type that names a type assignment (X.680 clause 16.1) is followed to the end of its reference chain
+     * ([AsnTypeResolver.effective]), so the result carries the lists and the builtin type phrase of the type. Use
+     * [writtenGoverningTypeNotation] for the type as it is written, e.g. for its constraints.
      */
-    fun governingTypeNotation(valueNotation: PsiElement): PsiElement? {
+    fun governingTypeNotation(valueNotation: PsiElement): PsiElement? =
+        writtenGoverningTypeNotation(valueNotation)?.let(AsnTypeResolver::effective)
+
+    /**
+     * The `typeNotation` of [governingTypeNotation] exactly as it is written, without following its references.
+     */
+    fun writtenGoverningTypeNotation(valueNotation: PsiElement): PsiElement? {
         val parent = valueNotation.parent ?: return null
         return when (parent.node?.elementType) {
             AsnTypes.VALUE_ASSIGNMENT -> parent.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
@@ -106,7 +116,7 @@ object AsnComponentTypeSupport {
                 AsnChoiceValueReference(ref).resolve()?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
             }
 
-            else -> AsnConstraintSupport.governorOfValue(valueNotation)?.typeNotation
+            else -> AsnConstraintSupport.governorOfValue(valueNotation)?.declaredTypeNotation
         }
     }
 

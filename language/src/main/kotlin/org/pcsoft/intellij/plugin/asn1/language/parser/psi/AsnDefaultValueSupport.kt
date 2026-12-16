@@ -32,7 +32,7 @@ object AsnDefaultValueSupport {
      * A placeholder value notation text for [typeNotation], or `null` if none can be formed.
      */
     fun placeholderValueTextFor(typeNotation: PsiElement): String? {
-        val placeholder = unconstrainedPlaceholderFor(typeNotation) ?: return null
+        val placeholder = unconstrainedPlaceholderFor(AsnTypeResolver.effective(typeNotation)) ?: return null
         return constrainedPlaceholderFor(typeNotation) ?: placeholder
     }
 
@@ -41,7 +41,7 @@ object AsnDefaultValueSupport {
      * simple type might not; `null` if the usual one is to be used.
      */
     private fun constrainedPlaceholderFor(typeNotation: PsiElement): String? {
-        val constraints = AsnConstraintSupport.constraintsOf(typeNotation)
+        val constraints = AsnTypeResolver.constraintsAlongChain(typeNotation)
         if (constraints.isEmpty()) return null
         val governor = AsnConstraintSupport.governorOfType(typeNotation)
         fun permitted(value: AsnValue) = constraints.none {

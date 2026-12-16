@@ -193,7 +193,7 @@ object AsnConstraintEvaluator {
         val parent = governor.builtinType ?: return UNKNOWN
         if (type != parent) return UNKNOWN
         val target = AsnConstraintSupport.governorOfType(typeNotation)
-        val result = AsnConstraintSupport.constraintsOf(typeNotation)
+        val result = AsnTypeResolver.constraintsAlongChain(typeNotation)
             .map { evaluate(value, it, target) }
             .fold(SATISFIED, AsnConstraintResult::and)
         // Only the extension root of the contained type counts (clause 51.3.2).

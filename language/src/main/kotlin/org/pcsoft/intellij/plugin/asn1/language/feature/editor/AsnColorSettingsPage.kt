@@ -54,6 +54,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(AsnBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.type-name"), AsnSyntaxHighlighter.TYPE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
@@ -82,7 +83,9 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>flag</value> <builtin>BOOLEAN</builtin> ::= TRUE
             <value>flags</value> <builtin>BIT STRING</builtin> { <constant>urgent</constant>(0)<comma>,</comma> <unused>active</unused>(1) } ::= { <constant>urgent</constant><comma>,</comma> <unresolved>unknown</unresolved> }
             <value>person</value> <builtin>SEQUENCE</builtin> { <field>admin</field> <builtin>BOOLEAN</builtin> } ::= { <field>admin</field> <value>flag</value> }
-            <value>limit</value> <builtin>INTEGER</builtin> (0..<10 | 20, ...) ::= 5
+            <type>Level</type> ::= <builtin>INTEGER</builtin> (0..<10 | 20, ...)
+            <type>Grade</type> ::= <type>Level</type>
+            <value>limit</value> <type>Grade</type> ::= 5
             <value>tagged</value> [APPLICATION 1] EXPLICIT <builtin>INTEGER</builtin> ::= 7
             <value>code</value> <builtin>IA5String</builtin> (SIZE (1..4) ^ FROM ("A".."Z")) ::= <string>"AB"</string>
 
@@ -93,6 +96,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "module" to AsnSyntaxHighlighter.MODULE_NAME,
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
+            "type" to AsnSyntaxHighlighter.TYPE_NAME,
             "field" to AsnSyntaxHighlighter.FIELD_NAME,
             "constant" to AsnSyntaxHighlighter.CONSTANT_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,

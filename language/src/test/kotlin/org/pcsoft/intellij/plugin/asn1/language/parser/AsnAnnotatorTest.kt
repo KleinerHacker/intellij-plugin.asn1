@@ -51,7 +51,8 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         val colors = colored("My-Module DEFINITIONS XER INSTRUCTIONS ::= BEGIN other OTHER-TYPE ::= 1 END")
         assertSame(AsnSyntaxHighlighter.MODULE_NAME, colors["My-Module"])
         assertNull(colors["XER"])
-        assertNull(colors["OTHER-TYPE"])
+        // Not a builtin type: a reference to a type assignment the module does not declare.
+        assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["OTHER-TYPE"])
     }
 
     /**
@@ -112,7 +113,8 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
 
     /**
      * Use case: every builtin type of a value assignment, and a name that is not a builtin type.
-     * Expected: every builtin type phrase is colored as keyword, the non-builtin type is not colored at all.
+     * Expected: every builtin type phrase is colored as keyword, the non-builtin type is a reference to a type
+     * assignment, which is no keyword and, since the module declares none, shown as unresolved reference.
      */
     fun testBuiltinTypesAreColoredAsKeyword() {
         for (type in AsnBuiltinType.entries) {
@@ -123,7 +125,7 @@ class AsnAnnotatorTest : BasePlatformTestCase() {
         }
 
         val colors = colored("M DEFINITIONS ::= BEGIN x MyOwnType ::= 1 END")
-        assertNull(colors["MyOwnType"])
+        assertSame(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, colors["MyOwnType"])
     }
 
     /**

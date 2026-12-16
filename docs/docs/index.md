@@ -29,9 +29,11 @@ module header:
   brace matching, quote handling (auto-close and surround selection for `"`/`'`) and completion of the tag default
   (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), of the module keywords `DEFINITIONS`, `BEGIN` and `END` and
   of the known object identifier arcs
+- **Type assignments** — `Name ::= Type` with references, highlighting like a Java class, checks through any number of
+  levels and completion, see [Type Assignments](type-assignment.md)
 - **Tagging** — tagged types (`[APPLICATION 5] IMPLICIT INTEGER`) with checks, greyed out redundant modes, intentions
   and completion, see [Tagging](tagging.md)
-- **Structure view** — modules, value assignments and the components and elements of structured types, with
+- **Structure view** — modules, value and type assignments and the components and elements of structured types, with
   switchable details and marked errors, see [Structure View](structure-view.md)
 - **Sticky lines** — modules and nested, named `SEQUENCE`, `SET` and `CHOICE` blocks stay visible at the top of the
   editor, see [Sticky Lines](sticky-lines.md)

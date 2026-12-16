@@ -14,6 +14,8 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.PsiBuilder
 import com.intellij.lang.parser.GeneratedParserUtilBase
+import com.intellij.openapi.util.Key
+import com.intellij.psi.TokenType
 import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -65,7 +67,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     /**
      * Whether the name and type just parsed belong to a value assignment: `::=` follows, or it is evidently missing,
      * because the module ends here or a value or the next assignment follows. A `,` or `}` for example shows that
-     * they are something else, such as a component of a not yet supported type assignment.
+     * they are something else, such as a stray component.
      */
     @JvmStatic
     fun isBehindValueAssignmentType(builder: PsiBuilder, level: Int): Boolean {
@@ -77,6 +79,237 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         AsnTypes.ASSIGN, AsnTypes.END, AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS,
         AsnTypes.STRING_START, AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE,
     )
+
+    /**
+     * Parses the [type] of a type assignment (X.680 clause 16.1) and remembers that the builder is inside one, so
+     * [isTypeWordAllowed] can end the type in front of the next assignment. The state is restored whatever the
+     * result is, so it never leaks into the assignment behind.
+     */
+    @JvmStatic
+    fun inTypeAssignment(builder: PsiBuilder, level: Int, type: Parser): Boolean {
+        val outer = builder.getUserData(IN_TYPE_ASSIGNMENT)
+        builder.putUserData(IN_TYPE_ASSIGNMENT, true)
+        try {
+            return type.parse(builder, level)
+        } finally {
+            builder.putUserData(IN_TYPE_ASSIGNMENT, outer)
+        }
+    }
+
+    private val IN_TYPE_ASSIGNMENT = Key.create<Boolean>("asn.in.type.assignment")
+
+    /**
+     * Whether the current token may be a word of a type phrase. In a type assignment `Name ::=` is the start of the
+     * next type assignment ("A ::= INTEGER B ::= A") and ends the type; everywhere else, e.g. in front of the `::=` of
+     * a value assignment ("x OCTET STRING ::= ..."), every word belongs to the type. A zero width guard.
+     */
+    @JvmStatic
+    fun isTypeWordAllowed(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.getUserData(IN_TYPE_ASSIGNMENT) != true) return true
+        if (builder.tokenType != AsnTypes.UPPER_REFERENCE) return true
+        return builder.lookAhead(1) != AsnTypes.ASSIGN && !startsValueAssignmentWithWrongName(builder)
+    }
+
+    /**
+     * Whether the word [skip] tokens ahead (0 is the current one) starts a value assignment whose name is spelled with
+     * an uppercase first letter (`Limit INTEGER ::= 5`): words follow up to a `::=`, behind which stands a value, not a
+     * type. A word of a builtin type never is such a name.
+     */
+    private fun startsValueAssignmentWithWrongName(builder: PsiBuilder, skip: Int = 0): Boolean {
+        val types = ArrayList<IElementType>()
+        val texts = ArrayList<String>()
+        var raw = 0
+        while (types.size < MAX_NAME_LOOKAHEAD) {
+            val type = builder.rawLookup(raw) ?: break
+            if (type != TokenType.WHITE_SPACE && type != AsnTypes.LINE_COMMENT && type != AsnTypes.BLOCK_COMMENT) {
+                types += type
+                texts += builder.originalText.subSequence(builder.rawTokenTypeStart(raw), builder.rawTokenTypeStart(raw + 1)).toString()
+            }
+            raw++
+        }
+        return isNameOfValueAssignment({ types.getOrNull(it + skip) }, { texts.getOrElse(it + skip) { "" } }) {
+            declaresTypeNamed(builder, it)
+        }
+    }
+
+    private const val MAX_NAME_LOOKAHEAD = 64
+
+    /**
+     * Whether the word at index 0 is the name of a value assignment that is spelled with an uppercase first letter
+     * (`Limit INTEGER ::= 5`), seen from the tokens [type] and [text] at an index (index 0 is the word itself): words
+     * follow up to a `::=`, behind which stands a value, not a type. The name is the last word that is no word of a
+     * builtin type and has a type behind it, so in `T ::= Other Limit INTEGER ::= 5` the type of `T` is `Other`. A
+     * lowercase word behind the `::=` that [isDeclaredType] knows as the name of a type assignment is a type, not a
+     * value: in `grade ::= Level Mark ::= grade` the word `Level` ends the type of `grade`.
+     * Shared with the [AsnTypeIndex], which reads the same decision from its own tokens.
+     */
+    internal fun isNameOfValueAssignment(
+        type: (Int) -> IElementType?,
+        text: (Int) -> String,
+        isDeclaredType: (String) -> Boolean,
+    ): Boolean {
+        if (type(0) != AsnTypes.UPPER_REFERENCE || text(0) in BUILTIN_TYPE_WORDS) return false
+        var count = 1
+        while (type(count).let { it == AsnTypes.UPPER_REFERENCE || it == AsnTypes.NULL_KEYWORD }) count++
+        // A lowercase reference to a declared type may be the last word of the type: `V mark ::= 5`.
+        if (type(count) == AsnTypes.IDENTIFIER && isDeclaredType(text(count))) count++
+        if (count < 2 || type(count) != AsnTypes.ASSIGN) return false
+        if ((1..count - 2).any { text(it) !in BUILTIN_TYPE_WORDS }) return false
+        val behind = type(count + 1)
+        if (behind == AsnTypes.UPPER_REFERENCE || behind == AsnTypes.LBRACKET) return false
+        return !(behind == AsnTypes.IDENTIFIER && isDeclaredType(text(count + 1)))
+    }
+
+    /**
+     * Zero width guard in front of the name of a type assignment: any word followed by `::=` is accepted; a word that
+     * starts with a lowercase letter is turned into an `UPPER_REFERENCE`, so the tree is the same for every spelling and
+     * the spelling is only checked by the annotator (skill `parser`).
+     */
+    @JvmStatic
+    fun typeNameWord(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        if (type == AsnTypes.UPPER_REFERENCE) return true
+        if (type != AsnTypes.IDENTIFIER || builder.lookAhead(1) != AsnTypes.ASSIGN) {
+            return expecting(builder, AsnTypes.UPPER_REFERENCE)
+        }
+        builder.remapCurrentToken(AsnTypes.UPPER_REFERENCE)
+        return true
+    }
+
+    /**
+     * Reports [type] as the token that was expected here (so the error message of the parser still names it) and answers
+     * `false`; the token itself is never consumed, the guards only call this where the current token is another one.
+     */
+    private fun expecting(builder: PsiBuilder, type: IElementType): Boolean {
+        GeneratedParserUtilBase.consumeToken(builder, type)
+        return false
+    }
+
+    /**
+     * Zero width guard in front of the name of a value assignment: a word followed by the start of a type is
+     * accepted; one that starts with an uppercase letter is turned into an `IDENTIFIER`, see [typeNameWord].
+     */
+    @JvmStatic
+    fun valueNameWord(builder: PsiBuilder, level: Int): Boolean = nameWord(builder) { startsTypeOrKnownAt(builder, 1) }
+
+    /**
+     * [valueNameWord] for the name of a component of a `SEQUENCE`, `SET` or `CHOICE`.
+     */
+    @JvmStatic
+    fun componentNameWord(builder: PsiBuilder, level: Int): Boolean = nameWord(builder) { startsTypeOrKnownAt(builder, 1) }
+
+    /**
+     * [valueNameWord] for the name of an enumeration item, which `,`, `}` or `(` follows.
+     */
+    @JvmStatic
+    fun itemNameWord(builder: PsiBuilder, level: Int): Boolean = nameWord(builder) {
+        builder.lookAhead(1).let { it == AsnTypes.COMMA || it == AsnTypes.RBRACE || it == AsnTypes.LPAREN }
+    }
+
+    /**
+     * [valueNameWord] for the name of a named bit, which `(` follows.
+     */
+    @JvmStatic
+    fun bitNameWord(builder: PsiBuilder, level: Int): Boolean = nameWord(builder) { builder.lookAhead(1) == AsnTypes.LPAREN }
+
+    /**
+     * Zero width guard in front of the first word of a type: a word that starts with a lowercase letter is a reference
+     * to a type if a type assignment of that spelling is declared in the text; it is turned into an `UPPER_REFERENCE`
+     * then, see [typeNameWord].
+     */
+    @JvmStatic
+    fun lowercaseTypeWord(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != AsnTypes.IDENTIFIER || (startsTypeAt(builder, 1) && !nextDeclarationFollows(builder))) return false
+        // In a type assignment "name ::=" is the next declaration, in a value assignment the "::=" follows the type.
+        if (builder.getUserData(IN_TYPE_ASSIGNMENT) == true && builder.lookAhead(1) == AsnTypes.ASSIGN) return false
+        if (!declaresTypeNamed(builder, builder.tokenText ?: return false)) return false
+        builder.remapCurrentToken(AsnTypes.UPPER_REFERENCE)
+        return true
+    }
+
+    /**
+     * Zero width guard in front of `namedType` (`SEQUENCE OF port INTEGER`): refused for a word that is the name of a
+     * declared type and has no type behind it, which is the element type itself (`SEQUENCE OF person`).
+     */
+    @JvmStatic
+    fun isNamedType(builder: PsiBuilder, level: Int): Boolean =
+        builder.tokenType != AsnTypes.IDENTIFIER || (startsTypeAt(builder, 1) && !nextDeclarationFollows(builder)) ||
+            !declaresTypeNamed(builder, builder.tokenText ?: "")
+
+    /**
+     * Whether, inside a type assignment, the word behind the current one is the name of the next type assignment
+     * (`Grade ::= level Mark ::= Level`) or of a value assignment with an uppercase name (`Grade ::= level V Mark ::= 5`):
+     * then the current word ends the type, it is no name in front of a type. A word of a builtin type is never such a
+     * name (`level INTEGER ::= 1` is a value assignment).
+     */
+    private fun nextDeclarationFollows(builder: PsiBuilder): Boolean =
+        builder.getUserData(IN_TYPE_ASSIGNMENT) == true && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
+            ((builder.lookAhead(2) == AsnTypes.ASSIGN && wordAhead(builder, 1)?.second !in BUILTIN_TYPE_WORDS) ||
+                startsValueAssignmentWithWrongName(builder, 1))
+
+    private fun declaresTypeNamed(builder: PsiBuilder, name: String): Boolean {
+        val index = builder.getUserData(DECLARED_TYPES)
+            ?: AsnTypeIndex.of(builder.originalText).also { builder.putUserData(DECLARED_TYPES, it) }
+        return index.declaresType(name)
+    }
+
+    private val DECLARED_TYPES = Key.create<AsnTypeIndex>("asn.declared.types")
+
+    /**
+     * Whether a type starts [step] tokens ahead: one of the words and brackets that start a type, or a lowercase word that
+     * is the name of a declared type assignment.
+     */
+    private fun startsTypeOrKnownAt(builder: PsiBuilder, step: Int): Boolean {
+        if (startsTypeAt(builder, step)) return true
+        val (type, text) = wordAhead(builder, step) ?: return false
+        return type == AsnTypes.IDENTIFIER && declaresTypeNamed(builder, text)
+    }
+
+    /**
+     * The type and the text of the significant token [step] tokens ahead (0 is the current one), `null` behind the end.
+     */
+    private fun wordAhead(builder: PsiBuilder, step: Int): Pair<IElementType, String>? {
+        var raw = 0
+        var seen = 0
+        while (true) {
+            val type = builder.rawLookup(raw) ?: return null
+            if (type != TokenType.WHITE_SPACE && type != AsnTypes.LINE_COMMENT && type != AsnTypes.BLOCK_COMMENT) {
+                if (seen == step) {
+                    return type to builder.originalText.subSequence(builder.rawTokenTypeStart(raw), builder.rawTokenTypeStart(raw + 1)).toString()
+                }
+                seen++
+            }
+            raw++
+        }
+    }
+
+    private fun startsTypeAt(builder: PsiBuilder, step: Int): Boolean =
+        builder.lookAhead(step).let { it == AsnTypes.UPPER_REFERENCE || it == AsnTypes.NULL_KEYWORD || it == AsnTypes.LBRACKET }
+
+    /**
+     * Accepts the current word as a name: an `IDENTIFIER` always, a word that starts with an uppercase letter only if
+     * [followedBy] confirms that a name stands here; it becomes an `IDENTIFIER` then. A word of a builtin type is no name.
+     */
+    private inline fun nameWord(builder: PsiBuilder, followedBy: () -> Boolean): Boolean {
+        val type = builder.tokenType
+        if (type == AsnTypes.IDENTIFIER) return true
+        if (type != AsnTypes.UPPER_REFERENCE || builder.tokenText in BUILTIN_TYPE_WORDS || !followedBy()) {
+            return expecting(builder, AsnTypes.IDENTIFIER)
+        }
+        builder.remapCurrentToken(AsnTypes.IDENTIFIER)
+        return true
+    }
+
+    /**
+     * Whether the current token is a word of a builtin type phrase (e.g. `OBJECT`, `IDENTIFIER`, `UTF8String`), as
+     * opposed to the name of a type assignment. A zero width guard in front of the word.
+     */
+    @JvmStatic
+    fun isBuiltinTypeWord(builder: PsiBuilder, level: Int): Boolean = builder.tokenText in BUILTIN_TYPE_WORDS
+
+    internal val BUILTIN_TYPE_WORDS: Set<String> by lazy {
+        AsnBuiltinType.entries.flatMap { it.phrase.split(' ') }.toSet()
+    }
 
     /**
      * Parses the `::=` of a value assignment and the [value] behind it. A missing `::=` is reported on its own and

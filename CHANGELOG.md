@@ -6,6 +6,53 @@
 
 ### Added
 
+- **Type assignments.** The module body parses type assignments (`Name ::= Type`, ITU-T X.680 clause 16.1). The type is
+  the very same type notation a value assignment is typed with, so tags, constraints, `SEQUENCE`, `SET`, `CHOICE`,
+  `ENUMERATED`, `BIT STRING`, `SEQUENCE OF`/`SET OF` and a reference to another type assignment can be assigned, in any
+  order and without a separator (`A ::= INTEGER B ::= A`). A type can be used by name wherever a type is written: as
+  the type of a value assignment, of a component, of a list element, behind `INCLUDES` and `CONTAINING`.
+- **References to types.** The name of a type assignment and every reference to it are highlighted like the name of a
+  Java class (new color setting *Type assignment name and reference*). A reference resolves to its type assignment in
+  the same module, wherever in the module it stands, and can be renamed from both sides. A reference without a type
+  assignment is shown in red letters, a chain of references that leads back to itself, a type assignment named like a
+  word of a builtin type (`INTEGER ::= BOOLEAN`) and a duplicate type assignment name are marked as error. A type name
+  that starts with a lowercase letter (`person ::= INTEGER`) is marked as error on the name only, with a quickfix that
+  capitalizes it (references included); the declaration still parses completely and a reference to it still resolves.
+  The same holds the other way round: a value name, component name, enumeration item or named bit that starts with an
+  uppercase letter (`Limit INTEGER ::= 5`) is marked as error on the name only, with a quickfix that makes the first
+  letter lowercase, and the declarations around it are not affected.
+- **Values checked through type references.** A chain of type assignments is followed to any depth (`TypeA ::= INTEGER`,
+  `TypeB ::= TypeA`, ...). A value of a type that names a type assignment is checked against the type at the end of
+  the chain, including all constraints of the chain, and gets the names, completion, references and tags of that type:
+  `x TypeE ::= 99` is reported if one of the types in between is `INTEGER (0..9)`, `p Person ::= { name "Max" }`
+  resolves `name` in the `SEQUENCE` of `Person`, `DEFAULT` values, mandatory components and the tags of the duplicate
+  check follow the references as well.
+- **Completion of types.** The names of the type assignments of the module are offered in every place where the builtin
+  types are offered: behind the name of a value assignment, behind `::=` of a type assignment, behind `OF` and a tag,
+  behind the name of a component, behind `INCLUDES` and `CONTAINING`, with the new type icon.
+- **Unused type assignments.** A type assignment that no type reference of the module uses is reported as unused, with a
+  quickfix that removes it. Exports are not supported yet, so a type assignment counts as used only inside its module.
+- **Extract a type.** The intention *Extract the type into its own type definition* moves the type of a value assignment
+  or of a type assignment, with its tags, constraints and component lists, into a type assignment of its own in front
+  of it (`limit INTEGER (1..9) ::= 5` becomes `Limit ::= INTEGER (1..9)` and `limit Limit ::= 5`, `P ::= SEQUENCE { ... }`
+  becomes `PType ::= SEQUENCE { ... }` and `P ::= PType`). Afterwards the caret stands in the name of the new type with
+  the in place rename started, so the name can be typed right away; the proposed name is the name of the value
+  assignment with an upper case first letter, for a type assignment its name with `Type` appended (`LimitType2` if
+  taken). The new type can be extracted again, any number of times.
+- **Replace the same type when extracting.** If the module writes the extracted type in further places, a dialog asks
+  whether they are replaced by the new type as well, like the search for the same constant when a constant is
+  introduced: *Replace identical types* replaces every place that writes exactly the same type, with the same tags and
+  constraints (`INTEGER` does not match `INTEGER (1..9)`, whitespace and comments do not matter); *Replace complete
+  types* (with a tooltip) also replaces the type inside of places that add tags or constraints, which stay
+  (`INTEGER (1..9)` becomes `PersonType (1..9)`). Cancelling the dialog cancels the extraction; the choice is remembered.
+- **Structures in value assignments.** A `SEQUENCE`, `SET` or `CHOICE` written out as the type of a value assignment is
+  reported as weak warning, as structures should be defined as their own types. Its quickfix does the same as the
+  intention above, which is therefore not offered there.
+- **Type assignments in the editor.** Reformat Code, code folding, the tag inlay hints and intentions, the change of the
+  tag default, sticky lines and the checks of constraints and tags work for the type of a type assignment exactly like
+  for the type of a value assignment. The structure view, the breadcrumbs and the sticky lines show a type assignment
+  with its own icon, whatever type it assigns. The structure view shows the components of a structure only where it is
+  written out, not below a type that merely names a type assignment.
 - **Object identifier errors in the editor.** The parts of an object identifier that break the rules of ITU-T X.660 and
   X.680 clause 32 are marked as error right at the wrong name or number, in the module header and in `OBJECT
   IDENTIFIER` values: a first arc that is not `itu-t(0)`, `iso(1)` or `joint-iso-itu-t(2)` (e.g. `itu(0)`), a second arc
@@ -236,12 +283,12 @@
 - Changing the tag default of the module with an intention asks, if tags without `IMPLICIT`/`EXPLICIT` or
   automatically tagged component lists change their meaning, whether to keep their meaning (writing the previous mode
   or the automatic tags `[0]`, `[1]`, ...) or to change only the tag default; a checkbox also removes the modes that
-  become redundant. Tags inside type assignments are not changed yet.
+  become redundant. Tags inside type assignments are changed as well.
 - Inlay hints for tags, each with its own option under Settings > Editor > Inlay Hints > Other > ASN.1 > Tag modes:
   the mode a tag without `IMPLICIT`/`EXPLICIT` has by the tag default (`[0]`‹`EXPLICIT`›), the tags `AUTOMATIC TAGS`
   gives the components of a list without tags (‹`[0] IMPLICIT`›), and `EXPLICIT TAGS` in a module header without tag
   default. Ctrl+Click (Cmd+Click on macOS) on the hint of a tag or of the module header opens a popup with the intentions to switch the mode or
-  to set the tag default. Tags inside type assignments get no hints yet.
+  to set the tag default. Tags inside type assignments get hints as well.
 
 ### Fixed
 

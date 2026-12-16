@@ -52,11 +52,11 @@ object AsnDefinedValueSupport {
         valueAssignmentsOf(moduleBody).firstOrNull { nameOf(it) == name }
 
     /**
-     * Whether [valueAssignment]'s declared type is the builtin type `INTEGER` (X.680 clauses 19.5/22.3/32.3
-     * require the value a `DefinedValue` denotes to be of type `INTEGER`).
+     * Whether [valueAssignment]'s declared type is the builtin type `INTEGER`, also through a chain of type
+     * assignments (X.680 clauses 19.5/22.3/32.3 require the value a `DefinedValue` denotes to be of type `INTEGER`).
      */
     fun isInteger(valueAssignment: PsiElement): Boolean {
         val typeNotation = valueAssignment.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return false
-        return AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) == AsnBuiltinType.INTEGER
+        return AsnTypeResolver.builtinTypeOf(typeNotation) == AsnBuiltinType.INTEGER
     }
 }

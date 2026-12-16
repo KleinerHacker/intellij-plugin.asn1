@@ -20,7 +20,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  */
 class AsnIconsTest : BasePlatformTestCase() {
     private val names =
-        listOf("module", "value", "component", "sequence", "set", "choice", "sequence-of", "set-of")
+        listOf("module", "value", "type", "component", "sequence", "set", "choice", "sequence-of", "set-of")
 
     /**
      * Use case: the file icon is requested by the platform for every ASN.1 file.
@@ -37,7 +37,7 @@ class AsnIconsTest : BasePlatformTestCase() {
      */
     fun testIconsAreLoaded() {
         with(AsnIcons) {
-            listOf(MODULE, VALUE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF).forEach {
+            listOf(MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF).forEach {
                 assertTrue(it.iconWidth > 0)
                 assertTrue(it.iconHeight > 0)
             }

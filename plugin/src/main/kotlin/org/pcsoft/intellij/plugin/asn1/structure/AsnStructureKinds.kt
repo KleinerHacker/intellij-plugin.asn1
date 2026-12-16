@@ -21,6 +21,7 @@ val AsnStructureKind.icon: Icon
     get() = when (this) {
         AsnStructureKind.MODULE -> AsnIcons.MODULE
         AsnStructureKind.VALUE -> AsnIcons.VALUE
+        AsnStructureKind.TYPE -> AsnIcons.TYPE
         AsnStructureKind.COMPONENT -> AsnIcons.COMPONENT
         AsnStructureKind.SEQUENCE -> AsnIcons.SEQUENCE
         AsnStructureKind.SET -> AsnIcons.SET

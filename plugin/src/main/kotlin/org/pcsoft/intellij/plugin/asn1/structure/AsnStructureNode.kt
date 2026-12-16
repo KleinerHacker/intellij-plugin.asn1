@@ -21,6 +21,7 @@ import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
@@ -39,8 +40,8 @@ data class AsnStructureOptions(
     val compact: Boolean = false,
 )
 
-/** The kind of a node, which decides its icon. */
-enum class AsnStructureKind { MODULE, VALUE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF }
+/** The kind of a node, which decides its icon. [TYPE] is the one of every type assignment, whatever type it assigns. */
+enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF }
 
 /** The kind of a part of a node's label, which decides its text attributes. */
 enum class AsnStructurePartKind { NAME, TYPE, CONSTRAINT, ATTRIBUTE, VALUE }
@@ -73,7 +74,7 @@ class AsnStructureNode private constructor(
         get() = when (role) {
             Role.FILE -> (element as? PsiFile)?.name
             Role.MODULE -> element.child(AsnTypes.MODULE_IDENTIFIER)?.firstChild?.text
-            Role.ASSIGNMENT -> element.child(AsnTypes.IDENTIFIER)?.text
+            Role.ASSIGNMENT -> (element.child(AsnTypes.IDENTIFIER) ?: element.child(AsnTypes.UPPER_REFERENCE))?.text
             Role.COMPONENT -> AsnComponentTypeSupport.nameOf(element)
             Role.ELEMENT_TYPE ->
                 if (element.elementType() == AsnTypes.NAMED_TYPE) AsnComponentTypeSupport.nameOf(element) else null
@@ -93,6 +94,7 @@ class AsnStructureNode private constructor(
     val kind: AsnStructureKind
         get() = when {
             role == Role.FILE || role == Role.MODULE -> AsnStructureKind.MODULE
+            role == Role.ASSIGNMENT && element.elementType() == AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
             role == Role.ASSIGNMENT -> structureKindOf(builtinType(), AsnStructureKind.VALUE)
             else -> structureKindOf(builtinType(), AsnStructureKind.COMPONENT)
         }
@@ -124,7 +126,9 @@ class AsnStructureNode private constructor(
         if (!element.isValid) return emptyList()
         return when (role) {
             Role.FILE -> element.childrenOfType(AsnTypes.MODULE_DEFINITION).map { simple(Role.MODULE, it) }
-            Role.MODULE -> element.child(AsnTypes.MODULE_BODY)?.childrenOfType(AsnTypes.VALUE_ASSIGNMENT).orEmpty()
+            Role.MODULE -> element.child(AsnTypes.MODULE_BODY)?.children
+                ?.filter { it.elementType() == AsnTypes.VALUE_ASSIGNMENT || it.elementType() == AsnTypes.TYPE_ASSIGNMENT }
+                .orEmpty()
                 .map { assignment ->
                     AsnStructureNode(
                         Role.ASSIGNMENT, assignment, 0, false,
@@ -135,6 +139,8 @@ class AsnStructureNode private constructor(
 
             else -> {
                 val typeNotation = type() ?: return emptyList()
+                // Only structures that are written out are shown, never the ones a type name merely refers to.
+                if (!isWrittenOut(typeNotation)) return emptyList()
                 if (builtinType()?.isCollection == true) collectionChildren(typeNotation, options)
                 else componentNodes(typeNotation)
             }
@@ -161,12 +167,13 @@ class AsnStructureNode private constructor(
         options: AsnStructureOptions,
     ) {
         val separator = if (parts.isEmpty()) "" else " : "
-        val compact = options.compact && AsnConstraintSupport.builtinTypeOf(typeNotation)?.isCollection == true
+        val compact = options.compact && isWrittenCollection(typeNotation)
         if (compact) {
             addCompactType(parts, typeNotation, options, separator)
             return
         }
-        val phrase = AsnBuiltinType.phraseOf(typeNotation)
+        // The name of the type assignment if the type is only a reference to one, which is not expanded.
+        val phrase = AsnTypeResolver.writtenTypeOf(typeNotation)
         if (phrase.isEmpty()) return
         parts += AsnStructurePart(AsnStructurePartKind.TYPE, separator + phrase)
         addConstraints(parts, typeNotation, options, VALUE_LIMIT)
@@ -181,8 +188,8 @@ class AsnStructureNode private constructor(
     ) {
         var level = typeNotation
         var prefix = separator
-        while (AsnConstraintSupport.builtinTypeOf(level)?.isCollection == true) {
-            val keyword = AsnBuiltinType.typeTokensOf(level).first().text
+        while (isWrittenCollection(level)) {
+            val keyword = AsnBuiltinType.typeTokensOf(level).firstOrNull()?.text ?: return
             parts += AsnStructurePart(AsnStructurePartKind.TYPE, prefix + keyword)
             addConstraints(parts, level, options, COMPACT_CONSTRAINT_LIMIT)
             val elementName = AsnCollectionTypeSupport.namedElementOf(level)?.let(AsnComponentTypeSupport::nameOf)
@@ -190,7 +197,7 @@ class AsnStructureNode private constructor(
             level = AsnCollectionTypeSupport.elementTypeNotationOf(level) ?: return
             prefix = " "
         }
-        val phrase = AsnBuiltinType.phraseOf(level)
+        val phrase = AsnTypeResolver.writtenTypeOf(level)
         if (phrase.isEmpty()) return
         parts += AsnStructurePart(AsnStructurePartKind.TYPE, " $phrase")
         addConstraints(parts, level, options, COMPACT_CONSTRAINT_LIMIT)
@@ -211,6 +218,8 @@ class AsnStructureNode private constructor(
     /** Whether the children show [valueNotation] in detail, so the node itself does not repeat it. */
     private fun isShownByChildren(valueNotation: PsiElement): Boolean {
         val typeNotation = type() ?: return false
+        // The children of a type that is only named are not shown, so the node has to show the value itself.
+        if (!isWrittenOut(typeNotation)) return false
         val builtinType = builtinType() ?: return false
         if (builtinType.isCollection) return entriesOf(valueNotation).isNotEmpty()
         if (componentTypesOf(typeNotation).isEmpty()) return false
@@ -235,7 +244,7 @@ class AsnStructureNode private constructor(
 
     private fun innermostElementTypeOf(typeNotation: PsiElement): PsiElement? {
         var level: PsiElement? = typeNotation
-        while (level != null && AsnConstraintSupport.builtinTypeOf(level)?.isCollection == true) {
+        while (level != null && isWrittenCollection(level)) {
             level = AsnCollectionTypeSupport.elementTypeNotationOf(level)
         }
         return level
@@ -268,8 +277,10 @@ class AsnStructureNode private constructor(
             ?.filter { it.elementType() == AsnTypes.VALUE_NOTATION || it.elementType() == AsnTypes.NAMED_VALUE }
             .orEmpty()
 
+    /** The components [typeNotation] declares itself; the ones of a type it only names are not part of it. */
     private fun componentTypesOf(typeNotation: PsiElement): List<PsiElement> =
-        typeNotation.child(AsnTypes.COMPONENT_TYPE_LIST)?.let(AsnComponentTypeSupport::componentTypesOf).orEmpty()
+        typeNotation.takeIf(::isWrittenOut)?.child(AsnTypes.COMPONENT_TYPE_LIST)
+            ?.let(AsnComponentTypeSupport::componentTypesOf).orEmpty()
 
     private fun componentNodes(typeNotation: PsiElement?, withValues: Boolean = true): List<AsnStructureNode> =
         typeNotation?.let(::componentTypesOf).orEmpty().map { component ->
@@ -308,6 +319,12 @@ class AsnStructureNode private constructor(
             AsnStructureNode(role, element, 0, false, { null }, { null })
 
         private fun PsiElement.elementType(): IElementType? = node?.elementType
+
+        /** Whether [typeNotation] is written out, as opposed to the name of a type assignment. */
+        private fun isWrittenOut(typeNotation: PsiElement): Boolean = AsnTypeResolver.definedTypeOf(typeNotation) == null
+
+        private fun isWrittenCollection(typeNotation: PsiElement): Boolean =
+            isWrittenOut(typeNotation) && AsnConstraintSupport.builtinTypeOf(typeNotation)?.isCollection == true
 
         private fun PsiElement.child(type: IElementType): PsiElement? = node?.findChildByType(type)?.psi
 

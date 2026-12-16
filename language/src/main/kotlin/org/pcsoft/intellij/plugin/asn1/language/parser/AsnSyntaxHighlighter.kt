@@ -141,6 +141,14 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_VALUE_NAME", DefaultLanguageHighlighterColors.STATIC_FIELD)
 
         /**
+         * The name of a type assignment, e.g. `Color` in `Color ::= ENUMERATED { red, green }`, and every reference
+         * to it (set by the annotators). Looks like the name of a Java class.
+         */
+        @JvmField
+        val TYPE_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_TYPE_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+
+        /**
          * The name of a component of a `SEQUENCE`, `SET` or `CHOICE` type or of the element of a `SEQUENCE OF`/
          * `SET OF` type, and every reference to it (set by the [AsnNameHighlightingAnnotator]).
          */

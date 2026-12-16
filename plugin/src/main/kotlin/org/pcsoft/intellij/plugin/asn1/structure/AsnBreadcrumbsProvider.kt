@@ -20,6 +20,7 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import javax.swing.Icon
@@ -28,13 +29,13 @@ import javax.swing.Icon
  * The breadcrumbs and sticky lines of ASN.1 files.
  *
  * The breadcrumbs show the path from the module to the element at the caret. A crumb is shown for a module, a value
- * assignment, a named component or element type, an enumeration item, a named bit, a named value, a chosen `CHOICE`
- * alternative and an element of a value list (`[0]`). An element whose name is not typed yet gets no crumb. The icons
- * are the ones of the structure view; enumeration items and named bits, which the structure view does not show, have
- * none.
+ * assignment, a type assignment, a named component or element type, an enumeration item, a named bit, a named value, a
+ * chosen `CHOICE` alternative and an element of a value list (`[0]`). An element whose name is not typed yet gets no
+ * crumb. The icons are the ones of the structure view, the one of a type assignment is always its own, whatever type it
+ * assigns; enumeration items and named bits, which the structure view does not show, have none.
  *
- * The sticky lines are a subset of the crumbs: the module and every named `SEQUENCE`, `SET` and `CHOICE`, see
- * [acceptStickyElement].
+ * The sticky lines are a subset of the crumbs: the module and every named `SEQUENCE`, `SET` and `CHOICE`, including a
+ * type assignment of such a type, see [acceptStickyElement].
  */
 class AsnBreadcrumbsProvider : BreadcrumbsProvider {
     override fun getLanguages(): Array<Language> = arrayOf(AsnLanguage)
@@ -46,17 +47,26 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
      *
      * This applies to a module and, at any depth, to a declaration or a named value of a `SEQUENCE`, `SET` or
      * `CHOICE`. A declaration of a list of such structures (`SEQUENCE OF SET { ... }`) counts as well, because the
-     * element type has no line of its own. A value without a name of its own, a bare `{ ... }`, never counts.
+     * element type has no line of its own. A type assignment counts by the type it assigns, although its icon is
+     * always the one of a type assignment. A value without a name of its own, a bare `{ ... }`, never counts.
      */
     override fun acceptStickyElement(element: PsiElement): Boolean {
         // Only the unnamed element of a value list is a crumb of this type.
         if (element.node?.elementType == AsnTypes.VALUE_NOTATION) return false
-        return when (kindOf(element)) {
+        return when (stickyKindOf(element)) {
             AsnStructureKind.MODULE, AsnStructureKind.SEQUENCE, AsnStructureKind.SET, AsnStructureKind.CHOICE -> true
             AsnStructureKind.SEQUENCE_OF, AsnStructureKind.SET_OF -> declaresListOfStructures(element)
-            AsnStructureKind.VALUE, AsnStructureKind.COMPONENT, null -> false
+            AsnStructureKind.VALUE, AsnStructureKind.TYPE, AsnStructureKind.COMPONENT, null -> false
         }
     }
+
+    /** The kind that decides whether [element] is a sticky line: for a type assignment the kind of its type. */
+    private fun stickyKindOf(element: PsiElement): AsnStructureKind? =
+        if (element.node?.elementType == AsnTypes.TYPE_ASSIGNMENT && labelOf(element) != null) {
+            kindOfType(element.child(AsnTypes.TYPE_NOTATION), AsnStructureKind.TYPE)
+        } else {
+            kindOf(element)
+        }
 
     override fun getElementInfo(element: PsiElement): String = labelOf(element).orEmpty()
 
@@ -65,7 +75,7 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
     /** The name together with the declared type, for the elements which declare one. */
     override fun getElementTooltip(element: PsiElement): String? {
         val label = labelOf(element) ?: return null
-        val type = element.child(AsnTypes.TYPE_NOTATION)?.let(AsnBuiltinType::phraseOf)
+        val type = element.child(AsnTypes.TYPE_NOTATION)?.let(AsnTypeResolver::writtenTypeOf)
         return if (type.isNullOrEmpty()) null else "$label : $type"
     }
 
@@ -78,6 +88,7 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
             AsnTypes.NAMED_BIT,
                 -> element.child(AsnTypes.IDENTIFIER)?.text
 
+            AsnTypes.TYPE_ASSIGNMENT -> element.child(AsnTypes.UPPER_REFERENCE)?.text
             AsnTypes.NAMED_VALUE -> element.child(AsnTypes.NAMED_VALUE_REF)?.text
             AsnTypes.CHOICE_VALUE -> element.child(AsnTypes.CHOICE_VALUE_REF)?.text
             else -> null
@@ -93,6 +104,7 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
         return when (type) {
             AsnTypes.MODULE_DEFINITION -> AsnStructureKind.MODULE
             AsnTypes.VALUE_ASSIGNMENT -> kindOfType(element.child(AsnTypes.TYPE_NOTATION), AsnStructureKind.VALUE)
+            AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
             AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE ->
                 kindOfType(element.child(AsnTypes.TYPE_NOTATION), AsnStructureKind.COMPONENT)
 

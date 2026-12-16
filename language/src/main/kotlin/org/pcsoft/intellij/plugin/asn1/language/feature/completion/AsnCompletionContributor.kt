@@ -27,6 +27,7 @@ import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.AsnIcons
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnExpectedTypeScanner
@@ -35,6 +36,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupp
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignmentSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.services.AsnOidRegistryService
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
@@ -44,7 +47,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
  * Completion of the ASN.1 language. Offers the tag default of a module header
  * (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), the structural keywords of a module definition
  * (`DEFINITIONS`, `BEGIN`, `END`) as long as the module does not contain them yet, the known arcs inside an
- * object identifier, the builtin types of a value assignment's type notation,
+ * object identifier, the builtin types and the type assignments of the module wherever a type is written (the type
+ * notation of a value assignment, of a type assignment and of a component),
  * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, the keywords of constraints ([ConstraintProvider]),
  * the classes and modes of a tag ([TagProvider]) and everything that may be written at a value position
  * ([ValueProvider]).
@@ -307,10 +311,11 @@ class AsnCompletionContributor : CompletionContributor() {
     }
 
     /**
-     * Offers every builtin type ([AsnBuiltinType]) at the position where the type notation of a value assignment
-     * starts or continues: directly behind the name (`myOid <caret>`), while a multi-word type is still being
-     * typed (`myOid OBJECT <caret>`), where the element type of a collection is due (`SEQUENCE OF <caret>`) or
-     * behind a tag (`myId [0] IMPLICIT <caret>`).
+     * Offers every builtin type ([AsnBuiltinType]) and the name of every type assignment of the module at the position
+     * where a type notation starts or continues: directly behind the name of a value assignment (`myOid <caret>`) or
+     * behind `::=` of a type assignment (`Name ::= <caret>`), while a multi-word type is still being typed
+     * (`myOid OBJECT <caret>`), where the element type of a collection is due (`SEQUENCE OF <caret>`) or behind a tag
+     * (`myId [0] IMPLICIT <caret>`).
      */
     object BuiltinTypeProvider : CompletionProvider<CompletionParameters>() {
         override fun addCompletions(
@@ -328,13 +333,32 @@ class AsnCompletionContributor : CompletionContributor() {
                         .withTypeText(AsnBundle.message("completion.type.builtin"), true),
                 )
             }
+            addTypeAssignments(position, result)
+        }
+
+        /**
+         * Offers the name of every type assignment of the module [position] is in, except the one that is written at
+         * [position] itself: it would be its own type.
+         */
+        fun addTypeAssignments(position: PsiElement, result: CompletionResultSet) {
+            val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
+            for (typeAssignment in AsnTypeAssignmentSupport.typeAssignmentsOf(moduleBody)) {
+                if (PsiTreeUtil.isAncestor(typeAssignment, position, false)) continue
+                val name = AsnTypeAssignmentSupport.nameOf(typeAssignment) ?: continue
+                result.addElement(
+                    LookupElementBuilder.create(name)
+                        .withIcon(AsnIcons.TYPE)
+                        .withTypeText(AsnBundle.message("completion.type.assignment"), true),
+                )
+            }
         }
 
         /**
          * Whether [position] lies at the start or in the middle of a type notation: the previous significant leaf
-         * is the name of a value assignment, or an already typed word of its type notation. As long as no type has
-         * been typed, the name is still a loose token directly under the module body, otherwise name and type are
-         * wrapped in `VALUE_ASSIGNMENT`/`TYPE_NOTATION`, so both shapes are accepted.
+         * is the name of a value assignment or of a component, `::=` of a type assignment, or an already typed word of its type notation.
+         * As long as no type has been typed, the name is still a loose token directly under the module body, otherwise
+         * name and type are wrapped in `VALUE_ASSIGNMENT`/`TYPE_ASSIGNMENT`/`TYPE_NOTATION`, so both shapes are
+         * accepted. A word that names a type assignment is a `DEFINED_TYPE` of its own.
          */
         fun isTypePosition(position: PsiElement): Boolean {
             if (AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(position)) != null) return false
@@ -343,20 +367,23 @@ class AsnCompletionContributor : CompletionContributor() {
             val parentType = previous.parent?.node?.elementType
             // Behind a complete tag, with or without its mode, the tagged type is due.
             if (parentType == AsnTypes.TAG) return type in TAG_ENDS
-            if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_NOTATION &&
-                parentType != AsnTypes.NAMED_TYPE && parentType != AsnTypes.MODULE_BODY
+            if (parentType != AsnTypes.VALUE_ASSIGNMENT && parentType != AsnTypes.TYPE_ASSIGNMENT &&
+                parentType != AsnTypes.TYPE_NOTATION && parentType != AsnTypes.NAMED_TYPE &&
+                parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.DEFINED_TYPE &&
+                parentType != AsnTypes.COMPONENT_TYPE
             ) {
                 return false
             }
             return when (type) {
                 AsnTypes.IDENTIFIER, AsnTypes.OF_KEYWORD -> true
+                // Behind the `::=` of a type assignment its type is due, behind the one of a value assignment its value.
+                AsnTypes.ASSIGN -> parentType == AsnTypes.TYPE_ASSIGNMENT
                 AsnTypes.UPPER_REFERENCE -> {
-                    // A loose UPPER_REFERENCE only continues a type if it directly follows the value's name or
-                    // another word of the type, not if it is unrelated junk (e.g. a not yet supported type
-                    // assignment `Name ::= ...`).
+                    // A loose UPPER_REFERENCE only continues a type if it directly follows the value's name, the `::=`
+                    // of a type assignment or another word of the type, not if it is unrelated junk.
                     val beforeType = previousSignificantLeaf(previous)?.node?.elementType
                     beforeType == AsnTypes.IDENTIFIER || beforeType == AsnTypes.UPPER_REFERENCE ||
-                            beforeType == AsnTypes.OF_KEYWORD
+                            beforeType == AsnTypes.OF_KEYWORD || beforeType == AsnTypes.ASSIGN
                 }
 
                 else -> false
@@ -443,12 +470,17 @@ class AsnCompletionContributor : CompletionContributor() {
             if (position is PsiComment) return
             val type = position.node?.elementType
             if (type == AsnTypes.STRING_TEXT || type == AsnTypes.BINARY_TEXT) return
-            for (keyword in keywordsAt(AsnPrecedingTokens.of(position))) {
+            val tokens = AsnPrecedingTokens.of(position)
+            for (keyword in keywordsAt(tokens)) {
                 result.addElement(
                     LookupElementBuilder.create(keyword)
                         .bold()
                         .withTypeText(AsnBundle.message("completion.keyword.constraint"), true),
                 )
+            }
+            // The type of a contained subtype or of the contents may be a type assignment as well.
+            if (tokens.typeAt(1) == AsnTypes.INCLUDES_KEYWORD || tokens.typeAt(1) == AsnTypes.CONTAINING_KEYWORD) {
+                BuiltinTypeProvider.addTypeAssignments(position, result)
             }
         }
 
@@ -526,7 +558,10 @@ class AsnCompletionContributor : CompletionContributor() {
             if (AsnExpectedTypeScanner.isBehindConstrainedComponent(AsnPrecedingTokens.of(position))) return true
             val previous = previousSignificantLeaf(position) ?: return false
             var typeNotation = when (previous.node?.elementType) {
-                AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD -> previous.parent
+                // The name of a type assignment is a `definedType` inside of the type notation.
+                AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD ->
+                    previous.parent?.let { if (it.node?.elementType == AsnTypes.DEFINED_TYPE) it.parent else it }
+
                 AsnTypes.RBRACE -> previous.parent?.parent
                 else -> null
             } ?: return false
@@ -554,7 +589,8 @@ class AsnCompletionContributor : CompletionContributor() {
      * * New entry in braces: the component names of a `SEQUENCE`/`SET`, the named bits of a `BIT STRING`, the element
      *   name of a `SEQUENCE OF`/`SET OF` with a named element, otherwise the values of its element type.
      * * Value: enumeration items, `CHOICE` alternatives, `TRUE`/`FALSE`/`NULL` and the names of the value
-     *   assignments of the module whose type fits.
+     *   assignments of the module whose type fits. A type that is the name of a type assignment counts as the type
+     *   at the end of its chain of type assignments.
      *
      * Calls [CompletionResultSet.stopHere] once something is offered, so the `getVariants()` of a reference built
      * around an already typed prefix does not offer the same names a second time.
@@ -644,7 +680,7 @@ class AsnCompletionContributor : CompletionContributor() {
          */
         private fun fits(expected: AsnExpectedType, typeNotation: PsiElement): Boolean {
             val builtinType = expected.builtinType ?: return false
-            val actual = AsnBuiltinType.ofPhrase(AsnBuiltinType.phraseOf(typeNotation)) ?: return false
+            val actual = AsnTypeResolver.builtinTypeOf(typeNotation) ?: return false
             if (!builtinType.isAssignableFrom(actual)) return false
             if (builtinType.isCollection) {
                 val expectedElement = expected.elementType ?: return false
@@ -655,7 +691,7 @@ class AsnCompletionContributor : CompletionContributor() {
         }
 
         private fun declaredNamesOf(typeNotation: PsiElement): List<String> =
-            typeNotation.children
+            AsnTypeResolver.effective(typeNotation).children
                 .firstOrNull { it.node?.elementType != AsnTypes.CONSTRAINT && it.node?.elementType != AsnTypes.TAG }
                 ?.children
                 ?.mapNotNull { it.node?.findChildByType(AsnTypes.IDENTIFIER)?.text }

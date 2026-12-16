@@ -27,14 +27,16 @@ module with such a header is created by the dialog described in [File Types](fil
 
 ## Module Body
 
-The module body (ITU-T X.680, clause 16) is a sequence of value assignments:
+The module body (ITU-T X.680, clause 16) is a sequence of value assignments and type assignments:
 
 ```asn1
 name  type  ::=  value
+Name  ::=  type
 ```
 
 `type` is a generic type reference, not a fixed set of keywords: a builtin type (see
-[Builtin Types](builtin-types.md)) and a user defined type or class reference use the same syntax. The value of
+[Builtin Types](builtin-types.md)) and the name of a type assignment (see [Type Assignments](type-assignment.md))
+use the same syntax. The value of
 `OBJECT IDENTIFIER`, the number and string types, `BOOLEAN`, `NULL` and the simple literal form of `BIT STRING`/
 `OCTET STRING` is checked and structured by the parser; a value that does not match the declared type is
 reported as an error. The value of every other type is accepted without checks, see
@@ -42,7 +44,8 @@ reported as an error. The value of every other type is accepted without checks, 
 are reported as an error, on every declaration after the first one. A value assignment that no reference in the
 module ever uses (see [Builtin Types](builtin-types.md) for the equivalent check on a named bit, enumeration item
 or `SEQUENCE`/`SET`/`CHOICE` component) is reported too, with a quickfix that removes it. Type assignments
-(`Name ::= Type`) and exports/imports are not parsed yet; unrelated text in the body is accepted without an error.
+(`Name ::= Type`) are described in [Type Assignments](type-assignment.md). Exports and imports are not parsed yet;
+unrelated text in the body is accepted without an error.
 
 ## Object Identifier Checks
 
