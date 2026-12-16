@@ -73,7 +73,7 @@ with its ampersand, and `[ ... ]` marks an optional group, which can be nested (
 
 A value field (`&code`, with its ampersand, and every use of it in `WITH SYNTAX`) is shown like a field of a Java class,
 a type field (`&Argument`) like a generic type of Java (teal by default). The colors are set under Settings > Editor >
-Color Scheme > ASN.1 (*Component (field) name and reference* and *Class type field name and reference*).
+Color Scheme > ASN.1 > Names (*Component (field) name and reference* and *Class type field name and reference*).
 
 ## Editor Features
 

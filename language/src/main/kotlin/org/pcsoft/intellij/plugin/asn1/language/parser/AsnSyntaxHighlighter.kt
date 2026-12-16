@@ -44,10 +44,10 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.CLASS_KEYWORD, AsnTypes.UNIQUE_KEYWORD, AsnTypes.SYNTAX_KEYWORD ->
             KEYWORD_KEYS
 
+        AsnTypes.ASSIGN, AsnTypes.COLON,
         AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION ->
             OPERATOR_KEYS
 
-        AsnTypes.ASSIGN, AsnTypes.COLON -> ASSIGNMENT_KEYS
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
         AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END,
         AsnTypes.BINARY_START, AsnTypes.BINARY_TEXT, AsnTypes.BINARY_END ->
@@ -74,14 +74,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val KEYWORD: TextAttributesKey = createTextAttributesKey("ASN1_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD)
 
         /**
-         * The assignment operator `::=`.
-         */
-        @JvmField
-        val ASSIGNMENT: TextAttributesKey =
-            createTextAttributesKey("ASN1_ASSIGNMENT", DefaultLanguageHighlighterColors.OPERATION_SIGN)
-
-        /**
-         * The operators of constraints: `..`, `...`, `|`, `^`, `<` and `!`.
+         * All operators: the assignment operator `::=`, the colon and the operators of constraints (`..`, `...`,
+         * `|`, `^`, `<` and `!`).
          */
         @JvmField
         val OPERATOR: TextAttributesKey =
@@ -215,7 +209,6 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val UNUSED_DECLARATION: TextAttributesKey = createTextAttributesKey("ASN1_UNUSED_DECLARATION")
 
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
-        private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
         private val OPERATOR_KEYS = arrayOf(OPERATOR)
         private val STRING_KEYS = arrayOf(STRING)

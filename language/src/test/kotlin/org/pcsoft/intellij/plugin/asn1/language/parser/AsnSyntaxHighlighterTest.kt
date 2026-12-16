@@ -44,11 +44,13 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
 
     /**
      * Use case: operators, numbers, comments, braces, parentheses and the square brackets of a tag.
-     * Expected: each token type maps to its own key with the matching standard fallback.
+     * Expected: the assignment operator `::=`, the colon and the constraint operators share the one operator key;
+     * every other token type maps to its own key with the matching standard fallback.
      */
     fun testOtherTokens() {
-        assertEquals(listOf(AsnSyntaxHighlighter.ASSIGNMENT), highlighter.getTokenHighlights(AsnTypes.ASSIGN).toList())
-        assertEquals(listOf(AsnSyntaxHighlighter.ASSIGNMENT), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.ASSIGN).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.RANGE).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.NUMBER).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.LINE_COMMENT), highlighter.getTokenHighlights(AsnTypes.LINE_COMMENT).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BLOCK_COMMENT), highlighter.getTokenHighlights(AsnTypes.BLOCK_COMMENT).toList())
@@ -59,7 +61,7 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.LBRACKET).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.RBRACKET).toList())
 
-        assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.ASSIGNMENT.fallbackAttributeKey)
+        assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.OPERATOR.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.NUMBER, AsnSyntaxHighlighter.NUMBER.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.LINE_COMMENT, AsnSyntaxHighlighter.LINE_COMMENT.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.BLOCK_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT.fallbackAttributeKey)

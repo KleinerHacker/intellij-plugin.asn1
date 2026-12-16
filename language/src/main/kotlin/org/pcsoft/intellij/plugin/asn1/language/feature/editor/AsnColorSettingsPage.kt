@@ -39,8 +39,6 @@ class AsnColorSettingsPage : ColorSettingsPage {
 
     override fun getAttributeDescriptors(): Array<AttributesDescriptor> = arrayOf(
         AttributesDescriptor(AsnBundle.message("color-settings.keyword"), AsnSyntaxHighlighter.KEYWORD),
-        AttributesDescriptor(AsnBundle.message("color-settings.assignment"), AsnSyntaxHighlighter.ASSIGNMENT),
-        AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.number"), AsnSyntaxHighlighter.NUMBER),
         AttributesDescriptor(AsnBundle.message("color-settings.string"), AsnSyntaxHighlighter.STRING),
         AttributesDescriptor(
@@ -49,6 +47,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         ),
         AttributesDescriptor(AsnBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
         AttributesDescriptor(AsnBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
         AttributesDescriptor(AsnBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
         AttributesDescriptor(AsnBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),

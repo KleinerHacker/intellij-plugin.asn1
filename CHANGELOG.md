@@ -321,7 +321,16 @@
   default. Ctrl+Click (Cmd+Click on macOS) on the hint of a tag or of the module header opens a popup with the intentions to switch the mode or
   to set the tag default. Tags inside type assignments get hints as well.
 
+### Changed
+
+- **Color settings in groups.** The page *Settings > Editor > Color Scheme > ASN.1* lists the highlightings in the groups
+  *Literals*, *Comments*, *Operators and punctuation*, *Names* and *Errors and hints* instead of one long list.
+- **One operator color.** The colors *Assignment operator* and *Constraint operator* are merged into *Operator*; `::=`
+  and the operators of constraints use the same color. A color chosen for the assignment operator has to be set again.
+
 ### Fixed
+
+- The color setting *Class type field name and reference* is shown without the misleading `(&Name)` in its title.
 
 - **Errors in the New ASN.1 File dialog and the object identifier editor.** Errors and missing inputs are now shown
   directly at the box they belong to (module name, file name, object identifier, encoding reference; name or

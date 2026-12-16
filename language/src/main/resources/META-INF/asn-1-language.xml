@@ -169,7 +169,8 @@
                                               descriptionKey="inlay.oid-arcs.description"/>
         <codeInsight.inlayActionHandler handlerId="asn1.tag.modes.click"
                                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayActionHandler"/>
-        <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
+        <colorSettings implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"
+                       displayName="ASN.1"/>
         <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>
 
