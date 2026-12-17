@@ -152,18 +152,13 @@ class AsnSemanticErrorsIT : BasePlatformTestCase() {
      * depends on the name of the file and is covered by `AsnAnnotatorCatalogIT`.
      */
     fun testEveryMessageOfTheAnnotatorsIsProvoked() {
-        val infos = highlight()
-        val descriptions = infos.mapNotNull { it.description }.toSet()
-        val from = sample.indexOf("PlainOnly ::=")
-        val to = sample.indexOf("END", from)
-        val around = infos.filter { it.startOffset in from..to }
-            .joinToString("; ") { "${it.severity} '${sample.substring(it.startOffset, it.endOffset)}' ${it.description}" }
+        val descriptions = highlight().mapNotNull { it.description }.toSet()
 
         val missing = bundle()
             .filterKeys { (it.startsWith("annotator.") || (it.startsWith("inspection.") && it.endsWith(".problem"))) && it !in NOT_PROVOKED }
             .filterValues { raw -> pattern(raw).let { regex -> descriptions.none { regex.matches(it) } } }
             .keys.sorted()
-        assertEquals("messages the sample does not provoke; around PlainOnly: $around", emptyList<String>(), missing)
+        assertEquals("messages the sample does not provoke", emptyList<String>(), missing)
     }
 
     private fun highlight() = run {
