@@ -6,6 +6,19 @@
 
 ### Added
 
+- **Information objects.** The module body parses object assignments (ITU-T X.681 clause 11,
+  `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }`) in the raw notation (`{ &code 1, &Argument INTEGER }`) and in the
+  notation of the `WITH SYNTAX` list of the class. The body is accepted in any form, a mistake never breaks the rest of
+  the file.
+- **Checks of objects.** An unknown class or field, a field that is set twice or not at all (mandatory fields only), a
+  value field without value, a type field without type, a word the `WITH SYNTAX` list does not know, the notation of
+  `WITH SYNTAX` for a class without such a list, a missing or superfluous comma in the raw notation, a repeated value of
+  a `UNIQUE` field and a duplicate object name are reported.
+- **References, highlighting and completion of objects.** The class, the fields of the raw notation and the words of the
+  `WITH SYNTAX` notation resolve (Ctrl+click, rename), an object can be used by name as a value. An object is shown in
+  its own color, which starts like a generic type of Java (new color setting *Information object name and reference*).
+  Completion offers the classes behind the name of an object and in its body the fields (inserted with their ampersand),
+  the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds.
 - **Alignment in columns.** The formatter aligns the parts of the elements of a wrapped list in columns (name, type or
   value, `OPTIONAL`/`DEFAULT`/`UNIQUE`): components and values of `SEQUENCE`, `SET` and `CHOICE`, fields of a `CLASS` and
   the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Three new switches in the

@@ -33,6 +33,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueList
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectIdentifierValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxGroup
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxList
@@ -50,6 +51,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  * * An information object class folds like a structure: the field list of `CLASS` and the list of `WITH SYNTAX`
  *   between their braces, and every optional group of the `WITH SYNTAX` list between its square brackets (`[...]`).
  *   Nested groups fold on their own.
+ * * The body of an information object folds like a structure, between its braces (`{...}`); a body nested in it folds
+ *   on its own.
  * * A short list folds between its braces as well, but keeps its content, like a one-line method in Java:
  *   `{ iso(1) member-body(2) 113549 }`. This applies to object identifier values, named bit values, the named bit
  *   list of a `BIT STRING` and the enumeration item list of an `ENUMERATED`. The content is shown in one line,
@@ -124,7 +127,8 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
             PsiTreeUtil.findChildrenOfType(root, AsnNamedValueList::class.java) +
             PsiTreeUtil.findChildrenOfType(root, AsnValueList::class.java) +
             PsiTreeUtil.findChildrenOfType(root, AsnClassFieldList::class.java) +
-            PsiTreeUtil.findChildrenOfType(root, AsnSyntaxList::class.java)
+            PsiTreeUtil.findChildrenOfType(root, AsnSyntaxList::class.java) +
+            PsiTreeUtil.findChildrenOfType(root, AsnObjectBody::class.java)
 
     /**
      * All lists below [root] which keep their content when folded: object identifier values, named bit values, named

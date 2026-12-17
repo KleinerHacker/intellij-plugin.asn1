@@ -150,6 +150,8 @@ class AsnObjectAnnotator : Annotator, DumbAware {
      */
     private fun checkStrays(layout: AsnObjectSupport.Layout, classAssignment: PsiElement, holder: AnnotationHolder) {
         val hasSyntax = AsnClassSupport.syntaxListOf(classAssignment) != null
+        // The notation of WITH SYNTAX for a class without such a list is reported as a whole (checkSyntaxAvailable).
+        if (layout.mode == AsnObjectSupport.Mode.SYNTAX && !hasSyntax) return
         for (stray in layout.strays) {
             val isWord = stray.node?.elementType == AsnTypes.OBJECT_WORD
             if (isWord && layout.mode == AsnObjectSupport.Mode.SYNTAX && hasSyntax) {

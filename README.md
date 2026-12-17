@@ -65,6 +65,11 @@ IDEs.
   fields (navigation, rename, unresolved ones in red letters), completion everywhere (types only for value fields, fields
   inserted with their ampersand), checks with quickfixes (missing `&`, a type on a type field, `UNIQUE` on a type field),
   folding, formatting, structure view, breadcrumbs and sticky lines for classes
+* Information object assignments (`read OPERATION ::= { CODE 1 ARGUMENT INTEGER }` or `{ &code 1, &Argument INTEGER }`,
+  X.681 clause 11): the raw notation and the notation of `WITH SYNTAX`, references to the class, the fields and other
+  objects (navigation, rename), an own color for objects (like a Java generic type), completion of the class, the fields
+  (inserted with their ampersand), the words of `WITH SYNTAX`, types and values, checks (unknown, duplicate and missing
+  fields, wrong words, commas, `UNIQUE` values) and folding
 * Intention to extract the type of a value assignment or type assignment (again and again) into a type assignment of its
   own, with the in place rename started on the new name, optionally replacing the same type everywhere in the module
   (dialog with identical and complete types); a `SEQUENCE`, `SET` or `CHOICE` written out in a value assignment is reported as weak warning
@@ -135,7 +140,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) — last checked: 2026-12-16
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) — last checked: 2026-12-17
 
 ### Breadcrumbs
 
@@ -235,7 +240,12 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Highlighting: value field like a Java field, type field like a Java generic type              | Implemented |
 | Completion: `CLASS`, field types (value fields only), `UNIQUE`/`OPTIONAL`/`DEFAULT`, `WITH SYNTAX`, fields | Implemented |
 | Folding of the field list, the `WITH SYNTAX` list and its groups, formatting like `SEQUENCE`  | Implemented |
-| Information objects, information object sets, use of a class in constraints and parameters     | Planned     |
+| Information objects in the raw notation (`{ &code 1 }`) and in the notation of `WITH SYNTAX`    | Implemented |
+| Object name, class, fields and used objects resolve (navigation, rename), own color for objects | Implemented |
+| Checks: unknown class or field, duplicate or missing field, value or type missing, unknown word, commas, `UNIQUE` value | Implemented |
+| Completion of the class, fields (raw), words of `WITH SYNTAX`, types and values; folding of the body | Implemented |
+| Formatting, structure view and breadcrumbs of objects                                          | Planned     |
+| Information object sets, use of a class in constraints and parameters                          | Planned     |
 | Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |
 
 ### Tagging (X.680, clause 30)

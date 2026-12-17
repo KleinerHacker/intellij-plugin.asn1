@@ -46,6 +46,9 @@
 
         <h3>Language</h3>
         <ul>
+            <li><b>Information objects</b> &mdash; <code>read OPERATION ::= { CODE 1 ARGUMENT INTEGER }</code> in the raw
+                notation (<code>&amp;code 1</code>) and in the notation of <code>WITH SYNTAX</code>, with references to the
+                class, its fields and other objects, an own color, checks, completion and folding.</li>
             <li><b>Module definition</b> &mdash; the module header including the object identifier and the encoding,
                 tag and extension defaults is parsed; incomplete text is tolerated while typing.</li>
             <li><b>Syntax highlighting</b> &mdash; keywords, <code>::=</code>, numbers, comments, braces, module name
