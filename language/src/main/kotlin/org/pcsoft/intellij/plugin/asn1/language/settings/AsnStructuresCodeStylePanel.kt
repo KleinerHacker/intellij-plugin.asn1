@@ -37,6 +37,9 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
 
     private val listControls = LinkedHashMap<AsnListGroup, ListControls>()
 
+    private lateinit var phraseWrap: ComboBox<AsnListWrap>
+    private lateinit var phraseCount: IntegerField
+
     /**
      * The controls: a section for every kind of list, a line for every group of lists in it.
      */
@@ -60,11 +63,26 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
             }
             listControls[group] = ListControls(wrap, count, blankLines)
         }
+        phraseWrap = choice(
+            AsnListWrap.entries, { AsnBundle.message(it.textKey) }, { it.objectPhraseWrap() }, { s, v -> s.setObjectPhraseWrap(v) },
+        )
+        phraseCount = number(
+            AsnCodeStyleSettings.MIN_LIST_WRAP_COUNT, AsnCodeStyleSettings.MAX_LIST_WRAP_COUNT,
+            { it.objectPhraseWrapCount() }, { s, v -> s.setObjectPhraseWrapCount(v) },
+        )
+        phraseWrap.addActionListener { updateCountEnabled() }
         return panel {
             for (section in AsnListSection.entries) {
                 group(AsnBundle.message(section.textKey)) {
                     for (kind in AsnListGroup.entries.filter { it.section == section }) {
                         listRow(kind)
+                    }
+                    if (section == AsnListSection.OBJECTS) {
+                        row(AsnBundle.message("codestyle.object-phrase")) {
+                            cell(phraseWrap)
+                            label(AsnBundle.message("codestyle.list.count"))
+                            cell(phraseCount)
+                        }
                     }
                 }
             }
@@ -91,6 +109,7 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
         for (controls in listControls.values) {
             controls.count.isEnabled = controls.wrap.selectedItem == AsnListWrap.WRAP_ABOVE_COUNT
         }
+        phraseCount.isEnabled = phraseWrap.selectedItem == AsnListWrap.WRAP_ABOVE_COUNT
     }
 
     /**
@@ -118,6 +137,7 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
             listOf(AsnBundle.message("codestyle.tab.structures")) +
                 AsnListSection.entries.map { AsnBundle.message(it.textKey) } +
                 AsnBundle.message("codestyle.list.blank-lines") +
+                AsnBundle.message("codestyle.object-phrase") +
                 AsnListGroup.entries.map { AsnBundle.message(it.textKey) } +                AsnListWrap.entries.map { AsnBundle.message(it.textKey) }
             ).toSet()
 
@@ -137,6 +157,8 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
                 two SEQUENCE OF INTEGER ::= { 1, 2 }
 
                 Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
+                openDoor Operation ::= { CODE 1 ARGUMENT BOOLEAN }
+                closeDoor Operation ::= { &code 2, &Argument BOOLEAN }
 
             END
         """.trimIndent()

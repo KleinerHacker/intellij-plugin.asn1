@@ -29,6 +29,7 @@ val AsnStructureKind.icon: Icon
         AsnStructureKind.SEQUENCE_OF -> AsnIcons.SEQUENCE_OF
         AsnStructureKind.SET_OF -> AsnIcons.SET_OF
         AsnStructureKind.CLASS -> AsnIcons.CLASS
+        AsnStructureKind.OBJECT -> AsnIcons.OBJECT
         AsnStructureKind.TYPE_FIELD -> AsnIcons.TYPE_FIELD
     }
 

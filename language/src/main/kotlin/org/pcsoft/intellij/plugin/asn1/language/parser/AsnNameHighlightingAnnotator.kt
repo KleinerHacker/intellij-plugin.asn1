@@ -21,11 +21,13 @@ import com.intellij.psi.PsiElement
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnClassFieldReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedClassReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedTypeReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectFieldReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
@@ -44,8 +46,16 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
                 element.parent?.node?.elementType == AsnTypes.CLASS_FIELD
             }
             // The ampersand of a field declaration is colored like the name behind it.
-            AsnTypes.AMPERSAND -> element.parent?.takeIf { it.node?.elementType == AsnTypes.CLASS_FIELD }
-                ?.let(::keyOfDeclaration)
+            AsnTypes.AMPERSAND -> when (element.parent?.node?.elementType) {
+                AsnTypes.CLASS_FIELD -> keyOfDeclaration(element.parent)
+                // The ampersand of a setting of an object is colored like the field it sets.
+                AsnTypes.OBJECT_FIELD_SETTING -> element.parent?.node?.findChildByType(AsnTypes.OBJECT_FIELD_REF)?.psi
+                    ?.let { keyOfDeclaration(AsnObjectFieldReference(it).resolve()) }
+                else -> null
+            }
+            AsnTypes.OBJECT_FIELD_REF -> keyOfDeclaration(AsnObjectFieldReference(element).resolve())
+            AsnTypes.DEFINED_CLASS ->
+                AsnSyntaxHighlighter.TYPE_NAME.takeIf { AsnDefinedClassReference(element).resolve() != null }
             AsnTypes.SYNTAX_FIELD_REF -> keyOfDeclaration(AsnClassFieldReference(element).resolve())
             AsnTypes.NAMED_VALUE_REF -> keyOfDeclaration(AsnNamedValueReference(element).resolve())
             AsnTypes.CONSTRAINT_COMPONENT_REF ->
@@ -84,9 +94,9 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
      * [keyOfDeclaration].
      */
     private fun keyOfReference(declaration: PsiElement?): TextAttributesKey? =
-        if (declaration?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT) {
-            AsnSyntaxHighlighter.VALUE_NAME
-        } else {
-            keyOfDeclaration(declaration)
+        when (declaration?.node?.elementType) {
+            AsnTypes.VALUE_ASSIGNMENT -> AsnSyntaxHighlighter.VALUE_NAME
+            AsnTypes.OBJECT_ASSIGNMENT -> AsnSyntaxHighlighter.OBJECT_NAME
+            else -> keyOfDeclaration(declaration)
         }
 }

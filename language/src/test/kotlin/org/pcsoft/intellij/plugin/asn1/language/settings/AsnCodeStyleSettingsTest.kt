@@ -191,6 +191,37 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the settings of the body of an information object and of its phrases, unchanged and changed.
+     * Expected: the body is always wrapped above 3 phrases by default, a phrase is wrapped only if it does not fit; the
+     * numbers are limited, an unknown stored layout falls back to the default, and both are persisted.
+     */
+    fun testObjectSettings() {
+        val container = CodeStyle.createTestSettings(null)
+        val custom = AsnCodeStyleSettings(container)
+
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, custom.listWrap(AsnListGroup.OBJECT))
+        assertEquals(3, custom.listWrapCount(AsnListGroup.OBJECT))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, custom.objectPhraseWrap())
+        assertEquals(3, custom.objectPhraseWrapCount())
+
+        custom.setObjectPhraseWrap(AsnListWrap.WRAP_ABOVE_COUNT)
+        custom.setObjectPhraseWrapCount(1000)
+        assertEquals(AsnCodeStyleSettings.MAX_LIST_WRAP_COUNT, custom.objectPhraseWrapCount())
+        custom.setObjectPhraseWrapCount(0)
+        assertEquals(AsnCodeStyleSettings.MIN_LIST_WRAP_COUNT, custom.objectPhraseWrapCount())
+        custom.setObjectPhraseWrapCount(5)
+        val element = Element("code_scheme")
+        custom.writeExternal(element, AsnCodeStyleSettings(container))
+        val read = AsnCodeStyleSettings(container)
+        read.readExternal(element)
+        assertEquals(AsnListWrap.WRAP_ABOVE_COUNT, read.objectPhraseWrap())
+        assertEquals(5, read.objectPhraseWrapCount())
+
+        read.OBJECT_PHRASE_WRAP = -1
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.objectPhraseWrap())
+    }
+
+    /**
      * Use case: the standard indent options of ASN.1 without any change by the user.
      * Expected: the defaults of Java, indent 4, continuation indent 8, tab size 4, spaces instead of tabs.
      */
@@ -310,7 +341,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
     /**
      * Use case: the settings page asks the provider which options the tab "Wrapping and Braces" shows.
-     * Expected: the right margin (hard wrap) as standard option of the IDE and the three switches that align a list in
+     * Expected: the right margin (hard wrap) as standard option of the IDE and the four switches that align a list in
      * columns as custom options; the options of the module and of the lists are in the tabs "Module" and "Structures",
      * which cannot be shown by a standard tab (they need numbers).
      */
@@ -322,6 +353,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
             listOf(
                 AsnCodeStyleSettings.FIELD_ALIGN_STRUCTURES,
                 AsnCodeStyleSettings.FIELD_ALIGN_CLASSES,
+                AsnCodeStyleSettings.FIELD_ALIGN_OBJECTS,
                 AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
             ),
             customizer.options.keys.toList(),

@@ -19,6 +19,7 @@ import com.intellij.codeInsight.completion.CompletionResultSet
 import com.intellij.codeInsight.completion.CompletionType
 import com.intellij.codeInsight.completion.InsertHandler
 import com.intellij.codeInsight.completion.InsertionContext
+import com.intellij.codeInsight.completion.PrioritizedLookupElement
 import com.intellij.codeInsight.lookup.LookupElement
 import com.intellij.codeInsight.lookup.LookupElementBuilder
 import com.intellij.openapi.components.service
@@ -40,7 +41,10 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupp
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxWord
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignmentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -57,7 +61,9 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
  * `OPTIONAL`/`DEFAULT` behind a `SEQUENCE`/`SET` component's type, the keywords of constraints ([ConstraintProvider]),
  * the classes and modes of a tag ([TagProvider]) and everything that may be written at a value position
  * ([ValueProvider]) and the parts of an information object class assignment ([ClassProvider]): `CLASS`, the types
- * and keywords of its fields, `WITH SYNTAX` and the fields inside its `WITH SYNTAX` list.
+ * and keywords of its fields, `WITH SYNTAX` and the fields inside its `WITH SYNTAX` list, and of an information
+ * object assignment ([ObjectProvider]): its class and the fields and words of its body, in the raw notation as well as
+ * in the notation of `WITH SYNTAX`.
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -90,6 +96,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             ClassProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            ObjectProvider,
         )
         // In front of the providers that stop the completion once they offered something.
         extend(
@@ -875,6 +886,198 @@ class AsnCompletionContributor : CompletionContributor() {
                 val start = context.startOffset
                 if (start > 0 && context.document.charsSequence[start - 1] == '&') return
                 context.document.insertString(start, "&")
+            }
+        }
+    }
+
+    /**
+     * Offers the parts of an information object assignment (X.681 clause 11, e.g.
+     * `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }` or `read OPERATION ::= { &code 1, &Argument INTEGER }`): the
+     * classes of the module behind the name of an object, and inside its body
+     *
+     * * behind `&` the fields of the class that are not set yet;
+     * * where a new setting starts the fields as `&name` (raw notation) and the words of the `WITH SYNTAX` list that
+     *   introduce a field not set yet. As long as the body is empty both are offered, after the first setting only the
+     *   notation that is used; the mandatory fields come first;
+     * * behind a field or a word the value of a value field (`TRUE`/`FALSE`, `NULL`, the items of an enumeration) or
+     *   the types for a type field.
+     *
+     * A field typed without its ampersand is inserted with it. Calls [CompletionResultSet.stopHere] inside the body,
+     * so no other provider adds names that do not fit there.
+     */
+    object ObjectProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            addClasses(position, result)
+            if (addBodyItems(position, result)) result.stopHere()
+        }
+
+        /**
+         * Offers the classes of the module where a type may stand directly behind the lowercase name of an assignment:
+         * the assignment is an object then.
+         */
+        private fun addClasses(position: PsiElement, result: CompletionResultSet) {
+            if (!BuiltinTypeProvider.isTypePosition(position)) return
+            val previous = previousSignificantLeaf(position) ?: return
+            val parentType = previous.parent?.node?.elementType
+            if (previous.node?.elementType != AsnTypes.IDENTIFIER ||
+                (parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.VALUE_ASSIGNMENT)
+            ) {
+                return
+            }
+            val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
+            for (classAssignment in moduleBody.children.filter { it.node?.elementType == AsnTypes.CLASS_ASSIGNMENT }) {
+                val name = AsnTypeAssignmentSupport.nameOf(classAssignment) ?: continue
+                result.addElement(
+                    LookupElementBuilder.create(name)
+                        .withIcon(AsnIcons.CLASS)
+                        .withTypeText(AsnBundle.message("completion.keyword.class"), true),
+                )
+            }
+        }
+
+        /**
+         * Offers what fits at [position] if it is written in the body of an object; returns whether it is.
+         */
+        private fun addBodyItems(position: PsiElement, result: CompletionResultSet): Boolean {
+            val body = PsiTreeUtil.getParentOfType(position, AsnObjectBody::class.java) ?: return false
+            val objectAssignment = body.parent?.takeIf { it.node?.elementType == AsnTypes.OBJECT_ASSIGNMENT } ?: return false
+            val classAssignment = AsnObjectSupport.classOf(objectAssignment) ?: return true
+            val layout = AsnObjectSupport.layoutOf(objectAssignment)
+            val used = layout.entries.mapNotNull { it.field }.toSet()
+            val previous = previousSignificantLeaf(position)
+            if (position.parent?.node?.elementType == AsnTypes.OBJECT_FIELD_REF ||
+                previous?.node?.elementType == AsnTypes.AMPERSAND
+            ) {
+                addRawFields(classAssignment, used, result)
+                return true
+            }
+            val open = layout.entries.lastOrNull { it.name.textRange.endOffset <= position.textRange.startOffset }
+                ?.takeIf { entry ->
+                    entry.field != null && previous != null && previous.textRange.endOffset == entry.name.textRange.endOffset &&
+                        entry.values.all { PsiTreeUtil.isAncestor(it, position, false) }
+                }
+            val openField = open?.field
+            if (openField != null) {
+                if (AsnClassSupport.kindOf(openField) == AsnClassSupport.FieldKind.TYPE) {
+                    addTypes(position, result)
+                } else {
+                    addValues(openField, result)
+                }
+                return true
+            }
+            val written = body.children.filter {
+                !PsiTreeUtil.isAncestor(it, position, false) && !isComma(it)
+            }
+            val raw = written.any { it.node?.elementType == AsnTypes.OBJECT_FIELD_SETTING }
+            val syntax = written.isNotEmpty() && !raw
+            if (!syntax) addRawFields(classAssignment, used, result)
+            if (!raw) addSyntaxWords(classAssignment, used, result)
+            return true
+        }
+
+        private fun isComma(item: PsiElement): Boolean =
+            item.node?.elementType == AsnTypes.OBJECT_WORD && item.firstChild?.node?.elementType == AsnTypes.COMMA
+
+        /**
+         * Offers the fields of [classAssignment] that are not in [used] as `&name`; the mandatory ones first.
+         */
+        private fun addRawFields(classAssignment: PsiElement, used: Set<PsiElement>, result: CompletionResultSet) {
+            for (field in AsnClassSupport.fieldsOf(classAssignment)) {
+                if (field in used) continue
+                val name = AsnClassSupport.nameOf(field) ?: continue
+                val isType = AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE
+                val element = LookupElementBuilder.create(name)
+                    .withPresentableText("&" + name)
+                    .withIcon(if (isType) AsnIcons.TYPE_FIELD else AsnIcons.COMPONENT)
+                    .withTypeText(
+                        AsnBundle.message(if (isType) "completion.class-field.type" else "completion.class-field.value"),
+                        true,
+                    )
+                    .withInsertHandler(SettingInsertHandler(true))
+                result.addElement(PrioritizedLookupElement.withPriority(element, priorityOf(field)))
+            }
+        }
+
+        /**
+         * Offers the words of the `WITH SYNTAX` list of [classAssignment] that introduce a field that is not in [used].
+         */
+        private fun addSyntaxWords(classAssignment: PsiElement, used: Set<PsiElement>, result: CompletionResultSet) {
+            val syntaxList = AsnClassSupport.syntaxListOf(classAssignment) ?: return
+            val offered = HashSet<String>()
+            for (word in PsiTreeUtil.findChildrenOfType(syntaxList, AsnSyntaxWord::class.java)) {
+                if (word.firstChild?.node?.elementType != AsnTypes.UPPER_REFERENCE) continue
+                val field = AsnClassSupport.fieldOf(word) ?: continue
+                if (field in used || !offered.add(word.text)) continue
+                val element = LookupElementBuilder.create(word.text)
+                    .bold()
+                    .withTypeText(AsnBundle.message("completion.keyword.syntax"), true)
+                    .withInsertHandler(SettingInsertHandler(false))
+                result.addElement(PrioritizedLookupElement.withPriority(element, priorityOf(field)))
+            }
+        }
+
+        private fun priorityOf(field: PsiElement): Double = if (AsnClassSupport.optionalityOf(field) == null) 10.0 else 0.0
+
+        /**
+         * Offers every builtin type and the type assignments of the module, where the type of a type field is due.
+         */
+        private fun addTypes(position: PsiElement, result: CompletionResultSet) {
+            for (type in AsnBuiltinType.entries) {
+                result.addElement(
+                    LookupElementBuilder.create(type.phrase)
+                        .bold()
+                        .withTypeText(AsnBundle.message("completion.type.builtin"), true),
+                )
+            }
+            BuiltinTypeProvider.addTypeAssignments(position, result)
+        }
+
+        /**
+         * Offers the values that fit the type of the value field [field]: `TRUE`/`FALSE`, `NULL` and the items of an
+         * enumeration.
+         */
+        private fun addValues(field: PsiElement, result: CompletionResultSet) {
+            val typeNotation = AsnClassSupport.typeNotationOf(field) ?: return
+            val literals = when (AsnTypeResolver.builtinTypeOf(typeNotation)) {
+                AsnBuiltinType.BOOLEAN -> listOf("TRUE", "FALSE")
+                AsnBuiltinType.NULL -> listOf("NULL")
+                else -> emptyList()
+            }
+            for (literal in literals) {
+                result.addElement(
+                    LookupElementBuilder.create(literal)
+                        .bold()
+                        .withTypeText(AsnBundle.message("completion.value.literal"), true),
+                )
+            }
+            if (AsnTypeResolver.builtinTypeOf(typeNotation) != AsnBuiltinType.ENUMERATED) return
+            val names = AsnTypeResolver.effective(typeNotation).children
+                .firstOrNull { it.node?.elementType != AsnTypes.CONSTRAINT && it.node?.elementType != AsnTypes.TAG }
+                ?.children
+                ?.mapNotNull { it.node?.findChildByType(AsnTypes.IDENTIFIER)?.text }
+                .orEmpty()
+            for (name in names.distinct()) result.addElement(LookupElementBuilder.create(name))
+        }
+
+        /**
+         * Writes the ampersand in front of an inserted field name that is written without one ([ampersand]) and a blank
+         * behind it, where the value of the setting is typed next.
+         */
+        private class SettingInsertHandler(private val ampersand: Boolean) : InsertHandler<LookupElement> {
+            override fun handleInsert(context: InsertionContext, item: LookupElement) {
+                val document = context.document
+                val start = context.startOffset
+                if (ampersand && (start == 0 || document.charsSequence[start - 1] != '&')) document.insertString(start, "&")
+                val caret = context.editor.caretModel.offset
+                val next = document.charsSequence.getOrNull(caret)
+                if (next == null || !next.isWhitespace()) document.insertString(caret, " ")
+                context.editor.caretModel.moveToOffset(caret + 1)
             }
         }
     }

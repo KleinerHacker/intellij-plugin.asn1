@@ -67,6 +67,10 @@ object AsnIcons {
     @JvmField
     val CLASS: Icon = load("class")
 
+    /** Icon of an information object assignment (`name Class ::= { ... }`). */
+    @JvmField
+    val OBJECT: Icon = load("object")
+
     /** Icon of a type field (`&Name`) of an information object class. */
     @JvmField
     val TYPE_FIELD: Icon = load("type-field")

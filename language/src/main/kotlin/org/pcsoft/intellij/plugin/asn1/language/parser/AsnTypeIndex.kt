@@ -49,6 +49,13 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
      */
     fun declaresType(name: String): Boolean = modules.any { name in it.types }
 
+    /**
+     * Whether an information object class assignment (`Name ::= CLASS ...`) named [name] is declared in any module of
+     * the text.
+     */
+    fun declaresClass(name: String): Boolean =
+        modules.any { module -> module.types[name]?.firstOrNull()?.type == AsnTypes.CLASS_KEYWORD }
+
     companion object {
         private val IGNORED = setOf(TokenType.WHITE_SPACE, AsnTypes.LINE_COMMENT, AsnTypes.BLOCK_COMMENT)
         private val OPENING = setOf(AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.LBRACKET)

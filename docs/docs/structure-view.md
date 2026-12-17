@@ -14,6 +14,8 @@ its place in the editor.
   component, a type field (`&Argument`) with an icon of its own. Behind a field the phrase of the `WITH SYNTAX` list
   that belongs to it is shown in gray (`&name : UTF8String  [NAME &name]`); the `WITH SYNTAX` list itself has no node. With
   the caret inside of it, the field it belongs to is selected. See [Information Object Classes](class-assignment.md).
+- An **information object** has its own icon and is shown as `name : Class`; its settings are not listed. See
+  [Information Object Assignment](object-assignment.md).
 - `SEQUENCE OF` and `SET OF` show their **element type** first. With *Show Values* switched on, one node per element
   follows.
 

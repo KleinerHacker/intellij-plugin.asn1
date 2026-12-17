@@ -33,6 +33,8 @@ module header:
   levels and completion, see [Type Assignments](type-assignment.md)
 - **Information object classes** — `Name ::= CLASS { &field Type }` with `WITH SYNTAX`, field references, checks,
   quickfixes and completion, see [Information Object Classes](class-assignment.md)
+- **Information objects** — `name CLASS ::= { ... }` in the raw notation and in the notation of `WITH SYNTAX`, with
+  references, an own color, checks and completion, see [Information Objects](object-assignment.md)
 - **Tagging** — tagged types (`[APPLICATION 5] IMPLICIT INTEGER`) with checks, greyed out redundant modes, intentions
   and completion, see [Tagging](tagging.md)
 - **Structure view** — modules, value and type assignments and the components and elements of structured types, with

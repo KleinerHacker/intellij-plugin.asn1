@@ -46,6 +46,9 @@
 
         <h3>Language</h3>
         <ul>
+            <li><b>Information objects</b> &mdash; <code>read OPERATION ::= { CODE 1 ARGUMENT INTEGER }</code> in the raw
+                notation (<code>&amp;code 1</code>) and in the notation of <code>WITH SYNTAX</code>, with references to the
+                class, its fields and other objects, an own color, checks, completion and folding.</li>
             <li><b>Module definition</b> &mdash; the module header including the object identifier and the encoding,
                 tag and extension defaults is parsed; incomplete text is tolerated while typing.</li>
             <li><b>Syntax highlighting</b> &mdash; keywords, <code>::=</code>, numbers, comments, braces, module name
@@ -62,7 +65,7 @@
                 (<code>{ iso(1) 3 }</code>) and is collapsed by default up to the right margin; a constraint
                 folds between its parentheses (<code>(...)</code>) and is always collapsed by default.</li>
             <li><b>Code formatting</b> &mdash; <i>Reformat Code</i> lays out the module header and the module body (one indent per value and type assignment). The position and the layout of the object identifier, of <code>DEFINITIONS</code>, of the elements behind it, of <code>::=</code> and of <code>BEGIN</code>, the space around <code>::=</code>, within braces and parentheses (also when empty), in front of opening braces and parentheses, the number of blank lines behind <code>BEGIN</code> and in front of <code>END</code> (and whether further ones are kept), the right margin and the indent options are set in the code style of ASN.1. Lists between braces (structures, enumerations, bit strings, object identifier values, <code>WITH COMPONENTS</code>) are laid out in one line or wrapped, always, if they do not fit or above a number of elements; the spaces around the constraint operators, commas and colons are set as well, and the number of blank lines before and behind structures, enumerations, bit strings and classes; class fields and the
-                <code>WITH SYNTAX</code> list are laid out like structures, with the spaces within and in front of the <code>[ ]</code> groups set as well. The parts of the elements of a wrapped list (name, type or value, <code>OPTIONAL</code>, <code>DEFAULT</code>) are aligned in columns, with one switch each for structures, classes and <code>WITH COMPONENTS</code>.</li>
+                <code>WITH SYNTAX</code> list are laid out like structures, with the spaces within and in front of the <code>[ ]</code> groups set as well. The parts of the elements of a wrapped list (name, type or value, <code>OPTIONAL</code>, <code>DEFAULT</code>) are aligned in columns, with one switch each for structures, classes, objects and <code>WITH COMPONENTS</code>. The body of an information object is laid out in phrases like the <code>WITH SYNTAX</code> list, with its own settings for the body and for the parts of one phrase (in one line, wrapped if they do not fit, always wrapped or wrapped above a number of parts).</li>
             <li><b>Strings over several lines</b> &mdash; a character string that spans several lines is reported (the line break and the spaces next to it are not part of its value), with a quickfix that writes it in one line.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
@@ -113,6 +116,9 @@
                 <code>WITH SYNTAX</code> that navigate, rename and are reported when unknown, completion everywhere (types only
                 for value fields, fields with their ampersand), errors with quickfixes for a missing ampersand, a type on a type
                 field and <code>UNIQUE</code> on a type field.</li>
+            <li><b>Information object checks</b> &mdash; a missing mandatory field is written by a quickfix with a default
+                value, an object nothing refers to is shown as unused (with a quickfix removing it), and the value of a
+                field is checked against the type of the field.</li>
             <li><b>Extract type</b> &mdash; an intention moves the type of a value assignment or type assignment, with its
                 tags and constraints, into a type assignment of its own (again and again) and starts the in place rename
                 of the new name, optionally replacing the same type in the whole module (identical types, or

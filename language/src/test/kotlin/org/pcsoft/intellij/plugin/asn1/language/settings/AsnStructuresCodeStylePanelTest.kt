@@ -88,6 +88,26 @@ class AsnStructuresCodeStylePanelTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the layout of one phrase of an object and its number of parts are set, and the user does not touch the controls.
+     * Expected: the tab does not report a change, and writing the controls into other settings gives the same layout and
+     * number.
+     */
+    fun testPhraseSettingsAreShownAndWrittenBack() {
+        custom.setObjectPhraseWrap(AsnListWrap.WRAP_ABOVE_COUNT)
+        custom.setObjectPhraseWrapCount(7)
+
+        panel.reset(settings)
+        val target = CodeStyle.createTestSettings(null)
+        panel.apply(target)
+
+        assertFalse(panel.isModified(settings))
+        val written = target.getCustomSettings(AsnCodeStyleSettings::class.java)
+        assertEquals(AsnListWrap.WRAP_ABOVE_COUNT, written.objectPhraseWrap())
+        assertEquals(7, written.objectPhraseWrapCount())
+        assertTrue(panel.processListOptions().contains(AsnBundle.message("codestyle.object-phrase")))
+    }
+
+    /**
      * Use case: the controls show the settings, then a layout is changed elsewhere (e.g. another scheme is chosen).
      * Expected: the tab reports a change until it is reset again.
      */

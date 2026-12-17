@@ -18,6 +18,7 @@ opened; lists with a short content and all constraints are collapsed.
 | Enumeration list of `ENUMERATED`     | Between `{` and `}`, spanning lines only | `{ red, green(2) }`, content kept |
 | Field list of a `CLASS`              | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | `WITH SYNTAX` list                   | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
+| Body of an information object        | Between `{` and `}`, spanning lines only | `{ CODE 1 ARGUMENT BOOLEAN }`, content in one line, expanded by default |
 | Optional group of `WITH SYNTAX`      | Between `[` and `]`, spanning lines only | `[...]`, brackets visible |
 | Constraint                           | Between `(` and `)`, also in one line    | `(...)`, parentheses visible, collapsed |
 

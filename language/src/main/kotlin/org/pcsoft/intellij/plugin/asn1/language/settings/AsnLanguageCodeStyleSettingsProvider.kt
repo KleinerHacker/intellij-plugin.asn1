@@ -58,6 +58,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnBundle.message("codestyle.option.align-classes"), alignGroup,
                 )
                 consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_OBJECTS,
+                    AsnBundle.message("codestyle.option.align-objects"), alignGroup,
+                )
+                consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
                     AsnBundle.message("codestyle.option.align-with-components"), alignGroup,
                 )
@@ -214,6 +218,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 -- a class assignment
                 Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL }
                     WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
+
+                -- an information object
+                openDoor Operation ::= { CODE 1 ARGUMENT BOOLEAN }
+                closeDoor Operation ::= { &code 2, &Argument BOOLEAN }
 
             END
         """.trimIndent()

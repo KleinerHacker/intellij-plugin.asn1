@@ -43,6 +43,8 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectIdentifierAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnClassAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectAnnotator"/>
         <localInspection language="ASN.1"
                          shortName="AsnModuleFileName"
                          bundle="messages.AsnBundle"

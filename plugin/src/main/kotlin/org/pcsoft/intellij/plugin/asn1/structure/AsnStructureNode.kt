@@ -44,9 +44,9 @@ data class AsnStructureOptions(
 /**
  * The kind of a node, which decides its icon. [TYPE] is the one of every type assignment, whatever type it assigns;
  * [CLASS] is the one of an information object class assignment and [TYPE_FIELD] the one of a type field of a class
- * (`&Argument`), a value field of a class has the kind [COMPONENT].
+ * (`&Argument`), [OBJECT] is the one of an information object assignment, a value field of a class has the kind [COMPONENT].
  */
-enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, TYPE_FIELD }
+enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, OBJECT, TYPE_FIELD }
 
 /**
  * The kind of a part of a node's label, which decides its text attributes. [SYNTAX] is the phrase of the `WITH SYNTAX`
@@ -75,7 +75,7 @@ class AsnStructureNode private constructor(
     private val type: () -> PsiElement?,
     private val value: () -> PsiElement?,
 ) {
-    private enum class Role { FILE, MODULE, ASSIGNMENT, COMPONENT, ELEMENT_TYPE, ELEMENT, CLASS, CLASS_FIELD }
+    private enum class Role { FILE, MODULE, ASSIGNMENT, COMPONENT, ELEMENT_TYPE, ELEMENT, CLASS, CLASS_FIELD, OBJECT }
 
     /** The name of the node, or `null` for the unnamed element type of a list and for incomplete input. */
     val name: String?
@@ -90,6 +90,7 @@ class AsnStructureNode private constructor(
             Role.ELEMENT -> "[$index]"
             Role.CLASS -> element.child(AsnTypes.UPPER_REFERENCE)?.text
             Role.CLASS_FIELD -> AsnClassSupport.nameOf(element)?.let { "&$it" }
+            Role.OBJECT -> element.child(AsnTypes.IDENTIFIER)?.text
         }
 
     /** The key for alphabetical sorting: the element type of a list stays first, the elements keep their order. */
@@ -105,6 +106,7 @@ class AsnStructureNode private constructor(
         get() = when {
             role == Role.FILE || role == Role.MODULE -> AsnStructureKind.MODULE
             role == Role.CLASS -> AsnStructureKind.CLASS
+            role == Role.OBJECT -> AsnStructureKind.OBJECT
             role == Role.CLASS_FIELD ->
                 if (AsnClassSupport.kindOf(element) == AsnClassSupport.FieldKind.TYPE) AsnStructureKind.TYPE_FIELD else AsnStructureKind.COMPONENT
             role == Role.ASSIGNMENT && element.elementType() == AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
@@ -119,6 +121,10 @@ class AsnStructureNode private constructor(
         name?.let { parts += AsnStructurePart(AsnStructurePartKind.NAME, it) }
         if (role == Role.FILE || role == Role.MODULE) return parts
 
+        if (role == Role.OBJECT) {
+            element.child(AsnTypes.DEFINED_CLASS)?.text?.let { parts += AsnStructurePart(AsnStructurePartKind.TYPE, " : $it") }
+            return parts
+        }
         type()?.let { addType(parts, it, options) }
         if (options.attributes && role == Role.COMPONENT) {
             element.child(AsnTypes.COMPONENT_OPTIONALITY)?.let {
@@ -143,12 +149,14 @@ class AsnStructureNode private constructor(
             Role.MODULE -> element.child(AsnTypes.MODULE_BODY)?.children
                 ?.filter {
                     it.elementType() == AsnTypes.VALUE_ASSIGNMENT || it.elementType() == AsnTypes.TYPE_ASSIGNMENT ||
-                        it.elementType() == AsnTypes.CLASS_ASSIGNMENT
+                        it.elementType() == AsnTypes.CLASS_ASSIGNMENT || it.elementType() == AsnTypes.OBJECT_ASSIGNMENT
                 }
                 .orEmpty()
                 .map { assignment ->
                     if (assignment.elementType() == AsnTypes.CLASS_ASSIGNMENT) {
                         simple(Role.CLASS, assignment)
+                    } else if (assignment.elementType() == AsnTypes.OBJECT_ASSIGNMENT) {
+                        simple(Role.OBJECT, assignment)
                     } else {
                         AsnStructureNode(
                             Role.ASSIGNMENT, assignment, 0, false,

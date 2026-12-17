@@ -52,6 +52,7 @@ nav:
   - Builtin Types: builtin-types.md
   - Type Assignments: type-assignment.md
   - Information Object Classes: class-assignment.md
+  - Information Objects: object-assignment.md
   - Constraints: constraints.md
   - Tagging: tagging.md
   - Structure View: structure-view.md

@@ -162,6 +162,16 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_TYPE_FIELD_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
 
         /**
+         * The name of an information object (`read OPERATION ::= { ... }`) and every reference to it (set by the
+         * [AsnNameHighlightingAnnotator]). Initially colored like a generic type parameter in Java, the same as
+         * [TYPE_FIELD_NAME]: the platform has no such key to fall back to, so the default color is bundled in
+         * `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`. Its own key, so the color can be changed on its own.
+         */
+        @JvmField
+        val OBJECT_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_OBJECT_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+
+        /**
          * The name of an enumeration item or of a named bit / named number, and every reference to it (set by the
          * [AsnNameHighlightingAnnotator]).
          */

@@ -350,6 +350,26 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
         [RESULT &Result, FALLBACK &Fallback]
     }
     NOTHING ::= CLASS { }
+
+    -- Information objects: the raw notation with ampersand fields and the notation of WITH SYNTAX
+    rawOperation OPERATION ::= {
+        &code 1,
+        &name "read",
+        &retries 3,
+        &Argument INTEGER,
+        &Result OCTET STRING
+    }
+    syntaxOperation OPERATION ::= {
+        CODE 2
+        NAME "write"
+        RETRIES 5
+        ARGUMENT INTEGER
+        RESULT BOOLEAN, FALLBACK NULL
+    }
+    minimalOperation OPERATION ::= {
+        CODE 3
+        ARGUMENT OCTET STRING
+    }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

@@ -33,6 +33,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueList
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectIdentifierValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxGroup
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxList
@@ -50,6 +51,10 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  * * An information object class folds like a structure: the field list of `CLASS` and the list of `WITH SYNTAX`
  *   between their braces, and every optional group of the `WITH SYNTAX` list between its square brackets (`[...]`).
  *   Nested groups fold on their own.
+ * * The body of an information object folds between its braces over several lines and shows its content in one line, as
+ *   the formatter writes it if a phrase is forced into one line: `{ CODE 1 ARGUMENT BOOLEAN }`. If that line does not
+ *   fit before the right margin of the code style, the placeholder ends with an ellipsis behind the last word that
+ *   still fits: `{ CODE 1 ARGUMENT...}`; a body nested in it folds on its own. It is expanded by default.
  * * A short list folds between its braces as well, but keeps its content, like a one-line method in Java:
  *   `{ iso(1) member-body(2) 113549 }`. This applies to object identifier values, named bit values, the named bit
  *   list of a `BIT STRING` and the enumeration item list of an `ENUMERATED`. The content is shown in one line,
@@ -77,6 +82,11 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         for (structure in structuresOf(root)) {
             braceRange(structure.node, document)?.let { descriptors += descriptor(structure.node, it, PLACEHOLDER, false) }
         }
+        val objectMargin = rightMarginOf(root)
+        for (body in PsiTreeUtil.findChildrenOfType(root, AsnObjectBody::class.java)) {
+            braceRange(body.node, document)
+                ?.let { descriptors += descriptor(body.node, it, objectPlaceholder(body.node, document, objectMargin), false) }
+        }
         for (group in PsiTreeUtil.findChildrenOfType(root, AsnSyntaxGroup::class.java)) {
             braceRange(group.node, document, AsnTypes.LBRACKET, AsnTypes.RBRACKET)
                 ?.let { descriptors += descriptor(group.node, it, PLACEHOLDER, false) }
@@ -93,8 +103,14 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         return descriptors.toTypedArray()
     }
 
-    override fun getPlaceholderText(node: ASTNode): String =
-        if (isContentList(node.psi)) contentPlaceholder(node) else PLACEHOLDER
+    override fun getPlaceholderText(node: ASTNode): String {
+        if (node.psi is AsnObjectBody) {
+            val file = node.psi.containingFile ?: return PLACEHOLDER
+            val document = file.viewProvider.document ?: return PLACEHOLDER
+            return objectPlaceholder(node, document, rightMarginOf(file))
+        }
+        return if (isContentList(node.psi)) contentPlaceholder(node) else PLACEHOLDER
+    }
 
     override fun isCollapsedByDefault(node: ASTNode): Boolean {
         if (node.psi is AsnConstraint) return true
@@ -200,6 +216,26 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         }
         val content = text.toString().replace(WHITESPACE_RUN, " ").trim()
         return if (content.isEmpty()) BLANK else " $content "
+    }
+
+    /**
+     * The text shown for a folded body of an object: its content in one line, framed by one blank each (see
+     * [contentPlaceholder]). If the line of the folded body would be longer than [margin], the content is cut behind the
+     * last word that still fits together with an ellipsis (`{ CODE 1 ARGUMENT...}`), or is only the ellipsis if not even
+     * the first word fits. There is no limit if [margin] is 0.
+     */
+    private fun objectPlaceholder(body: ASTNode, document: Document, margin: Int): String {
+        val full = contentPlaceholder(body)
+        if (margin <= 0) return full
+        val budget = foldedLineLength(body, document)?.let { margin - (it - full.length) } ?: return full
+        if (full.length <= budget) return full
+        val content = full.trim()
+        // One blank in front and the ellipsis behind the last word.
+        val room = budget - 1 - PLACEHOLDER.length
+        var end = minOf(room, content.length)
+        while (end > 0 && !(end == content.length || content[end] == ' ')) end--
+        val cut = content.substring(0, maxOf(end, 0)).trimEnd()
+        return if (cut.isEmpty()) PLACEHOLDER else " $cut$PLACEHOLDER"
     }
 
     /**

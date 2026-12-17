@@ -255,6 +255,11 @@ enum class AsnListSection(val textKey: String) {
      * The lists of an information object class: `WITH SYNTAX { ... }`.
      */
     CLASSES("codestyle.list-section.classes"),
+
+    /**
+     * The body of an information object: `{ &code 1, &name "x" }` and `{ CODE 1 NAME "x" }`.
+     */
+    OBJECTS("codestyle.list-section.objects"),
 }
 
 /**
@@ -320,4 +325,11 @@ enum class AsnListGroup(
      * of elements is the number of its phrases (a phrase is a clause ending in a field or an optional group).
      */
     WITH_SYNTAX(AsnListSection.CLASSES, "codestyle.list-group.with-syntax", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
+     * The body of an information object, in the raw notation (`{ &code 1, &name "x" }`) and in the notation of
+     * `WITH SYNTAX` (`{ CODE 1 NAME "x" }`); the number of elements is the number of its phrases (a setting, or the
+     * words and values up to the next word of the class's syntax).
+     */
+    OBJECT(AsnListSection.OBJECTS, "codestyle.list-group.object", AsnListWrap.ALWAYS_WRAPPED, 3),
 }

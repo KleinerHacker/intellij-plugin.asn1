@@ -78,6 +78,8 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
 
     private val removeUnused = fix("quickfix.declaration.remove-unused")
 
+    private val addMissingFields = fix("quickfix.object.add-missing-fields")
+
     private val constraintHeader = "AUTOMATIC TAGS "
 
     /**
@@ -323,6 +325,49 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         Case("annotator.syntax.unexpected", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code 5 }"),
     )
 
+    private val objectClass =
+        "OP ::= CLASS { &code INTEGER UNIQUE, &name UTF8String OPTIONAL, &Arg } WITH SYNTAX { CODE &code [NAME &name] ARG &Arg }"
+
+    private val objectCases = listOf(
+        Case(
+            "annotator.object.class-unknown", wrap = false, args = listOf("OP"),
+            text = "A DEFINITIONS ::= BEGIN OP ::= CLASS { &code INTEGER } END B DEFINITIONS ::= BEGIN x ${OPEN}OP$CLOSE ::= { code 1 } END",
+        ),
+        Case("annotator.object.field-unknown", "$objectClass a OP ::= { &code 1, &${OPEN}other$CLOSE 2, &Arg INTEGER }", args = listOf("other")),
+        Case("annotator.object.field-duplicate", "$objectClass a OP ::= { &code 1, &${OPEN}code$CLOSE 2, &Arg INTEGER }", args = listOf("code")),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { &Arg INTEGER }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("{ &Arg INTEGER, &code 0 }"),
+        ),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { ARG INTEGER }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("{ ARG INTEGER CODE 0 }"),
+        ),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("&code 0"),
+        ),
+        Case(
+            "annotator.object.value-type-mismatch", "$objectClass a OP ::= { &code ${OPEN}\"x\"$CLOSE, &Arg INTEGER }",
+            args = listOf("code", "INTEGER"),
+        ),
+        Case(
+            "annotator.object.unused", "$objectClass ${OPEN}a$CLOSE OP ::= { &code 1, &Arg INTEGER }", args = listOf("a"),
+            severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("&code 1"),
+        ),
+        Case("annotator.object.value-missing", "$objectClass a OP ::= { &${OPEN}code$CLOSE, &Arg INTEGER }", args = listOf("code")),
+        Case("annotator.object.type-missing", "$objectClass a OP ::= { &code 1, &${OPEN}Arg$CLOSE }", args = listOf("Arg")),
+        Case("annotator.object.item-unexpected", "$objectClass a OP ::= { &code 1, &Arg INTEGER, ${OPEN}7$CLOSE }"),
+        Case("annotator.object.word-unknown", "$objectClass a OP ::= { CODE 1 ${OPEN}BOGUS$CLOSE ARG INTEGER }", args = listOf("BOGUS")),
+        Case("annotator.object.syntax-missing", "P ::= CLASS { &a INTEGER } b P ::= { ${OPEN}A$CLOSE 1 }"),
+        Case("annotator.object.separator-missing", "$objectClass a OP ::= { &code 1 ${OPEN}&${CLOSE}Arg INTEGER }"),
+        Case("annotator.object.comma-unexpected", "$objectClass a OP ::= { &code 1,${OPEN},$CLOSE &Arg INTEGER }"),
+        Case(
+            "annotator.object.unique-duplicate", args = listOf("code"),
+            text = "$objectClass a OP ::= { CODE 1 ARG INTEGER } b OP ::= { CODE ${OPEN}1$CLOSE ARG INTEGER }",
+        ),
+    )
+
     private val tagCases = listOf(
         Case(
             "annotator.tag.universal", "x [${OPEN}UNIVERSAL$CLOSE 2] INTEGER ::= 1", severity = HighlightSeverity.WARNING,
@@ -445,6 +490,13 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testClassMessages() = check(classCases)
 
     /**
+     * Use case: the messages about information objects: unknown class and field, duplicate and missing fields, missing
+     * values and types, unknown words, the commas of the raw notation and a repeated `UNIQUE` value.
+     * Expected: every message is shown as an error on its range.
+     */
+    fun testObjectMessages() = check(objectCases)
+
+    /**
      * Use case: the messages about constraints: applicability, violated values, ranges, sizes, component constraints,
      * presence constraints, patterns and time settings.
      * Expected: every message is shown on the range of the offending element.
@@ -464,7 +516,7 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         stream.reader(Charsets.UTF_8).use { bundle.load(it) }
         val keys = bundle.keys.map { it.toString() }
 
-        val cases = moduleCases + declarationCases + valueCases + classCases + tagCases + constraintCases
+        val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + tagCases + constraintCases
         val covered = cases.map { it.key }.toSet()
         val coveredFixes = cases.flatMap { it.fixes }.map { it.key }.toSet()
 
