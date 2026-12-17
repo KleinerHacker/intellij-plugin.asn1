@@ -6,6 +6,12 @@
 -- annotator.unexpected-token
 1
 
+-- annotator.object.syntax-missing
+Object-Syntax-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    PlainOnly ::= CLASS { &a INTEGER }
+    inlineSyntax PlainOnly ::= { A 1 }
+END
+
 -- annotator.module.name.lowercase
 lowerModule DEFINITIONS ::= BEGIN END
 
@@ -245,11 +251,6 @@ Object-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         CODE 13
         ARGUMENT INTEGER
     }
-END
-
-Object-Syntax-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
-    PlainOnly ::= CLASS { &a INTEGER }
-    inlineSyntax PlainOnly ::= { A 1 }
 END
 
 Object-Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
