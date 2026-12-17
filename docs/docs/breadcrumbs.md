@@ -11,6 +11,7 @@ element.
 | Value assignment                                 | Name                  |
 | Type assignment                                  | Name                  |
 | Information object class                         | Name                  |
+| Information object                               | Name                  |
 | Field of a class                                 | `&` and the name      |
 | Component of `SEQUENCE`, `SET`, `CHOICE`         | Component name        |
 | Named element type of `SEQUENCE OF`, `SET OF`    | Element name          |

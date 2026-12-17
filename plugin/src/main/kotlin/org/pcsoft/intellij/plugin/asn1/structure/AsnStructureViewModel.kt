@@ -24,6 +24,7 @@ import com.intellij.openapi.fileEditor.FileEditor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassAssignment
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectAssignment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassField
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentType
@@ -97,6 +98,7 @@ class AsnStructureViewModel private constructor(
             AsnTypeAssignment::class.java,
             AsnComponentType::class.java,
             AsnClassAssignment::class.java,
+            AsnObjectAssignment::class.java,
             AsnClassField::class.java,
         )
 

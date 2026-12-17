@@ -18,7 +18,7 @@
   `WITH SYNTAX` notation resolve (Ctrl+click, rename), an object can be used by name as a value. An object is shown in
   its own color, which starts like a generic type of Java (new color setting *Information object name and reference*).
   Completion offers the classes behind the name of an object and in its body the fields (inserted with their ampersand),
-  the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds.
+  the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds. The structure view and the breadcrumbs show an object with its own icon.
 - **Alignment in columns.** The formatter aligns the parts of the elements of a wrapped list in columns (name, type or
   value, `OPTIONAL`/`DEFAULT`/`UNIQUE`): components and values of `SEQUENCE`, `SET` and `CHOICE`, fields of a `CLASS` and
   the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Three new switches in the

@@ -75,7 +75,9 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
             AsnStructureKind.CLASS,
                 -> true
             AsnStructureKind.SEQUENCE_OF, AsnStructureKind.SET_OF -> declaresListOfStructures(element)
-            AsnStructureKind.VALUE, AsnStructureKind.TYPE, AsnStructureKind.COMPONENT, AsnStructureKind.TYPE_FIELD, null -> false
+            AsnStructureKind.VALUE, AsnStructureKind.TYPE, AsnStructureKind.COMPONENT, AsnStructureKind.TYPE_FIELD,
+            AsnStructureKind.OBJECT, null,
+                -> false
         }
     }
 
@@ -103,7 +105,8 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
         if (isInValueList(element)) return indexOf(element)?.let { "[$it]" }
         return when (element.node?.elementType) {
             AsnTypes.MODULE_DEFINITION -> element.child(AsnTypes.MODULE_IDENTIFIER)?.firstChild?.text
-            AsnTypes.VALUE_ASSIGNMENT, AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE, AsnTypes.ENUMERATION_ITEM,
+            AsnTypes.VALUE_ASSIGNMENT, AsnTypes.OBJECT_ASSIGNMENT, AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_TYPE,
+            AsnTypes.ENUMERATION_ITEM,
             AsnTypes.NAMED_BIT,
                 -> element.child(AsnTypes.IDENTIFIER)?.text
 
@@ -126,6 +129,7 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
             AsnTypes.VALUE_ASSIGNMENT -> kindOfType(element.child(AsnTypes.TYPE_NOTATION), AsnStructureKind.VALUE)
             AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
             AsnTypes.CLASS_ASSIGNMENT -> AsnStructureKind.CLASS
+            AsnTypes.OBJECT_ASSIGNMENT -> AsnStructureKind.OBJECT
             AsnTypes.CLASS_FIELD ->
                 if (AsnClassSupport.kindOf(element) == AsnClassSupport.FieldKind.TYPE) AsnStructureKind.TYPE_FIELD else AsnStructureKind.COMPONENT
 

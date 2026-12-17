@@ -244,7 +244,8 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Object name, class, fields and used objects resolve (navigation, rename), own color for objects | Implemented |
 | Checks: unknown class or field, duplicate or missing field, value or type missing, unknown word, commas, `UNIQUE` value | Implemented |
 | Completion of the class, fields (raw), words of `WITH SYNTAX`, types and values; folding of the body | Implemented |
-| Formatting, structure view and breadcrumbs of objects                                          | Planned     |
+| Structure view and breadcrumbs of objects (own icon, `name : Class`)                           | Implemented |
+| Formatting of objects                                                                          | Planned     |
 | Information object sets, use of a class in constraints and parameters                          | Planned     |
 | Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |
 
