@@ -247,6 +247,11 @@ Object-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     }
 END
 
+Object-Syntax-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    PlainOnly ::= CLASS { &a INTEGER }
+    inlineSyntax PlainOnly ::= { A 1 }
+END
+
 Object-Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     strayObject Op ::= { code 1 }
 END
