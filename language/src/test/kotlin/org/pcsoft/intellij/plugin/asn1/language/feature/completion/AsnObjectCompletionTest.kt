@@ -12,6 +12,7 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.feature.completion
 
+import com.intellij.codeInsight.lookup.Lookup
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 /**
@@ -77,6 +78,11 @@ class AsnObjectCompletionTest : BasePlatformTestCase() {
     fun testAmpersandIsInserted() {
         myFixture.configureByText("test.asn", "M DEFINITIONS ::= BEGIN $head a OP ::= { Ar<caret> } END")
         myFixture.completeBasic()
+        val lookup = myFixture.lookup
+        if (lookup != null) {
+            lookup.currentItem = myFixture.lookupElements!!.first { it.lookupString == "Arg" }
+            myFixture.finishLookup(Lookup.NORMAL_SELECT_CHAR)
+        }
 
         assertTrue(myFixture.file.text.contains("{ &Arg"))
     }
