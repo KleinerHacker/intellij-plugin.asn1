@@ -253,6 +253,13 @@ object AsnObjectSupport {
     }
 
     /**
+     * The first literal of the `WITH SYNTAX` list of [classAssignment] that introduces [field] (e.g. `CODE` for
+     * `&code`), or `null` if the class has no such list or the field is not introduced by a literal.
+     */
+    fun literalFor(classAssignment: PsiElement, field: PsiElement): String? =
+        literalsOf(classAssignment).entries.firstOrNull { it.value == field }?.key
+
+    /**
      * The `classField` the element [element], written in the body of an object, belongs to: the field of its entry in
      * the layout of its object, or `null` if it belongs to none or the class is unknown.
      */

@@ -246,6 +246,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Completion of the class, fields (raw), words of `WITH SYNTAX`, types and values; folding of the body | Implemented |
 | Structure view and breadcrumbs of objects (own icon, `name : Class`)                           | Implemented |
 | Formatting of objects (phrases per line, own layout of body and phrase, columns)               | Implemented |
+| Quickfix for missing fields, unused warning of objects, value checked against the field type  | Implemented |
 | Information object sets, use of a class in constraints and parameters                          | Planned     |
 | Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |
 

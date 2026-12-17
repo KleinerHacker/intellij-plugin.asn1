@@ -78,6 +78,8 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
 
     private val removeUnused = fix("quickfix.declaration.remove-unused")
 
+    private val addMissingFields = fix("quickfix.object.add-missing-fields")
+
     private val constraintHeader = "AUTOMATIC TAGS "
 
     /**
@@ -333,7 +335,26 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
         Case("annotator.object.field-unknown", "$objectClass a OP ::= { &code 1, &${OPEN}other$CLOSE 2, &Arg INTEGER }", args = listOf("other")),
         Case("annotator.object.field-duplicate", "$objectClass a OP ::= { &code 1, &${OPEN}code$CLOSE 2, &Arg INTEGER }", args = listOf("code")),
-        Case("annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { &Arg INTEGER }", args = listOf("code")),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { &Arg INTEGER }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("{ &Arg INTEGER, &code 0 }"),
+        ),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { ARG INTEGER }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("{ ARG INTEGER CODE 0 }"),
+        ),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("&code 0"),
+        ),
+        Case(
+            "annotator.object.value-type-mismatch", "$objectClass a OP ::= { &code ${OPEN}\"x\"$CLOSE, &Arg INTEGER }",
+            args = listOf("code", "INTEGER"),
+        ),
+        Case(
+            "annotator.object.unused", "$objectClass ${OPEN}a$CLOSE OP ::= { &code 1, &Arg INTEGER }", args = listOf("a"),
+            severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("&code 1"),
+        ),
         Case("annotator.object.value-missing", "$objectClass a OP ::= { &${OPEN}code$CLOSE, &Arg INTEGER }", args = listOf("code")),
         Case("annotator.object.type-missing", "$objectClass a OP ::= { &code 1, &${OPEN}Arg$CLOSE }", args = listOf("Arg")),
         Case("annotator.object.item-unexpected", "$objectClass a OP ::= { &code 1, &Arg INTEGER, ${OPEN}7$CLOSE }"),

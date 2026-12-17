@@ -22,6 +22,10 @@
   phrases like the `WITH SYNTAX` list of a class, with own code style settings: the layout of the body, the layout of
   the parts of one phrase (always in one line, wrapped if it does not fit, which is the default, always wrapped or
   wrapped above a number of parts) and a switch for the alignment in columns.
+- **Quickfix, unused warning and type check of objects.** A missing mandatory field of an object is written by a
+  quickfix with the placeholder of its type, in the notation the object already uses. An object that nothing refers to
+  is shown as unused, with a quickfix that removes it. The value of a value field is checked against the type of the
+  field (a string for an `INTEGER` field is reported).
 - **Alignment in columns.** The formatter aligns the parts of the elements of a wrapped list in columns (name, type or
   value, `OPTIONAL`/`DEFAULT`/`UNIQUE`): components and values of `SEQUENCE`, `SET` and `CHOICE`, fields of a `CLASS` and
   the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Three new switches in the

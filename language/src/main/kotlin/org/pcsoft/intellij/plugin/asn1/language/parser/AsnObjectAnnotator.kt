@@ -17,11 +17,16 @@ import com.intellij.lang.annotation.Annotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
+import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnAddMissingObjectFieldsFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
 
 /**
  * Checks the information object assignments (X.681 clause 11, e.g. `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }`).
@@ -29,13 +34,15 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * this is where the rules are checked, against the class the object is an instance of: the class exists, every field
  * written exists and is set once, every mandatory field is set, a value field has a value and a type field a type, a
  * word of the `WITH SYNTAX` notation is a word of the class, the settings of the raw notation are separated by commas,
- * and the value of a `UNIQUE` field is not used by another object of the class. Works on incomplete trees: whatever
- * is missing is simply skipped.
+ * the value of a field has the form its type requires, and the value of a `UNIQUE` field is not used by another
+ * object of the class. An object that nothing refers to is shown as unused. Works on incomplete trees: whatever is
+ * missing is simply skipped.
  */
 class AsnObjectAnnotator : Annotator, DumbAware {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
         if (element.node?.elementType != AsnTypes.OBJECT_ASSIGNMENT) return
         checkNameDuplicate(element, holder)
+        checkUnused(element, holder)
         val classAssignment = AsnObjectSupport.classOf(element)
         if (classAssignment == null) {
             val definedClass = AsnObjectSupport.definedClassOf(element) ?: return
@@ -48,6 +55,7 @@ class AsnObjectAnnotator : Annotator, DumbAware {
         val layout = AsnObjectSupport.layoutOf(element)
         checkSeparators(element, layout, holder)
         checkEntries(layout, holder)
+        checkValueTypes(layout, holder)
         checkStrays(layout, classAssignment, holder)
         checkSyntaxAvailable(element, layout, classAssignment, holder)
         checkMissing(element, layout, classAssignment, holder)
@@ -71,6 +79,25 @@ class AsnObjectAnnotator : Annotator, DumbAware {
         if (!earlier) return
         holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value-assignment.name.duplicate"))
             .range(name)
+            .create()
+    }
+
+    /**
+     * Reports an object that nothing refers to, with a quickfix that removes it. An object is used if its name is
+     * written anywhere else in the module (as a value, or in the body of another object); the check is deliberately
+     * generous, a name that merely looks like a use counts as one.
+     */
+    private fun checkUnused(objectAssignment: PsiElement, holder: AnnotationHolder) {
+        val name = objectAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: return
+        val moduleBody = AsnDefinedValueSupport.ownerModuleBody(objectAssignment) ?: return
+        val used = PsiTreeUtil.collectElements(moduleBody) {
+            it != name && it.node?.elementType == AsnTypes.IDENTIFIER && it.text == name.text
+        }.isNotEmpty()
+        if (used) return
+        holder.newAnnotation(HighlightSeverity.WEAK_WARNING, AsnBundle.message("annotator.object.unused", name.text))
+            .range(name)
+            .textAttributes(AsnSyntaxHighlighter.UNUSED_DECLARATION)
+            .withFix(AsnRemoveUnusedDeclarationFix(objectAssignment))
             .create()
     }
 
@@ -145,6 +172,27 @@ class AsnObjectAnnotator : Annotator, DumbAware {
     }
 
     /**
+     * Checks that the value of every value field has the form the type of the field requires (`&code INTEGER` takes a
+     * number, not a string). Only a plain value is checked, and only against a type that is decidable; a nested body, a
+     * reference or an unknown type is accepted as written.
+     */
+    private fun checkValueTypes(layout: AsnObjectSupport.Layout, holder: AnnotationHolder) {
+        for (entry in layout.entries) {
+            val field = entry.field ?: continue
+            if (AsnClassSupport.kindOf(field) != AsnClassSupport.FieldKind.VALUE) continue
+            val value = entry.values.firstOrNull()?.takeIf { it.node?.elementType == AsnTypes.VALUE_NOTATION } ?: continue
+            val typeNotation = AsnClassSupport.typeNotationOf(field) ?: continue
+            val type = AsnTypeResolver.builtinTypeOf(typeNotation) ?: continue
+            if (!AsnValueTypeSupport.isMismatch(type, value)) continue
+            val fieldName = AsnClassSupport.nameOf(field) ?: continue
+            holder.newAnnotation(
+                HighlightSeverity.ERROR,
+                AsnBundle.message("annotator.object.value-type-mismatch", fieldName, typeNotation.text),
+            ).range(value).create()
+        }
+    }
+
+    /**
      * Reports every item that belongs to no field: a word the `WITH SYNTAX` list does not know, anything else as
      * unexpected.
      */
@@ -188,7 +236,7 @@ class AsnObjectAnnotator : Annotator, DumbAware {
 
     /**
      * Checks that every mandatory field of the class (neither `OPTIONAL` nor `DEFAULT`) is set; reported on the name of
-     * the object.
+     * the object, with a quickfix that writes the missing fields with a placeholder value.
      */
     private fun checkMissing(
         objectAssignment: PsiElement,
@@ -197,10 +245,12 @@ class AsnObjectAnnotator : Annotator, DumbAware {
         holder: AnnotationHolder,
     ) {
         val name = objectAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: return
-        for (field in AsnObjectSupport.missingFields(classAssignment, layout)) {
+        val missing = AsnObjectSupport.missingFields(classAssignment, layout)
+        for (field in missing) {
             val fieldName = AsnClassSupport.nameOf(field) ?: continue
             holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.field-missing", fieldName))
                 .range(name)
+                .withFix(AsnAddMissingObjectFieldsFix(objectAssignment, missing))
                 .create()
         }
     }

@@ -116,6 +116,33 @@ class AsnObjectAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the value of a value field has another form than the type of the field, a nested body, a string for a
+     * string field and a number for a number field.
+     * Expected: only the string written for the number field is reported.
+     */
+    fun testValueAgainstFieldType() {
+        val wrong = errors("$full a OP ::= { &code \"x\", &Arg INTEGER }")
+        val right = errors("$full a OP ::= { &code 1, &name \"x\", &Arg INTEGER }")
+
+        assertTrue(wrong.contains(message("annotator.object.value-type-mismatch", "code", "INTEGER")))
+        assertEquals(0, right.count { it == message("annotator.object.value-type-mismatch", "code", "INTEGER") })
+        assertEquals(0, right.count { it.startsWith("The value does not match") })
+    }
+
+    /**
+     * Use case: an object that nothing refers to, and an object whose name is used as the value of another one.
+     * Expected: only the first is shown as unused, as weak warning.
+     */
+    fun testUnusedObject() {
+        val unused = message("annotator.object.unused", "a")
+        val lonely = highlight("$full a OP ::= { CODE 1 ARG INTEGER }")
+        val used = highlight("$full a OP ::= { CODE 1 ARG INTEGER } x INTEGER ::= a")
+
+        assertTrue(lonely.any { it.severity == HighlightSeverity.WEAK_WARNING && it.description == unused })
+        assertFalse(used.any { it.description == unused })
+    }
+
+    /**
      * Use case: an object of a class that another module declares, and two objects with the same name.
      * Expected: the unknown class and the duplicate name are reported.
      */

@@ -210,6 +210,10 @@ Object-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     missingFields Op ::= {
         &name "x"
     }
+    typeMismatch Op ::= {
+        &code "not a number",
+        &Argument INTEGER
+    }
     valueMissing Op ::= {
         &code,
         &Argument INTEGER

@@ -116,6 +116,9 @@
                 <code>WITH SYNTAX</code> that navigate, rename and are reported when unknown, completion everywhere (types only
                 for value fields, fields with their ampersand), errors with quickfixes for a missing ampersand, a type on a type
                 field and <code>UNIQUE</code> on a type field.</li>
+            <li><b>Information object checks</b> &mdash; a missing mandatory field is written by a quickfix with a default
+                value, an object nothing refers to is shown as unused (with a quickfix removing it), and the value of a
+                field is checked against the type of the field.</li>
             <li><b>Extract type</b> &mdash; an intention moves the type of a value assignment or type assignment, with its
                 tags and constraints, into a type assignment of its own (again and again) and starts the in place rename
                 of the new name, optionally replacing the same type in the whole module (identical types, or

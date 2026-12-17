@@ -58,6 +58,15 @@ The parser accepts everything written in an object. The following mistakes are r
 | A missing or superfluous comma in the raw notation     | The setting or comma |
 | The value of a `UNIQUE` field is used by an earlier object of the class | The value |
 | The name is already used by a value assignment or object | The name           |
+| The value of a value field has another form than the type of the field | The value |
+| Nothing refers to the object (weak warning, greyed out)  | The name           |
+
+## Quickfixes
+
+* **Add missing fields with default values** (on a missing mandatory field): writes every missing field behind the last
+  setting, in the notation the object already uses (`&code 0` in the raw notation, `CODE 0` in the notation of
+  `WITH SYNTAX`). A value field gets the placeholder of its type, a type field `INTEGER`.
+* **Remove unused declaration** (on an unused object): deletes the object.
 
 ## References and highlighting
 
