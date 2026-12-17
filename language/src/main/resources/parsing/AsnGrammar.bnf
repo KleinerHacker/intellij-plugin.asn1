@@ -47,6 +47,7 @@
   name("objIdComponents")="object identifier arc"
   name("classFieldList")="class field list"
   name("syntaxList")="syntax list"
+  name("objectBody")="object body"
 
   // These take part in no error message: the catch-all token rules, otherwise "END expected" would list every token,
   // and the optional continuations of a complete constraint, which nobody is required to type.
@@ -189,7 +190,8 @@ moduleBody ::= assignment*
 
 // X.681 clause 9: a class assignment is told from a type assignment by the CLASS keyword behind the "::=", decided
 // by a guard on the three leading tokens, so it never depends on the spelling of its name.
-private assignment ::= (&<<isClassAssignmentStart>> classAssignment) | valueAssignment | typeAssignment | assignmentJunk
+private assignment ::= (&<<isClassAssignmentStart>> classAssignment) | (&<<isObjectAssignmentStart>> objectAssignment)
+                     | valueAssignment | typeAssignment | assignmentJunk
 
 // X.680 clause 16.1: Name ::= Type, e.g. "Color ::= ENUMERATED { red, green }" or "Alias ::= Color". The type is the
 // very same typeNotation a value assignment is typed with, so every type written there (tags, constraints, structured
@@ -610,6 +612,57 @@ private syntaxJunkToken ::=
 
 private syntaxRecover ::= !(RBRACE | LBRACKET | RBRACKET | IDENTIFIER | UPPER_REFERENCE | AMPERSAND | COMMA | ASSIGN | BEGIN
                            | END | DEFINITIONS)
+
+// ---------------------------------------------------------------------------------------------------------
+// Information object assignment (ITU-T X.681, clause 11), e.g.
+//   rawRead OPERATION ::= { &code 1, &Argument INTEGER }           -- default (raw) syntax
+//   syntaxRead OPERATION ::= { CODE 1 ARGUMENT INTEGER }           -- the WITH SYNTAX of the class
+// Told from a value assignment by a guard: a name, a class name that is declared as class, "::=" and "{". The body is a
+// flat, tolerant sequence of items; which item belongs to which field of the class is decided by AsnObjectSupport, and
+// everything that is wrong (unknown or missing fields, a mixture of both notations, wrong words) is reported by
+// AsnObjectAnnotator, never by the parser (skill "parser"). The mixin implements PsiNameIdentifierOwner so the object
+// can be renamed and be resolved to from a value reference.
+// ---------------------------------------------------------------------------------------------------------
+objectAssignment ::= IDENTIFIER definedClass ASSIGN objectBody
+    { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectAssignmentNameOwner" }
+
+// A reference, by name, to the class assignment the object is an instance of. The mixin resolves it.
+definedClass ::= UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedClassMixin" }
+
+// No recoverWhile: objectJunk accepts every token that is no structure, so there is nothing left to skip. A "{" always
+// opens a nested body, which also covers object identifier and named values written as a setting. The body ends in front
+// of anything that looks like the next assignment, so an unclosed body does not swallow the rest of the module.
+objectBody ::= LBRACE objectItem* RBRACE { pin=1 extraRoot=true }
+
+private objectItem ::= !<<isAssignmentAhead>> (objectFieldSetting | objectWord | (&LBRACE objectBody) | objectValue | objectJunk)
+
+// The raw notation: "&name value" for a value field, "&Name Type" for a type field. The case of the first letter of the
+// name tells which of both follows; a missing or wrong part stays local.
+objectFieldSetting ::= AMPERSAND ((&IDENTIFIER objectFieldRef objectSettingValue?) | (&UPPER_REFERENCE objectFieldRef objectSettingType?))?
+
+private objectSettingValue ::= (&LBRACE objectBody) | objectValue
+
+private objectSettingType ::= &objectTypeStart typeNotation
+
+private objectTypeStart ::= UPPER_REFERENCE | NULL_KEYWORD | LBRACKET
+
+// The name of a field of the class written in the raw notation. The mixin resolves it to the field of the class.
+objectFieldRef ::= IDENTIFIER | UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectFieldRefMixin" }
+
+// A word of the written form (the notation of WITH SYNTAX) or, behind a field, the word of a type; a comma is a word as
+// well. Which one it is, is decided by AsnObjectSupport. The mixin resolves a word that is a literal of the WITH SYNTAX
+// list to the field it introduces.
+objectWord ::= UPPER_REFERENCE | COMMA { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectWordMixin" }
+
+// A value; the placeholder of valueNotation is never reached, the guard lists the tokens of a real value.
+private objectValue ::= &objectValueStart valueNotation
+
+private objectValueStart ::= NUMBER | REAL_NUMBER | MINUS | STRING_START | BINARY_START | TRUE | FALSE | NULL_KEYWORD
+                          | IDENTIFIER | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER
+
+private objectJunk ::= objectJunkToken
+
+private objectJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET
 
 // ---------------------------------------------------------------------------------------------------------
 // Constraints (ITU-T X.680, clauses 49 to 53, and X.682). Every kind of constraint is accepted behind every type;

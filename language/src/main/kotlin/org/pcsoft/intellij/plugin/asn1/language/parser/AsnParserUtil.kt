@@ -609,4 +609,32 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     @JvmStatic
     fun classFieldSeparator(builder: PsiBuilder, level: Int): Boolean =
         separator(builder) { it == AsnTypes.AMPERSAND || it == AsnTypes.IDENTIFIER || it == AsnTypes.UPPER_REFERENCE }
+
+    /**
+     * Whether the current token starts an information object assignment (X.681 clause 11): a name, the name of a
+     * declared class, `::=` and `{`. Used as a zero width guard (`&<<isObjectAssignmentStart>>`) in front of
+     * `objectAssignment`, so it never consumes anything. Any other word in front of `::= {` stays a value assignment.
+     */
+    @JvmStatic
+    fun isObjectAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != AsnTypes.IDENTIFIER || builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE) return false
+        if (builder.lookAhead(2) != AsnTypes.ASSIGN || builder.lookAhead(3) != AsnTypes.LBRACE) return false
+        val name = wordAhead(builder, 1)?.second ?: return false
+        val index = builder.getUserData(DECLARED_TYPES)
+            ?: AsnTypeIndex.of(builder.originalText).also { builder.putUserData(DECLARED_TYPES, it) }
+        return index.declaresClass(name)
+    }
+
+    /**
+     * Whether the current token is the start of the next assignment (`name ::=` or `name Class ::=`). The body of an
+     * object ends in front of it, so a missing `}` does not swallow the rest of the module. A zero width guard.
+     */
+    @JvmStatic
+    fun isAssignmentAhead(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        if (type != AsnTypes.IDENTIFIER && type != AsnTypes.UPPER_REFERENCE) return false
+        if (builder.lookAhead(1) == AsnTypes.ASSIGN) return true
+        return type == AsnTypes.IDENTIFIER && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
+            builder.lookAhead(2) == AsnTypes.ASSIGN
+    }
 }

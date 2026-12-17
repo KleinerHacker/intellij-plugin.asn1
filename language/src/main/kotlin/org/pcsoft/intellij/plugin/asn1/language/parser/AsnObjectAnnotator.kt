@@ -1,0 +1,237 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser
+
+import com.intellij.lang.annotation.AnnotationHolder
+import com.intellij.lang.annotation.Annotator
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.project.DumbAware
+import com.intellij.psi.PsiElement
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+
+/**
+ * Checks the information object assignments (X.681 clause 11, e.g. `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }`).
+ * The parser accepts the body of an object as a flat sequence of items in any order and any notation (skill `parser`);
+ * this is where the rules are checked, against the class the object is an instance of: the class exists, every field
+ * written exists and is set once, every mandatory field is set, a value field has a value and a type field a type, a
+ * word of the `WITH SYNTAX` notation is a word of the class, the settings of the raw notation are separated by commas,
+ * and the value of a `UNIQUE` field is not used by another object of the class. Works on incomplete trees: whatever
+ * is missing is simply skipped.
+ */
+class AsnObjectAnnotator : Annotator, DumbAware {
+    override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        if (element.node?.elementType != AsnTypes.OBJECT_ASSIGNMENT) return
+        checkNameDuplicate(element, holder)
+        val classAssignment = AsnObjectSupport.classOf(element)
+        if (classAssignment == null) {
+            val definedClass = AsnObjectSupport.definedClassOf(element) ?: return
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.class-unknown", definedClass.text))
+                .range(definedClass)
+                .textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+                .create()
+            return
+        }
+        val layout = AsnObjectSupport.layoutOf(element)
+        checkSeparators(element, layout, holder)
+        checkEntries(layout, holder)
+        checkStrays(layout, classAssignment, holder)
+        checkSyntaxAvailable(element, layout, classAssignment, holder)
+        checkMissing(element, layout, classAssignment, holder)
+        checkUnique(element, layout, classAssignment, holder)
+    }
+
+    /**
+     * Checks that no value assignment and no object written in front of [objectAssignment] has the same name: both
+     * share the name space of the values of a module.
+     */
+    private fun checkNameDuplicate(objectAssignment: PsiElement, holder: AnnotationHolder) {
+        val name = objectAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: return
+        val moduleBody = AsnDefinedValueSupport.ownerModuleBody(objectAssignment) ?: return
+        val earlier = moduleBody.children.any {
+            it.textOffset < objectAssignment.textOffset && when (it.node?.elementType) {
+                AsnTypes.VALUE_ASSIGNMENT -> AsnDefinedValueSupport.nameOf(it) == name.text
+                AsnTypes.OBJECT_ASSIGNMENT -> AsnObjectSupport.nameOf(it) == name.text
+                else -> false
+            }
+        }
+        if (!earlier) return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value-assignment.name.duplicate"))
+            .range(name)
+            .create()
+    }
+
+    /**
+     * Checks the commas of the raw notation: the settings are separated by one comma, and none stands first or last.
+     * The notation of `WITH SYNTAX` has its commas written by the class, they are not checked.
+     */
+    private fun checkSeparators(objectAssignment: PsiElement, layout: AsnObjectSupport.Layout, holder: AnnotationHolder) {
+        if (layout.mode != AsnObjectSupport.Mode.RAW) return
+        val items = AsnObjectSupport.bodyOf(objectAssignment)?.children ?: return
+        var previous: PsiElement? = null
+        for (item in items) {
+            if (isComma(item)) {
+                if (previous == null || isComma(previous)) reportComma(item, holder)
+            } else if (item.node?.elementType == AsnTypes.OBJECT_FIELD_SETTING && previous != null && !isComma(previous)) {
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.separator-missing"))
+                    .range(item.firstChild ?: item)
+                    .create()
+            }
+            previous = item
+        }
+        val last = items.lastOrNull()
+        if (last != null && isComma(last) && items.size > 1 && !isComma(items[items.size - 2])) reportComma(last, holder)
+    }
+
+    private fun isComma(item: PsiElement): Boolean =
+        item.node?.elementType == AsnTypes.OBJECT_WORD && item.firstChild?.node?.elementType == AsnTypes.COMMA
+
+    private fun reportComma(comma: PsiElement, holder: AnnotationHolder) {
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.comma-unexpected"))
+            .range(comma)
+            .create()
+    }
+
+    /**
+     * Checks every field written: it exists in the class, it is set only once, and it has what its kind requires.
+     */
+    private fun checkEntries(layout: AsnObjectSupport.Layout, holder: AnnotationHolder) {
+        val seen = HashSet<PsiElement>()
+        for (entry in layout.entries) {
+            val name = entry.name
+            if (name.node?.elementType == AsnTypes.OBJECT_FIELD_SETTING) {
+                reportUnexpected(name, holder)
+                continue
+            }
+            val field = entry.field
+            if (field == null) {
+                if (layout.mode == AsnObjectSupport.Mode.RAW) {
+                    holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.field-unknown", name.text))
+                        .range(name)
+                        .textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+                        .create()
+                }
+                continue
+            }
+            val fieldName = AsnClassSupport.nameOf(field) ?: continue
+            if (!seen.add(field)) {
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.field-duplicate", fieldName))
+                    .range(name)
+                    .create()
+            }
+            if (entry.values.isNotEmpty()) continue
+            val key = if (AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE) {
+                "annotator.object.type-missing"
+            } else {
+                "annotator.object.value-missing"
+            }
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message(key, fieldName))
+                .range(name)
+                .create()
+        }
+    }
+
+    /**
+     * Reports every item that belongs to no field: a word the `WITH SYNTAX` list does not know, anything else as
+     * unexpected.
+     */
+    private fun checkStrays(layout: AsnObjectSupport.Layout, classAssignment: PsiElement, holder: AnnotationHolder) {
+        val hasSyntax = AsnClassSupport.syntaxListOf(classAssignment) != null
+        for (stray in layout.strays) {
+            val isWord = stray.node?.elementType == AsnTypes.OBJECT_WORD
+            if (isWord && layout.mode == AsnObjectSupport.Mode.SYNTAX && hasSyntax) {
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.word-unknown", stray.text))
+                    .range(stray)
+                    .create()
+            } else if (!isComma(stray)) {
+                reportUnexpected(stray, holder)
+            }
+        }
+    }
+
+    private fun reportUnexpected(item: PsiElement, holder: AnnotationHolder) {
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.item-unexpected"))
+            .range(item)
+            .create()
+    }
+
+    /**
+     * Checks that an object written in the notation of `WITH SYNTAX` has such a list in its class.
+     */
+    private fun checkSyntaxAvailable(
+        objectAssignment: PsiElement,
+        layout: AsnObjectSupport.Layout,
+        classAssignment: PsiElement,
+        holder: AnnotationHolder,
+    ) {
+        if (layout.mode != AsnObjectSupport.Mode.SYNTAX || AsnClassSupport.syntaxListOf(classAssignment) != null) return
+        val first = AsnObjectSupport.bodyOf(objectAssignment)?.children?.firstOrNull() ?: return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.syntax-missing"))
+            .range(first)
+            .create()
+    }
+
+    /**
+     * Checks that every mandatory field of the class (neither `OPTIONAL` nor `DEFAULT`) is set; reported on the name of
+     * the object.
+     */
+    private fun checkMissing(
+        objectAssignment: PsiElement,
+        layout: AsnObjectSupport.Layout,
+        classAssignment: PsiElement,
+        holder: AnnotationHolder,
+    ) {
+        val name = objectAssignment.node?.findChildByType(AsnTypes.IDENTIFIER)?.psi ?: return
+        for (field in AsnObjectSupport.missingFields(classAssignment, layout)) {
+            val fieldName = AsnClassSupport.nameOf(field) ?: continue
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.field-missing", fieldName))
+                .range(name)
+                .create()
+        }
+    }
+
+    /**
+     * Checks the `UNIQUE` fields: the value of such a field is reported if an object of the same class written in front
+     * of this one sets the same value (compared as text, without white space).
+     */
+    private fun checkUnique(
+        objectAssignment: PsiElement,
+        layout: AsnObjectSupport.Layout,
+        classAssignment: PsiElement,
+        holder: AnnotationHolder,
+    ) {
+        val unique = layout.entries.filter { it.field != null && it.values.isNotEmpty() && AsnClassSupport.uniqueOf(it.field) != null }
+        if (unique.isEmpty()) return
+        val moduleBody = AsnDefinedValueSupport.ownerModuleBody(objectAssignment) ?: return
+        val others = AsnObjectSupport.objectAssignmentsOf(moduleBody).filter {
+            it != objectAssignment && it.textOffset < objectAssignment.textOffset && AsnObjectSupport.classOf(it) == classAssignment
+        }.map { AsnObjectSupport.layoutOf(it) }
+        for (entry in unique) {
+            val value = entry.values.first()
+            val text = normalized(value)
+            val used = others.any { other ->
+                other.entries.any { it.field == entry.field && it.values.firstOrNull()?.let(::normalized) == text }
+            }
+            if (!used) continue
+            val fieldName = AsnClassSupport.nameOf(entry.field ?: continue) ?: continue
+            holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.object.unique-duplicate", fieldName))
+                .range(value)
+                .create()
+        }
+    }
+
+    private fun normalized(element: PsiElement): String = element.text.replace(Regex("\\s+"), "")
+}

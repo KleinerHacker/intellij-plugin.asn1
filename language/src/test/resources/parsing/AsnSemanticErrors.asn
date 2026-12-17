@@ -175,3 +175,78 @@ Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     DuplicateName ::= INTEGER
     DuplicateName ::= CLASS { &a INTEGER }
 END
+
+Object-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    Op ::= CLASS { &code INTEGER UNIQUE, &name UTF8String OPTIONAL, &Argument } WITH SYNTAX { CODE &code [NAME &name] ARGUMENT &Argument }
+    PlainClass ::= CLASS { &a INTEGER }
+
+    -- Mistakes of the fields written
+    firstOp Op ::= {
+        CODE 1
+        ARGUMENT INTEGER
+    }
+    sameCode Op ::= {
+        CODE 1
+        ARGUMENT INTEGER
+    }
+    unknownField Op ::= {
+        &code 2,
+        &other 3,
+        &Argument INTEGER
+    }
+    duplicateField Op ::= {
+        &code 3,
+        &code 4,
+        &Argument INTEGER
+    }
+    missingFields Op ::= {
+        &name "x"
+    }
+    valueMissing Op ::= {
+        &code,
+        &Argument INTEGER
+    }
+    typeMissing Op ::= {
+        &code 5,
+        &Argument
+    }
+    itemUnexpected Op ::= {
+        &code 6,
+        &Argument INTEGER,
+        7
+    }
+    loneAmpersand Op ::= {
+        &code 8,
+        &,
+        &Argument INTEGER
+    }
+
+    -- Mistakes of the notation
+    unknownWord Op ::= {
+        CODE 9 BOGUS
+        ARGUMENT INTEGER
+    }
+    noSyntax PlainClass ::= {
+        A 1
+    }
+    noComma Op ::= {
+        &code 10
+        &Argument INTEGER
+    }
+    superfluousComma Op ::= {
+        &code 11,,
+        &Argument INTEGER,
+    }
+    duplicateName Op ::= {
+        CODE 12
+        ARGUMENT INTEGER
+    }
+    duplicateName Op ::= {
+        CODE 13
+        ARGUMENT INTEGER
+    }
+END
+
+Object-Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    strayObject Op ::= { code 1 }
+END
