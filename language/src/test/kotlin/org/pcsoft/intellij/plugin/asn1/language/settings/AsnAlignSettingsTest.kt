@@ -17,7 +17,7 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.jdom.Element
 
 /**
- * Tests for the three switches that align the elements of a wrapped list in columns: their defaults, their mapping to
+ * Tests for the four switches that align the elements of a wrapped list in columns: their defaults, their mapping to
  * the groups of lists and their storage in the settings file.
  */
 class AsnAlignSettingsTest : BasePlatformTestCase() {
@@ -30,6 +30,7 @@ class AsnAlignSettingsTest : BasePlatformTestCase() {
 
         assertTrue(custom.ALIGN_STRUCTURES)
         assertTrue(custom.ALIGN_CLASSES)
+        assertTrue(custom.ALIGN_OBJECTS)
         assertFalse(custom.ALIGN_WITH_COMPONENTS)
     }
 
@@ -41,8 +42,10 @@ class AsnAlignSettingsTest : BasePlatformTestCase() {
         val custom = AsnCodeStyleSettings(CodeStyle.createTestSettings(null))
         custom.ALIGN_STRUCTURES = false
         custom.ALIGN_CLASSES = true
+        custom.ALIGN_OBJECTS = false
         custom.ALIGN_WITH_COMPONENTS = true
 
+        assertFalse(custom.alignInColumns(AsnListGroup.OBJECT))
         assertFalse(custom.alignInColumns(AsnListGroup.STRUCTURE_TYPE))
         assertFalse(custom.alignInColumns(AsnListGroup.STRUCTURE_VALUE))
         assertTrue(custom.alignInColumns(AsnListGroup.CLASS_TYPE))

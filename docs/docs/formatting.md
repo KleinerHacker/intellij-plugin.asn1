@@ -223,6 +223,7 @@ The groups, in four sections:
 | Types       | `CLASS` (fields of an information object class) | Always wrap                  |
 | Constraints | `WITH COMPONENTS`                              | Always in one line            |
 | Classes     | `WITH SYNTAX`                                  | Always wrap                   |
+| Objects     | Body of an information object                  | Always wrap                   |
 
 * The value of a type follows the group of the value, wherever it stands: behind `::=` and behind `DEFAULT`.
 * The object identifier of a value is set independently of the object identifier of the module header (tab *Module*).
@@ -233,9 +234,41 @@ The groups, in four sections:
   phrases: a phrase ends in a field (`CODE &code`), in an optional group (`[NAME &name]`) or in a comma, and a wrapped
   list has every phrase in a line of its own; the number of elements of "wrap above" is the number of phrases.
 
+### Information objects
+
+The body of an information object (`openDoor Operation ::= { ... }`) is laid out in phrases, like the `WITH SYNTAX` list
+of a class, with its own settings in the tab *Structures*, section *Information objects*.
+
+* A phrase is one setting of the raw notation (`&code 1`), or, in the notation of `WITH SYNTAX`, the words and values
+  from a word of the syntax of the class up to the next one (`ARGUMENT BOOLEAN`). A comma stays at the end of its phrase.
+  An object without a class, a nested body and text that is not complete have no phrases to split: they are not wrapped
+  inside.
+* **Body**: the layout of the body is chosen like that of every list (always in one line, wrap if it does not fit, wrap if
+  more than x phrases, always wrap), always wrap by default. A wrapped body has every phrase in a line of its own.
+* **Parts of one phrase**: a second choice sets how the parts of one phrase (the name and the value of a setting, or
+  every word and value of a syntax phrase) are laid out. A phrase of one part is never wrapped.
+
+| Layout of a phrase                | Result                                                                                   |
+|-----------------------------------|------------------------------------------------------------------------------------------|
+| Always in one line                | all parts in one line, a line break in the text is removed, even if the line gets long  |
+| Wrap all if it does not fit       | in one line if it fits before the right margin, otherwise every part behind the first in a line of its own (default) |
+| Wrap all if more than x elements  | every part behind the first in a line of its own if the phrase has more than x parts    |
+| Always wrap                       | every part behind the first in a line of its own                                        |
+
+* A part that is wrapped is indented one step deeper than the start of its phrase.
+* The columns of the switch *Settings and phrases of information objects* (see below) are not used for a phrase that is
+  wrapped for sure.
+
+```asn1
+openDoor Operation ::= {
+    CODE     1
+    ARGUMENT BOOLEAN
+}
+```
+
 ### Align in columns
 
-The tab *Wrapping and Braces* has three switches in the group *Align in columns*. While a list is wrapped, the parts of
+The tab *Wrapping and Braces* has four switches in the group *Align in columns*. While a list is wrapped, the parts of
 its elements (name, type or value or constraint, modifiers such as `OPTIONAL`, `DEFAULT`, `UNIQUE`, `PRESENT`) start in
 the same column in every line. The names start the line and are not moved. A list in one line is never aligned.
 
@@ -243,6 +276,7 @@ the same column in every line. The names start the line and are not moved. A lis
 |----------------------------------------------------|-------------------------------------------|---------|
 | Components and values of `SEQUENCE`, `SET`, `CHOICE` | Types and values of the structures        | On      |
 | Fields of `CLASS` and phrases of `WITH SYNTAX`     | `CLASS`, `WITH SYNTAX`                    | On      |
+| Settings and phrases of information objects        | Body of an object                         | On      |
 | Elements of `WITH COMPONENTS`                      | `WITH COMPONENTS`                         | Off     |
 
 ```asn1

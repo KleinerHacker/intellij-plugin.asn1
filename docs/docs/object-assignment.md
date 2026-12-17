@@ -78,6 +78,11 @@ color of the field they set.
   inserted with it.
 * Behind a field or a word, the types for a type field, `TRUE`, `FALSE`, `NULL` and enumeration items for a value field.
 
+## Formatting
+
+*Reformat Code* lays out the body of an object in phrases, like the `WITH SYNTAX` list of a class, with own settings for
+the body and for the parts of one phrase. See [Code Formatting](formatting.md#information-objects).
+
 ## Folding
 
 The body of an object folds between its braces if it spans several lines.

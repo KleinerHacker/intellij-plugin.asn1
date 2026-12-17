@@ -195,8 +195,8 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: every prefix of a module with structures, classes, `WITH SYNTAX` and `WITH COMPONENTS`, whose parts have
-     * different lengths, with every layout of the lists and the three switches of the alignment in columns all on or all off.
+     * Use case: every prefix of a module with structures, classes, `WITH SYNTAX`, objects in both notations and `WITH COMPONENTS`, whose parts have
+     * different lengths, with every layout of the lists and the four switches of the alignment in columns all on or all off.
      * Expected: formatting never throws, whatever the prefix ends in (inside a row, behind a modifier, in a nested list),
      * and only whitespace changes.
      */
@@ -205,17 +205,22 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
             "z REAL DEFAULT 1 } ::= { name \"a\", age 1, n { x 2 } } " +
             "OP ::= CLASS { &code INTEGER UNIQUE, &Arg OPTIONAL, &Result DEFAULT INTEGER, &id INTEGER DEFAULT 3 } " +
             "WITH SYNTAX { CODE &code ARGUMENT TYPE &Arg, RESULT &Result [NAME &id] } " +
+            "s OP ::= { CODE 1 ARGUMENT TYPE INTEGER, RESULT INTEGER NAME 2 } " +
+            "r OP ::= { &code 2, &Arg INTEGER, &id 3, &nested { &x 1 } } " +
             "i SEQUENCE { n INTEGER, longer INTEGER } (WITH COMPONENTS { ..., n PRESENT, longer (1..5) ABSENT, k OPTIONAL }) ::= { n 1 } END"
         val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
         for (aligned in listOf(false, true)) {
             custom.ALIGN_STRUCTURES = aligned
             custom.ALIGN_CLASSES = aligned
+            custom.ALIGN_OBJECTS = aligned
             custom.ALIGN_WITH_COMPONENTS = aligned
             for (wrap in AsnListWrap.entries) {
                 for (group in AsnListGroup.entries) {
                     custom.setListWrap(group, wrap)
                     custom.setListWrapCount(group, 1)
                 }
+                custom.setObjectPhraseWrap(wrap)
+                custom.setObjectPhraseWrapCount(1)
                 for (length in 0..sample.length) {
                     assertOnlyWhitespaceChanged(sample.substring(0, length))
                 }

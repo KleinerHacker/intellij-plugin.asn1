@@ -23,6 +23,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.intellij.psi.formatter.common.AbstractBlock
 import com.intellij.psi.tree.IElementType
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnAssignPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
@@ -55,6 +56,10 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   `WITH SYNTAX` list in phrases (a phrase ends in a field or in an optional `[ ]` group, and every phrase stands in a
  *   line of its own while the list is wrapped), no space behind an ampersand, and the space within, before and within
  *   empty brackets of an optional group, which keeps its line breaks,
+ * * an information object assignment: the body in phrases, like the `WITH SYNTAX` list (a phrase is a setting of the raw
+ *   notation, or the words and values from a word of the class's syntax up to the next one), every phrase in a line of
+ *   its own while the body is wrapped; the parts of one phrase stay in one line, are wrapped if they do not fit, are
+ *   always wrapped or are wrapped above a number of parts, as chosen; no space behind an ampersand,
  * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
  *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
  *   `INTEGER (1..10)` or `INTEGER(1..10)`, `iso (1)` or `iso(1)`); two braces or parentheses in a row follow the space
@@ -119,21 +124,46 @@ internal class AsnFormattingBlock(
         val children = ArrayList<Block>()
         val listWrap = createListWrap()
         val listColumns = createListColumns()
-        val phrases = myNode.elementType == AsnTypes.SYNTAX_LIST
+        val isObject = myNode.elementType == AsnTypes.OBJECT_BODY
+        val phrases = myNode.elementType == AsnTypes.SYNTAX_LIST || isObject
+        val starts = if (isObject) objectPhraseStarts(myNode) else emptySet()
+        val settingKind = if (myNode.elementType == AsnTypes.OBJECT_FIELD_SETTING) phraseKind(settingPartCount(myNode)) else PhraseKind.ONE_LINE
         val opener = openerOfThis()
         val closer = closerOfThis()
         var insideBraces = false
         var startsPhrase = true
+        var kind = PhraseKind.ONE_LINE
+        var phraseWrap: Wrap? = null
         var previous: ASTNode? = null
         val row = Row()
         var child = myNode.firstChildNode
         while (child != null) {
             if (!isIgnored(child)) {
-                val target = isElement(child) && (!phrases || (startsPhrase && !isCommaWord(child)))
-                val wrap = if (listWrap != null && (target || child.elementType == AsnTypes.RBRACE)) listWrap else null
-                if (phrases && startsPhrase && isElement(child) && !isCommaWord(child)) {
+                val begins = if (isObject) child in starts else startsPhrase
+                val inPhrase = phrases && isElement(child) && !isCommaWord(child)
+                val target = isElement(child) && (!phrases || (begins && !isCommaWord(child)))
+                val listLevelWrap = if (listWrap != null && (target || child.elementType == AsnTypes.RBRACE)) listWrap else null
+                if (inPhrase && begins) {
                     row.words = 0
                     row.broken = false
+                    if (isObject) {
+                        kind = phraseKind(partCount(child, starts))
+                        phraseWrap = if (kind == PhraseKind.IF_LONG) Wrap.createWrap(WrapType.CHOP_DOWN_IF_LONG, true) else null
+                        // A phrase that is wrapped for sure takes no part in the columns.
+                        row.broken = kind == PhraseKind.WRAPPED
+                    }
+                }
+                val partWrap = when {
+                    isObject && inPhrase && !begins -> when (kind) {
+                        PhraseKind.IF_LONG -> phraseWrap
+                        PhraseKind.WRAPPED -> Wrap.createWrap(WrapType.ALWAYS, true)
+                        PhraseKind.ONE_LINE -> null
+                    }
+
+                    settingKind != PhraseKind.ONE_LINE && isValuePart(child) ->
+                        Wrap.createWrap(if (settingKind == PhraseKind.WRAPPED) WrapType.ALWAYS else WrapType.NORMAL, true)
+
+                    else -> null
                 }
                 val afterComment = previous != null && isComment(previous)
                 val alignment = when {
@@ -141,14 +171,24 @@ internal class AsnFormattingBlock(
                     listColumns != null && phrases -> phraseCellAlignment(listColumns, child, row, afterComment)
                     else -> null
                 }
-                val elementColumns = if (listColumns != null && !phrases && child.elementType in TABLE_ELEMENTS) listColumns else null
-                children += AsnFormattingBlock(child, indentOfChild(child, insideBraces), options, wrap, alignment, elementColumns)
+                val elementColumns = when {
+                    listColumns == null || child.elementType !in TABLE_ELEMENTS -> null
+                    !phrases -> listColumns
+                    isObject && kind != PhraseKind.WRAPPED -> listColumns
+                    else -> null
+                }
+                val indent = when {
+                    partWrap == null -> indentOfChild(child, insideBraces)
+                    isObject -> Indent.getContinuationIndent()
+                    else -> Indent.getNormalIndent()
+                }
+                children += AsnFormattingBlock(child, indent, options, listLevelWrap ?: partWrap, alignment, elementColumns)
                 if (child.elementType == opener) {
                     insideBraces = true
                 } else if (child.elementType == closer) {
                     insideBraces = false
                 }
-                if (phrases && isElement(child)) {
+                if (phrases && !isObject && isElement(child)) {
                     startsPhrase = endsPhrase(child)
                 }
                 previous = child
@@ -205,6 +245,8 @@ internal class AsnFormattingBlock(
             TokenType.ERROR_ELEMENT, AsnTypes.STRING_VALUE, AsnTypes.BINARY_VALUE -> null
 
             AsnTypes.SYNTAX_GROUP -> syntaxGroupSpacing(left, right)
+
+            AsnTypes.OBJECT_FIELD_SETTING -> settingSpacing(left, right)
 
             in LIST_GROUPS.keys -> listSpacing(left, right)
 
@@ -325,6 +367,10 @@ internal class AsnFormattingBlock(
      */
     private fun elementCount(list: ASTNode = myNode): Int {
         val elements = generateSequence(list.firstChildNode) { it.treeNext }.filter { isElement(it) }.toList()
+        if (list.elementType == AsnTypes.OBJECT_BODY) {
+            // The body of an object is counted in phrases, at least one.
+            return if (elements.isEmpty()) 0 else maxOf(1, objectPhraseStarts(list).size)
+        }
         if (list.elementType != AsnTypes.SYNTAX_LIST || elements.isEmpty()) {
             return elements.size
         }
@@ -333,10 +379,12 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * Whether [node] is a comma of a `WITH SYNTAX` list, which is a word of it and no punctuation of the list.
+     * Whether [node] is a comma of a `WITH SYNTAX` list or of the body of an object, which is a word of it and no
+     * punctuation of the list.
      */
     private fun isCommaWord(node: ASTNode): Boolean =
-        node.elementType == AsnTypes.SYNTAX_WORD && firstLeaf(node).elementType == AsnTypes.COMMA
+        (node.elementType == AsnTypes.SYNTAX_WORD || node.elementType == AsnTypes.OBJECT_WORD) &&
+            firstLeaf(node).elementType == AsnTypes.COMMA
 
     /**
      * Whether [node] ends a phrase of a `WITH SYNTAX` list: a field, an optional group or a comma.
@@ -400,6 +448,7 @@ internal class AsnFormattingBlock(
             r == AsnTypes.COMMA -> joined(options.spaceBeforeComma)
             l == AsnTypes.COMMA -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
             myNode.elementType == AsnTypes.SYNTAX_LIST -> syntaxItemSpacing(left, right, wrapped)
+            myNode.elementType == AsnTypes.OBJECT_BODY -> objectItemSpacing(left, right, wrapped)
             else -> if (wrapped) lineBreak() else joined(true)
         }
     }
@@ -416,6 +465,112 @@ internal class AsnFormattingBlock(
         right.elementType == AsnTypes.SYNTAX_GROUP -> joined(options.spaceBeforeBrackets)
         else -> joined(true)
     }
+
+    /**
+     * The whitespace between two items of the body of an object: a phrase starts a line if the body is wrapped, the parts
+     * of a phrase stay in one line (a wrap of the phrase, if it is set, is made by the formatter, not by the spacing),
+     * a comma sticks to the phrase in front of it.
+     */
+    private fun objectItemSpacing(left: ASTNode, right: ASTNode, wrapped: Boolean): Spacing = when {
+        isCommaWord(right) -> joined(options.spaceBeforeComma)
+        isCommaWord(left) -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
+        wrapped && right in objectPhraseStarts(myNode) -> lineBreak()
+        else -> partSpacing(left, right)
+    }
+
+    /**
+     * One space between two parts of a phrase (none behind an ampersand), or the space set in front of an opening brace
+     * or parenthesis; never a line break, a line break in the text is removed.
+     */
+    private fun partSpacing(left: ASTNode, right: ASTNode): Spacing {
+        val spaces = if (left.elementType == AsnTypes.AMPERSAND) 0 else spacesBeforeOpening(left, right) ?: 1
+        return Spacing.createSpacing(spaces, spaces, 0, false, 0)
+    }
+
+    /**
+     * The whitespace inside a setting of the raw notation of an object (`&code 1`): no space behind the ampersand, one
+     * space (or the one in front of an opening brace) in front of the value, never a line break kept; a part that is in
+     * error is not touched.
+     */
+    private fun settingSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        return commentSpacing(left, right) ?: partSpacing(left, right)
+    }
+
+    /**
+     * The layout of one phrase of an object with [parts] parts, as chosen in the settings: a phrase of one part is
+     * never wrapped.
+     */
+    private fun phraseKind(parts: Int): PhraseKind {
+        if (parts < 2) {
+            return PhraseKind.ONE_LINE
+        }
+        val option = options.objectPhraseWrap
+        return when (option.wrap) {
+            AsnListWrap.SINGLE_LINE -> PhraseKind.ONE_LINE
+            AsnListWrap.WRAP_IF_LONG -> PhraseKind.IF_LONG
+            AsnListWrap.ALWAYS_WRAPPED -> PhraseKind.WRAPPED
+            AsnListWrap.WRAP_ABOVE_COUNT -> if (parts > option.count) PhraseKind.WRAPPED else PhraseKind.ONE_LINE
+        }
+    }
+
+    /**
+     * The items of the body [list] of an object that start a phrase. In the raw notation every item does. In the
+     * notation of `WITH SYNTAX` it is the first item and the word the class's syntax list starts a field with; a body
+     * without a class, a nested body and an incomplete tree have only the first item, so they are never wrapped inside.
+     * Calculated once per body.
+     */
+    private fun objectPhraseStarts(list: ASTNode): Set<ASTNode> = options.objectPhraseCache.getOrPut(list) {
+        val items = generateSequence(list.firstChildNode) { it.treeNext }.filter { isElement(it) && !isCommaWord(it) }.toList()
+        val starts = HashSet<ASTNode>()
+        if (items.isNotEmpty()) {
+            starts += items.first()
+            if (items.any { it.elementType == AsnTypes.OBJECT_FIELD_SETTING }) {
+                starts += items
+            } else {
+                val owner = list.treeParent
+                if (owner != null && owner.elementType == AsnTypes.OBJECT_ASSIGNMENT) {
+                    val itemSet = items.toHashSet()
+                    AsnObjectSupport.layoutOf(owner.psi).entries.mapNotNull { it.name.node }.filterTo(starts) { it in itemSet }
+                }
+            }
+        }
+        starts
+    }
+
+    /**
+     * The number of parts of the phrase that starts with [first]: the items up to the next start of a phrase, or the name
+     * and the value of a setting of the raw notation.
+     */
+    private fun partCount(first: ASTNode, starts: Set<ASTNode>): Int {
+        if (first.elementType == AsnTypes.OBJECT_FIELD_SETTING) {
+            return settingPartCount(first)
+        }
+        var count = 1
+        var next = first.treeNext
+        while (next != null && next !in starts) {
+            if (isElement(next) && !isCommaWord(next)) {
+                count++
+            }
+            next = next.treeNext
+        }
+        return count
+    }
+
+    /**
+     * The number of parts of a setting of the raw notation: its name (the ampersand and the field) and its value, if it has
+     * one.
+     */
+    private fun settingPartCount(setting: ASTNode): Int = 1 + generateSequence(setting.firstChildNode) { it.treeNext }.count { isValuePart(it) }
+
+    /**
+     * Whether [node] is the value (or type) of a setting of the raw notation: not its ampersand or field, not a comment and
+     * not a part that is in error.
+     */
+    private fun isValuePart(node: ASTNode): Boolean =
+        !isIgnored(node) && node.elementType !in SETTING_NAME_PARTS && !isComment(node) && node.elementType != TokenType.ERROR_ELEMENT
 
     /**
      * The whitespace inside an optional group `[ ... ]` of a `WITH SYNTAX` list: the space within the brackets, within
@@ -554,7 +709,8 @@ internal class AsnFormattingBlock(
             right.elementType == AsnTypes.SYNTAX_GROUP -> if (options.spaceBeforeBrackets) 1 else 0
             else -> spacesBeforeOpening(left, right) ?: 1
         }
-        val keepLineBreaks = myNode.elementType != AsnTypes.SYNTAX_LIST
+        val keepLineBreaks = myNode.elementType != AsnTypes.SYNTAX_LIST && myNode.elementType != AsnTypes.OBJECT_BODY &&
+            myNode.elementType != AsnTypes.OBJECT_FIELD_SETTING
         return Spacing.createSpacing(minSpaces, minSpaces, 0, keepLineBreaks, if (keepLineBreaks) options.keepBlankLines else 0)
     }
 
@@ -927,11 +1083,11 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * Whether [node] is a value assignment or a type assignment.
+     * Whether [node] is a value assignment, a type assignment, a class assignment or an object assignment.
      */
     private fun isAssignment(node: ASTNode): Boolean =
         node.elementType == AsnTypes.VALUE_ASSIGNMENT || node.elementType == AsnTypes.TYPE_ASSIGNMENT ||
-            node.elementType == AsnTypes.CLASS_ASSIGNMENT
+            node.elementType == AsnTypes.CLASS_ASSIGNMENT || node.elementType == AsnTypes.OBJECT_ASSIGNMENT
 
     /**
      * The group of the first list of the type in [assignment]: in a value assignment the type stands in front of the `::=`
@@ -959,6 +1115,11 @@ internal class AsnFormattingBlock(
         visit(assignment)
         return found
     }
+
+    /**
+     * How one phrase of the body of an object is laid out: in one line, wrapped only if it does not fit, or wrapped.
+     */
+    private enum class PhraseKind { ONE_LINE, IF_LONG, WRAPPED }
 
     /**
      * The kinds of opening braces and parentheses, each with an option for the space in front of it.
@@ -1007,13 +1168,16 @@ internal class AsnFormattingBlock(
             AsnTypes.MULTIPLE_TYPE_CONSTRAINTS to AsnListGroup.WITH_COMPONENTS,
             AsnTypes.CLASS_FIELD_LIST to AsnListGroup.CLASS_TYPE,
             AsnTypes.SYNTAX_LIST to AsnListGroup.WITH_SYNTAX,
+            AsnTypes.OBJECT_BODY to AsnListGroup.OBJECT,
         )
 
         /**
          * The elements of a list that have several parts, which a list aligned in columns puts into columns: a component, a
          * named value, a field of a class and an element of `WITH COMPONENTS`.
          */
-        val TABLE_ELEMENTS = setOf(AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_VALUE, AsnTypes.CLASS_FIELD, AsnTypes.NAMED_CONSTRAINT)
+        val TABLE_ELEMENTS = setOf(
+            AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_VALUE, AsnTypes.CLASS_FIELD, AsnTypes.NAMED_CONSTRAINT, AsnTypes.OBJECT_FIELD_SETTING,
+        )
 
         /**
          * The parts of an element of a table that make its name (column 0): the ampersand and the word of a class field,
@@ -1021,18 +1185,24 @@ internal class AsnFormattingBlock(
          */
         val NAME_PARTS = setOf(
             AsnTypes.AMPERSAND, AsnTypes.IDENTIFIER, AsnTypes.UPPER_REFERENCE, AsnTypes.NAMED_VALUE_REF, AsnTypes.CONSTRAINT_COMPONENT_REF,
+            AsnTypes.OBJECT_FIELD_REF,
         )
+
+        /**
+         * The parts of a setting of the raw notation of an object that make its name: the ampersand and the field.
+         */
+        val SETTING_NAME_PARTS = setOf(AsnTypes.AMPERSAND, AsnTypes.OBJECT_FIELD_REF)
 
         /**
          * The parts of an element of a table behind the name (column 1): the type of a component or of a class field, the
          * value of a named value and the constraint of an element of `WITH COMPONENTS`.
          */
-        val BODY_PARTS = setOf(AsnTypes.TYPE_NOTATION, AsnTypes.VALUE_NOTATION, AsnTypes.CONSTRAINT)
+        val BODY_PARTS = setOf(AsnTypes.TYPE_NOTATION, AsnTypes.VALUE_NOTATION, AsnTypes.CONSTRAINT, AsnTypes.OBJECT_BODY)
 
         /**
          * The nodes whose name sticks to an ampersand in front of it.
          */
-        val AMPERSAND_OWNERS = setOf(AsnTypes.CLASS_FIELD, AsnTypes.SYNTAX_FIELD_REF)
+        val AMPERSAND_OWNERS = setOf(AsnTypes.CLASS_FIELD, AsnTypes.SYNTAX_FIELD_REF, AsnTypes.OBJECT_FIELD_SETTING)
 
         /**
          * The tokens of a list that are no elements.
