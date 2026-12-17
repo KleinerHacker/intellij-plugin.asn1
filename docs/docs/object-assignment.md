@@ -85,4 +85,8 @@ the body and for the parts of one phrase. See [Code Formatting](formatting.md#in
 
 ## Folding
 
-The body of an object folds between its braces if it spans several lines.
+The body of an object folds between its braces if it spans several lines. The folded body shows its content in one
+line, as the formatter writes it if every phrase is forced into one line (`{ CODE 1 ARGUMENT BOOLEAN }`). If that line
+does not fit before the right margin of the code style, the text is cut behind the last word that still fits and ends
+with an ellipsis (`{ CODE 1 ARGUMENT...}`); if not even the first word fits, only the ellipsis is shown. The body is
+expanded by default.

@@ -12,6 +12,7 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.feature.editor
 
+import com.intellij.application.options.CodeStyle
 import com.intellij.lang.folding.LanguageFolding
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
@@ -19,7 +20,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFoldingBuil
 
 /**
  * Tests for the folding of the body of an information object: it folds between its braces over several lines, is expanded
- * by default and shown as `...`.
+ * by default and shows its content in one line, cut with an ellipsis behind the last word that fits before the right margin.
  */
 class AsnObjectFoldingTest : BasePlatformTestCase() {
     /**
@@ -45,7 +46,59 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
             .filter { document.getText(it.range).trim().startsWith("&code 1") }
 
         assertEquals(1, regions.size)
-        assertEquals("...", builder.getPlaceholderText(regions.single().element))
+        assertEquals(" &code 1 ", builder.getPlaceholderText(regions.single().element))
         assertFalse(builder.isCollapsedByDefault(regions.single().element))
+    }
+
+    private val multiLine = """
+        Test DEFINITIONS ::= BEGIN
+          OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }
+          a OP ::= {
+            CODE 1
+            ARG Level
+            NAME x
+          }
+        END
+    """.trimIndent()
+
+    private fun placeholderAt(margin: Int): String {
+        val settings = CodeStyle.createTestSettings(CodeStyle.getSettings(project))
+        settings.setRightMargin(AsnLanguage, margin)
+        CodeStyle.setTemporarySettings(project, settings)
+        try {
+            myFixture.configureByText("test.asn", multiLine)
+            val builder = LanguageFolding.INSTANCE.allForLanguage(AsnLanguage).filterIsInstance<AsnFoldingBuilder>().single()
+            val document = myFixture.editor.document
+            val region = LanguageFolding.buildFoldingDescriptors(builder, myFixture.file, document, false)
+                .single { document.getText(it.range).trim().startsWith("CODE 1") }
+            return builder.getPlaceholderText(region.element)
+        } finally {
+            CodeStyle.dropTemporarySettings(project)
+        }
+    }
+
+    /**
+     * Use case: an object over several lines is folded and its content fits before the right margin.
+     * Expected: the placeholder is the content in one line, framed by one blank each, like the formatter with every phrase
+     * forced into one line.
+     */
+    fun testFoldedBodyShowsContentInOneLine() {
+        assertEquals(" CODE 1 ARG Level NAME x ", placeholderAt(120))
+    }
+
+    /**
+     * Use case: the folded line would be longer than the right margin.
+     * Expected: the placeholder ends with an ellipsis behind the last word that still fits, never in the middle of a word.
+     */
+    fun testFoldedBodyIsCutAtTheLastWordThatFits() {
+        assertEquals(" CODE 1 ARG...", placeholderAt(30))
+    }
+
+    /**
+     * Use case: not even the first word fits before the right margin.
+     * Expected: the placeholder is only the ellipsis.
+     */
+    fun testFoldedBodyIsOnlyTheEllipsisIfNothingFits() {
+        assertEquals("...", placeholderAt(14))
     }
 }

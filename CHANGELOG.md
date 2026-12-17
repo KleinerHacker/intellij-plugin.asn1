@@ -18,7 +18,7 @@
   `WITH SYNTAX` notation resolve (Ctrl+click, rename), an object can be used by name as a value. An object is shown in
   its own color, which starts like a generic type of Java (new color setting *Information object name and reference*).
   Completion offers the classes behind the name of an object and in its body the fields (inserted with their ampersand),
-  the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds. The structure view and the breadcrumbs show an object with its own icon. The formatter lays out the body of an object in
+  the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds and shows its content in one line, cut with an ellipsis behind the last word that fits before the right margin. The structure view and the breadcrumbs show an object with its own icon. The formatter lays out the body of an object in
   phrases like the `WITH SYNTAX` list of a class, with own code style settings: the layout of the body, the layout of
   the parts of one phrase (always in one line, wrapped if it does not fit, which is the default, always wrapped or
   wrapped above a number of parts) and a switch for the alignment in columns.
