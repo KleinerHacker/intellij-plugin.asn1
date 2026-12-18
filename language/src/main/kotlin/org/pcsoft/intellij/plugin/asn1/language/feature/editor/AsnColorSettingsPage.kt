@@ -54,6 +54,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(AsnBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.type-name"), AsnSyntaxHighlighter.TYPE_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.class-name"), AsnSyntaxHighlighter.CLASS_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.type-field-name"), AsnSyntaxHighlighter.TYPE_FIELD_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.object-name"), AsnSyntaxHighlighter.OBJECT_NAME),
@@ -89,10 +90,10 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>limit</value> <type>Grade</type> ::= 5
             <value>tagged</value> [APPLICATION 1] EXPLICIT <builtin>INTEGER</builtin> ::= 7
             <value>code</value> <builtin>IA5String</builtin> (SIZE (1..4) ^ FROM ("A".."Z")) ::= <string>"AB"</string>
-            <type>Operation</type> ::= CLASS { <field>&code</field> <builtin>INTEGER</builtin> UNIQUE, <typefield>&Argument</typefield> OPTIONAL }
+            <class>Operation</class> ::= CLASS { <field>&code</field> <builtin>INTEGER</builtin> UNIQUE, <typefield>&Argument</typefield> OPTIONAL }
                 WITH SYNTAX { CODE <field>&code</field> [ARGUMENT <typefield>&Argument</typefield>] }
-            <object>read</object> <type>Operation</type> ::= { CODE 1 ARGUMENT <builtin>INTEGER</builtin> }
-            <object>write</object> <type>Operation</type> ::= { <field>&code</field> 2<comma>,</comma> <typefield>&Argument</typefield> <builtin>INTEGER</builtin> }
+            <object>read</object> <class>Operation</class> ::= { CODE 1 ARGUMENT <builtin>INTEGER</builtin> }
+            <object>write</object> <class>Operation</class> ::= { <field>&code</field> 2<comma>,</comma> <typefield>&Argument</typefield> <builtin>INTEGER</builtin> }
 
             END
         """.trimIndent()
@@ -102,6 +103,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
             "type" to AsnSyntaxHighlighter.TYPE_NAME,
+            "class" to AsnSyntaxHighlighter.CLASS_NAME,
             "field" to AsnSyntaxHighlighter.FIELD_NAME,
             "typefield" to AsnSyntaxHighlighter.TYPE_FIELD_NAME,
             "object" to AsnSyntaxHighlighter.OBJECT_NAME,

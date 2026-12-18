@@ -52,8 +52,9 @@ internal class AsnListWrapOption(val wrap: AsnListWrap, val count: Int)
  * group, one entry per [AsnListGroup] of the types (a group that is no type has 0).
  * @property alignGroups Whether the elements of a wrapped list are aligned in columns, one entry per [AsnListGroup] (a
  * group whose elements are single words has `false`).
- * @property objectPhraseWrap The layout of one phrase of the body of an object (its setting, or its words and values), with
- * the number of parts above which it is wrapped, if the layout says so.
+ * @property objectPhraseWraps The layout of one phrase of the body of an object (its setting, or its words and values),
+ * with the number of parts above which it is wrapped, if the layout says so; one entry per [AsnListGroup] of the objects
+ * ([AsnListGroup.OBJECT_RAW] and [AsnListGroup.OBJECT_SYNTAX]).
  * @property spaceAroundAssign Whether a space stands before and behind every `::=`.
  * @property spaceWithinBraces Whether a space stands behind `{` and in front of `}`.
  * @property spaceWithinParentheses Whether a space stands behind `(` and in front of `)`.
@@ -87,7 +88,7 @@ internal class AsnFormattingOptions(
     val listWraps: Map<AsnListGroup, AsnListWrapOption>,
     val typeBlankLines: Map<AsnListGroup, Int>,
     val alignGroups: Map<AsnListGroup, Boolean>,
-    val objectPhraseWrap: AsnListWrapOption,
+    val objectPhraseWraps: Map<AsnListGroup, AsnListWrapOption>,
     val spaceAroundAssign: Boolean,
     val spaceWithinBraces: Boolean,
     val spaceWithinParentheses: Boolean,
@@ -124,9 +125,20 @@ internal class AsnFormattingOptions(
     fun alignInColumns(group: AsnListGroup): Boolean = alignGroups.getValue(group)
 
     /**
+     * The layout of one phrase of the body of an object of [group] ([AsnListGroup.OBJECT_RAW] or
+     * [AsnListGroup.OBJECT_SYNTAX]).
+     */
+    fun objectPhraseWrap(group: AsnListGroup): AsnListWrapOption = objectPhraseWraps.getValue(group)
+
+    /**
      * Reading of the options.
      */
     companion object {
+        /**
+         * The groups of the bodies of objects, which have a layout of their phrases.
+         */
+        private val OBJECT_GROUPS = listOf(AsnListGroup.OBJECT_RAW, AsnListGroup.OBJECT_SYNTAX)
+
         /**
          * The options of [settings].
          */
@@ -146,7 +158,7 @@ internal class AsnFormattingOptions(
                 AsnListGroup.entries.associateWith { AsnListWrapOption(custom.listWrap(it), custom.listWrapCount(it)) },
                 AsnListGroup.entries.associateWith { custom.typeBlankLines(it) },
                 AsnListGroup.entries.associateWith { custom.alignInColumns(it) },
-                AsnListWrapOption(custom.objectPhraseWrap(), custom.objectPhraseWrapCount()),
+                OBJECT_GROUPS.associateWith { AsnListWrapOption(custom.objectPhraseWrap(it), custom.objectPhraseWrapCount(it)) },
                 custom.SPACE_AROUND_ASSIGN,
                 common.SPACE_WITHIN_BRACES,
                 common.SPACE_WITHIN_PARENTHESES,

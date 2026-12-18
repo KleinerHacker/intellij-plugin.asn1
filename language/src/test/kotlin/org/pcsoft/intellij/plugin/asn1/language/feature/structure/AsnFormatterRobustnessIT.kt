@@ -196,7 +196,7 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
 
     /**
      * Use case: every prefix of a module with structures, classes, `WITH SYNTAX`, objects in both notations and `WITH COMPONENTS`, whose parts have
-     * different lengths, with every layout of the lists and the four switches of the alignment in columns all on or all off.
+     * different lengths, with every layout of the lists and the five switches of the alignment in columns all on or all off.
      * Expected: formatting never throws, whatever the prefix ends in (inside a row, behind a modifier, in a nested list),
      * and only whitespace changes.
      */
@@ -212,15 +212,18 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
         for (aligned in listOf(false, true)) {
             custom.ALIGN_STRUCTURES = aligned
             custom.ALIGN_CLASSES = aligned
-            custom.ALIGN_OBJECTS = aligned
+            custom.ALIGN_OBJECT_RAW = aligned
+            custom.ALIGN_OBJECT_SYNTAX = aligned
             custom.ALIGN_WITH_COMPONENTS = aligned
             for (wrap in AsnListWrap.entries) {
                 for (group in AsnListGroup.entries) {
                     custom.setListWrap(group, wrap)
                     custom.setListWrapCount(group, 1)
                 }
-                custom.setObjectPhraseWrap(wrap)
-                custom.setObjectPhraseWrapCount(1)
+                for (group in listOf(AsnListGroup.OBJECT_RAW, AsnListGroup.OBJECT_SYNTAX)) {
+                    custom.setObjectPhraseWrap(group, wrap)
+                    custom.setObjectPhraseWrapCount(group, 1)
+                }
                 for (length in 0..sample.length) {
                     assertOnlyWhitespaceChanged(sample.substring(0, length))
                 }

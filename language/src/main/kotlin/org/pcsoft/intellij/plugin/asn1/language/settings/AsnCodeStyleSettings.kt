@@ -28,8 +28,13 @@ import com.intellij.psi.codeStyle.CustomCodeStyleSettings
  * The layout of the lists between braces is stored per [AsnListGroup], in two fields each: the [AsnListWrap] (for
  * example [STRUCTURE_TYPE_WRAP]) and the number of elements above which a list is wrapped (for example
  * [STRUCTURE_TYPE_WRAP_COUNT]); [listWrap] and [listWrapCount] read them by group. Whether the elements of a wrapped
- * list are aligned in columns is stored for four sets of groups ([ALIGN_STRUCTURES], [ALIGN_CLASSES], [ALIGN_OBJECTS]
- * and [ALIGN_WITH_COMPONENTS]); [alignInColumns] reads it by group.
+ * list are aligned in columns is stored for five sets of groups ([ALIGN_STRUCTURES], [ALIGN_CLASSES],
+ * [ALIGN_OBJECT_RAW], [ALIGN_OBJECT_SYNTAX] and [ALIGN_WITH_COMPONENTS]); [alignInColumns] reads it by group.
+ *
+ * The body of an information object has the two groups [AsnListGroup.OBJECT_RAW] (raw notation, `{ &code 1 }`) and
+ * [AsnListGroup.OBJECT_SYNTAX] (notation of `WITH SYNTAX`, `{ CODE 1 }`), which have the same options, set apart from
+ * each other: the layout of the body, the layout of one phrase ([objectPhraseWrap], [objectPhraseWrapCount]) and the
+ * alignment in columns.
  */
 class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettings(TAG, container) {
     /**
@@ -197,29 +202,57 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var WITH_SYNTAX_WRAP_COUNT: Int = AsnListGroup.WITH_SYNTAX.defaultCount
 
     /**
-     * The stored [AsnListWrap] of the body of an information object ([AsnListGroup.OBJECT]).
+     * The stored [AsnListWrap] of the body of an information object in the raw notation ([AsnListGroup.OBJECT_RAW]).
      */
     @JvmField
-    var OBJECT_WRAP: Int = AsnListGroup.OBJECT.defaultWrap.id
+    var OBJECT_RAW_WRAP: Int = AsnListGroup.OBJECT_RAW.defaultWrap.id
 
     /**
-     * The number of phrases of [AsnListGroup.OBJECT] above which a body is wrapped, if [OBJECT_WRAP] says so.
+     * The number of settings of [AsnListGroup.OBJECT_RAW] above which a body is wrapped, if [OBJECT_RAW_WRAP] says so.
      */
     @JvmField
-    var OBJECT_WRAP_COUNT: Int = AsnListGroup.OBJECT.defaultCount
+    var OBJECT_RAW_WRAP_COUNT: Int = AsnListGroup.OBJECT_RAW.defaultCount
 
     /**
-     * The stored [AsnListWrap] of one phrase of an object (its setting, or its words and values): in one line, wrapped
-     * only if it does not fit, always wrapped, or wrapped above [OBJECT_PHRASE_WRAP_COUNT] parts.
+     * The stored [AsnListWrap] of the body of an information object in the notation of `WITH SYNTAX`
+     * ([AsnListGroup.OBJECT_SYNTAX]).
      */
     @JvmField
-    var OBJECT_PHRASE_WRAP: Int = AsnListWrap.WRAP_IF_LONG.id
+    var OBJECT_SYNTAX_WRAP: Int = AsnListGroup.OBJECT_SYNTAX.defaultWrap.id
 
     /**
-     * The number of parts of a phrase of an object above which it is wrapped, if [OBJECT_PHRASE_WRAP] says so.
+     * The number of phrases of [AsnListGroup.OBJECT_SYNTAX] above which a body is wrapped, if [OBJECT_SYNTAX_WRAP] says so.
      */
     @JvmField
-    var OBJECT_PHRASE_WRAP_COUNT: Int = DEFAULT_OBJECT_PHRASE_WRAP_COUNT
+    var OBJECT_SYNTAX_WRAP_COUNT: Int = AsnListGroup.OBJECT_SYNTAX.defaultCount
+
+    /**
+     * The stored [AsnListWrap] of one setting of an object in the raw notation (its name and its value): in one line,
+     * wrapped only if it does not fit, always wrapped, or wrapped above [OBJECT_RAW_PHRASE_WRAP_COUNT] parts.
+     */
+    @JvmField
+    var OBJECT_RAW_PHRASE_WRAP: Int = AsnListWrap.WRAP_IF_LONG.id
+
+    /**
+     * The number of parts of a setting of an object in the raw notation above which it is wrapped, if
+     * [OBJECT_RAW_PHRASE_WRAP] says so.
+     */
+    @JvmField
+    var OBJECT_RAW_PHRASE_WRAP_COUNT: Int = DEFAULT_OBJECT_PHRASE_WRAP_COUNT
+
+    /**
+     * The stored [AsnListWrap] of one phrase of an object in the notation of `WITH SYNTAX` (its words and values): in
+     * one line, wrapped only if it does not fit, always wrapped, or wrapped above [OBJECT_SYNTAX_PHRASE_WRAP_COUNT] parts.
+     */
+    @JvmField
+    var OBJECT_SYNTAX_PHRASE_WRAP: Int = AsnListWrap.WRAP_IF_LONG.id
+
+    /**
+     * The number of parts of a phrase of an object in the notation of `WITH SYNTAX` above which it is wrapped, if
+     * [OBJECT_SYNTAX_PHRASE_WRAP] says so.
+     */
+    @JvmField
+    var OBJECT_SYNTAX_PHRASE_WRAP_COUNT: Int = DEFAULT_OBJECT_PHRASE_WRAP_COUNT
 
     /**
      * The number of blank lines before and behind a value assignment whose type is `SEQUENCE`, `SET` or `CHOICE` with a
@@ -334,11 +367,18 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var ALIGN_CLASSES: Boolean = true
 
     /**
-     * Whether the parts of the phrases of an object (name and value of a setting, the words of a `WITH SYNTAX` phrase)
-     * are aligned in columns while the body is wrapped ([AsnListGroup.OBJECT]).
+     * Whether the name and the value of the settings of an object in the raw notation are aligned in columns while the
+     * body is wrapped ([AsnListGroup.OBJECT_RAW]).
      */
     @JvmField
-    var ALIGN_OBJECTS: Boolean = true
+    var ALIGN_OBJECT_RAW: Boolean = true
+
+    /**
+     * Whether the words of the phrases of an object in the notation of `WITH SYNTAX` are aligned in columns while the
+     * body is wrapped ([AsnListGroup.OBJECT_SYNTAX]).
+     */
+    @JvmField
+    var ALIGN_OBJECT_SYNTAX: Boolean = true
 
     /**
      * Whether the parts of an element of `WITH COMPONENTS` (name, constraint, `PRESENT`, `ABSENT` or `OPTIONAL`) are
@@ -395,28 +435,39 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     fun listWrapCount(group: AsnListGroup): Int = storedWrapCount(group).coerceIn(MIN_LIST_WRAP_COUNT, MAX_LIST_WRAP_COUNT)
 
     /**
-     * The layout of one phrase of an object; the default for an unknown stored value.
+     * The layout of one phrase of the body of an object of [group] ([AsnListGroup.OBJECT_RAW] or
+     * [AsnListGroup.OBJECT_SYNTAX]); the default for an unknown stored value and for every other group.
      */
-    fun objectPhraseWrap(): AsnListWrap = AsnListWrap.of(OBJECT_PHRASE_WRAP, AsnListWrap.WRAP_IF_LONG)
+    fun objectPhraseWrap(group: AsnListGroup): AsnListWrap = AsnListWrap.of(storedPhraseWrap(group), AsnListWrap.WRAP_IF_LONG)
 
     /**
-     * The number of parts of a phrase of an object above which it is wrapped, limited to [MIN_LIST_WRAP_COUNT] and
-     * [MAX_LIST_WRAP_COUNT].
+     * The number of parts of a phrase of the body of an object of [group] above which it is wrapped, limited to
+     * [MIN_LIST_WRAP_COUNT] and [MAX_LIST_WRAP_COUNT].
      */
-    fun objectPhraseWrapCount(): Int = OBJECT_PHRASE_WRAP_COUNT.coerceIn(MIN_LIST_WRAP_COUNT, MAX_LIST_WRAP_COUNT)
+    fun objectPhraseWrapCount(group: AsnListGroup): Int =
+        storedPhraseWrapCount(group).coerceIn(MIN_LIST_WRAP_COUNT, MAX_LIST_WRAP_COUNT)
 
     /**
-     * Stores the layout of one phrase of an object.
+     * Stores the layout of one phrase of the body of an object of [group]; nothing for a group that is no object.
      */
-    fun setObjectPhraseWrap(wrap: AsnListWrap) {
-        OBJECT_PHRASE_WRAP = wrap.id
+    fun setObjectPhraseWrap(group: AsnListGroup, wrap: AsnListWrap) {
+        when (group) {
+            AsnListGroup.OBJECT_RAW -> OBJECT_RAW_PHRASE_WRAP = wrap.id
+            AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_PHRASE_WRAP = wrap.id
+            else -> Unit
+        }
     }
 
     /**
-     * Stores the number of parts of a phrase of an object above which it is wrapped.
+     * Stores the number of parts of a phrase of the body of an object of [group] above which it is wrapped; nothing for a
+     * group that is no object.
      */
-    fun setObjectPhraseWrapCount(count: Int) {
-        OBJECT_PHRASE_WRAP_COUNT = count
+    fun setObjectPhraseWrapCount(group: AsnListGroup, count: Int) {
+        when (group) {
+            AsnListGroup.OBJECT_RAW -> OBJECT_RAW_PHRASE_WRAP_COUNT = count
+            AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_PHRASE_WRAP_COUNT = count
+            else -> Unit
+        }
     }
 
     /**
@@ -433,7 +484,8 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP = wrap.id
             AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP = wrap.id
             AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP = wrap.id
-            AsnListGroup.OBJECT -> OBJECT_WRAP = wrap.id
+            AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP = wrap.id
+            AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP = wrap.id
         }
     }
 
@@ -451,20 +503,23 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP_COUNT = count
             AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP_COUNT = count
             AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT = count
-            AsnListGroup.OBJECT -> OBJECT_WRAP_COUNT = count
+            AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP_COUNT = count
+            AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP_COUNT = count
         }
     }
 
     /**
      * Whether the elements of a wrapped list of [group] are aligned in columns: the setting of the set of groups [group]
-     * belongs to ([ALIGN_STRUCTURES], [ALIGN_CLASSES] or [ALIGN_WITH_COMPONENTS]); `false` for a group whose elements
-     * are single words (`ENUMERATED`, `BIT STRING`, `OBJECT IDENTIFIER`).
+     * belongs to ([ALIGN_STRUCTURES], [ALIGN_CLASSES], [ALIGN_OBJECT_RAW], [ALIGN_OBJECT_SYNTAX] or
+     * [ALIGN_WITH_COMPONENTS]); `false` for a group whose elements are single words (`ENUMERATED`, `BIT STRING`,
+     * `OBJECT IDENTIFIER`).
      */
     fun alignInColumns(group: AsnListGroup): Boolean = when (group) {
         AsnListGroup.STRUCTURE_TYPE, AsnListGroup.STRUCTURE_VALUE -> ALIGN_STRUCTURES
         AsnListGroup.CLASS_TYPE, AsnListGroup.WITH_SYNTAX -> ALIGN_CLASSES
         AsnListGroup.WITH_COMPONENTS -> ALIGN_WITH_COMPONENTS
-        AsnListGroup.OBJECT -> ALIGN_OBJECTS
+        AsnListGroup.OBJECT_RAW -> ALIGN_OBJECT_RAW
+        AsnListGroup.OBJECT_SYNTAX -> ALIGN_OBJECT_SYNTAX
         else -> false
     }
 
@@ -504,7 +559,8 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP
         AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP
         AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP
-        AsnListGroup.OBJECT -> OBJECT_WRAP
+        AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP
+        AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP
     }
 
     private fun storedWrapCount(group: AsnListGroup): Int = when (group) {
@@ -517,7 +573,20 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.WITH_COMPONENTS -> WITH_COMPONENTS_WRAP_COUNT
         AsnListGroup.CLASS_TYPE -> CLASS_TYPE_WRAP_COUNT
         AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT
-        AsnListGroup.OBJECT -> OBJECT_WRAP_COUNT
+        AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP_COUNT
+        AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP_COUNT
+    }
+
+    private fun storedPhraseWrap(group: AsnListGroup): Int = when (group) {
+        AsnListGroup.OBJECT_RAW -> OBJECT_RAW_PHRASE_WRAP
+        AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_PHRASE_WRAP
+        else -> AsnListWrap.WRAP_IF_LONG.id
+    }
+
+    private fun storedPhraseWrapCount(group: AsnListGroup): Int = when (group) {
+        AsnListGroup.OBJECT_RAW -> OBJECT_RAW_PHRASE_WRAP_COUNT
+        AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_PHRASE_WRAP_COUNT
+        else -> DEFAULT_OBJECT_PHRASE_WRAP_COUNT
     }
 
     /**
@@ -667,9 +736,14 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         const val FIELD_ALIGN_CLASSES: String = "ALIGN_CLASSES"
 
         /**
-         * The name of the field [ALIGN_OBJECTS].
+         * The name of the field [ALIGN_OBJECT_RAW].
          */
-        const val FIELD_ALIGN_OBJECTS: String = "ALIGN_OBJECTS"
+        const val FIELD_ALIGN_OBJECT_RAW: String = "ALIGN_OBJECT_RAW"
+
+        /**
+         * The name of the field [ALIGN_OBJECT_SYNTAX].
+         */
+        const val FIELD_ALIGN_OBJECT_SYNTAX: String = "ALIGN_OBJECT_SYNTAX"
 
         /**
          * The name of the field [ALIGN_WITH_COMPONENTS].
@@ -685,6 +759,18 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field that stores the number of elements of [group], e.g. `STRUCTURE_TYPE_WRAP_COUNT`.
          */
         fun wrapCountFieldOf(group: AsnListGroup): String = "${group.name}_WRAP_COUNT"
+
+        /**
+         * The name of the field that stores the layout of one phrase of an object of [group], e.g.
+         * `OBJECT_RAW_PHRASE_WRAP`; only the groups of the objects have one.
+         */
+        fun phraseWrapFieldOf(group: AsnListGroup): String = "${group.name}_PHRASE_WRAP"
+
+        /**
+         * The name of the field that stores the number of parts of a phrase of an object of [group], e.g.
+         * `OBJECT_RAW_PHRASE_WRAP_COUNT`; only the groups of the objects have one.
+         */
+        fun phraseWrapCountFieldOf(group: AsnListGroup): String = "${group.name}_PHRASE_WRAP_COUNT"
 
         /**
          * The name of the field that stores the blank lines around the declarations of [group], e.g.

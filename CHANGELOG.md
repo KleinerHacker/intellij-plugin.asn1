@@ -16,19 +16,22 @@
   a `UNIQUE` field and a duplicate object name are reported.
 - **References, highlighting and completion of objects.** The class, the fields of the raw notation and the words of the
   `WITH SYNTAX` notation resolve (Ctrl+click, rename), an object can be used by name as a value. An object is shown in
-  its own color, which starts like a generic type of Java (new color setting *Information object name and reference*).
+  its own color, which starts like the name of a Java class, in italics (new color setting *Information object name and
+  reference*).
   Completion offers the classes behind the name of an object and in its body the fields (inserted with their ampersand),
   the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds and shows its content in one line, cut with an ellipsis behind the last word that fits before the right margin. The structure view and the breadcrumbs show an object with its own icon. The formatter lays out the body of an object in
-  phrases like the `WITH SYNTAX` list of a class, with own code style settings: the layout of the body, the layout of
-  the parts of one phrase (always in one line, wrapped if it does not fit, which is the default, always wrapped or
-  wrapped above a number of parts) and a switch for the alignment in columns.
+  phrases like the `WITH SYNTAX` list of a class, with own code style settings. The raw notation (`{ &code 1, ... }`) and
+  the notation of `WITH SYNTAX` (`{ CODE 1 ... }`) have the same options, set apart from each other: the layout of the
+  body, the layout of the parts of one phrase (always in one line, wrapped if it does not fit, always wrapped or wrapped
+  above a number of parts) and a switch for the alignment in columns. By default an object of the `WITH SYNTAX`
+  notation stays in one line as long as it fits, an object of the raw notation is always wrapped.
 - **Quickfix, unused warning and type check of objects.** A missing mandatory field of an object is written by a
   quickfix with the placeholder of its type, in the notation the object already uses. An object that nothing refers to
   is shown as unused, with a quickfix that removes it. The value of a value field is checked against the type of the
   field (a string for an `INTEGER` field is reported).
 - **Alignment in columns.** The formatter aligns the parts of the elements of a wrapped list in columns (name, type or
   value, `OPTIONAL`/`DEFAULT`/`UNIQUE`): components and values of `SEQUENCE`, `SET` and `CHOICE`, fields of a `CLASS` and
-  the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Three new switches in the
+  the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Four new switches in the
   group *Align in columns* of the tab *Wrapping and Braces*.
 - **Repeated keywords.** A leading keyword of a constraint that is written twice (`SIZE SIZE (1)`, `FROM FROM`,
   `WITH COMPONENTS WITH COMPONENTS`, `CONTAINING CONTAINING`, `INCLUDES INCLUDES`, `EXCEPT EXCEPT`, `MIN MIN`,
@@ -47,7 +50,9 @@
   has to start with an uppercase letter.
 - **References and highlighting of class fields.** A field in `WITH SYNTAX` resolves to the field of the class (Ctrl+click,
   rename from both sides, unknown ones in red letters). A value field (`&code`) is shown like a field of a Java class, a
-  type field (`&Argument`) like a Java generic type (new color setting *Class type field name and reference*).
+  type field (`&Argument`) like a Java generic type (new color setting *Class type field name and reference*). The
+  name of a class and its references have an own color setting (*Information object class name and reference*), which
+  starts like the one of types.
 - **Completion for classes.** `CLASS` behind `::=`, the builtin types and type assignments for value fields only,
   `UNIQUE`, `OPTIONAL` and `DEFAULT` behind a field, `WITH SYNTAX` behind the field list and the fields of the class
   inside `WITH SYNTAX`, which are inserted with their ampersand even if typed without it.

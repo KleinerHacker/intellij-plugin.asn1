@@ -29,10 +29,10 @@
             <option name="FOREGROUND" value="20999d"/>
         </value>
     </option>
-    <!-- An information object starts with the color of a generic type parameter, like the type field. -->
+    <!-- An information object looks like the name of a Java class (foreground of the fallback key), in italics. -->
     <option name="ASN1_OBJECT_NAME">
         <value>
-            <option name="FOREGROUND" value="20999d"/>
+            <option name="FONT_TYPE" value="2"/>
         </value>
     </option>
 </attributes>

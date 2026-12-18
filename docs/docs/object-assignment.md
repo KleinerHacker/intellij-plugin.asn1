@@ -74,7 +74,8 @@ The class, the field names of the raw notation and the words of `WITH SYNTAX` su
 the fields are renamed together with their uses. An object can be used by its name as a value, e.g. as the setting of a
 field of another object, and is renamed together with its uses.
 
-An object is shown in its own color, which starts like a generic type of Java (teal by default). It is set under Settings >
+An object is shown in its own color, which starts like the name of a Java class, in italics. An object is no value but a
+concrete form of its class: it is never encoded, it works on the level of types. The color is set under Settings >
 Editor > Color Scheme > ASN.1 > Names (*Information object name and reference*). The fields of the raw notation take the
 color of the field they set.
 
@@ -90,7 +91,8 @@ color of the field they set.
 ## Formatting
 
 *Reformat Code* lays out the body of an object in phrases, like the `WITH SYNTAX` list of a class, with own settings for
-the body and for the parts of one phrase. See [Code Formatting](formatting.md#information-objects).
+the body and for the parts of one phrase, separately for the raw notation (always wrapped by default) and for the
+notation of `WITH SYNTAX` (in one line if it fits, by default). See [Code Formatting](formatting.md#information-objects).
 
 ## Folding
 

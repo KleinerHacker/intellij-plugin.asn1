@@ -70,8 +70,8 @@ class AsnAnnotator : Annotator, DumbAware {
         when (element.node?.elementType) {
             AsnTypes.UPPER_REFERENCE -> when (element.parent?.node?.elementType) {
                 AsnTypes.MODULE_IDENTIFIER -> color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
-                AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT ->
-                    color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
+                AsnTypes.TYPE_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
+                AsnTypes.CLASS_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.CLASS_NAME)
             }
 
             AsnTypes.IDENTIFIER ->

@@ -30,6 +30,7 @@ import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.ScrollPaneFactory
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.ui.components.fields.IntegerField
+import com.intellij.util.ui.JBUI
 import java.awt.BorderLayout
 import java.awt.Component
 import javax.swing.DefaultListCellRenderer
@@ -48,7 +49,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.AsnSyntaxHighlighter
  *
  * A tab is a column of controls on the left and the preview on the right, which is formatted with the current settings
  * whenever a control changes. The subclass builds the controls with [choice], [number] and [switch], which register
- * themselves: they are reset, applied and checked for a change together.
+ * themselves: they are reset, applied and checked for a change together. The column has a margin on every side, so the
+ * controls neither stick to the edge of the tab nor lie below the scroll bar.
  */
 internal abstract class AsnCodeStyleTabPanel(
     currentSettings: CodeStyleSettings,
@@ -211,10 +213,22 @@ internal abstract class AsnCodeStyleTabPanel(
         val panel = JPanel(BorderLayout())
         val preview = JPanel(BorderLayout())
         installPreviewPanel(preview)
-        panel.add(ScrollPaneFactory.createScrollPane(createControls(), true), BorderLayout.WEST)
+        panel.add(ScrollPaneFactory.createScrollPane(withMargin(createControls()), true), BorderLayout.WEST)
         panel.add(preview, BorderLayout.CENTER)
         addPanelToWatch(panel)
         return panel
+    }
+
+    /**
+     * The [content] with a margin on every side, so it does not stick to the edge of the tab and the scroll bar of the
+     * scroll pane does not lie on top of it. The right side is wider by [MARGIN_SCROLL_BAR], the scroll bar covers the
+     * view instead of making room for itself.
+     */
+    private fun withMargin(content: JComponent): JComponent {
+        val wrapper = JPanel(BorderLayout())
+        wrapper.border = JBUI.Borders.empty(MARGIN_VERTICAL, MARGIN_HORIZONTAL, MARGIN_VERTICAL, MARGIN_HORIZONTAL + MARGIN_SCROLL_BAR)
+        wrapper.add(content, BorderLayout.NORTH)
+        return wrapper
     }
 
     /**
@@ -313,10 +327,26 @@ internal abstract class AsnCodeStyleTabPanel(
         return psiFile
     }
 
-    private companion object {
+    internal companion object {
         /**
          * The width of the text field of a number, in characters.
          */
         const val NUMBER_COLUMNS = 4
+
+        /**
+         * The margin above and below the controls, in pixels (scaled by the IDE).
+         */
+        const val MARGIN_VERTICAL = 8
+
+        /**
+         * The margin left of the controls and, plus [MARGIN_SCROLL_BAR], right of them, in pixels (scaled by the IDE).
+         */
+        const val MARGIN_HORIZONTAL = 12
+
+        /**
+         * The width added to the right margin for the scroll bar, which lies on top of the controls, in pixels (scaled by
+         * the IDE).
+         */
+        const val MARGIN_SCROLL_BAR = 12
     }
 }

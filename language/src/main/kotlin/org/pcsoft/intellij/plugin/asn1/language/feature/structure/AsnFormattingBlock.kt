@@ -59,7 +59,9 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  * * an information object assignment: the body in phrases, like the `WITH SYNTAX` list (a phrase is a setting of the raw
  *   notation, or the words and values from a word of the class's syntax up to the next one), every phrase in a line of
  *   its own while the body is wrapped; the parts of one phrase stay in one line, are wrapped if they do not fit, are
- *   always wrapped or are wrapped above a number of parts, as chosen; no space behind an ampersand,
+ *   always wrapped or are wrapped above a number of parts, as chosen; no space behind an ampersand. The raw notation
+ *   ([AsnListGroup.OBJECT_RAW]) and the notation of `WITH SYNTAX` ([AsnListGroup.OBJECT_SYNTAX]) have the same options,
+ *   each with its own values: the notation a body is written in decides which of them is used (see [groupOf]),
  * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
  *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
  *   `INTEGER (1..10)` or `INTEGER(1..10)`, `iso (1)` or `iso(1)`); two braces or parentheses in a row follow the space
@@ -71,7 +73,7 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   into the right margin, wrapped above a number of elements or always wrapped; wrapped means `{`, one element per line,
  *   indented, and `}` in a line of its own. An empty list is never wrapped,
  * * the columns of a wrapped list whose elements have more than one part, if the code style says so (see the settings
- *   of the three sets of groups in `AsnCodeStyleSettings`): the name, the type (or value, or constraint) and the
+ *   of the sets of groups in `AsnCodeStyleSettings`): the name, the type (or value, or constraint) and the
  *   modifiers (`OPTIONAL`, `DEFAULT`, `UNIQUE`, `PRESENT`, ...) of a component, a named value, a class field or an
  *   element of `WITH COMPONENTS`, and the words of a phrase of a `WITH SYNTAX` list, each start in the same column in
  *   every line of the list. The names start every line and are not moved; a row stays out of the columns behind a part
@@ -125,9 +127,14 @@ internal class AsnFormattingBlock(
         val listWrap = createListWrap()
         val listColumns = createListColumns()
         val isObject = myNode.elementType == AsnTypes.OBJECT_BODY
+        val objectGroup = if (isObject) objectGroupOf(myNode) else AsnListGroup.OBJECT_SYNTAX
         val phrases = myNode.elementType == AsnTypes.SYNTAX_LIST || isObject
         val starts = if (isObject) objectPhraseStarts(myNode) else emptySet()
-        val settingKind = if (myNode.elementType == AsnTypes.OBJECT_FIELD_SETTING) phraseKind(settingPartCount(myNode)) else PhraseKind.ONE_LINE
+        val settingKind = if (myNode.elementType == AsnTypes.OBJECT_FIELD_SETTING) {
+            phraseKind(settingPartCount(myNode), AsnListGroup.OBJECT_RAW)
+        } else {
+            PhraseKind.ONE_LINE
+        }
         val opener = openerOfThis()
         val closer = closerOfThis()
         var insideBraces = false
@@ -147,7 +154,7 @@ internal class AsnFormattingBlock(
                     row.words = 0
                     row.broken = false
                     if (isObject) {
-                        kind = phraseKind(partCount(child, starts))
+                        kind = phraseKind(partCount(child, starts), objectGroup)
                         phraseWrap = if (kind == PhraseKind.IF_LONG) Wrap.createWrap(WrapType.CHOP_DOWN_IF_LONG, true) else null
                         // A phrase that is wrapped for sure takes no part in the columns.
                         row.broken = kind == PhraseKind.WRAPPED
@@ -236,7 +243,6 @@ internal class AsnFormattingBlock(
 
             AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM ->
                 commentSpacing(left, right) ?: joinedBracketSpacing(left, right) ?: joinedBeforeOpeningSpacing(left, right) ?: noSpace()
-
             AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT ->
                 commentSpacing(left, right) ?: oneSpace()
 
@@ -357,6 +363,27 @@ internal class AsnFormattingBlock(
     // ---------------------------------------------------------------------------------------------------------
 
     /**
+     * The group of the settings of [list], `null` if it is no list between braces. The body of an object is laid out by the
+     * group of the notation it is written in ([objectGroupOf]), every other list by the one of its node type.
+     */
+    private fun groupOf(list: ASTNode): AsnListGroup? =
+        if (list.elementType == AsnTypes.OBJECT_BODY) objectGroupOf(list) else LIST_GROUPS[list.elementType]
+
+    /**
+     * The group of the body of an object: [AsnListGroup.OBJECT_RAW] if it is written in the raw notation (it has a
+     * setting like `&code 1`), [AsnListGroup.OBJECT_SYNTAX] for the notation of `WITH SYNTAX` and for everything that
+     * cannot be told (an empty body, a body without a class).
+     */
+    private fun objectGroupOf(body: ASTNode): AsnListGroup =
+        if (isRawBody(body)) AsnListGroup.OBJECT_RAW else AsnListGroup.OBJECT_SYNTAX
+
+    /**
+     * Whether the body of an object is written in the raw notation: one of its items is a setting.
+     */
+    private fun isRawBody(body: ASTNode): Boolean =
+        generateSequence(body.firstChildNode) { it.treeNext }.any { it.elementType == AsnTypes.OBJECT_FIELD_SETTING }
+
+    /**
      * Whether [node] is an element of a list: not a brace, a comma, a comment or a part of the tree that is in error.
      */
     private fun isElement(node: ASTNode): Boolean =
@@ -398,7 +425,7 @@ internal class AsnFormattingBlock(
      * empty list is never wrapped.
      */
     private fun isListWrapped(list: ASTNode = myNode): Boolean {
-        val group = LIST_GROUPS[list.elementType] ?: return false
+        val group = groupOf(list) ?: return false
         val option = options.listWrap(group)
         val count = elementCount(list)
         return when (option.wrap) {
@@ -413,7 +440,7 @@ internal class AsnFormattingBlock(
      * formatter knows.
      */
     private fun mayBeWrapped(list: ASTNode): Boolean {
-        val group = LIST_GROUPS[list.elementType] ?: return false
+        val group = groupOf(list) ?: return false
         return isListWrapped(list) || (options.listWrap(group).wrap == AsnListWrap.WRAP_IF_LONG && elementCount(list) > 0)
     }
 
@@ -422,7 +449,7 @@ internal class AsnFormattingBlock(
      * are wrapped as soon as one does not fit into the right margin. `null` for every other node and layout.
      */
     private fun createListWrap(): Wrap? {
-        val group = LIST_GROUPS[myNode.elementType] ?: return null
+        val group = groupOf(myNode) ?: return null
         if (options.listWrap(group).wrap != AsnListWrap.WRAP_IF_LONG || elementCount() == 0) {
             return null
         }
@@ -500,14 +527,14 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * The layout of one phrase of an object with [parts] parts, as chosen in the settings: a phrase of one part is
-     * never wrapped.
+     * The layout of one phrase of an object with [parts] parts, as chosen in the settings of [group] (the notation the
+     * body is written in): a phrase of one part is never wrapped.
      */
-    private fun phraseKind(parts: Int): PhraseKind {
+    private fun phraseKind(parts: Int, group: AsnListGroup): PhraseKind {
         if (parts < 2) {
             return PhraseKind.ONE_LINE
         }
-        val option = options.objectPhraseWrap
+        val option = options.objectPhraseWrap(group)
         return when (option.wrap) {
             AsnListWrap.SINGLE_LINE -> PhraseKind.ONE_LINE
             AsnListWrap.WRAP_IF_LONG -> PhraseKind.IF_LONG
@@ -527,7 +554,7 @@ internal class AsnFormattingBlock(
         val starts = HashSet<ASTNode>()
         if (items.isNotEmpty()) {
             starts += items.first()
-            if (items.any { it.elementType == AsnTypes.OBJECT_FIELD_SETTING }) {
+            if (isRawBody(list)) {
                 starts += items
             } else {
                 val owner = list.treeParent
@@ -607,7 +634,7 @@ internal class AsnFormattingBlock(
      * other node and layout.
      */
     private fun createListColumns(): MutableList<Alignment>? {
-        val group = LIST_GROUPS[myNode.elementType] ?: return null
+        val group = groupOf(myNode) ?: return null
         if (!options.alignInColumns(group) || !mayBeWrapped(myNode)) {
             return null
         }
@@ -1155,7 +1182,8 @@ internal class AsnFormattingBlock(
         }
 
         /**
-         * The nodes that are a list between braces, each with the group of its settings.
+         * The nodes that are a list between braces, each with the group of its settings. The body of an object is in the
+         * map only to be a list: its group depends on its notation and is found by [groupOf], not here.
          */
         val LIST_GROUPS: Map<IElementType, AsnListGroup> = mapOf(
             AsnTypes.COMPONENT_TYPE_LIST to AsnListGroup.STRUCTURE_TYPE,
@@ -1168,7 +1196,7 @@ internal class AsnFormattingBlock(
             AsnTypes.MULTIPLE_TYPE_CONSTRAINTS to AsnListGroup.WITH_COMPONENTS,
             AsnTypes.CLASS_FIELD_LIST to AsnListGroup.CLASS_TYPE,
             AsnTypes.SYNTAX_LIST to AsnListGroup.WITH_SYNTAX,
-            AsnTypes.OBJECT_BODY to AsnListGroup.OBJECT,
+            AsnTypes.OBJECT_BODY to AsnListGroup.OBJECT_SYNTAX,
         )
 
         /**

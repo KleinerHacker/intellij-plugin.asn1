@@ -191,34 +191,57 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the settings of the body of an information object and of its phrases, unchanged and changed.
-     * Expected: the body is always wrapped above 3 phrases by default, a phrase is wrapped only if it does not fit; the
-     * numbers are limited, an unknown stored layout falls back to the default, and both are persisted.
+     * Use case: the settings of the body of an information object and of its phrases, for both notations, unchanged and
+     * changed.
+     * Expected: the raw notation is always wrapped by default, the notation of `WITH SYNTAX` is wrapped if it does not fit
+     * (above 3 phrases when the count is chosen); a phrase of both is wrapped only if it does not fit; the two notations
+     * are set apart from each other, the numbers are limited, an unknown stored layout falls back to the default, and
+     * everything is persisted.
      */
     fun testObjectSettings() {
         val container = CodeStyle.createTestSettings(null)
         val custom = AsnCodeStyleSettings(container)
 
-        assertEquals(AsnListWrap.ALWAYS_WRAPPED, custom.listWrap(AsnListGroup.OBJECT))
-        assertEquals(3, custom.listWrapCount(AsnListGroup.OBJECT))
-        assertEquals(AsnListWrap.WRAP_IF_LONG, custom.objectPhraseWrap())
-        assertEquals(3, custom.objectPhraseWrapCount())
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, custom.listWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, custom.listWrap(AsnListGroup.OBJECT_SYNTAX))
+        for (group in listOf(AsnListGroup.OBJECT_RAW, AsnListGroup.OBJECT_SYNTAX)) {
+            assertEquals(group.name, 3, custom.listWrapCount(group))
+            assertEquals(group.name, AsnListWrap.WRAP_IF_LONG, custom.objectPhraseWrap(group))
+            assertEquals(group.name, 3, custom.objectPhraseWrapCount(group))
+        }
 
-        custom.setObjectPhraseWrap(AsnListWrap.WRAP_ABOVE_COUNT)
-        custom.setObjectPhraseWrapCount(1000)
-        assertEquals(AsnCodeStyleSettings.MAX_LIST_WRAP_COUNT, custom.objectPhraseWrapCount())
-        custom.setObjectPhraseWrapCount(0)
-        assertEquals(AsnCodeStyleSettings.MIN_LIST_WRAP_COUNT, custom.objectPhraseWrapCount())
-        custom.setObjectPhraseWrapCount(5)
+        custom.setListWrap(AsnListGroup.OBJECT_RAW, AsnListWrap.SINGLE_LINE)
+        custom.setListWrapCount(AsnListGroup.OBJECT_SYNTAX, 9)
+        custom.setObjectPhraseWrap(AsnListGroup.OBJECT_RAW, AsnListWrap.WRAP_ABOVE_COUNT)
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 1000)
+        assertEquals(AsnCodeStyleSettings.MAX_LIST_WRAP_COUNT, custom.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 0)
+        assertEquals(AsnCodeStyleSettings.MIN_LIST_WRAP_COUNT, custom.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 5)
+        custom.setObjectPhraseWrap(AsnListGroup.OBJECT_SYNTAX, AsnListWrap.ALWAYS_WRAPPED)
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_SYNTAX, 6)
+
+        // The other notation and the other groups are not touched.
+        assertEquals(AsnListWrap.WRAP_IF_LONG, custom.listWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(3, custom.listWrapCount(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListGroup.WITH_SYNTAX.defaultWrap, custom.listWrap(AsnListGroup.WITH_SYNTAX))
+
         val element = Element("code_scheme")
         custom.writeExternal(element, AsnCodeStyleSettings(container))
         val read = AsnCodeStyleSettings(container)
         read.readExternal(element)
-        assertEquals(AsnListWrap.WRAP_ABOVE_COUNT, read.objectPhraseWrap())
-        assertEquals(5, read.objectPhraseWrapCount())
+        assertEquals(AsnListWrap.SINGLE_LINE, read.listWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.listWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(9, read.listWrapCount(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(AsnListWrap.WRAP_ABOVE_COUNT, read.objectPhraseWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(5, read.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, read.objectPhraseWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(6, read.objectPhraseWrapCount(AsnListGroup.OBJECT_SYNTAX))
 
-        read.OBJECT_PHRASE_WRAP = -1
-        assertEquals(AsnListWrap.WRAP_IF_LONG, read.objectPhraseWrap())
+        read.OBJECT_RAW_PHRASE_WRAP = -1
+        read.OBJECT_SYNTAX_PHRASE_WRAP = -1
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.objectPhraseWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.objectPhraseWrap(AsnListGroup.OBJECT_SYNTAX))
     }
 
     /**
@@ -341,7 +364,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
     /**
      * Use case: the settings page asks the provider which options the tab "Wrapping and Braces" shows.
-     * Expected: the right margin (hard wrap) as standard option of the IDE and the four switches that align a list in
+     * Expected: the right margin (hard wrap) as standard option of the IDE and the five switches that align a list in
      * columns as custom options; the options of the module and of the lists are in the tabs "Module" and "Structures",
      * which cannot be shown by a standard tab (they need numbers).
      */
@@ -353,7 +376,8 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
             listOf(
                 AsnCodeStyleSettings.FIELD_ALIGN_STRUCTURES,
                 AsnCodeStyleSettings.FIELD_ALIGN_CLASSES,
-                AsnCodeStyleSettings.FIELD_ALIGN_OBJECTS,
+                AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_RAW,
+                AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_SYNTAX,
                 AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
             ),
             customizer.options.keys.toList(),

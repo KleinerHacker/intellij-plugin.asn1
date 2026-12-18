@@ -173,7 +173,7 @@ class AsnClassAnnotatorTest : BasePlatformTestCase() {
     /**
      * Use case: the colors of the names inside a class.
      * Expected: a value field including its ampersand is colored like a field, a type field including its ampersand
-     * like the type field key, the name of the class like a type, in the declaration and in `WITH SYNTAX`.
+     * like the type field key, the name of the class with the key of classes (not the one of types), in the declaration.
      */
     fun testColors() {
         val colored = colors("OP ::= CLASS { &code INTEGER, &Arg } WITH SYNTAX { CODE &code ARG &Arg }")
@@ -182,7 +182,27 @@ class AsnClassAnnotatorTest : BasePlatformTestCase() {
         // The declaration colors the ampersand and the name apart, the reference in WITH SYNTAX both as one.
         assertEquals(listOf("&", "code", "&code"), colored.filter { it.second == field }.map { it.first })
         assertEquals(listOf("&", "Arg", "&Arg"), colored.filter { it.second == typeField }.map { it.first })
-        assertTrue(colored.contains("OP" to AsnSyntaxHighlighter.TYPE_NAME.externalName))
+        assertTrue(colored.contains("OP" to AsnSyntaxHighlighter.CLASS_NAME.externalName))
+        assertFalse(colored.contains("OP" to AsnSyntaxHighlighter.TYPE_NAME.externalName))
+    }
+
+    /**
+     * Use case: a class next to a type assignment, and an object that refers to the class.
+     * Expected: the class name (declaration and reference in front of the object) has the key of classes, the type
+     * assignment keeps the key of types; the class key is its own key that starts like the type key (the class name of
+     * the language defaults) and is named `ASN1_CLASS_NAME`.
+     */
+    fun testClassKeyIsIndependentOfTypeKey() {
+        val colored = colors("OP ::= CLASS { &code INTEGER } Level ::= INTEGER a OP ::= { &code 1 }")
+
+        assertEquals(listOf("OP", "OP"), colored.filter { it.second == AsnSyntaxHighlighter.CLASS_NAME.externalName }.map { it.first })
+        assertEquals(listOf("Level"), colored.filter { it.second == AsnSyntaxHighlighter.TYPE_NAME.externalName }.map { it.first })
+        assertEquals("ASN1_CLASS_NAME", AsnSyntaxHighlighter.CLASS_NAME.externalName)
+        assertNotSame(AsnSyntaxHighlighter.TYPE_NAME, AsnSyntaxHighlighter.CLASS_NAME)
+        assertSame(
+            com.intellij.openapi.editor.DefaultLanguageHighlighterColors.CLASS_NAME,
+            AsnSyntaxHighlighter.CLASS_NAME.fallbackAttributeKey,
+        )
     }
 
     /**

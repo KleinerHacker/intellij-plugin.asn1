@@ -162,7 +162,7 @@ class AsnObjectAnnotatorTest : BasePlatformTestCase() {
 
     /**
      * Use case: the colors of an object: its name, its class and its fields in the raw notation.
-     * Expected: the name has the key of objects, the class that of a type name, a value field that of a field and a type
+     * Expected: the name has the key of objects, the class that of classes, a value field that of a field and a type
      * field that of a class type field.
      */
     fun testColors() {
@@ -173,7 +173,7 @@ class AsnObjectAnnotatorTest : BasePlatformTestCase() {
         val start = text.indexOf("read OP")
 
         assertTrue(colors.toString(), ("read" to "ASN1_OBJECT_NAME") in colors)
-        assertTrue(colors.toString(), colors.any { it.first == "OP" && it.second == "ASN1_TYPE_NAME" })
+        assertTrue(colors.toString(), colors.any { it.first == "OP" && it.second == "ASN1_CLASS_NAME" })
         assertTrue(colors.toString(), ("code" to "ASN1_FIELD_NAME") in colors)
         assertTrue(colors.toString(), ("Arg" to "ASN1_TYPE_FIELD_NAME") in colors)
         assertTrue(start > 0)
@@ -186,5 +186,31 @@ class AsnObjectAnnotatorTest : BasePlatformTestCase() {
     fun testObjectKey() {
         assertEquals("ASN1_OBJECT_NAME", AsnSyntaxHighlighter.OBJECT_NAME.externalName)
         assertNotSame(AsnSyntaxHighlighter.TYPE_FIELD_NAME, AsnSyntaxHighlighter.OBJECT_NAME)
+    }
+
+    /**
+     * Use case: the default look of an object name, in the bundled schemes of the light and the dark theme.
+     * Expected: the key falls back to the name of a Java class (so the foreground is the one of a class in every
+     * scheme), and both bundled files make it italic (`FONT_TYPE` 2) without a foreground of their own.
+     */
+    fun testObjectIsAnItalicClass() {
+        assertSame(
+            com.intellij.openapi.editor.DefaultLanguageHighlighterColors.CLASS_NAME,
+            AsnSyntaxHighlighter.OBJECT_NAME.fallbackAttributeKey,
+        )
+
+        for (file in listOf("/colorSchemes/ASN1.xml", "/colorSchemes/ASN1Darcula.xml")) {
+            val stream = AsnObjectAnnotatorTest::class.java.getResourceAsStream(file)
+            assertNotNull(file, stream)
+            val document = stream!!.use { javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(it) }
+            val options = document.getElementsByTagName("option")
+            val values = (0 until options.length).map { options.item(it) as org.w3c.dom.Element }
+            val object_ = values.first { it.getAttribute("name") == "ASN1_OBJECT_NAME" }
+            val inner = object_.getElementsByTagName("option")
+            val names = (0 until inner.length).associate { (inner.item(it) as org.w3c.dom.Element).let { e -> e.getAttribute("name") to e.getAttribute("value") } }
+
+            assertEquals(file, "2", names["FONT_TYPE"])
+            assertFalse(file, names.containsKey("FOREGROUND"))
+        }
     }
 }

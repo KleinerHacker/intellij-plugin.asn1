@@ -327,9 +327,15 @@ enum class AsnListGroup(
     WITH_SYNTAX(AsnListSection.CLASSES, "codestyle.list-group.with-syntax", AsnListWrap.ALWAYS_WRAPPED, 3),
 
     /**
-     * The body of an information object, in the raw notation (`{ &code 1, &name "x" }`) and in the notation of
-     * `WITH SYNTAX` (`{ CODE 1 NAME "x" }`); the number of elements is the number of its phrases (a setting, or the
-     * words and values up to the next word of the class's syntax).
+     * The body of an information object in the raw notation (`{ &code 1, &name "x" }`); the number of elements is the
+     * number of its settings. Wrapped by default: every setting in a line of its own.
      */
-    OBJECT(AsnListSection.OBJECTS, "codestyle.list-group.object", AsnListWrap.ALWAYS_WRAPPED, 3),
+    OBJECT_RAW(AsnListSection.OBJECTS, "codestyle.list-group.object-raw", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
+     * The body of an information object in the notation of `WITH SYNTAX` (`{ CODE 1 NAME "x" }`); the number of
+     * elements is the number of its phrases (the words and values up to the next word of the class's syntax). In one line
+     * by default, as long as it fits.
+     */
+    OBJECT_SYNTAX(AsnListSection.OBJECTS, "codestyle.list-group.object-syntax", AsnListWrap.WRAP_IF_LONG, 3),
 }

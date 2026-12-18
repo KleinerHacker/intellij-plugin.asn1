@@ -75,6 +75,10 @@ A value field (`&code`, with its ampersand, and every use of it in `WITH SYNTAX`
 a type field (`&Argument`) like a generic type of Java (teal by default). The colors are set under Settings > Editor >
 Color Scheme > ASN.1 > Names (*Component (field) name and reference* and *Class type field name and reference*).
 
+The name of a class and every reference to it (also the one in front of an object) has its own color setting, *Information
+object class name and reference*. A class is no type, so it is not set with *Type assignment name and reference*; both
+start with the class color of Java.
+
 ## Editor Features
 
 * **Structure view:** a class has its own icon and its fields as children, a type field has an icon of its own, a value

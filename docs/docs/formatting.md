@@ -223,7 +223,8 @@ The groups, in four sections:
 | Types       | `CLASS` (fields of an information object class) | Always wrap                  |
 | Constraints | `WITH COMPONENTS`                              | Always in one line            |
 | Classes     | `WITH SYNTAX`                                  | Always wrap                   |
-| Objects     | Body of an information object                  | Always wrap                   |
+| Objects     | Body of an information object, raw notation    | Always wrap                   |
+| Objects     | Body of an information object, `WITH SYNTAX` notation | Wrap if it does not fit |
 
 * The value of a type follows the group of the value, wherever it stands: behind `::=` and behind `DEFAULT`.
 * The object identifier of a value is set independently of the object identifier of the module header (tab *Module*).
@@ -237,16 +238,27 @@ The groups, in four sections:
 ### Information objects
 
 The body of an information object (`openDoor Operation ::= { ... }`) is laid out in phrases, like the `WITH SYNTAX` list
-of a class, with its own settings in the tab *Structures*, section *Information objects*.
+of a class, with its own settings in the tab *Structures*, section *Information objects*. The two notations of an object have the
+same options, each with its own values, so they can be set apart from each other. The notation a body is written in
+decides which of them is used: a body with a setting like `&code 1` is in the **raw notation**, every other body is in
+the notation of **`WITH SYNTAX`** (also an empty body and a body of an object without a class).
+
+| Notation      | Example                           | Default of the body       | Default of a phrase         |
+|---------------|-----------------------------------|---------------------------|-----------------------------|
+| Raw           | `{ &code 1, &Arg BOOLEAN }`       | Always wrap               | Wrap if it does not fit     |
+| `WITH SYNTAX` | `{ CODE 1 ARGUMENT BOOLEAN }`     | Wrap if it does not fit   | Wrap if it does not fit     |
+
+So by default an object of the `WITH SYNTAX` notation stays in one line as long as it fits before the right margin,
+while an object of the raw notation always has one setting per line.
 
 * A phrase is one setting of the raw notation (`&code 1`), or, in the notation of `WITH SYNTAX`, the words and values
   from a word of the syntax of the class up to the next one (`ARGUMENT BOOLEAN`). A comma stays at the end of its phrase.
   An object without a class, a nested body and text that is not complete have no phrases to split: they are not wrapped
   inside.
 * **Body**: the layout of the body is chosen like that of every list (always in one line, wrap if it does not fit, wrap if
-  more than x phrases, always wrap), always wrap by default. A wrapped body has every phrase in a line of its own.
-* **Parts of one phrase**: a second choice sets how the parts of one phrase (the name and the value of a setting, or
-  every word and value of a syntax phrase) are laid out. A phrase of one part is never wrapped.
+  more than x phrases, always wrap), once for each notation. A wrapped body has every phrase in a line of its own.
+* **Parts of one phrase**: a second choice, again once for each notation, sets how the parts of one phrase (the name and
+  the value of a setting, or every word and value of a syntax phrase) are laid out. A phrase of one part is never wrapped.
 
 | Layout of a phrase                | Result                                                                                   |
 |-----------------------------------|------------------------------------------------------------------------------------------|
@@ -256,8 +268,8 @@ of a class, with its own settings in the tab *Structures*, section *Information 
 | Always wrap                       | every part behind the first in a line of its own                                        |
 
 * A part that is wrapped is indented one step deeper than the start of its phrase.
-* The columns of the switch *Settings and phrases of information objects* (see below) are not used for a phrase that is
-  wrapped for sure.
+* The columns of the switches *Settings of information objects* and *Phrases of information objects* (see below) are not
+  used for a phrase that is wrapped for sure.
 
 ```asn1
 openDoor Operation ::= {
@@ -268,7 +280,7 @@ openDoor Operation ::= {
 
 ### Align in columns
 
-The tab *Wrapping and Braces* has four switches in the group *Align in columns*. While a list is wrapped, the parts of
+The tab *Wrapping and Braces* has five switches in the group *Align in columns*. While a list is wrapped, the parts of
 its elements (name, type or value or constraint, modifiers such as `OPTIONAL`, `DEFAULT`, `UNIQUE`, `PRESENT`) start in
 the same column in every line. The names start the line and are not moved. A list in one line is never aligned.
 
@@ -276,7 +288,8 @@ the same column in every line. The names start the line and are not moved. A lis
 |----------------------------------------------------|-------------------------------------------|---------|
 | Components and values of `SEQUENCE`, `SET`, `CHOICE` | Types and values of the structures        | On      |
 | Fields of `CLASS` and phrases of `WITH SYNTAX`     | `CLASS`, `WITH SYNTAX`                    | On      |
-| Settings and phrases of information objects        | Body of an object                         | On      |
+| Settings of information objects (raw notation)     | Body of an object, raw notation           | On      |
+| Phrases of information objects (`WITH SYNTAX` notation) | Body of an object, `WITH SYNTAX` notation | On |
 | Elements of `WITH COMPONENTS`                      | `WITH COMPONENTS`                         | Off     |
 
 ```asn1

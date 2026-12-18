@@ -67,7 +67,7 @@ IDEs.
   folding, formatting, structure view, breadcrumbs and sticky lines for classes
 * Information object assignments (`read OPERATION ::= { CODE 1 ARGUMENT INTEGER }` or `{ &code 1, &Argument INTEGER }`,
   X.681 clause 11): the raw notation and the notation of `WITH SYNTAX`, references to the class, the fields and other
-  objects (navigation, rename), an own color for objects (like a Java generic type), completion of the class, the fields
+  objects (navigation, rename), an own color for objects (like a Java class, in italics), completion of the class, the fields
   (inserted with their ampersand), the words of `WITH SYNTAX`, types and values, checks (unknown, duplicate and missing
   fields, wrong words, commas, `UNIQUE` values) and folding
 * Intention to extract the type of a value assignment or type assignment (again and again) into a type assignment of its
@@ -245,7 +245,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Checks: unknown class or field, duplicate or missing field, value or type missing, unknown word, commas, `UNIQUE` value | Implemented |
 | Completion of the class, fields (raw), words of `WITH SYNTAX`, types and values; folding of the body | Implemented |
 | Structure view and breadcrumbs of objects (own icon, `name : Class`)                           | Implemented |
-| Formatting of objects (phrases per line, own layout of body and phrase, columns)               | Implemented |
+| Formatting of objects (phrases per line, own layout of body and phrase for raw and WITH SYNTAX notation, columns) | Implemented |
 | Quickfix for missing fields, unused warning of objects, value checked against the field type  | Implemented |
 | Information object sets, use of a class in constraints and parameters                          | Planned     |
 | Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |

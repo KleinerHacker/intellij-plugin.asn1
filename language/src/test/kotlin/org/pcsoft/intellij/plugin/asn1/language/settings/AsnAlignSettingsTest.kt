@@ -17,20 +17,21 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.jdom.Element
 
 /**
- * Tests for the four switches that align the elements of a wrapped list in columns: their defaults, their mapping to
+ * Tests for the five switches that align the elements of a wrapped list in columns: their defaults, their mapping to
  * the groups of lists and their storage in the settings file.
  */
 class AsnAlignSettingsTest : BasePlatformTestCase() {
     /**
      * Use case: the code style settings of a project that has not been changed.
-     * Expected: structures and classes are aligned, `WITH COMPONENTS` is not.
+     * Expected: structures, classes and both notations of the objects are aligned, `WITH COMPONENTS` is not.
      */
     fun testDefaults() {
         val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
 
         assertTrue(custom.ALIGN_STRUCTURES)
         assertTrue(custom.ALIGN_CLASSES)
-        assertTrue(custom.ALIGN_OBJECTS)
+        assertTrue(custom.ALIGN_OBJECT_RAW)
+        assertTrue(custom.ALIGN_OBJECT_SYNTAX)
         assertFalse(custom.ALIGN_WITH_COMPONENTS)
     }
 
@@ -42,10 +43,12 @@ class AsnAlignSettingsTest : BasePlatformTestCase() {
         val custom = AsnCodeStyleSettings(CodeStyle.createTestSettings(null))
         custom.ALIGN_STRUCTURES = false
         custom.ALIGN_CLASSES = true
-        custom.ALIGN_OBJECTS = false
+        custom.ALIGN_OBJECT_RAW = false
+        custom.ALIGN_OBJECT_SYNTAX = true
         custom.ALIGN_WITH_COMPONENTS = true
 
-        assertFalse(custom.alignInColumns(AsnListGroup.OBJECT))
+        assertFalse(custom.alignInColumns(AsnListGroup.OBJECT_RAW))
+        assertTrue(custom.alignInColumns(AsnListGroup.OBJECT_SYNTAX))
         assertFalse(custom.alignInColumns(AsnListGroup.STRUCTURE_TYPE))
         assertFalse(custom.alignInColumns(AsnListGroup.STRUCTURE_VALUE))
         assertTrue(custom.alignInColumns(AsnListGroup.CLASS_TYPE))
@@ -54,17 +57,24 @@ class AsnAlignSettingsTest : BasePlatformTestCase() {
         for (group in listOf(AsnListGroup.ENUMERATED_TYPE, AsnListGroup.BIT_STRING_TYPE, AsnListGroup.BIT_STRING_VALUE, AsnListGroup.OID_VALUE)) {
             assertFalse(group.name, custom.alignInColumns(group))
         }
+
+        custom.ALIGN_OBJECT_RAW = true
+        custom.ALIGN_OBJECT_SYNTAX = false
+        assertTrue(custom.alignInColumns(AsnListGroup.OBJECT_RAW))
+        assertFalse(custom.alignInColumns(AsnListGroup.OBJECT_SYNTAX))
     }
 
     /**
      * Use case: changed switches are saved to the settings file and read again.
-     * Expected: every switch has its changed value after reading.
+     * Expected: every switch has its changed value after reading, the two notations of the objects independently.
      */
     fun testSwitchesAreWrittenAndRead() {
         val container = CodeStyle.createTestSettings(null)
         val changed = AsnCodeStyleSettings(container)
         changed.ALIGN_STRUCTURES = false
         changed.ALIGN_CLASSES = false
+        changed.ALIGN_OBJECT_RAW = false
+        changed.ALIGN_OBJECT_SYNTAX = true
         changed.ALIGN_WITH_COMPONENTS = true
         val element = Element("code_scheme")
 
@@ -74,6 +84,8 @@ class AsnAlignSettingsTest : BasePlatformTestCase() {
 
         assertFalse(read.ALIGN_STRUCTURES)
         assertFalse(read.ALIGN_CLASSES)
+        assertFalse(read.ALIGN_OBJECT_RAW)
+        assertTrue(read.ALIGN_OBJECT_SYNTAX)
         assertTrue(read.ALIGN_WITH_COMPONENTS)
     }
 }

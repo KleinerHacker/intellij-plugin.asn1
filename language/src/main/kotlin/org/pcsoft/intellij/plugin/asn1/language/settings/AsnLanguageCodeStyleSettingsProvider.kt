@@ -22,8 +22,9 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 /**
  * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs: the indent
  * options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global value by
- * default) and the three switches that align the elements of a wrapped list in columns (structures, classes,
- * `WITH COMPONENTS`) in "Wrapping and Braces" and the spaces in "Spacing": around `::=`, within braces and within
+ * default) and the five switches that align the elements of a wrapped list in columns (structures, classes, the
+ * raw notation and the notation of `WITH SYNTAX` of the information objects, `WITH COMPONENTS`) in "Wrapping and Braces"
+ * and the spaces in "Spacing": around `::=`, within braces and within
  * parentheses (the standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front
  * of the opening braces and parentheses (separately for constraints and named numbers), within empty braces and empty
  * parentheses, around the operators of a constraint (`..`, `|` and `^`, `!`) and around comma and colon (standard options
@@ -58,8 +59,12 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnBundle.message("codestyle.option.align-classes"), alignGroup,
                 )
                 consumer.showCustomOption(
-                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_OBJECTS,
-                    AsnBundle.message("codestyle.option.align-objects"), alignGroup,
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_RAW,
+                    AsnBundle.message("codestyle.option.align-object-raw"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_SYNTAX,
+                    AsnBundle.message("codestyle.option.align-object-syntax"), alignGroup,
                 )
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,

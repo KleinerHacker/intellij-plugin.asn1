@@ -55,7 +55,7 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
             }
             AsnTypes.OBJECT_FIELD_REF -> keyOfDeclaration(AsnObjectFieldReference(element).resolve())
             AsnTypes.DEFINED_CLASS ->
-                AsnSyntaxHighlighter.TYPE_NAME.takeIf { AsnDefinedClassReference(element).resolve() != null }
+                AsnSyntaxHighlighter.CLASS_NAME.takeIf { AsnDefinedClassReference(element).resolve() != null }
             AsnTypes.SYNTAX_FIELD_REF -> keyOfDeclaration(AsnClassFieldReference(element).resolve())
             AsnTypes.NAMED_VALUE_REF -> keyOfDeclaration(AsnNamedValueReference(element).resolve())
             AsnTypes.CONSTRAINT_COMPONENT_REF ->

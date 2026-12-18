@@ -144,6 +144,16 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_TYPE_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
 
         /**
+         * The name of an information object class (`Operation ::= CLASS { ... }`) and every reference to it, also the
+         * one in front of an object (set by the [AsnAnnotator] and the [AsnNameHighlightingAnnotator]). A class is no
+         * type, so it has its own key and its own color setting; it starts like [TYPE_NAME] (the class name of the
+         * language defaults) and can be changed on its own.
+         */
+        @JvmField
+        val CLASS_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_CLASS_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+
+        /**
          * The name of a component of a `SEQUENCE`, `SET` or `CHOICE` type or of the element of a `SEQUENCE OF`/
          * `SET OF` type, and every reference to it (set by the [AsnNameHighlightingAnnotator]).
          */
@@ -163,9 +173,11 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
 
         /**
          * The name of an information object (`read OPERATION ::= { ... }`) and every reference to it (set by the
-         * [AsnNameHighlightingAnnotator]). Initially colored like a generic type parameter in Java, the same as
-         * [TYPE_FIELD_NAME]: the platform has no such key to fall back to, so the default color is bundled in
-         * `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`. Its own key, so the color can be changed on its own.
+         * [AsnNameHighlightingAnnotator]). An object is no value but a concrete form of its class (a type level
+         * description that is never encoded), so it looks like the name of a Java class, in italics: the foreground
+         * comes from the fallback [DefaultLanguageHighlighterColors.CLASS_NAME], the italic font is bundled in
+         * `colorSchemes/ASN1.xml` / `ASN1Darcula.xml` (Java's own "abstract class" key belongs to the Java plugin, which
+         * `language` must not depend on). Its own key, so the color can be changed on its own.
          */
         @JvmField
         val OBJECT_NAME: TextAttributesKey =

@@ -47,8 +47,8 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
                 AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT,
                 AsnSyntaxHighlighter.OPERATOR, AsnSyntaxHighlighter.BRACES, AsnSyntaxHighlighter.COMMA,
                 AsnSyntaxHighlighter.MODULE_NAME, AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME,
-                AsnSyntaxHighlighter.TYPE_NAME, AsnSyntaxHighlighter.FIELD_NAME, AsnSyntaxHighlighter.TYPE_FIELD_NAME,
-                AsnSyntaxHighlighter.OBJECT_NAME, AsnSyntaxHighlighter.CONSTANT_NAME,
+                AsnSyntaxHighlighter.TYPE_NAME, AsnSyntaxHighlighter.CLASS_NAME, AsnSyntaxHighlighter.FIELD_NAME,
+                AsnSyntaxHighlighter.TYPE_FIELD_NAME, AsnSyntaxHighlighter.OBJECT_NAME, AsnSyntaxHighlighter.CONSTANT_NAME,
                 AsnSyntaxHighlighter.BAD_CHARACTER, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE,
                 AsnSyntaxHighlighter.UNUSED_DECLARATION,
             ),
@@ -56,6 +56,22 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
         )
         assertEquals(keys.size, keys.toSet().size)
         assertTrue(page.attributeDescriptors.none { it.displayName.isBlank() })
+    }
+
+    /**
+     * Use case: the user changes the color of an information object class.
+     * Expected: the class has its own entry (not the one of the type assignments) with its own tag in the demo text,
+     * and its own name in the group "Names".
+     */
+    fun testClassHasItsOwnEntryAndTag() {
+        val tags = page.additionalHighlightingTagToDescriptorMap
+
+        assertSame(AsnSyntaxHighlighter.CLASS_NAME, tags["class"])
+        assertNotSame(AsnSyntaxHighlighter.TYPE_NAME, AsnSyntaxHighlighter.CLASS_NAME)
+        assertEquals(
+            "Names//Information object class name and reference",
+            page.attributeDescriptors.first { it.key == AsnSyntaxHighlighter.CLASS_NAME }.displayName,
+        )
     }
 
     /**
