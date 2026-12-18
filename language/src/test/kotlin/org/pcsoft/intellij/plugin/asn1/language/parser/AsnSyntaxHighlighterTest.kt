@@ -129,8 +129,9 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the keywords, special values and operators of constraints.
-     * Expected: words get the keyword key, operators the operator key with the standard operator color.
+     * Use case: the keywords, special values and operators of constraints, and the minus sign of a number.
+     * Expected: words get the keyword key, operators (the minus sign included) the operator key with the standard
+     * operator color.
      */
     fun testConstraintTokens() {
         listOf(
@@ -143,6 +144,7 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(it).toList()) }
         listOf(
             AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
+            AsnTypes.MINUS,
         ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(it).toList()) }
         assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.OPERATOR.fallbackAttributeKey)
     }

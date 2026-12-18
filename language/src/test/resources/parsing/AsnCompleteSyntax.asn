@@ -52,6 +52,7 @@ DEFINITIONS
     -- Enumerations, with automatic, literal and referenced values
     blueValue INTEGER ::= 5
     colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
+    signedLevel ENUMERATED { low(-1), zero(0), high(1) } ::= low
 
     -- Object identifier values
     countryArc INTEGER ::= 840

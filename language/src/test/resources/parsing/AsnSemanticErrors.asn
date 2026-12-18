@@ -69,6 +69,13 @@ Declaration-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     -- Named bits and enumerations
     dupBit BIT STRING { a(0), a(1) } ::= '0'B
     dupBitNumber BIT STRING { a(0), b(0) } ::= '0'B
+    negativeBit BIT STRING { a(-1) } ::= '0'B
+    realBit BIT STRING { a(1.5) } ::= '0'B
+    realEnumValue ENUMERATED { a(1.5) } ::= a
+    realTag [1.5] INTEGER ::= 1
+    negativeArc OBJECT IDENTIFIER ::= { 1 -2 }
+    realArc OBJECT IDENTIFIER ::= { 1 2.5 }
+    dupSignedEnumValue ENUMERATED { a(-1), b(-1) } ::= a
     unusedBit BIT STRING { a(0), b(1) } ::= { a }
     dupEnum ENUMERATED { a, a } ::= a
     dupEnumValue ENUMERATED { a(0), b(0) } ::= a
@@ -102,6 +109,11 @@ END
 Tag-Errors DEFINITIONS ::= BEGIN
     universalTag [UNIVERSAL 2] INTEGER ::= 1
     negativeTag [-1] INTEGER ::= 1
+    negativeSpacedTag [- 1] INTEGER ::= 1
+    negativeZeroTag [-0] INTEGER ::= 1
+    negativeZeroValue INTEGER ::= -0
+    negativeNumber INTEGER ::= -1
+    negativeReferencedTag [negativeNumber] INTEGER ::= 1
     implicitChoice [0] IMPLICIT CHOICE { a INTEGER, b BOOLEAN } ::= a: 1
     duplicateTag SET { a INTEGER, b INTEGER } ::= { a 1, b 2 }
     redundantMode [0] EXPLICIT INTEGER ::= 1

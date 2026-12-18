@@ -48,6 +48,8 @@ a reason for the parser to fail; it is reported afterwards, on the finished PSI 
   depends on the spelling)
     * Builds the PSI tree from the SHAPE of the text only (e.g. `<name> ::= <type>` is a type assignment,
       `<name> <type> ::= <value>` is a value assignment)
+    * A number position accepts EVERY form of a number (sign, real number, leading zeros), NEVER only the form the
+      specification demands there (rule `anyNumber`); a wrong sign or fraction is reported by the annotator
     * A name position accepts EVERY word of the lexer (any letters), NEVER only the spelling the specification demands
     * NEVER make a construct depend on the spelling of a name, so one wrong letter does not break the structure
       of the declaration, its references and everything behind it

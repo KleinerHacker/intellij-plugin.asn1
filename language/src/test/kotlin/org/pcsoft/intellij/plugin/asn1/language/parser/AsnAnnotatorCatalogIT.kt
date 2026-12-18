@@ -252,6 +252,13 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
             "annotator.named-bit.name.duplicate", "x BIT STRING { a(0), ${OPEN}a$CLOSE(1) } ::= '0'B",
         ),
         Case("annotator.named-bit.number.duplicate", "x BIT STRING { a(0), b(${OPEN}0$CLOSE) } ::= '0'B"),
+        Case("annotator.named-bit.number.negative", "x BIT STRING { a(${OPEN}-1$CLOSE) } ::= '0'B"),
+        Case(
+            "annotator.number.negative-zero", "x INTEGER ::= ${OPEN}-0$CLOSE", severity = HighlightSeverity.WEAK_WARNING,
+            fixes = listOf(fix("quickfix.number.remove-minus")), after = "x INTEGER ::= 0",
+        ),
+        Case("annotator.number.not-whole", "x BIT STRING { a(${OPEN}1.5$CLOSE) } ::= '0'B"),
+        Case("annotator.oid.number.negative", "x OBJECT IDENTIFIER ::= { 1 ${OPEN}-2$CLOSE }"),
         Case(
             "annotator.named-bit.unused", "x BIT STRING { a(0), ${OPEN}b$CLOSE(1) } ::= { a }", args = listOf("b"),
             severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("b(1)"),

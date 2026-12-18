@@ -68,7 +68,8 @@ A `BIT STRING` type may declare a named bit list directly after the type (ITU-T 
 Flags ::= BIT STRING { urgent(0), active(1), locked(7) }
 ```
 
-The bit position in the parentheses is either a literal number or a reference to an already defined value. Its
+The bit position in the parentheses is either a literal number or a reference to an already defined value; it must not
+be negative (clause 22.1 allows a plain number only, a minus sign is reported). Its
 value may then be given as the list of its set named bits (clause 22.4), instead of the simple literal form:
 
 ```asn1
@@ -105,10 +106,12 @@ written inline on a value assignment:
 flag ENUMERATED { yes, no } ::= no
 ```
 
-Each item's value is optional and, if given, either a literal number or a reference to an already defined value:
+Each item's value is optional and, if given, either a literal number or a reference to an already defined value. The
+number is a signed number (clause 19.1), so it may be negative:
 
 ```asn1
 flag ENUMERATED { yes(1), no(2) } ::= no
+level ENUMERATED { low(-1), zero(0), high(1) } ::= low
 ```
 
 Each name used as the value resolves to its declaration in the enumeration item list of the value's own type

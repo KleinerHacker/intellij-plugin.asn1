@@ -30,7 +30,15 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
     fun testObjectBodyRegion() {
         myFixture.configureByText(
             "test.asn",
-            """\n                Test DEFINITIONS ::= BEGIN\n                  OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }\n                  a OP ::= {\n                    &code 1\n                  }\n                  b OP ::= { &code 2 }\n                END\n            """.trimIndent(),
+            """
+                Test DEFINITIONS ::= BEGIN
+                  OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }
+                  a OP ::= {
+                    &code 1
+                  }
+                  b OP ::= { &code 2 }
+                END
+            """.trimIndent(),
         )
         val builder = LanguageFolding.INSTANCE.allForLanguage(AsnLanguage).filterIsInstance<AsnFoldingBuilder>().single()
         val document = myFixture.editor.document
@@ -42,7 +50,16 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
         assertFalse(builder.isCollapsedByDefault(regions.single().element))
     }
 
-    private val multiLine = """\n        Test DEFINITIONS ::= BEGIN\n          OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }\n          a OP ::= {\n            CODE 1\n            ARG Level\n            NAME x\n          }\n        END\n    """.trimIndent()
+    private val multiLine = """
+        Test DEFINITIONS ::= BEGIN
+          OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }
+          a OP ::= {
+            CODE 1
+            ARG Level
+            NAME x
+          }
+        END
+    """.trimIndent()
 
     private fun placeholderAt(margin: Int): String {
         val settings = CodeStyle.createTestSettings(CodeStyle.getSettings(project))
@@ -151,16 +168,14 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: an object in the raw notation sets a field the class does not declare, and an object of an unknown class
-     * is folded.
-     * Expected: the unknown setting is shown with its value only, in front of the others; without a class only `{...}`
-     * is shown. Nothing fails.
+     * Use case: an object in the raw notation sets a field the class does not declare and is folded.
+     * Expected: the unknown setting is shown with its value only, in front of the others. Nothing fails. (An object of
+     * an unknown class is no object for the parser, so it has no such region.)
      */
     fun testRawBodyWithUnknownFieldOrClass() {
         val text = "a OP ::= {NL    &code 1,NL    &other 7NL  }".replace("NL", NEWLINE)
 
         assertEquals(" 7 CODE 1 ", placeholderOf(twoFields, text, "&code"))
-        assertEquals("...", placeholderOf("X ::= INTEGER", text, "&code"))
     }
 
     private fun checkWithSyntaxBodyStaysAsItIs() {

@@ -258,7 +258,11 @@ tag ::= LBRACKET tagClass? tagNumber RBRACKET tagMode? { pin=1 recoverWhile=tagR
 
 private tagClass ::= UNIVERSAL_KEYWORD | APPLICATION_KEYWORD | PRIVATE_KEYWORD
 
-private tagNumber ::= (MINUS? NUMBER) | definedValue
+// Every place that takes a number accepts every form of a number (a sign, a real number): a number is a number. Whether
+// the sign or the fraction is allowed there is checked by the annotators (skill parser).
+private anyNumber ::= MINUS? (NUMBER | REAL_NUMBER)
+
+private tagNumber ::= anyNumber | definedValue
 
 private tagMode ::= IMPLICIT | EXPLICIT
 
@@ -369,8 +373,9 @@ private namedBitListRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN
 // renamed and resolved to from a NamedBitList value (namedBitValueRef).
 namedBit ::= <<bitNameWord>> IDENTIFIER LPAREN bitNumber RPAREN { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitNameOwner" }
 
-// The bit position, either a literal number or a reference to an already defined value.
-bitNumber ::= NUMBER | definedValue
+// The bit position, either a literal number or a reference to an already defined value. X.680 clause 22.1 allows no sign
+// here; a minus is accepted anyway (the grammar is tolerant) and reported by the annotator.
+bitNumber ::= anyNumber | definedValue
 
 // X.680 clause 20: the enumeration of an ENUMERATED type, e.g. { yes, no } or { yes(1), no(2) }. Pinned on
 // LBRACE: once opened, whatever is missing behind it is reported as an error rather than treated as unrelated junk.
@@ -385,8 +390,9 @@ enumerationItemList ::= LBRACE (enumerationItem (<<listSeparator>> enumerationIt
 enumerationItem ::= <<itemNameWord>> IDENTIFIER (LPAREN enumerationValue RPAREN)?
     { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemNameOwner" }
 
-// The value of an enumeration item, either a literal number or a reference to an already defined value.
-enumerationValue ::= NUMBER | definedValue
+// The value of an enumeration item, either a literal number or a reference to an already defined value. X.680 clauses
+// 19.1 and 20.1: the number is a SignedNumber, so it may be negative.
+enumerationValue ::= anyNumber | definedValue
 
 // Only these value notations are real structures for now; every other value (e.g. of a character range or a time
 // type) is a tolerant one-token placeholder without error. valueList is tried first and only where the declared type
@@ -850,7 +856,7 @@ definitiveObjIdComponent ::= definitiveNameAndNumberForm | nameForm | definitive
 
 definitiveNameAndNumberForm ::= nameForm LPAREN definitiveNumberForm RPAREN { pin=2 }
 
-definitiveNumberForm ::= NUMBER
+definitiveNumberForm ::= anyNumber
 
 // ---------------------------------------------------------------------------------------------------------
 // Object identifier value (ITU-T X.680, clause 32) as a description of its own: reused wherever an object
@@ -870,7 +876,7 @@ objIdComponents ::= nameAndNumberForm | nameForm | numberForm
 
 nameAndNumberForm ::= nameForm LPAREN numberForm RPAREN { pin=2 }
 
-numberForm ::= NUMBER | definedValue
+numberForm ::= anyNumber | definedValue
 
 // X.680 clause 13.9: a reference, by name, to a value assigned elsewhere in the same module by a value
 // assignment (e.g. the "x" in "name(x)", used as a NamedBit's or a NumberForm's bit position). The mixin

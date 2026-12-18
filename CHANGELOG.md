@@ -378,6 +378,15 @@
 
 ### Fixed
 
+- **Negative zero.** A zero with a minus sign (`-0`) is shown as a weak warning, with a quickfix that removes the minus
+  sign.
+- **Numbers in every form.** Every place that takes a number (tag number, bit number of a named bit, value of an
+  enumeration item, arc of an object identifier) parses every form of a number (negative, real, with a leading zero);
+  the annotator reports what is not allowed there: a negative tag number, bit number or arc, and a real number. The value
+  of an `ENUMERATED` item may be negative (`low(-1)`, X.680 clauses 19.1 and 20.1); a duplicate value is found with
+  its sign.
+- **Minus sign.** The minus sign in front of a number (`-5`) is highlighted as an operator, like the other operators.
+
 - **Keywords in the body of an object.** The words of a builtin type in the notation of `WITH SYNTAX` (`ARGUMENT INTEGER`,
   `OCTET STRING`) are highlighted as keywords, also in an inline object of an object set.
 

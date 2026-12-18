@@ -45,7 +45,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             KEYWORD_KEYS
 
         AsnTypes.ASSIGN, AsnTypes.COLON,
-        AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION ->
+        AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
+        AsnTypes.MINUS ->
             OPERATOR_KEYS
 
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
@@ -74,8 +75,8 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val KEYWORD: TextAttributesKey = createTextAttributesKey("ASN1_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD)
 
         /**
-         * All operators: the assignment operator `::=`, the colon and the operators of constraints (`..`, `...`,
-         * `|`, `^`, `<` and `!`).
+         * All operators: the assignment operator `::=`, the colon, the operators of constraints (`..`, `...`,
+         * `|`, `^`, `<` and `!`) and the minus sign in front of a number.
          */
         @JvmField
         val OPERATOR: TextAttributesKey =
