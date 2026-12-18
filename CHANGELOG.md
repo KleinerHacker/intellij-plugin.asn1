@@ -348,6 +348,10 @@
 
 ### Changed
 
+- **Used entries stay in the completion.** A field of an object or of a `WITH SYNTAX` list, a component of a
+  `SEQUENCE`/`SET` value or of `WITH COMPONENTS` and a named bit of a `BIT STRING` value that is written already is no
+  longer removed from the completion list: it stays in it, in red letters and behind the free entries. A name counts
+  as written wherever it stands in the list, in front of the caret, behind it or at it (the entry the caret stands in), in every place alike.
 - **Color settings in groups.** The page *Settings > Editor > Color Scheme > ASN.1* lists the highlightings in the groups
   *Literals*, *Comments*, *Operators and punctuation*, *Names* and *Errors and hints* instead of one long list.
 - **One operator color.** The colors *Assignment operator* and *Constraint operator* are merged into *Operator*; `::=`

@@ -79,7 +79,8 @@ Each name in such a value list resolves to its declaration in the named bit list
 
 * **Navigate to declaration / find usages** work on the declared names.
 * **Rename refactoring** on a declared name renames every usage along with it.
-* **Completion** inside the braces offers exactly the names declared for that value's own type.
+* **Completion** inside the braces offers exactly the names declared for that value's own type. A named bit that is
+  written already stays in the list, in red letters and behind the others.
 * A name that is not declared is shown in red letters, like an unresolved symbol.
 * A named bit value list written on a type other than `BIT STRING` is reported as an error.
 * A literal empty brace pair (`{ }`, clause 22.9's own empty form, meaning no named bit is set) is accepted too.
@@ -175,7 +176,9 @@ value's own type notation, the same reference pattern as a named bit or enumerat
 * **Navigate to declaration / find usages** work on the declared names.
 * **Rename refactoring** on a declared name renames every usage along with it.
 * **Completion** inside the named value list's braces, resp. directly behind `::=` for a `CHOICE`, offers exactly
-  the names declared for that value's own type.
+  the names declared for that value's own type. A component of a `SEQUENCE` or `SET` that is written already stays in
+  the list, in red letters and behind the others. The elements of a `SEQUENCE OF` and a `SET OF` may repeat, so none is
+  marked.
 * A name that is not declared is shown in red letters, like an unresolved symbol; a named value list or a chosen
   alternative written on a type other than the one it requires is reported as an error.
 * A resolved name's own value is in turn checked against that component's declared type, recursively - e.g.

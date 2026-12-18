@@ -74,7 +74,10 @@
                 <code>/* */</code>, so no part of it turns back into code.</li>
             <li><b>Completion</b> &mdash; the tag default <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code>
                 and <code>AUTOMATIC TAGS</code>, and the module keywords <code>DEFINITIONS</code>,
-                <code>BEGIN</code> and <code>END</code>.</li>
+                <code>BEGIN</code> and <code>END</code>. Where a name may be written only once (fields of an
+                information object and of a <code>WITH SYNTAX</code> list, components of a <code>SEQUENCE</code> or
+                <code>SET</code> value and of <code>WITH COMPONENTS</code>, named bits of a <code>BIT STRING</code>
+                value) the names written already stay in the list, in red letters and behind the others.</li>
             <li><b>Tagging</b> &mdash; tagged types (<code>[APPLICATION 5] IMPLICIT INTEGER</code>, also several tags
                 in a row) in front of every type, component and collection element, with highlighting, bracket
                 matching, completion of classes and modes and formatting in one line. <code>IMPLICIT</code> in front

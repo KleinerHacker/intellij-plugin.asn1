@@ -49,26 +49,26 @@ class AsnObjectCompletionTest : BasePlatformTestCase() {
 
     /**
      * Use case: completion after the first setting in each notation.
-     * Expected: only the notation in use is offered, and a field that is set is not offered again.
+     * Expected: only the notation in use is offered, and a field that is set stays in the list (shown in red letters, see
+     * [AsnUsedItemsCompletionTest]).
      */
     fun testNotationStaysFixed() {
         val raw = complete("a OP ::= { &code 1, <caret> }")
-        assertContainsElements(raw, "flag", "Arg")
-        assertDoesntContain(raw, "code", "FLAG", "ARG")
+        assertContainsElements(raw, "code", "flag", "Arg")
+        assertDoesntContain(raw, "CODE", "FLAG", "ARG")
         val syntax = complete("a OP ::= { CODE 1 <caret> }")
-        assertContainsElements(syntax, "FLAG", "ARG")
-        assertDoesntContain(syntax, "CODE", "flag", "Arg")
+        assertContainsElements(syntax, "CODE", "FLAG", "ARG")
+        assertDoesntContain(syntax, "code", "flag", "Arg")
     }
 
     /**
      * Use case: completion behind the ampersand.
-     * Expected: the fields that are not set yet.
+     * Expected: all fields of the class, also the one that is set already.
      */
     fun testFieldsBehindAmpersand() {
         val items = complete("a OP ::= { &code 1, &<caret> }")
 
-        assertContainsElements(items, "flag", "Arg")
-        assertDoesntContain(items, "code")
+        assertContainsElements(items, "code", "flag", "Arg")
     }
 
     /**

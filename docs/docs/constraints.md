@@ -81,7 +81,8 @@ Information object classes are not supported, therefore neither are table constr
 
 * The keywords and operators of constraints are highlighted.
 * Completion offers the constraints fitting the type, the set operators, `MAX`, `SIZE` behind `SEQUENCE`/`SET`, the
-  component names and `PRESENT`/`ABSENT`/`OPTIONAL` inside `WITH COMPONENTS`, and values of the required type.
+  component names and `PRESENT`/`ABSENT`/`OPTIONAL` inside `WITH COMPONENTS`, and values of the required type. A
+  component name that is written already inside `WITH COMPONENTS` stays in the list, in red letters and behind the others.
 * Names inside `WITH COMPONENTS` support navigation and rename.
 * The quickfix for missing mandatory components chooses a value written in the constraint if its usual placeholder
   would violate it.

@@ -154,12 +154,13 @@ class AsnClassCompletionTest : BasePlatformTestCase() {
 
     /**
      * Use case: completion inside the list where one field is used already.
-     * Expected: the field that is used is not offered again, the other one is; the field of another class is never offered.
+     * Expected: both fields of the class stay in the list (the used one is shown in red letters, see
+     * [AsnUsedItemsCompletionTest]); the field of another class is never offered.
      */
-    fun testUsedFieldsAreNotOfferedAgain() {
+    fun testUsedFieldsStayInTheList() {
         val items = complete("OTHER ::= CLASS { &foreign INTEGER } $head { CODE &code ARG <caret> }")
-        assertContainsElements(items, "Arg")
-        assertDoesntContain(items, "code", "foreign")
+        assertContainsElements(items, "code", "Arg")
+        assertDoesntContain(items, "foreign")
     }
 
     /**

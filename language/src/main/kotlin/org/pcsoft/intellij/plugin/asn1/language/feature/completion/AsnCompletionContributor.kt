@@ -29,6 +29,7 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
+import com.intellij.ui.JBColor
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.AsnIcons
@@ -64,6 +65,10 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
  * and keywords of its fields, `WITH SYNTAX` and the fields inside its `WITH SYNTAX` list, and of an information
  * object assignment ([ObjectProvider]): its class and the fields and words of its body, in the raw notation as well as
  * in the notation of `WITH SYNTAX`.
+ *
+ * Where a name may be written only once in a list (the fields of an object and of a `WITH SYNTAX` list, the components
+ * of a `SEQUENCE`/`SET` value and of `WITH COMPONENTS`, the named bits of a `BIT STRING` value) the names that are
+ * written already stay in the list, shown in red letters and behind the others ([UsedItems]).
  */
 class AsnCompletionContributor : CompletionContributor() {
     init {
@@ -123,6 +128,102 @@ class AsnCompletionContributor : CompletionContributor() {
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             ValueProvider,
         )
+    }
+
+    /**
+     * Marks the entries of a completion list whose name is written already, in a place where a name may be written only
+     * once: they stay in the list (everything that is available is offered), in red letters and behind the free ones.
+     * A name counts as written wherever it stands in the list, in front of the caret, behind it, at the caret (a name that
+     * starts at the caret) and in the caret (the word the caret stands in or touches), in every place alike.
+     */
+    object UsedItems {
+        private const val PRIORITY = -10.0
+
+        /**
+         * [element] as an entry that is used already: red letters and a priority below the free entries.
+         */
+        fun mark(element: LookupElementBuilder): LookupElement =
+            PrioritizedLookupElement.withPriority(element.withItemTextForeground(JBColor.RED), PRIORITY)
+
+        /**
+         * [element], marked as used if [used] is set.
+         */
+        fun of(element: LookupElementBuilder, used: Boolean): LookupElement = if (used) mark(element) else element
+
+        /**
+         * The names that start an entry of the list opened at distance [opener] in front of [position] and of the rest of
+         * that list behind it ([namesIn] and [namesAfter]).
+         */
+        fun namesAround(tokens: AsnPrecedingTokens, opener: Int, parameters: CompletionParameters): Set<String> =
+            namesIn(tokens, opener) + namesAfter(parameters.position) + listOfNotNull(wordAt(parameters))
+
+        /**
+         * The word of the file the caret stands in or touches (letters, digits, `-` and `_`, as far as it reaches in both
+         * directions), `null` if there is none. It is read from the original file, the copy of the completion has the
+         * dummy identifier in it. A name that is written there counts as used: the entry the caret is in is marked like
+         * every other.
+         */
+        fun wordAt(parameters: CompletionParameters): String? {
+            val text = parameters.originalFile.text
+            val offset = parameters.offset.coerceIn(0, text.length)
+            fun inWord(c: Char) = c.isLetterOrDigit() || c == '-' || c == '_'
+            var start = offset
+            while (start > 0 && inWord(text[start - 1])) start--
+            var end = offset
+            while (end < text.length && inWord(text[end])) end++
+            return text.substring(start, end).ifEmpty { null }
+        }
+
+        /**
+         * The names that start an entry of the list opened at distance [opener] in front of the caret (a name directly
+         * behind the opening brace or behind a comma): the components of a value or of `WITH COMPONENTS`, the named
+         * bits. What stands inside a nested pair of braces, parentheses or brackets is not looked at.
+         */
+        fun namesIn(tokens: AsnPrecedingTokens, opener: Int): Set<String> {
+            val names = HashSet<String>()
+            var depth = 0
+            for (distance in opener - 1 downTo 1) {
+                val token = tokens[distance] ?: continue
+                when (token.type) {
+                    AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.LBRACKET -> depth++
+                    AsnTypes.RBRACE, AsnTypes.RPAREN, AsnTypes.RBRACKET -> depth--
+                    AsnTypes.IDENTIFIER -> if (depth == 0 && (distance + 1 == opener || tokens.typeAt(distance + 1) == AsnTypes.COMMA)) {
+                        names += token.text
+                    }
+                }
+            }
+            return names
+        }
+
+        /**
+         * The names that start an entry (a name behind a comma, or directly behind [position] when the caret stands in
+         * front of an entry) of the list [position] stands in, behind [position], up to the closing brace of the list. What stands inside a nested pair of braces, parentheses or brackets is not looked
+         * at. Stops at the end of the assignment, so a broken list does not read the text of the next one.
+         */
+        fun namesAfter(position: PsiElement): Set<String> {
+            val names = HashSet<String>()
+            var depth = 0
+            var behindComma = true
+            var leaf = PsiTreeUtil.nextLeaf(position, true)
+            while (leaf != null) {
+                if (leaf !is PsiWhiteSpace && leaf !is PsiComment && leaf.textLength > 0) {
+                    val type = leaf.node?.elementType
+                    when (type) {
+                        AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.LBRACKET -> depth++
+                        AsnTypes.RBRACE, AsnTypes.RPAREN, AsnTypes.RBRACKET -> {
+                            if (depth == 0) return names
+                            depth--
+                        }
+
+                        AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return names
+                        AsnTypes.IDENTIFIER -> if (depth == 0 && behindComma) names += leaf.text
+                    }
+                    behindComma = depth == 0 && type == AsnTypes.COMMA
+                }
+                leaf = PsiTreeUtil.nextLeaf(leaf, true)
+            }
+            return names
+        }
     }
 
     /**
@@ -514,17 +615,34 @@ class AsnCompletionContributor : CompletionContributor() {
             val type = position.node?.elementType
             if (type == AsnTypes.STRING_TEXT || type == AsnTypes.BINARY_TEXT) return
             val tokens = AsnPrecedingTokens.of(position)
+            val used = usedComponents(tokens, parameters)
             for (keyword in keywordsAt(tokens)) {
                 result.addElement(
-                    LookupElementBuilder.create(keyword)
-                        .bold()
-                        .withTypeText(AsnBundle.message("completion.keyword.constraint"), true),
+                    UsedItems.of(
+                        LookupElementBuilder.create(keyword)
+                            .bold()
+                            .withTypeText(AsnBundle.message("completion.keyword.constraint"), true),
+                        keyword in used,
+                    ),
                 )
             }
             // The type of a contained subtype or of the contents may be a type assignment as well.
             if (tokens.typeAt(1) == AsnTypes.INCLUDES_KEYWORD || tokens.typeAt(1) == AsnTypes.CONTAINING_KEYWORD) {
                 BuiltinTypeProvider.addTypeAssignments(position, result)
             }
+        }
+
+        /**
+         * The component names that are written in the `WITH COMPONENTS { ... }` around the position already, in front of
+         * it and behind it, empty anywhere else.
+         */
+        private fun usedComponents(tokens: AsnPrecedingTokens, parameters: CompletionParameters): Set<String> {
+            if (tokens.typeAt(1) != AsnTypes.LBRACE && tokens.typeAt(1) != AsnTypes.COMMA) return emptySet()
+            val opener = AsnExpectedTypeScanner.enclosingOpener(tokens, 0) ?: return emptySet()
+            if (tokens.typeAt(opener) != AsnTypes.LBRACE || tokens.typeAt(opener + 1) != AsnTypes.COMPONENTS_KEYWORD) {
+                return emptySet()
+            }
+            return UsedItems.namesAround(tokens, opener, parameters)
         }
 
         private fun keywordsAt(tokens: AsnPrecedingTokens): List<String> {
@@ -652,11 +770,11 @@ class AsnCompletionContributor : CompletionContributor() {
             if (position is PsiComment) return
             val tokens = AsnPrecedingTokens.of(position)
             val elements = when (tokens.typeAt(1)) {
-                AsnTypes.LBRACE -> entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, 1), position)
+                AsnTypes.LBRACE -> entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, 1), position, UsedItems.namesAround(tokens, 1, parameters))
                 AsnTypes.COMMA -> {
                     val opener = AsnExpectedTypeScanner.enclosingOpener(tokens, 1)
                     if (opener != null && tokens.typeAt(opener) == AsnTypes.LBRACE) {
-                        entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, opener), position)
+                        entriesOf(AsnExpectedTypeScanner.typeOfValueAt(tokens, opener), position, UsedItems.namesAround(tokens, opener, parameters))
                     } else {
                         AsnExpectedTypeScanner.typeOfValueAt(tokens)?.let { valuesOf(it, position) }.orEmpty()
                     }
@@ -669,14 +787,19 @@ class AsnCompletionContributor : CompletionContributor() {
             result.stopHere()
         }
 
-        private fun entriesOf(type: AsnExpectedType?, position: PsiElement): List<LookupElementBuilder> {
+        /**
+         * The entries of a new element in braces. The components of a `SEQUENCE`/`SET` and the named bits of a
+         * `BIT STRING` that are in [used] stay in the list, marked ([UsedItems]); the elements of a `SEQUENCE OF`/`SET OF`
+         * may repeat, so none of them is marked.
+         */
+        private fun entriesOf(type: AsnExpectedType?, position: PsiElement, used: Set<String>): List<LookupElement> {
             if (type?.builtinType?.isCollection == true) {
                 type.elementName?.let { return listOf(LookupElementBuilder.create(it)) }
                 return type.elementType?.let { valuesOf(it, position) }.orEmpty()
             }
             return when (type?.builtinType) {
                 AsnBuiltinType.SEQUENCE, AsnBuiltinType.SET, AsnBuiltinType.BIT_STRING ->
-                    type.declaredNames.distinct().map { LookupElementBuilder.create(it) }
+                    type.declaredNames.distinct().map { UsedItems.of(LookupElementBuilder.create(it), it in used) }
 
                 else -> emptyList()
             }
@@ -746,8 +869,9 @@ class AsnCompletionContributor : CompletionContributor() {
      * `OPERATION ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code }`): `CLASS` behind the
      * `::=` of a type assignment, `UNIQUE`, `OPTIONAL` and `DEFAULT` behind the type of a value field (behind a type
      * field only `OPTIONAL` and `DEFAULT`, it has no type), `WITH SYNTAX` behind the field list, and inside the `WITH
-     * SYNTAX` list the fields of the class that are not used yet. The types of a value field are offered by the
-     * [BuiltinTypeProvider]. A field is always inserted with its ampersand, also if it is typed without one.
+     * SYNTAX` list the fields of the class, those the list uses already in red letters behind the others ([UsedItems]).
+     * The types of a value field are offered by the [BuiltinTypeProvider]. A field is always inserted with its
+     * ampersand, also if it is typed without one.
      *
      * Calls [CompletionResultSet.stopHere] inside the `WITH SYNTAX` list, so the fields are not offered a second time.
      */
@@ -835,8 +959,8 @@ class AsnCompletionContributor : CompletionContributor() {
             element.textRange.endOffset <= position.textRange.startOffset
 
         /**
-         * Offers the fields of the class that are not referenced by the `WITH SYNTAX` list yet, if [position] is
-         * written inside it. Returns whether it is.
+         * Offers the fields of the class, those the `WITH SYNTAX` list references already marked as used, if [position]
+         * is written inside it. Returns whether it is.
          *
          * The fields that are used are read from the original file, not from the copy of the completion: its dummy
          * identifier ends with a blank, so a word that stands behind the caret (`&<caret>code`) would become a reference of
@@ -850,6 +974,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 .firstNotNullOfOrNull { original.findElementAt(it)?.let(::syntaxListAround) }
             val list = originalList ?: copyList
             val classAssignment = AsnClassSupport.ownerClassOf(list) ?: AsnClassSupport.ownerClassOf(copyList) ?: return true
+            val caretWord = UsedItems.wordAt(parameters)
             val used = PsiTreeUtil.findChildrenOfType(list, AsnSyntaxFieldRef::class.java)
                 .filterNot {
                     if (originalList != null) it.textRange.startOffset <= offset && offset <= it.textRange.endOffset
@@ -859,17 +984,19 @@ class AsnCompletionContributor : CompletionContributor() {
                 .toSet()
             for (field in AsnClassSupport.fieldsOf(classAssignment)) {
                 val name = AsnClassSupport.nameOf(field) ?: continue
-                if (name in used) continue
                 val isType = AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE
                 result.addElement(
-                    LookupElementBuilder.create(name)
-                        .withPresentableText("&" + name)
-                        .withIcon(if (isType) AsnIcons.TYPE_FIELD else AsnIcons.COMPONENT)
-                        .withTypeText(
-                            AsnBundle.message(if (isType) "completion.class-field.type" else "completion.class-field.value"),
-                            true,
-                        )
-                        .withInsertHandler(AmpersandInsertHandler),
+                    UsedItems.of(
+                        LookupElementBuilder.create(name)
+                            .withPresentableText("&" + name)
+                            .withIcon(if (isType) AsnIcons.TYPE_FIELD else AsnIcons.COMPONENT)
+                            .withTypeText(
+                                AsnBundle.message(if (isType) "completion.class-field.type" else "completion.class-field.value"),
+                                true,
+                            )
+                            .withInsertHandler(AmpersandInsertHandler),
+                        name in used || name == caretWord,
+                    ),
                 )
             }
             return true
@@ -895,10 +1022,11 @@ class AsnCompletionContributor : CompletionContributor() {
      * `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }` or `read OPERATION ::= { &code 1, &Argument INTEGER }`): the
      * classes of the module behind the name of an object, and inside its body
      *
-     * * behind `&` the fields of the class that are not set yet;
+     * * behind `&` the fields of the class;
      * * where a new setting starts the fields as `&name` (raw notation) and the words of the `WITH SYNTAX` list that
-     *   introduce a field not set yet. As long as the body is empty both are offered, after the first setting only the
-     *   notation that is used; the mandatory fields come first;
+     *   introduce a field. As long as the body is empty both are offered, after the first setting only the notation that
+     *   is used; the mandatory fields come first, the fields that are set already stay in the list, in red letters
+     *   behind the others ([UsedItems]);
      * * behind a field or a word the value of a value field (`TRUE`/`FALSE`, `NULL`, the items of an enumeration) or
      *   the types for a type field.
      *
@@ -914,7 +1042,7 @@ class AsnCompletionContributor : CompletionContributor() {
             val position = parameters.position
             if (position is PsiComment) return
             addClasses(position, result)
-            if (addBodyItems(position, result)) result.stopHere()
+            if (addBodyItems(position, UsedItems.wordAt(parameters), result)) result.stopHere()
         }
 
         /**
@@ -944,7 +1072,7 @@ class AsnCompletionContributor : CompletionContributor() {
         /**
          * Offers what fits at [position] if it is written in the body of an object; returns whether it is.
          */
-        private fun addBodyItems(position: PsiElement, result: CompletionResultSet): Boolean {
+        private fun addBodyItems(position: PsiElement, caretWord: String?, result: CompletionResultSet): Boolean {
             val body = PsiTreeUtil.getParentOfType(position, AsnObjectBody::class.java) ?: return false
             val objectAssignment = body.parent?.takeIf { it.node?.elementType == AsnTypes.OBJECT_ASSIGNMENT } ?: return false
             val classAssignment = AsnObjectSupport.classOf(objectAssignment) ?: return true
@@ -954,7 +1082,7 @@ class AsnCompletionContributor : CompletionContributor() {
             if (position.parent?.node?.elementType == AsnTypes.OBJECT_FIELD_REF ||
                 previous?.node?.elementType == AsnTypes.AMPERSAND
             ) {
-                addRawFields(classAssignment, used, result)
+                addRawFields(classAssignment, used, caretWord, result)
                 return true
             }
             val open = layout.entries.lastOrNull { it.name.textRange.endOffset <= position.textRange.startOffset }
@@ -976,8 +1104,8 @@ class AsnCompletionContributor : CompletionContributor() {
             }
             val raw = written.any { it.node?.elementType == AsnTypes.OBJECT_FIELD_SETTING }
             val syntax = written.isNotEmpty() && !raw
-            if (!syntax) addRawFields(classAssignment, used, result)
-            if (!raw) addSyntaxWords(classAssignment, used, result)
+            if (!syntax) addRawFields(classAssignment, used, caretWord, result)
+            if (!raw) addSyntaxWords(classAssignment, used, caretWord, result)
             return true
         }
 
@@ -985,11 +1113,11 @@ class AsnCompletionContributor : CompletionContributor() {
             item.node?.elementType == AsnTypes.OBJECT_WORD && item.firstChild?.node?.elementType == AsnTypes.COMMA
 
         /**
-         * Offers the fields of [classAssignment] that are not in [used] as `&name`; the mandatory ones first.
+         * Offers the fields of [classAssignment] as `&name`, the mandatory ones first; those in [used] and the one named
+         * [caretWord] are marked as used.
          */
-        private fun addRawFields(classAssignment: PsiElement, used: Set<PsiElement>, result: CompletionResultSet) {
+        private fun addRawFields(classAssignment: PsiElement, used: Set<PsiElement>, caretWord: String?, result: CompletionResultSet) {
             for (field in AsnClassSupport.fieldsOf(classAssignment)) {
-                if (field in used) continue
                 val name = AsnClassSupport.nameOf(field) ?: continue
                 val isType = AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE
                 val element = LookupElementBuilder.create(name)
@@ -1000,25 +1128,30 @@ class AsnCompletionContributor : CompletionContributor() {
                         true,
                     )
                     .withInsertHandler(SettingInsertHandler(true))
-                result.addElement(PrioritizedLookupElement.withPriority(element, priorityOf(field)))
+                result.addElement(
+                    if (field in used || name == caretWord) UsedItems.mark(element) else PrioritizedLookupElement.withPriority(element, priorityOf(field)),
+                )
             }
         }
 
         /**
-         * Offers the words of the `WITH SYNTAX` list of [classAssignment] that introduce a field that is not in [used].
+         * Offers the words of the `WITH SYNTAX` list of [classAssignment] that introduce a field; those of a field in
+         * [used] and the word [caretWord] are marked as used.
          */
-        private fun addSyntaxWords(classAssignment: PsiElement, used: Set<PsiElement>, result: CompletionResultSet) {
+        private fun addSyntaxWords(classAssignment: PsiElement, used: Set<PsiElement>, caretWord: String?, result: CompletionResultSet) {
             val syntaxList = AsnClassSupport.syntaxListOf(classAssignment) ?: return
             val offered = HashSet<String>()
             for (word in PsiTreeUtil.findChildrenOfType(syntaxList, AsnSyntaxWord::class.java)) {
                 if (word.firstChild?.node?.elementType != AsnTypes.UPPER_REFERENCE) continue
                 val field = AsnClassSupport.fieldOf(word) ?: continue
-                if (field in used || !offered.add(word.text)) continue
+                if (!offered.add(word.text)) continue
                 val element = LookupElementBuilder.create(word.text)
                     .bold()
                     .withTypeText(AsnBundle.message("completion.keyword.syntax"), true)
                     .withInsertHandler(SettingInsertHandler(false))
-                result.addElement(PrioritizedLookupElement.withPriority(element, priorityOf(field)))
+                result.addElement(
+                    if (field in used || word.text == caretWord) UsedItems.mark(element) else PrioritizedLookupElement.withPriority(element, priorityOf(field)),
+                )
             }
         }
 

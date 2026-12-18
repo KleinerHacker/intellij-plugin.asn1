@@ -65,7 +65,8 @@ with its ampersand, and `[ ... ]` marks an optional group, which can be nested (
 * The builtin types and the type assignments only behind the name of a value field; a type field offers no type.
 * Behind the type of a field only `UNIQUE` (value fields only), `OPTIONAL` and `DEFAULT`, no type again; a keyword that
   is written already is not offered a second time.
-* Inside the `WITH SYNTAX` list the fields of the class that are not used yet, with the icon and the kind of the field.
+* Inside the `WITH SYNTAX` list the fields of the class, with the icon and the kind of the field. A field the list uses
+  already stays in the list, in red letters and behind the others.
   A field is always inserted with its ampersand, also if the name is typed without one. They are offered from the first
   character on: right behind the `&`, without the `&` and while the rest of the word still stands behind the caret.
 

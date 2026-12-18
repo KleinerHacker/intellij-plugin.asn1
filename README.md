@@ -244,6 +244,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Object name, class, fields and used objects resolve (navigation, rename), own color for objects | Implemented |
 | Checks: unknown class or field, duplicate or missing field, value or type missing, unknown word, commas, `UNIQUE` value | Implemented |
 | Completion of the class, fields (raw), words of `WITH SYNTAX`, types and values; folding of the body | Implemented |
+| Completion keeps entries that are used already (fields, components, named bits) in red letters | Implemented |
 | Structure view and breadcrumbs of objects (own icon, `name : Class`)                           | Implemented |
 | Formatting of objects (phrases per line, own layout of body and phrase for raw and WITH SYNTAX notation, columns) | Implemented |
 | Quickfix for missing fields, unused warning of objects, value checked against the field type  | Implemented |

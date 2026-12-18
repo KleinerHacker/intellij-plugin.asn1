@@ -82,10 +82,12 @@ color of the field they set.
 ## Completion
 
 * Behind the name of an object, the classes of the module are offered next to the types.
-* In the body, behind `&` the fields that are not set yet.
+* In the body, behind `&` the fields of the class.
 * Where a setting starts, the fields as `&name` and the words of the `WITH SYNTAX` list; while the body is empty both are
   offered, afterwards only the notation in use. Mandatory fields come first. A field typed without its ampersand is
   inserted with it.
+* A field that is set already stays in the list, in red letters and behind the others, so everything that is available
+  stays visible.
 * Behind a field or a word, the types for a type field, `TRUE`, `FALSE`, `NULL` and enumeration items for a value field.
 
 ## Formatting
