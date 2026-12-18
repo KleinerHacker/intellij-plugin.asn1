@@ -46,6 +46,13 @@ Folding the module shows `Test DEFINITIONS ::= ...`. Folding the declaration of 
 folding its value `p SEQUENCE { ... } ::= {...}`. Every nested structure, in the declaration as well as in the value,
 can be folded on its own.
 
+## Body of an information object in the raw notation
+
+A folded body written in the raw notation (`{ &Argument BOOLEAN, &code 1 }`) is shown as if it was written in the notation
+of `WITH SYNTAX` of its class, in the order of the list: `{ CODE 1 ARGUMENT BOOLEAN }`; it is cut at the right margin like
+every body of an object. If the class has no `WITH SYNTAX` list, only `{...}` is shown. A body in the notation of
+`WITH SYNTAX` is shown as it is written.
+
 ## Notes
 
 * A structure or value written in a single line, e.g. `SEQUENCE { a INTEGER }` or `{ a 1 }`, cannot be folded.

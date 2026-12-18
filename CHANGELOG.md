@@ -363,6 +363,10 @@
 
 ### Changed
 
+- **Folding of an object in the raw notation.** A folded object body written in the raw notation shows its content like the
+  notation of `WITH SYNTAX` of its class (`{ CODE 1 ARGUMENT BOOLEAN }`), cut at the right margin; a class without a
+  `WITH SYNTAX` list shows `{...}`. A body in the notation of `WITH SYNTAX` is shown as before.
+
 - **Used entries stay in the completion.** A field of an object or of a `WITH SYNTAX` list, a component of a
   `SEQUENCE`/`SET` value or of `WITH COMPONENTS` and a named bit of a `BIT STRING` value that is written already is no
   longer removed from the completion list: it stays in it, in red letters and behind the free entries. A name counts

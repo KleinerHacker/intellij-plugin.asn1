@@ -260,6 +260,31 @@ object AsnObjectSupport {
         literalsOf(classAssignment).entries.firstOrNull { it.value == field }?.key
 
     /**
+     * The content of the body of [objectAssignment], written in one line in the notation of the `WITH SYNTAX` list of its
+     * class (`CODE 1 ARGUMENT INTEGER`), although it is written in the raw notation (`&code 1, &Argument INTEGER`): every
+     * setting gets the literal of its field in front of its value, in the order of the list. A setting whose field has no
+     * literal (or no field at all) is written with its value only, in front of the others, as the list starts with
+     * references. `null` if the body is not in the raw notation, or if the class is unknown or has no `WITH SYNTAX` list.
+     */
+    fun syntaxTextOf(objectAssignment: PsiElement): String? {
+        val layout = layoutOf(objectAssignment)
+        if (layout.mode != Mode.RAW) return null
+        val classAssignment = classOf(objectAssignment) ?: return null
+        if (AsnClassSupport.syntaxListOf(classAssignment) == null) return null
+        val literals = literalsOf(classAssignment).entries.toList()
+        return layout.entries
+            .map { entry -> literals.indexOfFirst { it.value == entry.field && entry.field != null } to entry }
+            .sortedBy { it.first }
+            .joinToString(" ") { (index, entry) ->
+                val value = entry.values.joinToString(" ") { oneLine(it.text) }
+                if (index >= 0) "${literals[index].key} $value".trim() else value
+            }
+            .trim()
+    }
+
+    private fun oneLine(text: String): String = text.trim().split(Regex("\\s+")).joinToString(" ")
+
+    /**
      * The `classField` the element [element], written in the body of an object, belongs to: the field of its entry in
      * the layout of its object, or `null` if it belongs to none or the class is unknown.
      */

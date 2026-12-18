@@ -36,6 +36,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectIdentifierValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetBody
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxGroup
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -56,6 +57,9 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  *   the formatter writes it if a phrase is forced into one line: `{ CODE 1 ARGUMENT BOOLEAN }`. If that line does not
  *   fit before the right margin of the code style, the placeholder ends with an ellipsis behind the last word that
  *   still fits: `{ CODE 1 ARGUMENT...}`; a body nested in it folds on its own. It is expanded by default.
+ * * A body written in the raw notation (`{ &code 1, &Argument INTEGER }`) is shown as if it was written in the notation of
+ *   the `WITH SYNTAX` list of its class (`{ CODE 1 ARGUMENT INTEGER }`), cut the same way; a class without such a list
+ *   shows only `{...}`. A body in the notation of `WITH SYNTAX` is shown as it is.
  * * The body of an information object set folds exactly like the body of an object: `{ read | write }`, cut behind the
  *   last word that fits (`{ read |...}`), only the ellipsis if not even the first word fits, expanded by default.
  * * A short list folds between its braces as well, but keeps its content, like a one-line method in Java:
@@ -230,9 +234,15 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
      * the first word fits. There is no limit if [margin] is 0.
      */
     private fun objectPlaceholder(body: ASTNode, document: Document, margin: Int): String {
-        val full = contentPlaceholder(body)
+        val owner = body.treeParent?.takeIf { it.elementType == AsnTypes.OBJECT_ASSIGNMENT }?.psi
+        val full = if (owner != null && AsnObjectSupport.layoutOf(owner).mode == AsnObjectSupport.Mode.RAW) {
+            // The raw notation is shown as the notation of WITH SYNTAX; without such a list there is nothing to show.
+            " ${AsnObjectSupport.syntaxTextOf(owner) ?: return PLACEHOLDER} "
+        } else {
+            contentPlaceholder(body)
+        }
         if (margin <= 0) return full
-        val budget = foldedLineLength(body, document)?.let { margin - (it - full.length) } ?: return full
+        val budget = foldedLineLength(body, document)?.let { margin - (it - contentPlaceholder(body).length) } ?: return full
         if (full.length <= budget) return full
         val content = full.trim()
         // One blank in front and the ellipsis behind the last word.

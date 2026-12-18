@@ -30,15 +30,7 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
     fun testObjectBodyRegion() {
         myFixture.configureByText(
             "test.asn",
-            """
-                Test DEFINITIONS ::= BEGIN
-                  OP ::= CLASS { &code INTEGER }
-                  a OP ::= {
-                    &code 1
-                  }
-                  b OP ::= { &code 2 }
-                END
-            """.trimIndent(),
+            """\n                Test DEFINITIONS ::= BEGIN\n                  OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }\n                  a OP ::= {\n                    &code 1\n                  }\n                  b OP ::= { &code 2 }\n                END\n            """.trimIndent(),
         )
         val builder = LanguageFolding.INSTANCE.allForLanguage(AsnLanguage).filterIsInstance<AsnFoldingBuilder>().single()
         val document = myFixture.editor.document
@@ -46,20 +38,11 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
             .filter { document.getText(it.range).trim().startsWith("&code 1") }
 
         assertEquals(1, regions.size)
-        assertEquals(" &code 1 ", builder.getPlaceholderText(regions.single().element))
+        assertEquals(" CODE 1 ", builder.getPlaceholderText(regions.single().element))
         assertFalse(builder.isCollapsedByDefault(regions.single().element))
     }
 
-    private val multiLine = """
-        Test DEFINITIONS ::= BEGIN
-          OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }
-          a OP ::= {
-            CODE 1
-            ARG Level
-            NAME x
-          }
-        END
-    """.trimIndent()
+    private val multiLine = """\n        Test DEFINITIONS ::= BEGIN\n          OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }\n          a OP ::= {\n            CODE 1\n            ARG Level\n            NAME x\n          }\n        END\n    """.trimIndent()
 
     private fun placeholderAt(margin: Int): String {
         val settings = CodeStyle.createTestSettings(CodeStyle.getSettings(project))
@@ -100,5 +83,89 @@ class AsnObjectFoldingTest : BasePlatformTestCase() {
      */
     fun testFoldedBodyIsOnlyTheEllipsisIfNothingFits() {
         assertEquals("...", placeholderAt(14))
+    }
+
+    private fun placeholderOf(classText: String, objectText: String, marker: String, margin: Int = 0): String {
+        val settings = CodeStyle.createTestSettings(CodeStyle.getSettings(project))
+        if (margin > 0) settings.setRightMargin(AsnLanguage, margin)
+        CodeStyle.setTemporarySettings(project, settings)
+        try {
+            return placeholderIn(classText, objectText, marker)
+        } finally {
+            CodeStyle.dropTemporarySettings(project)
+        }
+    }
+
+    private fun placeholderIn(classText: String, objectText: String, marker: String): String {
+        myFixture.configureByText("test.asn", "Test DEFINITIONS ::= BEGIN\n  $classText\n  $objectText\nEND")
+        val builder = LanguageFolding.INSTANCE.allForLanguage(AsnLanguage).filterIsInstance<AsnFoldingBuilder>().single()
+        val document = myFixture.editor.document
+        val region = LanguageFolding.buildFoldingDescriptors(builder, myFixture.file, document, false)
+            .single { document.getText(it.range).trim().startsWith(marker) }
+        assertFalse(builder.isCollapsedByDefault(region.element))
+        return builder.getPlaceholderText(region.element)
+    }
+
+    private val NEWLINE = 10.toChar().toString()
+
+    private val twoFields = "OP ::= CLASS { &code INTEGER, &Arg } WITH SYNTAX { CODE &code ARGUMENT &Arg }"
+
+    /**
+     * Use case: an object in the raw notation, whose class has a `WITH SYNTAX` list, is folded.
+     * Expected: the placeholder shows the content as if it was written in the notation of `WITH SYNTAX`, in the order of
+     * the list, even if the settings are written in another order.
+     */
+    fun testRawBodyIsShownAsWithSyntax() {
+        val text = "a OP ::= {\n    &Arg OCTET STRING,\n    &code 1\n  }"
+
+        assertEquals(" CODE 1 ARGUMENT OCTET STRING ", placeholderOf(twoFields, text, "&Arg"))
+    }
+
+    /**
+     * Use case: an object in the raw notation, whose class has no `WITH SYNTAX` list, is folded.
+     * Expected: the placeholder is only the ellipsis, so `{...}` is shown.
+     */
+    fun testRawBodyWithoutWithSyntaxShowsOnlyTheEllipsis() {
+        val text = "a OP ::= {\n    &code 1,\n    &Arg INTEGER\n  }"
+
+        assertEquals("...", placeholderOf("OP ::= CLASS { &code INTEGER, &Arg }", text, "&code"))
+    }
+
+    /**
+     * Use case: an object in the notation of `WITH SYNTAX` is folded.
+     * Expected: it is shown as before, its own content in one line.
+     */
+    fun testWithSyntaxBodyStaysAsItIs() {
+        checkWithSyntaxBodyStaysAsItIs()
+    }
+
+    /**
+     * Use case: an object in the raw notation is folded, its syntax text does not fit before the right margin.
+     * Expected: the placeholder is cut behind the last word that fits, like the one of the notation of `WITH SYNTAX`.
+     */
+    fun testRawBodyIsCutAtTheRightMargin() {
+        val text = "a OP ::= {NL    &code 1,NL    &Arg OCTET STRINGNL  }".replace("NL", NEWLINE)
+
+        assertEquals(" CODE 1 ARGUMENT...", placeholderOf(twoFields, text, "&code", margin = 36))
+        assertEquals("...", placeholderOf(twoFields, text, "&code", margin = 14))
+    }
+
+    /**
+     * Use case: an object in the raw notation sets a field the class does not declare, and an object of an unknown class
+     * is folded.
+     * Expected: the unknown setting is shown with its value only, in front of the others; without a class only `{...}`
+     * is shown. Nothing fails.
+     */
+    fun testRawBodyWithUnknownFieldOrClass() {
+        val text = "a OP ::= {NL    &code 1,NL    &other 7NL  }".replace("NL", NEWLINE)
+
+        assertEquals(" 7 CODE 1 ", placeholderOf(twoFields, text, "&code"))
+        assertEquals("...", placeholderOf("X ::= INTEGER", text, "&code"))
+    }
+
+    private fun checkWithSyntaxBodyStaysAsItIs() {
+        val text = "a OP ::= {\n    ARGUMENT INTEGER\n    CODE 1\n  }"
+
+        assertEquals(" ARGUMENT INTEGER CODE 1 ", placeholderOf(twoFields, text, "ARGUMENT"))
     }
 }
