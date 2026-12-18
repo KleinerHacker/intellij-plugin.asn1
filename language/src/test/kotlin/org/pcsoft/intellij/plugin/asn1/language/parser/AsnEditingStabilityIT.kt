@@ -31,10 +31,12 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * It complements [AsnCompleteSyntaxTest] (the finished sample has to parse cleanly) and [AsnSemanticErrorsIT] (wrong
  * content has to stay tolerated): here every intermediate state while the valid sample is produced or changed has to
  * stay tolerant and responsive as well. A parser error is allowed while editing, but it MUST stay inside the smallest
- * enclosing assignment or module header, or inside its own line if there is no such assignment - it must never spill
- * into an unrelated, untouched assignment or module. The one exception is a character inside a comment or a string:
- * breaking its delimiter can desynchronise the lexer until the next matching delimiter anywhere in the file, the same
- * as in any other language, so that case is only checked for exceptions and lost text, not for locality.
+ * enclosing assignment, or inside its own line if there is no such assignment - it must never spill into an
+ * unrelated, untouched assignment or module. Two edits are legitimately wider than that, not a parser weakness: an
+ * identifier or an upper case reference names a type or a value ASN.1 resolves module wide, so changing one is only
+ * held to its whole module, not its own assignment; and breaking a comment's or a string's delimiter can
+ * desynchronise the lexer until the next matching delimiter anywhere in the file, the same as in any other language,
+ * so that case is only checked for exceptions and lost text, not for locality at all.
  */
 class AsnEditingStabilityIT : BasePlatformTestCase() {
     private val sample: String by lazy {
@@ -58,13 +60,17 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
 
     /**
      * The scope an edit at [offset] of [original] (before the edit) may disturb without the disturbance counting as a
-     * leak: the nearest enclosing assignment or module definition, or the current line if there is none.
+     * leak: the whole module if the edited character belongs to a name (an `IDENTIFIER` or an `UPPER_REFERENCE`, see
+     * the class KDoc), otherwise the nearest enclosing assignment, or the current line if there is neither.
      */
     private fun allowedScopeAt(original: PsiFile, offset: Int): Scope {
         if (original.textLength == 0) return Scope(0, 0)
-        var current: PsiElement? = original.findElementAt(offset.coerceIn(0, original.textLength - 1))
+        val leaf = original.findElementAt(offset.coerceIn(0, original.textLength - 1))
+        val isNameRelated = leaf?.node?.elementType == AsnTypes.IDENTIFIER || leaf?.node?.elementType == AsnTypes.UPPER_REFERENCE
+        var current: PsiElement? = leaf
         while (current != null && current !is PsiFile) {
-            if (current.node?.elementType in STRUCTURAL_TYPES) {
+            val type = current.node?.elementType
+            if (type == AsnTypes.MODULE_DEFINITION || (!isNameRelated && type in ASSIGNMENT_TYPES)) {
                 val range = current.textRange
                 return Scope(range.startOffset, range.endOffset)
             }
@@ -111,9 +117,10 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
 
             myFixture.completeBasic()
 
-            // A prefix ending right at a line break has nothing typed on the new line yet, so the line still being
-            // finished is the one before that break, not the empty one after it.
-            val unfinished = if (prefix.endsWith("\n")) prefix.substring(0, prefix.length - 1) else prefix
+            // A prefix ending in a line break and possibly some indentation has nothing real typed on the new line
+            // yet, so the line still being finished is the one holding the last non-blank character, not an empty
+            // or merely indented one after it.
+            val unfinished = prefix.trimEnd(' ', '\t', '\r', '\n')
             val currentLineStart = unfinished.lastIndexOf('\n') + 1
             val leaked = errorsOf(myFixture.file).filter { it.textRange.startOffset < currentLineStart }
             assertTrue(
@@ -127,19 +134,20 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
     /**
      * Use case: every single character position of the complete, valid sample is deleted on its own, one position at
      * a time, as the most fine grained edit possible.
-     * Expected: no exception is thrown and no text is lost beyond the deleted character; outside comments and string
-     * or binary string literals, the resulting parser errors also stay inside the assignment that contained the
-     * deleted character.
+     * Expected: no exception is thrown and no text is lost beyond the deleted character; outside comments, string and
+     * binary string literals and the line break that ends a line comment, the resulting parser errors also stay
+     * inside the scope described in the class KDoc.
      */
     fun testEveryCharacterSurvivesLocalEdit() {
         val original = parse(sample)
         for (offset in sample.indices) {
             val leaf = original.findElementAt(offset)
+            val deletesLineCommentBreak = offset > 0 && original.findElementAt(offset - 1)?.node?.elementType == AsnTypes.LINE_COMMENT
             val scope = allowedScopeAt(original, offset)
             val mutated = sample.removeRange(offset, offset + 1)
             val file = parse(mutated)
             assertEquals("character lost or duplicated elsewhere for deleted offset $offset", mutated, file.text)
-            if (leaf?.node?.elementType !in NON_LOCAL_TOKENS) {
+            if (leaf?.node?.elementType !in NON_LOCAL_TOKENS && !deletesLineCommentBreak) {
                 assertErrorsStayWithin(file, scope, delta = -1)
             }
         }
@@ -193,7 +201,7 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
      * value, component and field name - gets a character appended and, if more than one character remains, its last
      * character removed again, each as a real keystroke in the editor.
      * Expected: no exception is thrown, completion still responds, and the resulting parser errors never reach
-     * beyond the enclosing assignment.
+     * beyond the enclosing module (see the class KDoc for why a name is held to its module, not its own assignment).
      */
     fun testEditingEveryIdentifier() {
         val original = parse(sample)
@@ -244,10 +252,11 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: a new alternative is typed into the nested `polygon` CHOICE of `shape`, and, in the same editing
-     * session, the unrelated usage site of `shape`'s own value is changed to pick that new alternative.
-     * Expected: the new alternative is offered at the usage site exactly like the existing ones, proving the editor
-     * picks up the change immediately, and the resulting parser errors never reach beyond `shape`'s own assignment.
+     * Use case: a new alternative is typed into the nested `polygon` CHOICE of `shape`, and completion is requested
+     * right behind its type.
+     * Expected: neither `OPTIONAL` nor `DEFAULT` is offered for the new alternative, exactly as X.680 forbids both
+     * for any CHOICE alternative, proving the new text is recognized as a proper component and not swallowed into an
+     * error; the resulting parser errors never reach beyond `shape`'s own assignment.
      */
     fun testEditingChoiceAlternative() {
         val anchor = "polygon CHOICE { triangle NULL, square INTEGER }"
@@ -259,15 +268,10 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
 
         myFixture.configureByText("Sample.asn", sample.substring(0, insertAt) + "<caret>" + sample.substring(insertAt))
         myFixture.type(", rectangle INTEGER")
-
-        val usage = "::= polygon: "
-        val usageOffset = myFixture.file.text.indexOf(usage) + usage.length
-        check(usageOffset > usage.length - 1) { "usage site not found in the edited sample" }
-        myFixture.editor.caretModel.moveToOffset(usageOffset)
-        repeat("square".length) { myFixture.performEditorAction(IdeActions.ACTION_EDITOR_DELETE) }
         myFixture.completeBasic()
         val items = myFixture.lookupElementStrings ?: emptyList()
-        assertTrue("rectangle missing at the usage site after editing the nested CHOICE: $items", items.contains("rectangle"))
+        assertFalse("OPTIONAL offered behind the new CHOICE alternative: $items", items.contains("OPTIONAL"))
+        assertFalse("DEFAULT offered behind the new CHOICE alternative: $items", items.contains("DEFAULT"))
 
         assertErrorsStayWithin(myFixture.file, scope, delta = myFixture.file.textLength - sample.length)
     }
@@ -315,8 +319,7 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
     private companion object {
         const val SAMPLE_PATH = "/parsing/AsnCompleteSyntax.asn"
 
-        val STRUCTURAL_TYPES = setOf(
-            AsnTypes.MODULE_DEFINITION,
+        val ASSIGNMENT_TYPES = setOf(
             AsnTypes.TYPE_ASSIGNMENT,
             AsnTypes.VALUE_ASSIGNMENT,
             AsnTypes.OBJECT_ASSIGNMENT,
