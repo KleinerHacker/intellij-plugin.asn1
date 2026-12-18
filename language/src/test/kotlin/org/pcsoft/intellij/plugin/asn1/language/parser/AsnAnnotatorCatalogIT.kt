@@ -368,6 +368,38 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
     )
 
+    private val setClass =
+        "OP ::= CLASS { &code INTEGER UNIQUE } WITH SYNTAX { CODE &code } OTHER ::= CLASS { &id INTEGER } " +
+            "one OP ::= { CODE 1 } two OP ::= { CODE 2 } foreign OTHER ::= { &id 5 } plain INTEGER ::= 5"
+
+    private val objectSetCases = listOf(
+        Case(
+            "annotator.object-set.class-unknown", wrap = false, args = listOf("OP"),
+            text = "A DEFINITIONS ::= BEGIN OP ::= CLASS { &code INTEGER } END B DEFINITIONS ::= BEGIN S ${OPEN}OP$CLOSE ::= { } END",
+        ),
+        Case("annotator.object-set.empty", "$setClass S OP ::= ${OPEN}{ }$CLOSE"),
+        Case("annotator.object-set.element-unknown", "$setClass S OP ::= { ${OPEN}missing$CLOSE }", args = listOf("missing")),
+        Case(
+            "annotator.object-set.element-class", "$setClass S OP ::= { ${OPEN}foreign$CLOSE }",
+            args = listOf("foreign", "OTHER", "OP"),
+        ),
+        Case("annotator.object-set.element-cycle", "$setClass S OP ::= { ${OPEN}S$CLOSE | one }", args = listOf("S")),
+        Case("annotator.object-set.operand-missing", "$setClass S OP ::= { ${OPEN}|$CLOSE one }", args = listOf("|")),
+        Case("annotator.object-set.operator-missing", "$setClass S OP ::= { one ${OPEN}two$CLOSE }"),
+        Case("annotator.object-set.all-except", "$setClass S OP ::= { ${OPEN}ALL$CLOSE one }"),
+        Case("annotator.object-set.comma-unexpected", "$setClass S OP ::= { one${OPEN},$CLOSE two }"),
+        Case("annotator.object-set.extension-twice", "$setClass S OP ::= { one, ..., ${OPEN}...$CLOSE }"),
+        Case("annotator.object-set.extension-separator", "$setClass S OP ::= { one ${OPEN}...$CLOSE }"),
+        Case("annotator.object-set.extension-misplaced", "$setClass S OP ::= { (one ${OPEN}...$CLOSE) }"),
+        Case("annotator.object-set.item-unexpected", "$setClass S OP ::= { one ${OPEN}5$CLOSE }"),
+        Case("annotator.object-set.group-unclosed", "$setClass S OP ::= { ${OPEN}($CLOSE one }"),
+        Case(
+            "annotator.object-set.unused",
+            "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code } one OP ::= { CODE 1 } ${OPEN}S$CLOSE OP ::= { one }", args = listOf("S"),
+            severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("S OP"),
+        ),
+    )
+
     private val tagCases = listOf(
         Case(
             "annotator.tag.universal", "x [${OPEN}UNIVERSAL$CLOSE 2] INTEGER ::= 1", severity = HighlightSeverity.WARNING,
@@ -497,6 +529,14 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testObjectMessages() = check(objectCases)
 
     /**
+     * Use case: the messages about information object sets: unknown class, empty body, unknown elements and elements of
+     * another class, cycles, operators without operand, `ALL` without `EXCEPT`, the extension marker and its commas, a
+     * group that is not closed and an unused set.
+     * Expected: every message is shown on its range; the unused set is a weak warning with the quick fix that removes it.
+     */
+    fun testObjectSetMessages() = check(objectSetCases)
+
+    /**
      * Use case: the messages about constraints: applicability, violated values, ranges, sizes, component constraints,
      * presence constraints, patterns and time settings.
      * Expected: every message is shown on the range of the offending element.
@@ -516,7 +556,7 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         stream.reader(Charsets.UTF_8).use { bundle.load(it) }
         val keys = bundle.keys.map { it.toString() }
 
-        val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + tagCases + constraintCases
+        val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + objectSetCases + tagCases + constraintCases
         val covered = cases.map { it.key }.toSet()
         val coveredFixes = cases.flatMap { it.fixes }.map { it.key }.toSet()
 

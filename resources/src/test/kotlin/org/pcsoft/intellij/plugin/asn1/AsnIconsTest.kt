@@ -22,7 +22,7 @@ class AsnIconsTest : BasePlatformTestCase() {
     private val names =
         listOf(
             "module", "value", "type", "component", "sequence", "set", "choice", "sequence-of", "set-of",
-            "class", "object", "type-field",
+            "class", "object", "object-set", "type-field",
         )
 
     /**
@@ -41,7 +41,7 @@ class AsnIconsTest : BasePlatformTestCase() {
     fun testIconsAreLoaded() {
         with(AsnIcons) {
             listOf(
-                MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, OBJECT, TYPE_FIELD,
+                MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, OBJECT, OBJECT_SET, TYPE_FIELD,
             ).forEach {
                 assertTrue(it.iconWidth > 0)
                 assertTrue(it.iconHeight > 0)

@@ -28,6 +28,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumeratedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectFieldRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetElementRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectWord
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -39,7 +40,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef`, [AsnConstraintComponentReference] to
  * every `constraintComponentRef`, [AsnClassFieldReference] to every `syntaxFieldRef`, [AsnDefinedClassReference] to
  * every `definedClass`, [AsnObjectFieldReference] to every `objectFieldRef` and [AsnObjectWordReference] to every
- * literal word of an object.
+ * literal word of an object, and [AsnObjectSetElementReference] to every `objectSetElementRef` of an object set.
  */
 class AsnReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
@@ -57,6 +58,12 @@ class AsnReferenceContributor : PsiReferenceContributor() {
         registrar.registerReferenceProvider(psiElement(AsnDefinedClass::class.java), DefinedClassProvider)
         registrar.registerReferenceProvider(psiElement(AsnObjectFieldRef::class.java), ObjectFieldRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnObjectWord::class.java), ObjectWordProvider)
+        registrar.registerReferenceProvider(psiElement(AsnObjectSetElementRef::class.java), ObjectSetElementRefProvider)
+    }
+
+    private object ObjectSetElementRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnObjectSetElementReference(element))
     }
 
     private object DefinedClassProvider : PsiReferenceProvider() {

@@ -52,6 +52,10 @@ a reason for the parser to fail; it is reported afterwards, on the finished PSI 
     * NEVER make a construct depend on the spelling of a name, so one wrong letter does not break the structure
       of the declaration, its references and everything behind it
     * Decide between alternatives by structure (following tokens, `::=`, brackets), NOT by spelling
+        * Deliberate exception: an information object (`name Class ::= {`) and an information object set
+          (`Name Class ::= {`) have the identical shape, so the first letter of the name decides (lowercase
+          `IDENTIFIER` is an object, uppercase `UPPER_REFERENCE` a set); the wrong spelling only changes the
+          kind, the annotator reports the content, the rest of the file stays intact
 * **Stage 3 - Annotator (`AsnAnnotator` and the other annotators), on the PSI tree**
     * ONLY here are the rules of the specification checked and marked as error / warning
     * Examples: the first letter of a type name MUST be upper case, of a value name lower case (X.680 clause 12),

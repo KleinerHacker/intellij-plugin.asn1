@@ -225,6 +225,7 @@ The groups, in four sections:
 | Classes     | `WITH SYNTAX`                                  | Always wrap                   |
 | Objects     | Body of an information object, raw notation    | Always wrap                   |
 | Objects     | Body of an information object, `WITH SYNTAX` notation | Wrap if it does not fit |
+| Objects     | Body of an information object set              | Wrap if it does not fit       |
 
 * The value of a type follows the group of the value, wherever it stands: behind `::=` and behind `DEFAULT`.
 * The object identifier of a value is set independently of the object identifier of the module header (tab *Module*).
@@ -234,6 +235,18 @@ The groups, in four sections:
 * The fields of a `CLASS` are laid out like the components of a `SEQUENCE`. The `WITH SYNTAX` list is laid out in
   phrases: a phrase ends in a field (`CODE &code`), in an optional group (`[NAME &name]`) or in a comma, and a wrapped
   list has every phrase in a line of its own; the number of elements of "wrap above" is the number of phrases.
+
+### Information object sets
+
+The body of an information object set (`Doors Operation ::= { openDoor | closeDoor, ... }`) has its own option in the tab
+*Structures*, section *Information objects*, with the same choices as every list (always in one line, wrap if it does not
+fit, wrap if more than x elements, always wrap). The default is *wrap if it does not fit*: the set stays in one line as long
+as it fits before the right margin.
+
+* The elements counted for "wrap above" are the objects, sets and inline objects; operators and `...` do not count.
+* A wrapped set has every element in a line of its own; an operator stays at the end of the line of its left operand, the
+  extension marker follows its comma.
+* A group in parentheses is laid out in the line of its parent, with one blank around the operators.
 
 ### Information objects
 

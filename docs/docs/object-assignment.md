@@ -29,7 +29,8 @@ write OPERATION ::= {
 }
 ```
 
-The name of an object starts with a lowercase letter and shares the namespace of the value assignments. An assignment is
+The name of an object starts with a lowercase letter and shares the namespace of the value assignments. A name that starts
+with an uppercase letter makes the assignment an [information object set](object-set-assignment.md). An assignment is
 an object if the word behind its name is a class declared in the file and `{` follows the `::=`.
 
 ## Notations
@@ -76,7 +77,7 @@ field of another object, and is renamed together with its uses.
 
 An object is shown in its own color, which starts like the name of a Java class, in italics. An object is no value but a
 concrete form of its class: it is never encoded, it works on the level of types. The color is set under Settings >
-Editor > Color Scheme > ASN.1 > Names (*Information object name and reference*). The fields of the raw notation take the
+Editor > Color Scheme > ASN.1 > Names (*Information object name and reference*; a set takes the color of an object, in bold). The fields of the raw notation take the
 color of the field they set.
 
 ## Completion

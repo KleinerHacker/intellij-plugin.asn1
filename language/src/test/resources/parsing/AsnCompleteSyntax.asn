@@ -370,6 +370,20 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
         CODE 3
         ARGUMENT OCTET STRING
     }
+
+    -- Information object sets: objects and sets as elements, union, intersection, exclusion, extension, groups, inline objects
+    AllOperations OPERATION ::= { rawOperation | syntaxOperation | minimalOperation }
+    SomeOperations OPERATION ::= { rawOperation UNION syntaxOperation }
+    SingleOperation OPERATION ::= { minimalOperation }
+    CommonOperations OPERATION ::= { AllOperations ^ SomeOperations }
+    SharedOperations OPERATION ::= { AllOperations INTERSECTION SomeOperations }
+    OtherOperations OPERATION ::= { AllOperations EXCEPT rawOperation }
+    RestOperations OPERATION ::= { ALL EXCEPT AllOperations }
+    ExtensibleOperations OPERATION ::= { rawOperation, ... }
+    FurtherOperations OPERATION ::= { rawOperation, ..., syntaxOperation }
+    OpenOperations OPERATION ::= { ... }
+    GroupedOperations OPERATION ::= { (rawOperation | syntaxOperation) ^ AllOperations }
+    InlineOperations OPERATION ::= { { CODE 9 ARGUMENT INTEGER } | minimalOperation }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

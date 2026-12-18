@@ -72,6 +72,7 @@ class AsnAnnotator : Annotator, DumbAware {
                 AsnTypes.MODULE_IDENTIFIER -> color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
                 AsnTypes.TYPE_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
                 AsnTypes.CLASS_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.CLASS_NAME)
+                AsnTypes.OBJECT_SET_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.OBJECT_SET_NAME)
             }
 
             AsnTypes.IDENTIFIER ->
@@ -104,7 +105,8 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkValueAssignmentType(element, holder)
                 checkInlineStructure(element, holder)
             }
-            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
+            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT, AsnTypes.OBJECT_SET_ASSIGNMENT ->
+                checkTypeAssignmentName(element, holder)
             AsnTypes.DEFINED_TYPE -> checkDefinedType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> {
                 checkNamedBitList(element, holder)
@@ -202,9 +204,12 @@ class AsnAnnotator : Annotator, DumbAware {
             }
         }
         val seenTypeNames = mutableSetOf<String>()
-        // A class assignment shares the name space of the type assignments (X.681 clause 9).
+        // A class assignment (X.681 clause 9) and an object set assignment (clause 12) share the name space of the type
+        // assignments.
         val namedTypes = moduleBody.children.filter {
-            it.node?.elementType.let { type -> type == AsnTypes.TYPE_ASSIGNMENT || type == AsnTypes.CLASS_ASSIGNMENT }
+            it.node?.elementType.let { type ->
+                type == AsnTypes.TYPE_ASSIGNMENT || type == AsnTypes.CLASS_ASSIGNMENT || type == AsnTypes.OBJECT_SET_ASSIGNMENT
+            }
         }
         for (typeAssignment in namedTypes) {
             val nameElement = AsnTypeAssignmentSupport.nameElementOf(typeAssignment)

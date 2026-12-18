@@ -626,15 +626,32 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     }
 
     /**
+     * Whether the current token starts an information object set assignment (X.681 clause 12): a name that starts with
+     * an uppercase letter, the name of a declared class, `::=` and `{`, e.g. `Operations OPERATION ::= { read | write }`.
+     * Used as a zero width guard (`&<<isObjectSetAssignmentStart>>`) in front of `objectSetAssignment`, behind the guard
+     * of the object assignment: both are written the same way and only the first letter of the name tells them apart
+     * (X.681 clauses 7.3 and 7.4), so this is the one place where the grammar looks at the spelling of a name.
+     */
+    @JvmStatic
+    fun isObjectSetAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != AsnTypes.UPPER_REFERENCE || builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE) return false
+        if (builder.lookAhead(2) != AsnTypes.ASSIGN || builder.lookAhead(3) != AsnTypes.LBRACE) return false
+        val name = wordAhead(builder, 1)?.second ?: return false
+        val index = builder.getUserData(DECLARED_TYPES)
+            ?: AsnTypeIndex.of(builder.originalText).also { builder.putUserData(DECLARED_TYPES, it) }
+        return index.declaresClass(name)
+    }
+
+    /**
      * Whether the current token is the start of the next assignment (`name ::=` or `name Class ::=`). The body of an
-     * object ends in front of it, so a missing `}` does not swallow the rest of the module. A zero width guard.
+     * object or of an object set ends in front of it, so a missing `}` does not swallow the rest of the module. A zero
+     * width guard.
      */
     @JvmStatic
     fun isAssignmentAhead(builder: PsiBuilder, level: Int): Boolean {
         val type = builder.tokenType
         if (type != AsnTypes.IDENTIFIER && type != AsnTypes.UPPER_REFERENCE) return false
         if (builder.lookAhead(1) == AsnTypes.ASSIGN) return true
-        return type == AsnTypes.IDENTIFIER && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
-            builder.lookAhead(2) == AsnTypes.ASSIGN
+        return builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE && builder.lookAhead(2) == AsnTypes.ASSIGN
     }
 }

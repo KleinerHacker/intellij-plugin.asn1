@@ -257,7 +257,8 @@ enum class AsnListSection(val textKey: String) {
     CLASSES("codestyle.list-section.classes"),
 
     /**
-     * The body of an information object: `{ &code 1, &name "x" }` and `{ CODE 1 NAME "x" }`.
+     * The body of an information object: `{ &code 1, &name "x" }` and `{ CODE 1 NAME "x" }`, and the body of an
+     * information object set: `{ read | write }`.
      */
     OBJECTS("codestyle.list-section.objects"),
 }
@@ -338,4 +339,11 @@ enum class AsnListGroup(
      * by default, as long as it fits.
      */
     OBJECT_SYNTAX(AsnListSection.OBJECTS, "codestyle.list-group.object-syntax", AsnListWrap.WRAP_IF_LONG, 3),
+
+    /**
+     * The body of an information object set (`{ read | write ^ allowed, ... }`); the number of elements is the number of
+     * its operands (objects, sets, groups and inline objects, no operators and no extension marker). In one line by
+     * default, as long as it fits.
+     */
+    OBJECT_SET(AsnListSection.OBJECTS, "codestyle.list-group.object-set", AsnListWrap.WRAP_IF_LONG, 3),
 }

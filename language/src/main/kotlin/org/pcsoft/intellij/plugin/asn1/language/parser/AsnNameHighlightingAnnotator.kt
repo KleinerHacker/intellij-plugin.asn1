@@ -28,6 +28,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedV
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectFieldReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectSetElementReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
@@ -64,6 +65,7 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
             AsnTypes.NAMED_BIT_VALUE_REF -> keyOfDeclaration(AsnNamedBitValueReference(element).resolve())
             AsnTypes.ENUMERATED_VALUE_REF -> keyOfReference(AsnEnumeratedValueReference(element).resolve())
             AsnTypes.DEFINED_VALUE -> keyOfReference(AsnDefinedValueReference(element).resolve())
+            AsnTypes.OBJECT_SET_ELEMENT_REF -> keyOfReference(AsnObjectSetElementReference(element).resolve())
             AsnTypes.DEFINED_TYPE ->
                 AsnSyntaxHighlighter.TYPE_NAME.takeIf { AsnDefinedTypeReference(element).resolve() != null }
             else -> null
@@ -97,6 +99,7 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
         when (declaration?.node?.elementType) {
             AsnTypes.VALUE_ASSIGNMENT -> AsnSyntaxHighlighter.VALUE_NAME
             AsnTypes.OBJECT_ASSIGNMENT -> AsnSyntaxHighlighter.OBJECT_NAME
+            AsnTypes.OBJECT_SET_ASSIGNMENT -> AsnSyntaxHighlighter.OBJECT_SET_NAME
             else -> keyOfDeclaration(declaration)
         }
 }

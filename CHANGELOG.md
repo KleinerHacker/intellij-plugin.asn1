@@ -6,6 +6,21 @@
 
 ### Added
 
+- **Information object sets.** The module body parses object set assignments (ITU-T X.681 clause 12,
+  `Operations OPERATION ::= { read | write ^ Other, ... }`): the elements (objects, other sets, inline objects), the
+  operators `|`/`UNION`, `^`/`INTERSECTION`, `EXCEPT` and `ALL EXCEPT`, the extension marker and groups in parentheses.
+  A name starting with an uppercase letter makes the assignment a set, a lowercase name an object. The body is accepted in
+  any form, a mistake never breaks the rest of the file.
+- **Checks of object sets.** An unknown class, an empty set, an unknown element or one of another class, a set that
+  contains itself, an operator without operand, two elements without operator, `ALL` without `EXCEPT`, a misplaced
+  comma or extension marker, a group that is not closed and a duplicate name are reported. A set that nothing refers to is
+  shown as unused, with a quickfix that removes it.
+- **References, highlighting, completion and layout of object sets.** The class and the elements resolve (Ctrl+click,
+  rename). A set is shown in the color of an object, additionally in bold (new color setting *Information object set name
+  and reference*). Completion offers the classes, the objects and sets of the class, the operators and the extension
+  marker. The body of a set folds like the body of an object in the notation of `WITH SYNTAX`. The formatter has an own
+  option for the body of a set (code style tab *Structures*); by default a set stays in one line as long as it fits.
+  The structure view and the breadcrumbs show a set with its own icon.
 - **Information objects.** The module body parses object assignments (ITU-T X.681 clause 11,
   `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }`) in the raw notation (`{ &code 1, &Argument INTEGER }`) and in the
   notation of the `WITH SYNTAX` list of the class. The body is accepted in any form, a mistake never breaks the rest of
@@ -358,6 +373,9 @@
   and the operators of constraints use the same color. A color chosen for the assignment operator has to be set again.
 
 ### Fixed
+
+- **Keywords in the body of an object.** The words of a builtin type in the notation of `WITH SYNTAX` (`ARGUMENT INTEGER`,
+  `OCTET STRING`) are highlighted as keywords, also in an inline object of an object set.
 
 - The color setting *Class type field name and reference* is shown without the misleading `(&Name)` in its title.
 

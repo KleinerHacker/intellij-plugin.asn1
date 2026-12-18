@@ -35,4 +35,10 @@
             <option name="FONT_TYPE" value="2"/>
         </value>
     </option>
+    <!-- An information object set looks like an information object (foreground of its key), in bold italics. -->
+    <option name="ASN1_OBJECT_SET_NAME">
+        <value>
+            <option name="FONT_TYPE" value="3"/>
+        </value>
+    </option>
 </attributes>

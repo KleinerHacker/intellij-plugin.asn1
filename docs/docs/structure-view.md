@@ -16,6 +16,8 @@ its place in the editor.
   the caret inside of it, the field it belongs to is selected. See [Information Object Classes](class-assignment.md).
 - An **information object** has its own icon and is shown as `name : Class`; its settings are not listed. See
   [Information Object Assignment](object-assignment.md).
+- An **information object set** has its own icon and is shown as `Name : Class`; its elements (objects and other sets) are its
+  children. See [Information Object Sets](object-set-assignment.md).
 - `SEQUENCE OF` and `SET OF` show their **element type** first. With *Show Values* switched on, one node per element
   follows.
 

@@ -261,4 +261,87 @@ END
 
 Object-Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     strayObject Op ::= { code 1 }
+    StraySet Op ::= { code }
+END
+
+ObjectSet-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    Op ::= CLASS { &code INTEGER UNIQUE } WITH SYNTAX { CODE &code }
+    Other ::= CLASS { &id INTEGER }
+    firstOp Op ::= {
+        CODE 1
+    }
+    secondOp Op ::= {
+        CODE 2
+    }
+    otherObject Other ::= {
+        &id 1
+    }
+    notAnObject INTEGER ::= 5
+
+    -- Mistakes of the elements
+    UnknownElement Op ::= {
+        missing
+    }
+    WrongKind Op ::= {
+        notAnObject
+    }
+    WrongClass Op ::= {
+        otherObject
+    }
+    Itself Op ::= {
+        Itself | firstOp
+    }
+    CycleA Op ::= {
+        CycleB
+    }
+    CycleB Op ::= {
+        CycleA
+    }
+    EmptySet Op ::= {
+    }
+    Stray Op ::= {
+        firstOp 5
+    }
+
+    -- Mistakes of the operators
+    DanglingLeft Op ::= {
+        | firstOp
+    }
+    DanglingRight Op ::= {
+        firstOp |
+    }
+    DoubleOperator Op ::= {
+        firstOp | | secondOp
+    }
+    MissingOperator Op ::= {
+        firstOp secondOp
+    }
+    AllWithoutExcept Op ::= {
+        ALL firstOp
+    }
+
+    -- Mistakes of the extension marker and the groups
+    TwiceExtension Op ::= {
+        firstOp, ..., ...
+    }
+    NoSeparator Op ::= {
+        firstOp ...
+    }
+    SuperfluousComma Op ::= {
+        firstOp, secondOp
+    }
+    ExtensionInGroup Op ::= {
+        (firstOp, ...)
+    }
+    OpenGroup Op ::= {
+        (firstOp
+    }
+
+    -- A name that is declared twice
+    DuplicateSet Op ::= {
+        firstOp
+    }
+    DuplicateSet Op ::= {
+        secondOp
+    }
 END

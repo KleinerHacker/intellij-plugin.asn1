@@ -43,6 +43,9 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSuppo
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetBody
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetGroup
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxWord
@@ -64,7 +67,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnConstraintKind
  * ([ValueProvider]) and the parts of an information object class assignment ([ClassProvider]): `CLASS`, the types
  * and keywords of its fields, `WITH SYNTAX` and the fields inside its `WITH SYNTAX` list, and of an information
  * object assignment ([ObjectProvider]): its class and the fields and words of its body, in the raw notation as well as
- * in the notation of `WITH SYNTAX`.
+ * in the notation of `WITH SYNTAX`, and of an information object set assignment ([ObjectSetProvider]): its class and the
+ * objects, sets and operators of its body.
  *
  * Where a name may be written only once in a list (the fields of an object and of a `WITH SYNTAX` list, the components
  * of a `SEQUENCE`/`SET` value and of `WITH COMPONENTS`, the named bits of a `BIT STRING` value) the names that are
@@ -106,6 +110,11 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             ObjectProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            ObjectSetProvider,
         )
         // In front of the providers that stop the completion once they offered something.
         extend(
@@ -1018,6 +1027,76 @@ class AsnCompletionContributor : CompletionContributor() {
     }
 
     /**
+     * Offers the parts of an information object set assignment (X.681 clause 12, e.g.
+     * `Doors OPERATION ::= { openDoor | closeDoor, ... }`) inside its body, behind the name and the class the classes of
+     * the module are offered by the [ObjectProvider]:
+     *
+     * * where an element starts (behind `{`, `(`, an operator or a comma) the objects and the sets of the module that
+     *   belong to the class of the set, the set itself excluded, and `ALL EXCEPT` where an element set starts;
+     * * behind an element the operators `|`, `UNION`, `^`, `INTERSECTION` and `EXCEPT` and, as long as the body has none
+     *   yet, `, ...`; at the start of the body and behind a comma the extension marker `...`.
+     *
+     * An element that is written already stays in the list: it may be repeated in another union. Calls
+     * [CompletionResultSet.stopHere] inside the body, so no other provider adds names that do not fit there.
+     */
+    object ObjectSetProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val body = PsiTreeUtil.getParentOfType(position, AsnObjectSetBody::class.java) ?: return
+            if (PsiTreeUtil.getParentOfType(position, AsnObjectBody::class.java, true, AsnObjectSetBody::class.java) != null) return
+            val set = body.parent?.takeIf { it.node?.elementType == AsnTypes.OBJECT_SET_ASSIGNMENT } ?: return
+            val previous = previousSignificantLeaf(position)
+            val previousType = previous?.node?.elementType
+            val owner = previous?.parent?.node?.elementType
+            val afterOperand = owner == AsnTypes.OBJECT_SET_ELEMENT_REF ||
+                (previousType == AsnTypes.RPAREN && owner == AsnTypes.OBJECT_SET_GROUP) ||
+                (previousType == AsnTypes.RBRACE && owner == AsnTypes.OBJECT_BODY)
+            val top = PsiTreeUtil.getParentOfType(position, AsnObjectSetGroup::class.java, true, AsnObjectSetBody::class.java) == null
+            val hasExtension = AsnObjectSetSupport.itemsOf(body).any { it.node?.elementType == AsnTypes.OBJECT_SET_EXTENSION }
+            if (afterOperand) {
+                for (operator in OPERATORS) result.addElement(keyword(operator))
+                if (top && !hasExtension) result.addElement(keyword(", ..."))
+            } else {
+                addElements(set, position, result)
+                val startsSection = previous == null || previousType == AsnTypes.LBRACE ||
+                    previousType == AsnTypes.LPAREN || previousType == AsnTypes.COMMA
+                if (startsSection) result.addElement(keyword("ALL EXCEPT"))
+                if (startsSection && top && !hasExtension) result.addElement(keyword("..."))
+            }
+            result.stopHere()
+        }
+
+        /**
+         * Offers the objects and the sets of the module that belong to the class of [set] (all of them if its class is
+         * unknown), the set itself excluded.
+         */
+        private fun addElements(set: PsiElement, position: PsiElement, result: CompletionResultSet) {
+            val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
+            val classAssignment = AsnObjectSetSupport.classOf(set)
+            val className = classAssignment?.let { AsnTypeAssignmentSupport.nameOf(it) }.orEmpty()
+            for (target in AsnObjectSupport.objectAssignmentsOf(moduleBody) + AsnObjectSetSupport.objectSetAssignmentsOf(moduleBody)) {
+                if (target == set || (classAssignment != null && AsnObjectSetSupport.classOfTarget(target) != classAssignment)) continue
+                val isSet = target.node?.elementType == AsnTypes.OBJECT_SET_ASSIGNMENT
+                val name = (if (isSet) AsnObjectSetSupport.nameOf(target) else AsnObjectSupport.nameOf(target)) ?: continue
+                result.addElement(
+                    LookupElementBuilder.create(name)
+                        .withIcon(if (isSet) AsnIcons.OBJECT_SET else AsnIcons.OBJECT)
+                        .withTypeText(className, true),
+                )
+            }
+        }
+
+        private fun keyword(text: String): LookupElement = LookupElementBuilder.create(text).bold()
+
+        private val OPERATORS = listOf("|", "UNION", "^", "INTERSECTION", "EXCEPT")
+    }
+
+    /**
      * Offers the parts of an information object assignment (X.681 clause 11, e.g.
      * `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }` or `read OPERATION ::= { &code 1, &Argument INTEGER }`): the
      * classes of the module behind the name of an object, and inside its body
@@ -1046,16 +1125,17 @@ class AsnCompletionContributor : CompletionContributor() {
         }
 
         /**
-         * Offers the classes of the module where a type may stand directly behind the lowercase name of an assignment:
-         * the assignment is an object then.
+         * Offers the classes of the module where a type may stand directly behind the name of an assignment: the
+         * assignment is an object then (lowercase name) or an object set (uppercase name, which stands loose in the
+         * module body as long as the class is missing).
          */
         private fun addClasses(position: PsiElement, result: CompletionResultSet) {
             if (!BuiltinTypeProvider.isTypePosition(position)) return
             val previous = previousSignificantLeaf(position) ?: return
             val parentType = previous.parent?.node?.elementType
-            if (previous.node?.elementType != AsnTypes.IDENTIFIER ||
-                (parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.VALUE_ASSIGNMENT)
-            ) {
+            val previousType = previous.node?.elementType
+            val isName = previousType == AsnTypes.IDENTIFIER || (previousType == AsnTypes.UPPER_REFERENCE && parentType == AsnTypes.MODULE_BODY)
+            if (!isName || (parentType != AsnTypes.MODULE_BODY && parentType != AsnTypes.VALUE_ASSIGNMENT)) {
                 return
             }
             val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return

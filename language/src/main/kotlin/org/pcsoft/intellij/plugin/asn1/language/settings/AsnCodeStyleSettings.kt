@@ -227,6 +227,18 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var OBJECT_SYNTAX_WRAP_COUNT: Int = AsnListGroup.OBJECT_SYNTAX.defaultCount
 
     /**
+     * The stored [AsnListWrap] of the body of an information object set ([AsnListGroup.OBJECT_SET]).
+     */
+    @JvmField
+    var OBJECT_SET_WRAP: Int = AsnListGroup.OBJECT_SET.defaultWrap.id
+
+    /**
+     * The number of operands of [AsnListGroup.OBJECT_SET] above which a body is wrapped, if [OBJECT_SET_WRAP] says so.
+     */
+    @JvmField
+    var OBJECT_SET_WRAP_COUNT: Int = AsnListGroup.OBJECT_SET.defaultCount
+
+    /**
      * The stored [AsnListWrap] of one setting of an object in the raw notation (its name and its value): in one line,
      * wrapped only if it does not fit, always wrapped, or wrapped above [OBJECT_RAW_PHRASE_WRAP_COUNT] parts.
      */
@@ -486,6 +498,7 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP = wrap.id
             AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP = wrap.id
             AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP = wrap.id
+            AsnListGroup.OBJECT_SET -> OBJECT_SET_WRAP = wrap.id
         }
     }
 
@@ -505,6 +518,7 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
             AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT = count
             AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP_COUNT = count
             AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP_COUNT = count
+            AsnListGroup.OBJECT_SET -> OBJECT_SET_WRAP_COUNT = count
         }
     }
 
@@ -561,6 +575,7 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP
         AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP
         AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP
+        AsnListGroup.OBJECT_SET -> OBJECT_SET_WRAP
     }
 
     private fun storedWrapCount(group: AsnListGroup): Int = when (group) {
@@ -575,6 +590,7 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
         AsnListGroup.WITH_SYNTAX -> WITH_SYNTAX_WRAP_COUNT
         AsnListGroup.OBJECT_RAW -> OBJECT_RAW_WRAP_COUNT
         AsnListGroup.OBJECT_SYNTAX -> OBJECT_SYNTAX_WRAP_COUNT
+        AsnListGroup.OBJECT_SET -> OBJECT_SET_WRAP_COUNT
     }
 
     private fun storedPhraseWrap(group: AsnListGroup): Int = when (group) {

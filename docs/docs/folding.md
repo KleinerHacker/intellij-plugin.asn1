@@ -19,6 +19,7 @@ opened; lists with a short content and all constraints are collapsed.
 | Field list of a `CLASS`              | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | `WITH SYNTAX` list                   | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | Body of an information object        | Between `{` and `}`, spanning lines only | `{ CODE 1 ARGUMENT BOOLEAN }`, content in one line, expanded by default |
+| Body of an information object set    | Between `{` and `}`, spanning lines only | `{ read \| write }`, content in one line, expanded by default |
 | Optional group of `WITH SYNTAX`      | Between `[` and `]`, spanning lines only | `[...]`, brackets visible |
 | Constraint                           | Between `(` and `)`, also in one line    | `(...)`, parentheses visible, collapsed |
 

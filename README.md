@@ -70,6 +70,12 @@ IDEs.
   objects (navigation, rename), an own color for objects (like a Java class, in italics), completion of the class, the fields
   (inserted with their ampersand), the words of `WITH SYNTAX`, types and values, checks (unknown, duplicate and missing
   fields, wrong words, commas, `UNIQUE` values) and folding
+* Information object set assignments (`Operations OPERATION ::= { read | write ^ Other, ... }`, X.681 clause 12): elements
+  (objects, other sets, inline objects), the operators `|`/`UNION`, `^`/`INTERSECTION`, `EXCEPT` and `ALL EXCEPT`, the
+  extension marker and groups in parentheses, references (navigation, rename), an own color (like an object, additionally
+  bold), completion of the classes, elements and operators, checks (unknown element, other class, cycle, missing operand
+  or operator, extension marker), an unused warning with quickfix, folding, an own formatter option (one line as long as it
+  fits), structure view, breadcrumbs
 * Intention to extract the type of a value assignment or type assignment (again and again) into a type assignment of its
   own, with the in place rename started on the new name, optionally replacing the same type everywhere in the module
   (dialog with identical and complete types); a `SEQUENCE`, `SET` or `CHOICE` written out in a value assignment is reported as weak warning
@@ -140,7 +146,7 @@ IDEs.
 
 ## Implementation Status
 
-Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) — last checked: 2026-12-17
+Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) — last checked: 2026-12-18
 
 ### Breadcrumbs
 
@@ -248,7 +254,10 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Structure view and breadcrumbs of objects (own icon, `name : Class`)                           | Implemented |
 | Formatting of objects (phrases per line, own layout of body and phrase for raw and WITH SYNTAX notation, columns) | Implemented |
 | Quickfix for missing fields, unused warning of objects, value checked against the field type  | Implemented |
-| Information object sets, use of a class in constraints and parameters                          | Planned     |
+| Information object sets (`{ a \| b ^ C EXCEPT d, ... }`), elements, operators, groups, extension marker | Implemented |
+| Object set elements resolve (navigation, rename), own color (bold), completion, checks, unused warning | Implemented |
+| Folding, formatting (own option), structure view and breadcrumbs of object sets                 | Implemented |
+| Parameterized object sets, object sets from objects (`Obj.&Field`), use of a class in constraints | Planned     |
 | Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |
 
 ### Tagging (X.680, clause 30)

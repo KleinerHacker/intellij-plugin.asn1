@@ -228,6 +228,9 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 openDoor Operation ::= { CODE 1 ARGUMENT BOOLEAN }
                 closeDoor Operation ::= { &code 2, &Argument BOOLEAN }
 
+                -- an information object set
+                Doors Operation ::= { openDoor | closeDoor, ... }
+
             END
         """.trimIndent()
 

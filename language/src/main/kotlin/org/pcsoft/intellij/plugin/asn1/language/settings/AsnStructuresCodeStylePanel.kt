@@ -76,7 +76,8 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
             }
             listControls[group] = ListControls(wrap, count, blankLines)
         }
-        for (group in AsnListGroup.entries.filter { it.section == AsnListSection.OBJECTS }) {
+        // The body of an object set has no phrases, it has only the layout of the list itself.
+        for (group in AsnListGroup.entries.filter { it.section == AsnListSection.OBJECTS && it != AsnListGroup.OBJECT_SET }) {
             val wrap = choice(
                 AsnListWrap.entries, { AsnBundle.message(it.textKey) }, { it.objectPhraseWrap(group) }, { s, v -> s.setObjectPhraseWrap(group, v) },
             )
@@ -193,6 +194,7 @@ internal class AsnStructuresCodeStylePanel(currentSettings: CodeStyleSettings, s
                 Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
                 openDoor Operation ::= { CODE 1 ARGUMENT BOOLEAN }
                 closeDoor Operation ::= { &code 2, &Argument BOOLEAN }
+                Doors Operation ::= { openDoor | closeDoor ^ openDoor, ... }
 
             END
         """.trimIndent()

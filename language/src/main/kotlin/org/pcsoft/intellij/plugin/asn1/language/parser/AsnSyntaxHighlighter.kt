@@ -184,6 +184,16 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_OBJECT_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
 
         /**
+         * The name of an information object set (`Operations OPERATION ::= { read | write }`) and every reference to it
+         * (set by the [AsnNameHighlightingAnnotator]). A set looks like an object, the same color in italics, and is
+         * additionally bold: the foreground comes from the fallback [OBJECT_NAME], the font is bundled in
+         * `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`. Its own key, so the color can be changed on its own.
+         */
+        @JvmField
+        val OBJECT_SET_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_OBJECT_SET_NAME", OBJECT_NAME)
+
+        /**
          * The name of an enumeration item or of a named bit / named number, and every reference to it (set by the
          * [AsnNameHighlightingAnnotator]).
          */

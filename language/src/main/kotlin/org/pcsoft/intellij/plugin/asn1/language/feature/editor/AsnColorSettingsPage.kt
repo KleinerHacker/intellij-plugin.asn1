@@ -58,6 +58,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(AsnBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.type-field-name"), AsnSyntaxHighlighter.TYPE_FIELD_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.object-name"), AsnSyntaxHighlighter.OBJECT_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.object-set-name"), AsnSyntaxHighlighter.OBJECT_SET_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
         AttributesDescriptor(
@@ -94,6 +95,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
                 WITH SYNTAX { CODE <field>&code</field> [ARGUMENT <typefield>&Argument</typefield>] }
             <object>read</object> <class>Operation</class> ::= { CODE 1 ARGUMENT <builtin>INTEGER</builtin> }
             <object>write</object> <class>Operation</class> ::= { <field>&code</field> 2<comma>,</comma> <typefield>&Argument</typefield> <builtin>INTEGER</builtin> }
+            <objectset>Operations</objectset> <class>Operation</class> ::= { <object>read</object> | <object>write</object> }
 
             END
         """.trimIndent()
@@ -107,6 +109,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "field" to AsnSyntaxHighlighter.FIELD_NAME,
             "typefield" to AsnSyntaxHighlighter.TYPE_FIELD_NAME,
             "object" to AsnSyntaxHighlighter.OBJECT_NAME,
+            "objectset" to AsnSyntaxHighlighter.OBJECT_SET_NAME,
             "constant" to AsnSyntaxHighlighter.CONSTANT_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,
             "string" to AsnSyntaxHighlighter.STRING,

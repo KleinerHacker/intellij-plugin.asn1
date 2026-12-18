@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Dark theme variant: filled "C" with a group of field values of an information object set assignment on a lifted violet tile -->
+  <defs>
+    <linearGradient id="asn1Border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C4A7FF"/>
+      <stop offset="1" stop-color="#7DB3FF"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="14" height="14" rx="3.5" fill="#362C78" stroke="url(#asn1Border)" stroke-width="1"/>
+  <path d="M7.5 4.5H5.5a1.5 1.5 0 0 0-1.5 1.5v4a1.5 1.5 0 0 0 1.5 1.5H7.5z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="10.2" cy="6.1" r="0.95" fill="#F472FF"/>
+  <circle cx="12.6" cy="6.1" r="0.95" fill="#F472FF"/>
+  <circle cx="10.2" cy="9.9" r="0.95" fill="#F472FF"/>
+  <circle cx="12.6" cy="9.9" r="0.95" fill="#F472FF"/>
+</svg>

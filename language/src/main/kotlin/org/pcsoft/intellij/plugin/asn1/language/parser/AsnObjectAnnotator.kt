@@ -27,6 +27,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 
 /**
  * Checks the information object assignments (X.681 clause 11, e.g. `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }`).
@@ -40,6 +41,10 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueTypeSupport
  */
 class AsnObjectAnnotator : Annotator, DumbAware {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        if (element.node?.elementType == AsnTypes.OBJECT_WORD) {
+            colorBuiltinWord(element, holder)
+            return
+        }
         if (element.node?.elementType != AsnTypes.OBJECT_ASSIGNMENT) return
         checkNameDuplicate(element, holder)
         checkUnused(element, holder)
@@ -79,6 +84,22 @@ class AsnObjectAnnotator : Annotator, DumbAware {
         if (!earlier) return
         holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.value-assignment.name.duplicate"))
             .range(name)
+            .create()
+    }
+
+    /**
+     * Colors a word of an object body as a keyword if it is a word of a builtin type (`ARGUMENT INTEGER`, `OCTET STRING`):
+     * in the notation of `WITH SYNTAX` a type is written as plain words, so no type notation exists that would be colored.
+     * A word that is a literal of the `WITH SYNTAX` list of the class (it resolves to a field) is no type and stays
+     * uncolored. This holds for the body of an object and for an inline object in an object set alike.
+     */
+    private fun colorBuiltinWord(word: PsiElement, holder: AnnotationHolder) {
+        val token = word.firstChild ?: return
+        if (token.node?.elementType != AsnTypes.UPPER_REFERENCE || token.text !in BUILTIN_WORDS) return
+        if (word.reference?.resolve() != null) return
+        holder.newSilentAnnotation(HighlightSeverity.INFORMATION)
+            .range(token)
+            .textAttributes(AsnSyntaxHighlighter.KEYWORD)
             .create()
     }
 
@@ -283,6 +304,11 @@ class AsnObjectAnnotator : Annotator, DumbAware {
                 .range(value)
                 .create()
         }
+    }
+
+    private companion object {
+        /** Every single word of the phrase of a builtin type (`OCTET`, `STRING`, `INTEGER`, ...). */
+        val BUILTIN_WORDS: Set<String> = AsnBuiltinType.entries.flatMap { it.phrase.split(' ') }.toSet()
     }
 
     private fun normalized(element: PsiElement): String = element.text.replace(Regex("\\s+"), "")

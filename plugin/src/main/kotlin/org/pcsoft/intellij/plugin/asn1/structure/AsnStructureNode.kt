@@ -22,6 +22,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnCollectionTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
@@ -44,9 +45,10 @@ data class AsnStructureOptions(
 /**
  * The kind of a node, which decides its icon. [TYPE] is the one of every type assignment, whatever type it assigns;
  * [CLASS] is the one of an information object class assignment and [TYPE_FIELD] the one of a type field of a class
- * (`&Argument`), [OBJECT] is the one of an information object assignment, a value field of a class has the kind [COMPONENT].
+ * (`&Argument`), [OBJECT] is the one of an information object assignment and [OBJECT_SET] the one of an information object
+ * set assignment (and of an element of a set that names a set), a value field of a class has the kind [COMPONENT].
  */
-enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, OBJECT, TYPE_FIELD }
+enum class AsnStructureKind { MODULE, VALUE, TYPE, COMPONENT, SEQUENCE, SET, CHOICE, SEQUENCE_OF, SET_OF, CLASS, OBJECT, OBJECT_SET, TYPE_FIELD }
 
 /**
  * The kind of a part of a node's label, which decides its text attributes. [SYNTAX] is the phrase of the `WITH SYNTAX`
@@ -75,7 +77,7 @@ class AsnStructureNode private constructor(
     private val type: () -> PsiElement?,
     private val value: () -> PsiElement?,
 ) {
-    private enum class Role { FILE, MODULE, ASSIGNMENT, COMPONENT, ELEMENT_TYPE, ELEMENT, CLASS, CLASS_FIELD, OBJECT }
+    private enum class Role { FILE, MODULE, ASSIGNMENT, COMPONENT, ELEMENT_TYPE, ELEMENT, CLASS, CLASS_FIELD, OBJECT, OBJECT_SET, SET_ELEMENT }
 
     /** The name of the node, or `null` for the unnamed element type of a list and for incomplete input. */
     val name: String?
@@ -91,6 +93,8 @@ class AsnStructureNode private constructor(
             Role.CLASS -> element.child(AsnTypes.UPPER_REFERENCE)?.text
             Role.CLASS_FIELD -> AsnClassSupport.nameOf(element)?.let { "&$it" }
             Role.OBJECT -> element.child(AsnTypes.IDENTIFIER)?.text
+            Role.OBJECT_SET -> element.child(AsnTypes.UPPER_REFERENCE)?.text
+            Role.SET_ELEMENT -> element.text
         }
 
     /** The key for alphabetical sorting: the element type of a list stays first, the elements keep their order. */
@@ -107,6 +111,13 @@ class AsnStructureNode private constructor(
             role == Role.FILE || role == Role.MODULE -> AsnStructureKind.MODULE
             role == Role.CLASS -> AsnStructureKind.CLASS
             role == Role.OBJECT -> AsnStructureKind.OBJECT
+            role == Role.OBJECT_SET -> AsnStructureKind.OBJECT_SET
+            role == Role.SET_ELEMENT ->
+                if (AsnObjectSetSupport.resolveElement(element)?.elementType() == AsnTypes.OBJECT_SET_ASSIGNMENT) {
+                    AsnStructureKind.OBJECT_SET
+                } else {
+                    AsnStructureKind.OBJECT
+                }
             role == Role.CLASS_FIELD ->
                 if (AsnClassSupport.kindOf(element) == AsnClassSupport.FieldKind.TYPE) AsnStructureKind.TYPE_FIELD else AsnStructureKind.COMPONENT
             role == Role.ASSIGNMENT && element.elementType() == AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
@@ -119,9 +130,9 @@ class AsnStructureNode private constructor(
         if (!element.isValid) return emptyList()
         val parts = mutableListOf<AsnStructurePart>()
         name?.let { parts += AsnStructurePart(AsnStructurePartKind.NAME, it) }
-        if (role == Role.FILE || role == Role.MODULE) return parts
+        if (role == Role.FILE || role == Role.MODULE || role == Role.SET_ELEMENT) return parts
 
-        if (role == Role.OBJECT) {
+        if (role == Role.OBJECT || role == Role.OBJECT_SET) {
             element.child(AsnTypes.DEFINED_CLASS)?.text?.let { parts += AsnStructurePart(AsnStructurePartKind.TYPE, " : $it") }
             return parts
         }
@@ -149,7 +160,8 @@ class AsnStructureNode private constructor(
             Role.MODULE -> element.child(AsnTypes.MODULE_BODY)?.children
                 ?.filter {
                     it.elementType() == AsnTypes.VALUE_ASSIGNMENT || it.elementType() == AsnTypes.TYPE_ASSIGNMENT ||
-                        it.elementType() == AsnTypes.CLASS_ASSIGNMENT || it.elementType() == AsnTypes.OBJECT_ASSIGNMENT
+                        it.elementType() == AsnTypes.CLASS_ASSIGNMENT || it.elementType() == AsnTypes.OBJECT_ASSIGNMENT ||
+                        it.elementType() == AsnTypes.OBJECT_SET_ASSIGNMENT
                 }
                 .orEmpty()
                 .map { assignment ->
@@ -157,6 +169,8 @@ class AsnStructureNode private constructor(
                         simple(Role.CLASS, assignment)
                     } else if (assignment.elementType() == AsnTypes.OBJECT_ASSIGNMENT) {
                         simple(Role.OBJECT, assignment)
+                    } else if (assignment.elementType() == AsnTypes.OBJECT_SET_ASSIGNMENT) {
+                        simple(Role.OBJECT_SET, assignment)
                     } else {
                         AsnStructureNode(
                             Role.ASSIGNMENT, assignment, 0, false,
@@ -165,6 +179,9 @@ class AsnStructureNode private constructor(
                         )
                     }
                 }
+
+            // The elements of an information object set, in the order they are written.
+            Role.OBJECT_SET -> AsnObjectSetSupport.elementsOf(element).map { simple(Role.SET_ELEMENT, it) }
 
             // The fields of a class; the `WITH SYNTAX` list has no node, it is a hint behind its field.
             Role.CLASS -> AsnClassSupport.fieldsOf(element).map { field ->

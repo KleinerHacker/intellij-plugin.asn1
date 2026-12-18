@@ -35,6 +35,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectIdentifierValue
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetBody
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxGroup
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
@@ -55,6 +56,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  *   the formatter writes it if a phrase is forced into one line: `{ CODE 1 ARGUMENT BOOLEAN }`. If that line does not
  *   fit before the right margin of the code style, the placeholder ends with an ellipsis behind the last word that
  *   still fits: `{ CODE 1 ARGUMENT...}`; a body nested in it folds on its own. It is expanded by default.
+ * * The body of an information object set folds exactly like the body of an object: `{ read | write }`, cut behind the
+ *   last word that fits (`{ read |...}`), only the ellipsis if not even the first word fits, expanded by default.
  * * A short list folds between its braces as well, but keeps its content, like a one-line method in Java:
  *   `{ iso(1) member-body(2) 113549 }`. This applies to object identifier values, named bit values, the named bit
  *   list of a `BIT STRING` and the enumeration item list of an `ENUMERATED`. The content is shown in one line,
@@ -83,7 +86,9 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
             braceRange(structure.node, document)?.let { descriptors += descriptor(structure.node, it, PLACEHOLDER, false) }
         }
         val objectMargin = rightMarginOf(root)
-        for (body in PsiTreeUtil.findChildrenOfType(root, AsnObjectBody::class.java)) {
+        val bodies = PsiTreeUtil.findChildrenOfType(root, AsnObjectBody::class.java) +
+            PsiTreeUtil.findChildrenOfType(root, AsnObjectSetBody::class.java)
+        for (body in bodies) {
             braceRange(body.node, document)
                 ?.let { descriptors += descriptor(body.node, it, objectPlaceholder(body.node, document, objectMargin), false) }
         }
@@ -104,7 +109,7 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
     }
 
     override fun getPlaceholderText(node: ASTNode): String {
-        if (node.psi is AsnObjectBody) {
+        if (node.psi is AsnObjectBody || node.psi is AsnObjectSetBody) {
             val file = node.psi.containingFile ?: return PLACEHOLDER
             val document = file.viewProvider.document ?: return PLACEHOLDER
             return objectPlaceholder(node, document, rightMarginOf(file))

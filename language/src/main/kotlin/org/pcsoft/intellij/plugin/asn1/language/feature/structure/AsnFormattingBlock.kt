@@ -127,6 +127,7 @@ internal class AsnFormattingBlock(
         val listWrap = createListWrap()
         val listColumns = createListColumns()
         val isObject = myNode.elementType == AsnTypes.OBJECT_BODY
+        val isSet = myNode.elementType == AsnTypes.OBJECT_SET_BODY
         val objectGroup = if (isObject) objectGroupOf(myNode) else AsnListGroup.OBJECT_SYNTAX
         val phrases = myNode.elementType == AsnTypes.SYNTAX_LIST || isObject
         val starts = if (isObject) objectPhraseStarts(myNode) else emptySet()
@@ -148,7 +149,9 @@ internal class AsnFormattingBlock(
             if (!isIgnored(child)) {
                 val begins = if (isObject) child in starts else startsPhrase
                 val inPhrase = phrases && isElement(child) && !isCommaWord(child)
-                val target = isElement(child) && (!phrases || (begins && !isCommaWord(child)))
+                // The operator of an object set stays at the end of its line, only the operands start one.
+                val target = isElement(child) && (!phrases || (begins && !isCommaWord(child))) &&
+                    !(isSet && child.elementType == AsnTypes.OBJECT_SET_OPERATOR)
                 val listLevelWrap = if (listWrap != null && (target || child.elementType == AsnTypes.RBRACE)) listWrap else null
                 if (inPhrase && begins) {
                     row.words = 0
@@ -253,6 +256,8 @@ internal class AsnFormattingBlock(
             AsnTypes.SYNTAX_GROUP -> syntaxGroupSpacing(left, right)
 
             AsnTypes.OBJECT_FIELD_SETTING -> settingSpacing(left, right)
+
+            AsnTypes.OBJECT_SET_GROUP -> setGroupSpacing(left, right)
 
             in LIST_GROUPS.keys -> listSpacing(left, right)
 
@@ -394,6 +399,10 @@ internal class AsnFormattingBlock(
      */
     private fun elementCount(list: ASTNode = myNode): Int {
         val elements = generateSequence(list.firstChildNode) { it.treeNext }.filter { isElement(it) }.toList()
+        if (list.elementType == AsnTypes.OBJECT_SET_BODY) {
+            // The body of an object set is counted in operands: the objects, the sets, the groups and the inline objects.
+            return elements.count { it.elementType in SET_OPERANDS }
+        }
         if (list.elementType == AsnTypes.OBJECT_BODY) {
             // The body of an object is counted in phrases, at least one.
             return if (elements.isEmpty()) 0 else maxOf(1, objectPhraseStarts(list).size)
@@ -476,6 +485,7 @@ internal class AsnFormattingBlock(
             l == AsnTypes.COMMA -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
             myNode.elementType == AsnTypes.SYNTAX_LIST -> syntaxItemSpacing(left, right, wrapped)
             myNode.elementType == AsnTypes.OBJECT_BODY -> objectItemSpacing(left, right, wrapped)
+            myNode.elementType == AsnTypes.OBJECT_SET_BODY -> objectSetItemSpacing(left, right, wrapped)
             else -> if (wrapped) lineBreak() else joined(true)
         }
     }
@@ -503,6 +513,39 @@ internal class AsnFormattingBlock(
         isCommaWord(left) -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
         wrapped && right in objectPhraseStarts(myNode) -> lineBreak()
         else -> partSpacing(left, right)
+    }
+
+    /**
+     * The whitespace between two items of the body of an object set: an operator sticks to the element in front of it and
+     * ends its line if the body is wrapped, so the next element starts a line; the signs `|` and `^` have the space of the
+     * set operators of a constraint, the words (`UNION`, `INTERSECTION`, `EXCEPT`, `ALL`) always one blank.
+     */
+    private fun objectSetItemSpacing(left: ASTNode, right: ASTNode, wrapped: Boolean): Spacing {
+        fun spaceAround(operator: ASTNode) =
+            if (firstLeaf(operator).elementType in SET_OPERATORS) options.spaceAroundSetOperators else true
+        return when {
+            right.elementType == AsnTypes.OBJECT_SET_OPERATOR -> joined(spaceAround(right))
+            left.elementType == AsnTypes.OBJECT_SET_OPERATOR -> if (wrapped) lineBreak() else joined(spaceAround(left))
+            else -> joined(true)
+        }
+    }
+
+    /**
+     * The whitespace inside a group in parentheses of an object set: the space within the parentheses of the code style,
+     * one blank between the items; a group is never wrapped.
+     */
+    private fun setGroupSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        commentSpacing(left, right)?.let { return it }
+        val l = left.elementType
+        val r = right.elementType
+        return when {
+            l == AsnTypes.LPAREN && r == AsnTypes.RPAREN -> joined(options.spaceInEmptyParentheses)
+            l == AsnTypes.LPAREN || r == AsnTypes.RPAREN -> joined(options.spaceWithinParentheses)
+            else -> objectSetItemSpacing(left, right, false)
+        }
     }
 
     /**
@@ -1114,7 +1157,8 @@ internal class AsnFormattingBlock(
      */
     private fun isAssignment(node: ASTNode): Boolean =
         node.elementType == AsnTypes.VALUE_ASSIGNMENT || node.elementType == AsnTypes.TYPE_ASSIGNMENT ||
-            node.elementType == AsnTypes.CLASS_ASSIGNMENT || node.elementType == AsnTypes.OBJECT_ASSIGNMENT
+            node.elementType == AsnTypes.CLASS_ASSIGNMENT || node.elementType == AsnTypes.OBJECT_ASSIGNMENT ||
+            node.elementType == AsnTypes.OBJECT_SET_ASSIGNMENT
 
     /**
      * The group of the first list of the type in [assignment]: in a value assignment the type stands in front of the `::=`
@@ -1197,7 +1241,13 @@ internal class AsnFormattingBlock(
             AsnTypes.CLASS_FIELD_LIST to AsnListGroup.CLASS_TYPE,
             AsnTypes.SYNTAX_LIST to AsnListGroup.WITH_SYNTAX,
             AsnTypes.OBJECT_BODY to AsnListGroup.OBJECT_SYNTAX,
+            AsnTypes.OBJECT_SET_BODY to AsnListGroup.OBJECT_SET,
         )
+
+        /**
+         * The items of the body of an object set that are operands of its element sets: they are counted as elements.
+         */
+        val SET_OPERANDS = setOf(AsnTypes.OBJECT_SET_ELEMENT_REF, AsnTypes.OBJECT_SET_GROUP, AsnTypes.OBJECT_BODY)
 
         /**
          * The elements of a list that have several parts, which a list aligned in columns puts into columns: a component, a

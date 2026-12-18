@@ -76,7 +76,7 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
                 -> true
             AsnStructureKind.SEQUENCE_OF, AsnStructureKind.SET_OF -> declaresListOfStructures(element)
             AsnStructureKind.VALUE, AsnStructureKind.TYPE, AsnStructureKind.COMPONENT, AsnStructureKind.TYPE_FIELD,
-            AsnStructureKind.OBJECT, null,
+            AsnStructureKind.OBJECT, AsnStructureKind.OBJECT_SET, null,
                 -> false
         }
     }
@@ -110,7 +110,8 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
             AsnTypes.NAMED_BIT,
                 -> element.child(AsnTypes.IDENTIFIER)?.text
 
-            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT -> element.child(AsnTypes.UPPER_REFERENCE)?.text
+            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT, AsnTypes.OBJECT_SET_ASSIGNMENT ->
+                element.child(AsnTypes.UPPER_REFERENCE)?.text
             AsnTypes.CLASS_FIELD -> AsnClassSupport.nameOf(element)?.let { "&$it" }
             AsnTypes.NAMED_VALUE -> element.child(AsnTypes.NAMED_VALUE_REF)?.text
             AsnTypes.CHOICE_VALUE -> element.child(AsnTypes.CHOICE_VALUE_REF)?.text
@@ -130,6 +131,7 @@ class AsnBreadcrumbsProvider : BreadcrumbsProvider {
             AsnTypes.TYPE_ASSIGNMENT -> AsnStructureKind.TYPE
             AsnTypes.CLASS_ASSIGNMENT -> AsnStructureKind.CLASS
             AsnTypes.OBJECT_ASSIGNMENT -> AsnStructureKind.OBJECT
+            AsnTypes.OBJECT_SET_ASSIGNMENT -> AsnStructureKind.OBJECT_SET
             AsnTypes.CLASS_FIELD ->
                 if (AsnClassSupport.kindOf(element) == AsnClassSupport.FieldKind.TYPE) AsnStructureKind.TYPE_FIELD else AsnStructureKind.COMPONENT
 

@@ -48,10 +48,11 @@
   name("classFieldList")="class field list"
   name("syntaxList")="syntax list"
   name("objectBody")="object body"
+  name("objectSetBody")="object set body"
 
   // These take part in no error message: the catch-all token rules, otherwise "END expected" would list every token,
   // and the optional continuations of a complete constraint, which nobody is required to type.
-  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|syntaxJunkToken|repeatExcept|repeatIncludes|repeatSize|repeatFrom|repeatPattern|repeatSettings|repeatWith|repeatComponent|repeatComponents|repeatContaining|repeatMin|repeatMax|repeatPresence|openBoundMark|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition")="consumeTokenFast"
+  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|syntaxJunkToken|repeatExcept|repeatIncludes|repeatSize|repeatFrom|repeatPattern|repeatSettings|repeatWith|repeatComponent|repeatComponents|repeatContaining|repeatMin|repeatMax|repeatPresence|openBoundMark|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition|objectSetJunkToken")="consumeTokenFast"
 
   psiClassPrefix="Asn"
   psiImplClassSuffix="Impl"
@@ -191,7 +192,7 @@ moduleBody ::= assignment*
 // X.681 clause 9: a class assignment is told from a type assignment by the CLASS keyword behind the "::=", decided
 // by a guard on the three leading tokens, so it never depends on the spelling of its name.
 private assignment ::= (&<<isClassAssignmentStart>> classAssignment) | (&<<isObjectAssignmentStart>> objectAssignment)
-                     | valueAssignment | typeAssignment | assignmentJunk
+                     | (&<<isObjectSetAssignmentStart>> objectSetAssignment) | valueAssignment | typeAssignment | assignmentJunk
 
 // X.680 clause 16.1: Name ::= Type, e.g. "Color ::= ENUMERATED { red, green }" or "Alias ::= Color". The type is the
 // very same typeNotation a value assignment is typed with, so every type written there (tags, constraints, structured
@@ -663,6 +664,45 @@ private objectValueStart ::= NUMBER | REAL_NUMBER | MINUS | STRING_START | BINAR
 private objectJunk ::= objectJunkToken
 
 private objectJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET
+
+// ---------------------------------------------------------------------------------------------------------
+// Information object set assignment (ITU-T X.681, clause 12), e.g.
+//   Operations OPERATION ::= { read | write ^ allowed EXCEPT legacy, ... }
+// Written like an object, told from it by the first letter of the name (an object starts with a lowercase letter, a set
+// with an uppercase one, see <<isObjectSetAssignmentStart>>). The body is a flat, tolerant sequence of items: the names of
+// objects and of other sets, the operators of the element set (| UNION, ^ INTERSECTION, EXCEPT, ALL EXCEPT), the
+// extension marker "..." with its commas, a parenthesised group and an inline object definition. What is wrong with it
+// (an unknown name, an element of another class, an operator without operand, a second "...") is reported by
+// AsnObjectSetAnnotator, never by the parser (skill "parser"). The mixin implements PsiNameIdentifierOwner so the set can
+// be renamed and resolved to from the element of another set.
+// ---------------------------------------------------------------------------------------------------------
+objectSetAssignment ::= UPPER_REFERENCE definedClass ASSIGN objectSetBody
+    { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetAssignmentNameOwner" }
+
+// No recoverWhile, like objectBody: objectSetJunk accepts every token that is no structure. The body ends in front of
+// anything that looks like the next assignment, so an unclosed body does not swallow the rest of the module.
+objectSetBody ::= LBRACE objectSetItem* RBRACE { pin=1 extraRoot=true }
+
+private objectSetItem ::= !<<isAssignmentAhead>> (objectSetOperator | objectSetExtension | COMMA | objectSetGroup
+                        | (&LBRACE objectBody) | objectSetElementRef | objectSetJunk)
+
+// X.681 12.3: the union, the intersection and the exclusion of element sets; "ALL" starts an "ALL EXCEPT".
+objectSetOperator ::= PIPE | UNION_KEYWORD | CARET | INTERSECTION_KEYWORD | EXCEPT_KEYWORD | ALL_KEYWORD
+
+// X.681 12.2: the extension marker. Its commas are the ones of the body, AsnObjectSetAnnotator checks where they stand.
+objectSetExtension ::= ELLIPSIS
+
+// A part of the set in parentheses. The closing parenthesis is optional, so a group that is not closed (yet) never
+// breaks the body, AsnObjectSetAnnotator reports it. A stray ")" in the group ends it.
+objectSetGroup ::= LPAREN (!RPAREN objectSetItem)* RPAREN? { pin=1 }
+
+// The name of an object (lowercase) or of another object set (uppercase); both are told by the mixin, so a wrong
+// spelling does not break the structure. The mixin resolves the reference.
+objectSetElementRef ::= IDENTIFIER | UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetElementRefMixin" }
+
+private objectSetJunk ::= objectSetJunkToken
+
+private objectSetJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET | AMPERSAND
 
 // ---------------------------------------------------------------------------------------------------------
 // Constraints (ITU-T X.680, clauses 49 to 53, and X.682). Every kind of constraint is accepted behind every type;
