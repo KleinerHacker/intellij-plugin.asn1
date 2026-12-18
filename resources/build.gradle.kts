@@ -13,7 +13,7 @@
 // :resources — the icons and localized texts shared by :language and :plugin. MUST NEVER depend on either of them.
 plugins {
     id("asn1.platform-module")
-    id("org.jetbrains.dokka") version "2.3.0"
+    id("org.jetbrains.dokka") version "2.3.1"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
