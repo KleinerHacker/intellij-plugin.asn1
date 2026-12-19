@@ -71,6 +71,43 @@ class AsnObjectAssignmentParserTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a type field is given an `objectClassFieldType` (X.681 clause 14, e.g. `OP.&code`) in the notation
+     * of the `WITH SYNTAX` list. Without special handling the "." behind the class name would be swallowed and the
+     * "&" behind it would start an unrelated field setting of its own, see [testRawNotationWithObjectClassFieldType]
+     * for why that does not happen in the raw notation.
+     * Expected: no error element; the type is read as the single value of the field, not split into several items or
+     * mistaken for a stray.
+     */
+    fun testSyntaxNotationWithObjectClassFieldType() {
+        val body = "read OP ::= { CODE 1 ARG OP.&code }"
+        val layout = AsnObjectSupport.layoutOf(objects(body).single())
+
+        assertEquals(emptyList<PsiErrorElement>(), errors(body))
+        assertEquals(AsnObjectSupport.Mode.SYNTAX, layout.mode)
+        assertEquals(listOf("CODE", "ARG"), layout.entries.map { it.name.text })
+        assertEquals(listOf("OP.&code"), layout.entries[1].values.map { it.text })
+        assertEquals(AsnTypes.OBJECT_CLASS_FIELD_TYPE, layout.entries[1].values.single().node?.elementType)
+        assertTrue(layout.entries.all { it.field != null })
+        assertTrue(layout.strays.isEmpty())
+    }
+
+    /**
+     * Use case: a type field is given an `objectClassFieldType` in the raw notation. The "." and the "&" behind it
+     * are read inside the nested `typeNotation` of the setting itself, so the flat loop of the body never even sees
+     * them, unlike in the notation of `WITH SYNTAX` ([testSyntaxNotationWithObjectClassFieldType]).
+     * Expected: no error element; both fields resolve.
+     */
+    fun testRawNotationWithObjectClassFieldType() {
+        val body = "read OP ::= { &code 1, &Arg OP.&code }"
+        val layout = AsnObjectSupport.layoutOf(objects(body).single())
+
+        assertEquals(emptyList<PsiErrorElement>(), errors(body))
+        assertEquals(AsnObjectSupport.Mode.RAW, layout.mode)
+        assertEquals(listOf("code", "Arg"), layout.entries.map { it.name.text })
+        assertTrue(layout.entries.all { it.field != null })
+    }
+
+    /**
      * Use case: a word in front of `::= {` that is no class stays a value assignment.
      * Expected: no object assignment.
      */
@@ -96,6 +133,8 @@ class AsnObjectAssignmentParserTest : BasePlatformTestCase() {
             "a OP ::= { &code { 1 2 } }",
             "a OP ::= { CODE { x { y } } ARG INTEGER }",
             "a OP ::= { [ ] ( ) : - }",
+            "a OP ::= { CODE 1 ARG OP. }",
+            "a OP ::= { CODE 1 ARG OP.&unknown }",
         )
         for (body in bodies) {
             assertEquals(body, emptyList<PsiErrorElement>(), errors(body))

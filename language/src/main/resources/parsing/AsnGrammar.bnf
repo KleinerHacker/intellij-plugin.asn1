@@ -651,7 +651,11 @@ definedClass ::= UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.langua
 // of anything that looks like the next assignment, so an unclosed body does not swallow the rest of the module.
 objectBody ::= LBRACE objectItem* RBRACE { pin=1 extraRoot=true }
 
-private objectItem ::= !<<isAssignmentAhead>> (objectFieldSetting | objectWord | (&LBRACE objectBody) | objectValue | objectJunk)
+// The objectClassFieldType alternative is tried before objectFieldSetting: without it, the "&" of a type given to a
+// type field in the notation of WITH SYNTAX (e.g. "ARGUMENT OPERATION.&code") would start a new, unrelated field
+// setting of its own instead of being read as part of that type, the same two token lookahead as objectClassFieldTypeGuard
+// (typeBody) tells it apart from a plain word.
+private objectItem ::= !<<isAssignmentAhead>> ((&objectClassFieldTypeGuard objectClassFieldType) | objectFieldSetting | objectWord | (&LBRACE objectBody) | objectValue | objectJunk)
 
 // The raw notation: "&name value" for a value field, "&Name Type" for a type field. The case of the first letter of the
 // name tells which of both follows; a missing or wrong part stays local.
@@ -734,8 +738,11 @@ objectClassFieldType ::= definedClass DOT objectClassFieldRef { pin=2 }
 
 // The field written behind the "." of an ObjectClassFieldType, e.g. the "ArgumentType" of "OPERATION.&ArgumentType".
 // The ampersand is tolerated to be missing, reported by the annotator the same way a class field or a raw object
-// setting is. The mixin resolves the reference to the field of the class named in front of the ".".
-objectClassFieldRef ::= AMPERSAND? (IDENTIFIER | UPPER_REFERENCE)
+// setting is. The name itself is tolerated to be missing as well (e.g. "OPERATION." right in front of "}" or "::=",
+// which objectItem's own lookahead cannot rule out), so a dangling "." never pins a real parser error; the annotator
+// already skips the field checks it cannot run without a name (AsnObjectClassFieldTypeAnnotator). The mixin resolves
+// the reference to the field of the class named in front of the ".".
+objectClassFieldRef ::= AMPERSAND? (IDENTIFIER | UPPER_REFERENCE)?
     { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldRefMixin" }
 
 // ---------------------------------------------------------------------------------------------------------

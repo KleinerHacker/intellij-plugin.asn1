@@ -449,3 +449,14 @@
   `SEQUENCE`/`SET` is now read as a named value list, decided by the declared type.
 - **Completion of values everywhere.** Enumeration items, named bits, `CHOICE` alternatives, `TRUE`/`FALSE`/`NULL`
   and the names of fitting values are offered in `DEFAULT` and nested values too, not only behind `::=`.
+- **Value checking through a value field.** A type that names a value or value-set field of an information object
+  class (ITU-T X.681 clause 9.4, e.g. `OPERATION.&code` for `&code INTEGER`) is now followed to that field's own
+  declared type, so a value typed through it is checked the same way as a value of any other type, e.g.
+  `x OPERATION.&code ::= "wrong"` is now reported as a type mismatch. A type field (an open type with no type of
+  its own, e.g. `OPERATION.&Argument`) is unaffected, its value stays unchecked as before.
+- **`objectClassFieldType` as the type of a type field.** A type field of an information object (`ARGUMENT`/
+  `&Argument`) can now be given an `objectClassFieldType` (`OPERATION.&code`) in the notation of `WITH SYNTAX` as
+  well as in the raw notation. The notation of `WITH SYNTAX` used to misread the "&" behind the "." as the start of
+  an unrelated field setting of its own, breaking the whole object; it is now read as part of the type, the same two
+  token lookahead already used for a type notation. Completion behind a type field offers the classes of the module
+  as well, so a type there can also be started this way, the same as at every other place a type is written.

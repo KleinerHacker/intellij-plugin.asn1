@@ -96,4 +96,14 @@ class AsnObjectCompletionTest : BasePlatformTestCase() {
         assertContainsElements(complete("a OP ::= { &flag <caret> }"), "TRUE", "FALSE")
         assertDoesntContain(complete("a OP ::= { &flag <caret> }"), "INTEGER")
     }
+
+    /**
+     * Use case: completion behind a type field, in the raw and in the `WITH SYNTAX` notation, where the type may also
+     * be started as an `objectClassFieldType` (X.681 clause 14, e.g. `OP.&Arg`).
+     * Expected: the classes of the module are offered next to the builtin types, same as at any other type position.
+     */
+    fun testClassOfferedForTypeField() {
+        assertContainsElements(complete("a OP ::= { CODE 1 ARG <caret> }"), "OP")
+        assertContainsElements(complete("a OP ::= { &Arg <caret> }"), "OP")
+    }
 }

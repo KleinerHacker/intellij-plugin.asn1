@@ -61,4 +61,19 @@ object AsnObjectClassFieldSupport {
         val list = siblingListOf(ref) ?: return null
         return AsnComponentTypeSupport.componentTypeByName(list, ref.text)
     }
+
+    /**
+     * The `typeNotation` declared behind the value field (X.681 clause 9.4, e.g. `&id INTEGER`) that the
+     * `objectClassFieldType` inside [typeNotation] names, used by [AsnTypeResolver] to follow a value field to the
+     * type its values actually have. `null` if [typeNotation] names no `objectClassFieldType`, the field it names is
+     * a type field (an open type with no type of its own), the class or the field is unknown, or the field has no
+     * type notation of its own (incomplete input).
+     */
+    fun fixedTypeNotationOf(typeNotation: PsiElement): PsiElement? {
+        val fieldType = typeNotation.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_TYPE)?.psi ?: return null
+        val ref = fieldType.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_REF)?.psi ?: return null
+        val field = resolveFieldRef(ref) ?: return null
+        if (AsnClassSupport.kindOf(field) != AsnClassSupport.FieldKind.VALUE) return null
+        return AsnClassSupport.typeNotationOf(field)
+    }
 }

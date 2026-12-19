@@ -1373,7 +1373,9 @@ class AsnCompletionContributor : CompletionContributor() {
         private fun priorityOf(field: PsiElement): Double = if (AsnClassSupport.optionalityOf(field) == null) 10.0 else 0.0
 
         /**
-         * Offers every builtin type and the type assignments of the module, where the type of a type field is due.
+         * Offers every builtin type, the type assignments and the classes of the module, where the type of a type
+         * field is due: the classes so a value of a value field, or a type field itself, can be started as an
+         * `objectClassFieldType` (X.681 clause 14, e.g. `Operation.&Argument`) the same way as anywhere else.
          */
         private fun addTypes(position: PsiElement, result: CompletionResultSet) {
             for (type in AsnBuiltinType.entries) {
@@ -1384,6 +1386,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 )
             }
             BuiltinTypeProvider.addTypeAssignments(position, result)
+            BuiltinTypeProvider.addClassAssignments(position, result)
         }
 
         /**

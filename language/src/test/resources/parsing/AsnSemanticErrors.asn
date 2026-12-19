@@ -375,6 +375,8 @@ ObjectClassField-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     unknownClass Unknown.&code ::= 1
     noAmpersand SEQUENCE { a Op.code } ::= { a 1 }
     unknownField Op.&other ::= 1
+    valueFieldMismatch Op.&code ::= "text"
+    componentFieldMismatch SEQUENCE { a Op.&code } ::= { a "text" }
 
     -- Table constraints (X.682 clauses 10 to 12)
     notFieldType SEQUENCE { a INTEGER ({Operations}) } ::= { a 1 }
