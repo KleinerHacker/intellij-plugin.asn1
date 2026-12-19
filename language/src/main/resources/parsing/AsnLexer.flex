@@ -170,6 +170,23 @@ OTHER_SYMBOL    = [!-/:-@\\\^-`{-~]
   "<"                  { return LESS; }
   "!"                  { return EXCLAMATION; }
 
+  // X.681: the ampersand that starts the name of a field of an information object class, e.g. &code or &Type. Its own
+  // token, so a field is told apart from every other name; the case of the word behind it is not interpreted here.
+  "&"                  { return AMPERSAND; }
+  // X.681 clauses 9 and 10: the keywords of an information object class assignment, e.g.
+  // "OPERATION ::= CLASS { &code INTEGER UNIQUE } WITH SYNTAX { CODE &code }". Reserved words, so they never become
+  // part of a type phrase.
+  "CLASS"              { return CLASS_KEYWORD; }
+  "UNIQUE"             { return UNIQUE_KEYWORD; }
+  "SYNTAX"             { return SYNTAX_KEYWORD; }
+  // X.681 clause 14: separates an information object class or object from the field written behind it, e.g. the
+  // "." of "OPERATION.&ArgumentType". Its own token rather than part of OTHER_SYMBOL, so it is told apart from every
+  // other punctuation; tried before REAL_NUMBER cannot apply, so a lone "." never becomes part of a number.
+  "."                  { return DOT; }
+  // X.682 clause 12.1: starts a relational ("at") reference to a sibling component inside a table constraint, e.g.
+  // the "@" of "{@operationCode}". Its own token for the same reason as DOT.
+  "@"                  { return AT_SIGN; }
+
   {REAL_NUMBER}      { return REAL_NUMBER; }
   {NUMBER}           { return NUMBER; }
   {UPPER_REFERENCE}  { return UPPER_REFERENCE; }

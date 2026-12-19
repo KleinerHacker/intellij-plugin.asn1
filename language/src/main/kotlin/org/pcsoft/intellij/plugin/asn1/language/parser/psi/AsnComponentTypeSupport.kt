@@ -97,7 +97,8 @@ object AsnComponentTypeSupport {
         val parent = valueNotation.parent ?: return null
         return when (parent.node?.elementType) {
             AsnTypes.VALUE_ASSIGNMENT -> parent.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
-            AsnTypes.COMPONENT_OPTIONALITY ->
+            // The type of a component or, for a class field (X.681 clause 9.4), of the field the DEFAULT belongs to.
+            AsnTypes.COMPONENT_OPTIONALITY, AsnTypes.CLASS_FIELD_OPTIONALITY ->
                 parent.parent?.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
 
             AsnTypes.VALUE_LIST -> AsnCollectionTypeSupport.elementTypeNotationOfValueList(parent)

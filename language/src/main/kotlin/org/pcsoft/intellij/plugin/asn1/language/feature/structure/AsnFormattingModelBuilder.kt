@@ -24,7 +24,8 @@ import com.intellij.formatting.Indent
  * its own, indented by one indent, lays out the lists between braces (structures, enumerations, bit strings, object
  * identifier values and their values, `WITH COMPONENTS`) in one line or wrapped, sets the space around `::=`, braces,
  * parentheses, the operators of a constraint, the comma and the colon and keeps exactly one space between any other two
- * tokens of a line. Strings and comments are never changed.
+ * tokens of a line. The parts of the elements of a wrapped list (name, type or value, modifiers) are aligned in columns
+ * as chosen in the code style settings. Strings and comments are never changed.
  *
  * ITU-T X.680 does not prescribe any layout (clause 5.6 and 11.1: layout is not significant), so the result is the
  * layout of this plugin. Works on incomplete text while it is typed: a part of the tree that is not known is left as

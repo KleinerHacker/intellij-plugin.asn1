@@ -193,4 +193,41 @@ class AsnFormatterRobustnessIT : BasePlatformTestCase() {
             }
         }
     }
+
+    /**
+     * Use case: every prefix of a module with structures, classes, `WITH SYNTAX`, objects in both notations and `WITH COMPONENTS`, whose parts have
+     * different lengths, with every layout of the lists and the five switches of the alignment in columns all on or all off.
+     * Expected: formatting never throws, whatever the prefix ends in (inside a row, behind a modifier, in a nested list),
+     * and only whitespace changes.
+     */
+    fun testEveryPrefixWithEveryAlignmentSwitch() {
+        val sample = "M DEFINITIONS ::= BEGIN a SEQUENCE { name UTF8String, age INTEGER OPTIONAL, n SEQUENCE { x INTEGER } DEFAULT { x 1 }, " +
+            "z REAL DEFAULT 1 } ::= { name \"a\", age 1, n { x 2 } } " +
+            "OP ::= CLASS { &code INTEGER UNIQUE, &Arg OPTIONAL, &Result DEFAULT INTEGER, &id INTEGER DEFAULT 3 } " +
+            "WITH SYNTAX { CODE &code ARGUMENT TYPE &Arg, RESULT &Result [NAME &id] } " +
+            "s OP ::= { CODE 1 ARGUMENT TYPE INTEGER, RESULT INTEGER NAME 2 } " +
+            "r OP ::= { &code 2, &Arg INTEGER, &id 3, &nested { &x 1 } } " +
+            "i SEQUENCE { n INTEGER, longer INTEGER } (WITH COMPONENTS { ..., n PRESENT, longer (1..5) ABSENT, k OPTIONAL }) ::= { n 1 } END"
+        val custom = CodeStyle.getSettings(project).getCustomSettings(AsnCodeStyleSettings::class.java)
+        for (aligned in listOf(false, true)) {
+            custom.ALIGN_STRUCTURES = aligned
+            custom.ALIGN_CLASSES = aligned
+            custom.ALIGN_OBJECT_RAW = aligned
+            custom.ALIGN_OBJECT_SYNTAX = aligned
+            custom.ALIGN_WITH_COMPONENTS = aligned
+            for (wrap in AsnListWrap.entries) {
+                for (group in AsnListGroup.entries) {
+                    custom.setListWrap(group, wrap)
+                    custom.setListWrapCount(group, 1)
+                }
+                for (group in listOf(AsnListGroup.OBJECT_RAW, AsnListGroup.OBJECT_SYNTAX)) {
+                    custom.setObjectPhraseWrap(group, wrap)
+                    custom.setObjectPhraseWrapCount(group, 1)
+                }
+                for (length in 0..sample.length) {
+                    assertOnlyWhitespaceChanged(sample.substring(0, length))
+                }
+            }
+        }
+    }
 }

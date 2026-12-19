@@ -22,11 +22,13 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 /**
  * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs: the indent
  * options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global value by
- * default) in "Wrapping and Braces" and the spaces in "Spacing": around `::=`, within braces and within parentheses (the
- * standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front of the opening
- * braces and parentheses (separately for constraints and named numbers), within empty braces and empty parentheses, around
- * the operators of a constraint (`..`, `|` and `^`, `!`) and around comma and colon (standard options of the IDE). The
- * tab "Blank Lines" has no options of ASN.1 and is not shown.
+ * default) and the five switches that align the elements of a wrapped list in columns (structures, classes, the
+ * raw notation and the notation of `WITH SYNTAX` of the information objects, `WITH COMPONENTS`) in "Wrapping and Braces"
+ * and the spaces in "Spacing": around `::=`, within braces and within
+ * parentheses (the standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front
+ * of the opening braces and parentheses (separately for constraints and named numbers), within empty braces and empty
+ * parentheses, around the operators of a constraint (`..`, `|` and `^`, `!`) and around comma and colon (standard options
+ * of the IDE). The tab "Blank Lines" has no options of ASN.1 and is not shown.
  *
  * The options that need a number or belong to the module or to the lists between braces are not shown in a standard
  * tab, which cannot show numbers for custom options: they are in the tabs "Module" ([AsnModuleCodeStylePanel]) and
@@ -45,18 +47,47 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
      */
     override fun customizeSettings(consumer: CodeStyleSettingsCustomizable, settingsType: SettingsType) {
         when (settingsType) {
-            SettingsType.WRAPPING_AND_BRACES_SETTINGS -> consumer.showStandardOptions(OPTION_RIGHT_MARGIN)
+            SettingsType.WRAPPING_AND_BRACES_SETTINGS -> {
+                consumer.showStandardOptions(OPTION_RIGHT_MARGIN)
+                val alignGroup = AsnBundle.message("codestyle.group.align")
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_STRUCTURES,
+                    AsnBundle.message("codestyle.option.align-structures"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_CLASSES,
+                    AsnBundle.message("codestyle.option.align-classes"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_RAW,
+                    AsnBundle.message("codestyle.option.align-object-raw"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_SYNTAX,
+                    AsnBundle.message("codestyle.option.align-object-syntax"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
+                    AsnBundle.message("codestyle.option.align-with-components"), alignGroup,
+                )
+            }
 
             SettingsType.SPACING_SETTINGS -> {
                 consumer.showStandardOptions(
-                    OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES,
+                    OPTION_SPACE_WITHIN_BRACES, OPTION_SPACE_WITHIN_PARENTHESES, OPTION_SPACE_WITHIN_BRACKETS,
                     OPTION_SPACE_BEFORE_COMMA, OPTION_SPACE_AFTER_COMMA, OPTION_SPACE_BEFORE_COLON, OPTION_SPACE_AFTER_COLON,
                 )
                 consumer.renameStandardOption(OPTION_SPACE_WITHIN_BRACES, AsnBundle.message("codestyle.option.space-within-braces"))
+                consumer.renameStandardOption(OPTION_SPACE_WITHIN_BRACKETS, AsnBundle.message("codestyle.option.space-within-brackets"))
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
                     AsnBundle.message("codestyle.option.space-around-assign"),
                     AsnBundle.message("codestyle.group.assignment"),
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_DOT,
+                    AsnBundle.message("codestyle.option.space-around-dot"),
+                    AsnBundle.message("codestyle.group.object-class-field"),
                 )
                 val beforeGroup = AsnBundle.message("codestyle.group.before-brackets")
                 consumer.showCustomOption(
@@ -71,6 +102,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
                     AsnBundle.message("codestyle.option.space-before-number-parentheses"), beforeGroup,
                 )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACKETS,
+                    AsnBundle.message("codestyle.option.space-before-brackets"), beforeGroup,
+                )
                 val emptyGroup = AsnBundle.message("codestyle.group.empty-brackets")
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES,
@@ -79,6 +114,10 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
                     AsnBundle.message("codestyle.option.space-in-empty-parentheses"), emptyGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACKETS,
+                    AsnBundle.message("codestyle.option.space-in-empty-brackets"), emptyGroup,
                 )
                 val constraintGroup = AsnBundle.message("codestyle.group.constraint-operators")
                 consumer.showCustomOption(
@@ -140,6 +179,11 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
         const val OPTION_SPACE_WITHIN_PARENTHESES: String = "SPACE_WITHIN_PARENTHESES"
 
         /**
+         * The standard option "space within brackets" of the IDE, shown for the groups of a `WITH SYNTAX` list.
+         */
+        const val OPTION_SPACE_WITHIN_BRACKETS: String = "SPACE_WITHIN_BRACKETS"
+
+        /**
          * The standard option "space before comma" of the IDE.
          */
         const val OPTION_SPACE_BEFORE_COMMA: String = "SPACE_BEFORE_COMMA"
@@ -178,6 +222,19 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 limited INTEGER (0..10) ::= 5
                 nothing SEQUENCE { } ::= { }
                 shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
+                person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, active BOOLEAN DEFAULT TRUE } ::= { name "Max", age 42 }
+                limited SEQUENCE { a INTEGER, bbb INTEGER } (WITH COMPONENTS { a PRESENT, bbb ABSENT }) ::= { a 1 }
+
+                -- a class assignment
+                Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL }
+                    WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
+
+                -- an information object
+                openDoor Operation ::= { CODE 1 ARGUMENT BOOLEAN }
+                closeDoor Operation ::= { &code 2, &Argument BOOLEAN }
+
+                -- an information object set
+                Doors Operation ::= { openDoor | closeDoor, ... }
 
             END
         """.trimIndent()
@@ -193,6 +250,8 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 shape SEQUENCE { width INTEGER, height INTEGER } ::= { width 4, height 2 }
                 pick CHOICE { name UTF8String, number INTEGER } ::= number: 5
                 blank INTEGER ( ) ::= 0
+                Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] [ ] }
+                invoke SEQUENCE { opcode Operation.&code ({Operations}) } ::= { opcode 1 }
 
             END
         """.trimIndent()

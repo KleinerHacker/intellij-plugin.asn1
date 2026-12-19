@@ -10,6 +10,14 @@ its place in the editor.
   structure are shown only where the structure is written out; below a node whose type merely names a type assignment
   (`Alias ::= Person`, `x Person ::= ...`, `a Person`) nothing is shown, the name of the type is its label.
 - `SEQUENCE`, `SET` and `CHOICE` list all declared **components**, nested to any depth.
+- An **information object class** has its own icon and lists its **fields**: a value field (`&code`) with the icon of a
+  component, a type field (`&Argument`) with an icon of its own. Behind a field the phrase of the `WITH SYNTAX` list
+  that belongs to it is shown in gray (`&name : UTF8String  [NAME &name]`); the `WITH SYNTAX` list itself has no node. With
+  the caret inside of it, the field it belongs to is selected. See [Information Object Classes](class-assignment.md).
+- An **information object** has its own icon and is shown as `name : Class`; its settings are not listed. See
+  [Information Object Assignment](object-assignment.md).
+- An **information object set** has its own icon and is shown as `Name : Class`; its elements (objects and other sets) are its
+  children. See [Information Object Sets](object-set-assignment.md).
 - `SEQUENCE OF` and `SET OF` show their **element type** first. With *Show Values* switched on, one node per element
   follows.
 

@@ -250,6 +250,17 @@ enum class AsnListSection(val textKey: String) {
      * The lists of a constraint: `WITH COMPONENTS { ... }`.
      */
     CONSTRAINTS("codestyle.list-section.constraints"),
+
+    /**
+     * The lists of an information object class: `WITH SYNTAX { ... }`.
+     */
+    CLASSES("codestyle.list-section.classes"),
+
+    /**
+     * The body of an information object: `{ &code 1, &name "x" }` and `{ CODE 1 NAME "x" }`, and the body of an
+     * information object set: `{ read | write }`.
+     */
+    OBJECTS("codestyle.list-section.objects"),
 }
 
 /**
@@ -286,6 +297,11 @@ enum class AsnListGroup(
     BIT_STRING_TYPE(AsnListSection.TYPES, "codestyle.list-group.bit-string-type", AsnListWrap.WRAP_ABOVE_COUNT, 3),
 
     /**
+     * The fields of the information object class `CLASS { &code INTEGER, &Argument }`.
+     */
+    CLASS_TYPE(AsnListSection.TYPES, "codestyle.list-group.class-type", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
      * The values of a `SEQUENCE` or `SET` (`{ a 1, b 2 }`) and of a `SEQUENCE OF` or `SET OF` (`{ 1, 2 }`).
      */
     STRUCTURE_VALUE(AsnListSection.VALUES, "codestyle.list-group.structure-value", AsnListWrap.ALWAYS_WRAPPED, 3),
@@ -304,4 +320,30 @@ enum class AsnListGroup(
      * The list of a `WITH COMPONENTS { ... }` constraint.
      */
     WITH_COMPONENTS(AsnListSection.CONSTRAINTS, "codestyle.list-group.with-components", AsnListWrap.SINGLE_LINE, 1),
+
+    /**
+     * The list of the `WITH SYNTAX { CODE &code [ARGUMENT &Argument] }` of an information object class; the number
+     * of elements is the number of its phrases (a phrase is a clause ending in a field or an optional group).
+     */
+    WITH_SYNTAX(AsnListSection.CLASSES, "codestyle.list-group.with-syntax", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
+     * The body of an information object in the raw notation (`{ &code 1, &name "x" }`); the number of elements is the
+     * number of its settings. Wrapped by default: every setting in a line of its own.
+     */
+    OBJECT_RAW(AsnListSection.OBJECTS, "codestyle.list-group.object-raw", AsnListWrap.ALWAYS_WRAPPED, 3),
+
+    /**
+     * The body of an information object in the notation of `WITH SYNTAX` (`{ CODE 1 NAME "x" }`); the number of
+     * elements is the number of its phrases (the words and values up to the next word of the class's syntax). In one line
+     * by default, as long as it fits.
+     */
+    OBJECT_SYNTAX(AsnListSection.OBJECTS, "codestyle.list-group.object-syntax", AsnListWrap.WRAP_IF_LONG, 3),
+
+    /**
+     * The body of an information object set (`{ read | write ^ allowed, ... }`); the number of elements is the number of
+     * its operands (objects, sets, groups and inline objects, no operators and no extension marker). In one line by
+     * default, as long as it fits.
+     */
+    OBJECT_SET(AsnListSection.OBJECTS, "codestyle.list-group.object-set", AsnListWrap.WRAP_IF_LONG, 3),
 }

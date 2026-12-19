@@ -23,7 +23,7 @@ class AsnBundleTest : BasePlatformTestCase() {
      * Expected: the text is read from the shared bundle.
      */
     fun testLanguageText() {
-        assertEquals("Unused declaration", AsnBundle.message("color-settings.unused-declaration"))
+        assertEquals("Errors and hints//Unused declaration", AsnBundle.message("color-settings.unused-declaration"))
     }
 
     /**

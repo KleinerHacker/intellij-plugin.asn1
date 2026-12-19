@@ -17,12 +17,15 @@ import com.intellij.lang.annotation.Annotator
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
+import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintEvaluator
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnGovernor
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPattern
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPatternTranslator
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
@@ -49,6 +52,25 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
             AsnTypes.MULTIPLE_TYPE_CONSTRAINTS -> checkComponentConstraints(element, holder)
             AsnTypes.PATTERN_CONSTRAINT -> checkPattern(element, holder)
             AsnTypes.PROPERTY_SETTINGS -> checkSettings(element, holder)
+            AsnTypes.TABLE_CONSTRAINT -> checkTableConstraint(element, holder)
+            AsnTypes.AT_COMPONENT_REF -> checkAtComponentRef(element, holder)
+        }
+        if (element.node?.elementType in KEYWORD_CARRIERS) checkRepeatedKeywords(element, holder)
+    }
+
+    /**
+     * Reports the leading keywords of a constraint that are written more than once (`SIZE SIZE (1)`), every one
+     * behind the first. The grammar accepts them, so the rest of the constraint stays intact.
+     */
+    private fun checkRepeatedKeywords(element: PsiElement, holder: AnnotationHolder) {
+        val seen = HashSet<IElementType>()
+        var child = element.node?.firstChildNode
+        while (child != null) {
+            val key = if (child.elementType in PRESENCE_KEYWORDS) AsnTypes.PRESENT_KEYWORD else child.elementType
+            if (child.elementType in REPEATABLE_KEYWORDS && !seen.add(key)) {
+                error(holder, child.psi, "annotator.constraint.keyword-repeated", child.text)
+            }
+            child = child.treeNext
         }
     }
 
@@ -230,5 +252,71 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
         val settings = stringBehind(propertySettings) ?: return
         val invalid = AsnTimeSettings.firstInvalidPart(settings) ?: return
         error(holder, propertySettings, "annotator.constraint.settings.invalid", invalid)
+    }
+
+    /**
+     * Checks a table constraint (X.682 clauses 10 to 12): it restricts an `objectClassFieldType` only, and its
+     * object set is one of the class that field's class names.
+     */
+    private fun checkTableConstraint(tableConstraint: PsiElement, holder: AnnotationHolder) {
+        val typeNotation = tableConstraint.parent?.takeIf { it.node?.elementType == AsnTypes.CONSTRAINT }
+            ?.parent?.takeIf { it.node?.elementType == AsnTypes.TYPE_NOTATION }
+        val fieldType = typeNotation?.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_TYPE)?.psi
+        val elementRef = tableConstraint.node?.findChildByType(AsnTypes.OBJECT_SET_ELEMENT_REF)?.psi
+        if (fieldType == null) {
+            error(holder, tableConstraint, "annotator.constraint.table.not-field-type")
+            return
+        }
+        if (elementRef == null) return
+        val target = AsnObjectSetSupport.resolveElement(elementRef)
+        if (target == null) {
+            holder.newAnnotation(
+                HighlightSeverity.ERROR,
+                AsnBundle.message("annotator.constraint.table.set-unknown", elementRef.text),
+            ).range(elementRef).textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE).create()
+            return
+        }
+        val fieldClass = AsnObjectClassFieldSupport.classOf(fieldType)
+        val targetClass = AsnObjectSetSupport.classOfTarget(target)
+        if (fieldClass != null && targetClass != null && fieldClass != targetClass) {
+            error(holder, elementRef, "annotator.constraint.table.class-mismatch")
+        }
+    }
+
+    /**
+     * Checks the relational ("at") reference of a table constraint: it is written inside a structured type and
+     * names one of its components.
+     */
+    private fun checkAtComponentRef(ref: PsiElement, holder: AnnotationHolder) {
+        if (AsnObjectClassFieldSupport.siblingListOf(ref) == null) {
+            error(holder, ref, "annotator.constraint.relational.no-structure")
+            return
+        }
+        if (AsnObjectClassFieldSupport.resolveAtComponentRef(ref) == null) {
+            holder.newAnnotation(
+                HighlightSeverity.ERROR,
+                AsnBundle.message("annotator.constraint.relational.unknown", ref.text),
+            ).range(ref).textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE).create()
+        }
+    }
+
+    private companion object {
+        /** The elements whose leading keyword may be written more than once. */
+        val KEYWORD_CARRIERS = setOf(
+            AsnTypes.SIZE_CONSTRAINT, AsnTypes.PERMITTED_ALPHABET, AsnTypes.PATTERN_CONSTRAINT, AsnTypes.PROPERTY_SETTINGS,
+            AsnTypes.INNER_TYPE_CONSTRAINTS, AsnTypes.CONTENTS_CONSTRAINT, AsnTypes.CONTAINED_SUBTYPE, AsnTypes.EXCLUSIONS,
+            AsnTypes.LOWER_ENDPOINT, AsnTypes.UPPER_ENDPOINT, AsnTypes.PRESENCE_CONSTRAINT,
+        )
+
+        /** The keywords of those elements that the grammar accepts more than once. */
+        val REPEATABLE_KEYWORDS = setOf(
+            AsnTypes.SIZE_KEYWORD, AsnTypes.FROM_KEYWORD, AsnTypes.PATTERN_KEYWORD, AsnTypes.SETTINGS_KEYWORD,
+            AsnTypes.WITH_KEYWORD, AsnTypes.COMPONENT_KEYWORD, AsnTypes.COMPONENTS_KEYWORD, AsnTypes.CONTAINING_KEYWORD,
+            AsnTypes.INCLUDES_KEYWORD, AsnTypes.EXCEPT_KEYWORD, AsnTypes.MIN_KEYWORD, AsnTypes.MAX_KEYWORD,
+            AsnTypes.PRESENT_KEYWORD, AsnTypes.ABSENT_KEYWORD, AsnTypes.OPTIONAL_KEYWORD,
+        )
+
+        /** The presence keywords: any two of them in one constraint are a repetition, whichever they are. */
+        val PRESENCE_KEYWORDS = setOf(AsnTypes.PRESENT_KEYWORD, AsnTypes.ABSENT_KEYWORD, AsnTypes.OPTIONAL_KEYWORD)
     }
 }

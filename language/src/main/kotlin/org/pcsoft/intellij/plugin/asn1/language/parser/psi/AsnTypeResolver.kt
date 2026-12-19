@@ -44,9 +44,13 @@ class AsnResolvedType(val status: AsnTypeStatus, val target: PsiElement, val cha
 
 /**
  * Follows the references of type notations (X.680 clause 16.1): the type notation `Alias` of `Alias ::= Color` is a
- * `definedType` naming `Color`, whose own type notation may be a reference again, and so on. The chain is followed in
- * a loop, so no depth limit exists and no recursion can overflow the stack, and a cycle is recognised instead of
- * followed. Works on incomplete trees: anything missing ends the chain as [AsnTypeStatus.UNRESOLVED].
+ * `definedType` naming `Color`, whose own type notation may be a reference again, and so on. A type notation that
+ * names a value field of an information object class instead (X.681 clause 9.4, e.g. `Operation.&id` for
+ * `&id INTEGER`) is followed to that field's own type notation the same way, so a value typed through such a field is
+ * checked like any other; a type field (an open type with no type of its own, e.g. `Operation.&Argument`) ends the
+ * chain where it stands, same as a type that is written out. The chain is followed in a loop, so no depth limit
+ * exists and no recursion can overflow the stack, and a cycle is recognised instead of followed. Works on incomplete
+ * trees: anything missing ends the chain as [AsnTypeStatus.UNRESOLVED].
  */
 object AsnTypeResolver {
     /**
@@ -59,7 +63,7 @@ object AsnTypeResolver {
      * Follows the references of [typeNotation]. The result is cached until the next change of the PSI.
      */
     fun resolve(typeNotation: PsiElement): AsnResolvedType {
-        if (definedTypeOf(typeNotation) == null) {
+        if (definedTypeOf(typeNotation) == null && AsnObjectClassFieldSupport.fixedTypeNotationOf(typeNotation) == null) {
             return AsnResolvedType(AsnTypeStatus.RESOLVED, typeNotation, listOf(typeNotation))
         }
         return CachedValuesManager.getCachedValue(typeNotation) {
@@ -73,10 +77,15 @@ object AsnTypeResolver {
         while (true) {
             if (chain.any { it === current }) return AsnResolvedType(AsnTypeStatus.CYCLE, current, chain)
             chain += current
-            val definedType = definedTypeOf(current) ?: return AsnResolvedType(AsnTypeStatus.RESOLVED, current, chain)
-            val next = AsnTypeAssignmentSupport.targetOf(definedType)?.let(AsnTypeAssignmentSupport::typeNotationOf)
-                ?: return AsnResolvedType(AsnTypeStatus.UNRESOLVED, current, chain)
-            current = next
+            val definedType = definedTypeOf(current)
+            if (definedType != null) {
+                val next = AsnTypeAssignmentSupport.targetOf(definedType)?.let(AsnTypeAssignmentSupport::typeNotationOf)
+                    ?: return AsnResolvedType(AsnTypeStatus.UNRESOLVED, current, chain)
+                current = next
+                continue
+            }
+            current = AsnObjectClassFieldSupport.fixedTypeNotationOf(current)
+                ?: return AsnResolvedType(AsnTypeStatus.RESOLVED, current, chain)
         }
     }
 

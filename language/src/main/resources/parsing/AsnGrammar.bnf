@@ -45,10 +45,16 @@
   name("objectIdentifierValue")="object identifier"
   name("definitiveObjIdComponent")="object identifier arc"
   name("objIdComponents")="object identifier arc"
+  name("classFieldList")="class field list"
+  name("syntaxList")="syntax list"
+  name("objectBody")="object body"
+  name("objectSetBody")="object set body"
+  name("objectClassFieldRef")="class field"
+  name("atComponentRef")="component"
 
   // These take part in no error message: the catch-all token rules, otherwise "END expected" would list every token,
   // and the optional continuations of a complete constraint, which nobody is required to type.
-  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|openBoundMark|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition")="consumeTokenFast"
+  consumeTokenMethod("anyToken|bodyToken|valuePlaceholderToken|syntaxJunkToken|repeatExcept|repeatIncludes|repeatSize|repeatFrom|repeatPattern|repeatSettings|repeatWith|repeatComponent|repeatComponents|repeatContaining|repeatMin|repeatMax|repeatPresence|openBoundMark|unionMark|intersectionMark|exceptionSpec|extensionPart|extensionAddition|objectSetJunkToken")="consumeTokenFast"
 
   psiClassPrefix="Asn"
   psiImplClassSuffix="Impl"
@@ -120,6 +126,12 @@
     CARET            = "^"
     LESS             = "<"
     EXCLAMATION      = "!"
+    AMPERSAND        = "&"
+    CLASS_KEYWORD    = "CLASS"
+    UNIQUE_KEYWORD   = "UNIQUE"
+    SYNTAX_KEYWORD   = "SYNTAX"
+    DOT              = "."
+    AT_SIGN          = "@"
 
     NUMBER          = "regexp:[0-9]+"
     REAL_NUMBER     = "regexp:[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?"
@@ -181,7 +193,10 @@ extensionDefault ::= EXTENSIBILITY IMPLIED { pin=1 }
 // ---------------------------------------------------------------------------------------------------------
 moduleBody ::= assignment*
 
-private assignment ::= valueAssignment | typeAssignment | assignmentJunk
+// X.681 clause 9: a class assignment is told from a type assignment by the CLASS keyword behind the "::=", decided
+// by a guard on the three leading tokens, so it never depends on the spelling of its name.
+private assignment ::= (&<<isClassAssignmentStart>> classAssignment) | (&<<isObjectAssignmentStart>> objectAssignment)
+                     | (&<<isObjectSetAssignmentStart>> objectSetAssignment) | valueAssignment | typeAssignment | assignmentJunk
 
 // X.680 clause 16.1: Name ::= Type, e.g. "Color ::= ENUMERATED { red, green }" or "Alias ::= Color". The type is the
 // very same typeNotation a value assignment is typed with, so every type written there (tags, constraints, structured
@@ -247,7 +262,11 @@ tag ::= LBRACKET tagClass? tagNumber RBRACKET tagMode? { pin=1 recoverWhile=tagR
 
 private tagClass ::= UNIVERSAL_KEYWORD | APPLICATION_KEYWORD | PRIVATE_KEYWORD
 
-private tagNumber ::= (MINUS? NUMBER) | definedValue
+// Every place that takes a number accepts every form of a number (a sign, a real number): a number is a number. Whether
+// the sign or the fraction is allowed there is checked by the annotators (skill parser).
+private anyNumber ::= MINUS? (NUMBER | REAL_NUMBER)
+
+private tagNumber ::= anyNumber | definedValue
 
 private tagMode ::= IMPLICIT | EXPLICIT
 
@@ -258,7 +277,13 @@ private tagRecover ::= !(LBRACKET | UPPER_REFERENCE | NULL_KEYWORD | IDENTIFIER 
 private typeBody ::= (&<<isCollectionKeyword>> collectionTypeNotation)
                    | (&<<isEnumeratedKeyword>> enumeratedTypeNotation)
                    | (&<<isStructuredKeyword>> structuredTypeNotation)
+                   | (&objectClassFieldTypeGuard objectClassFieldType)
                    | genericTypeNotation
+
+// X.681 clause 14.1: an ObjectClassFieldType (`KLASSE.&Feld`) and a plain type reference (`definedType`) both start
+// with an UPPER_REFERENCE; only a "." right behind it ever belongs to the former, so this two token lookahead
+// disambiguates them without needing semantic knowledge, the same way e.g. choiceValueGuard does below.
+private objectClassFieldTypeGuard ::= UPPER_REFERENCE DOT
 
 // Pinned right away, isCollectionKeyword has already decided: a missing OF or element type is reported right there.
 private collectionTypeNotation ::= UPPER_REFERENCE collectionConstraint? OF_KEYWORD elementDeclaration { pin=1 }
@@ -320,11 +345,12 @@ componentTypeList ::= LBRACE (componentType (<<listSeparator>> componentType)*)?
 // A single component of a SEQUENCE/SET/CHOICE: a name and its type, with an optional OPTIONAL/DEFAULT modifier
 // (X.680 clause 25.1). The mixin implements PsiNameIdentifierOwner so the name can be renamed like any other
 // named element.
-componentType ::= <<componentNameWord>> IDENTIFIER typeNotation componentOptionality?
+componentType ::= <<componentNameWord>> IDENTIFIER typeNotation componentOptionality*
     { pin=2 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeNameOwner" }
 
 // X.680 clause 25.1: a component is either mandatory, OPTIONAL, or has a DEFAULT value. Valid for SEQUENCE/SET
-// components only; CHOICE forbids it entirely (clause 29.1), checked by the annotator, not here.
+// components only; CHOICE forbids it entirely (clause 29.1), checked by the annotator, not here. Written more than
+// once it is accepted too, the annotator reports every one but the first.
 componentOptionality ::= OPTIONAL_KEYWORD | componentDefault
 
 // Pinned once DEFAULT itself has matched: a missing or unparsable value right behind it is reported exactly there,
@@ -357,13 +383,15 @@ private namedBitListRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN
 // renamed and resolved to from a NamedBitList value (namedBitValueRef).
 namedBit ::= <<bitNameWord>> IDENTIFIER LPAREN bitNumber RPAREN { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitNameOwner" }
 
-// The bit position, either a literal number or a reference to an already defined value.
-bitNumber ::= NUMBER | definedValue
+// The bit position, either a literal number or a reference to an already defined value. X.680 clause 22.1 allows no sign
+// here; a minus is accepted anyway (the grammar is tolerant) and reported by the annotator.
+bitNumber ::= anyNumber | definedValue
 
 // X.680 clause 20: the enumeration of an ENUMERATED type, e.g. { yes, no } or { yes(1), no(2) }. Pinned on
 // LBRACE: once opened, whatever is missing behind it is reported as an error rather than treated as unrelated junk.
-// Separator and trailing comma tolerance as described above componentTypeList.
-enumerationItemList ::= LBRACE enumerationItem (<<listSeparator>> enumerationItem)* <<noTrailingComma>> RBRACE
+// Separator and trailing comma tolerance as described above componentTypeList. Like there the list may be empty here,
+// that it needs at least one item is checked by the annotator.
+enumerationItemList ::= LBRACE (enumerationItem (<<listSeparator>> enumerationItem)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single enumeration item: a name with an optional value (X.680 clause 20 allows every item to either carry an
@@ -372,8 +400,9 @@ enumerationItemList ::= LBRACE enumerationItem (<<listSeparator>> enumerationIte
 enumerationItem ::= <<itemNameWord>> IDENTIFIER (LPAREN enumerationValue RPAREN)?
     { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemNameOwner" }
 
-// The value of an enumeration item, either a literal number or a reference to an already defined value.
-enumerationValue ::= NUMBER | definedValue
+// The value of an enumeration item, either a literal number or a reference to an already defined value. X.680 clauses
+// 19.1 and 20.1: the number is a SignedNumber, so it may be negative.
+enumerationValue ::= anyNumber | definedValue
 
 // Only these value notations are real structures for now; every other value (e.g. of a character range or a time
 // type) is a tolerant one-token placeholder without error. valueList is tried first and only where the declared type
@@ -504,7 +533,7 @@ private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AU
                     | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
                     | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD | CONSTRAINED_KEYWORD
                     | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
-                    | EXCLAMATION
+                    | EXCLAMATION | AMPERSAND | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD | DOT | AT_SIGN
 
 private assignmentJunk ::= bodyToken
 
@@ -519,19 +548,239 @@ private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TA
                     | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
                     | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD | CONSTRAINED_KEYWORD
                     | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
-                    | EXCLAMATION
+                    | EXCLAMATION | AMPERSAND | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD | DOT | AT_SIGN
 
 private headerRecover ::= !(DEFINITIONS | ASSIGN | BEGIN | END)
 
 // ---------------------------------------------------------------------------------------------------------
+// Information object class assignment (ITU-T X.681, clauses 9 and 10), e.g.
+//   OPERATION ::= CLASS { &code INTEGER UNIQUE, &Argument, &name UTF8String OPTIONAL }
+//                 WITH SYNTAX { CODE &code ARGUMENT &Argument [NAME &name] }
+// Pinned on CLASS: whatever is missing behind it is reported (see AsnClassAnnotator), the typed part stays in the tree.
+// The mixin implements PsiNameIdentifierOwner like the one of a type assignment, so the name can be renamed.
+// ---------------------------------------------------------------------------------------------------------
+classAssignment ::= <<typeNameWord>> UPPER_REFERENCE ASSIGN CLASS_KEYWORD (&LBRACE classFieldList)? (&WITH_KEYWORD withSyntaxClause)?
+    { pin=4 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassAssignmentNameOwner" }
+
+// The fields of the class. Like the other lists this is only tried in front of "{", pinned on it and recovered up to
+// the next field; the separator and a trailing comma are tolerated the way <<listSeparator>> does it.
+classFieldList ::= LBRACE (classField (<<classFieldSeparator>> classField)*)? <<noTrailingComma>> RBRACE
+    { pin=1 recoverWhile=classFieldListRecover extraRoot=true }
+
+// A field: "&name Type", "&Type" or, tolerated here and reported by AsnClassAnnotator, without the ampersand. The case of
+// the first letter of the name tells a value field (&name) from a type field (&Name), but only the annotator checks
+// that the field has the type it requires (skill "parser"): the grammar accepts an optional type, UNIQUE and OPTIONAL or
+// DEFAULT behind every name, so a wrong spelling or a missing part never breaks the surrounding list. The two keywords
+// are accepted in any order and any number; AsnClassAnnotator reports every one that is superfluous.
+classField ::= (AMPERSAND classFieldWord? | classFieldWord) typeNotation? (UNIQUE_KEYWORD | classFieldOptionality)*
+    { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassFieldMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassFieldNameOwner" }
+
+private classFieldWord ::= IDENTIFIER | UPPER_REFERENCE
+
+// The DEFAULT of a type field is a type, the one of a value field a value; both start differently, so the word of a
+// type decides here, an annotator checks it against the kind of the field.
+classFieldOptionality ::= OPTIONAL_KEYWORD | classFieldDefault
+
+private classFieldDefault ::= DEFAULT_KEYWORD ((&UPPER_REFERENCE typeNotation) | valueNotation) { pin=1 }
+
+private classFieldListRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
+                                  | AMPERSAND | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | UNIQUE_KEYWORD | WITH_KEYWORD
+                                  | constraintFollower)
+
+// WITH SYNTAX (X.681 clause 10.5): the words and field references that make up the written form of an object.
+withSyntaxClause ::= WITH_KEYWORD SYNTAX_KEYWORD (&LBRACE syntaxList)? { pin=1 }
+
+// The list is a sequence of syntax elements without a separator; a stray "]" and any other token that is no element is
+// consumed as it is, so a mistake stays local. extraRoot=true: parsed on its own in tests.
+syntaxList ::= LBRACE (syntaxItem | RBRACKET)* RBRACE { pin=1 recoverWhile=syntaxRecover extraRoot=true }
+
+private syntaxItem ::= syntaxGroup | syntaxFieldRef | syntaxWord | syntaxJunk
+
+// An optional part: "[NAME &name]". Groups nest.
+//
+// No recoverWhile here: the recovery of a rule runs also if the rule does not match at all, so a failed attempt at a
+// stray token ("5", a string, a parenthesis) would swallow that token as an error and end the list early.
+syntaxGroup ::= LBRACKET syntaxItem* RBRACKET { pin=1 }
+
+// A reference to a field of the class: "&name" or "&Name"; the ampersand is tolerated to be missing in front of a
+// lower case word, reported by AsnClassAnnotator. The mixin resolves the reference to the field of the class.
+syntaxFieldRef ::= (AMPERSAND (IDENTIFIER | UPPER_REFERENCE)) | IDENTIFIER
+    { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRefMixin" }
+
+// A literal of the written form: a word in upper case letters or a comma. A lone "&" is a word as well, reported by
+// AsnClassAnnotator.
+syntaxWord ::= UPPER_REFERENCE | COMMA | AMPERSAND
+
+// Every token that is no structure of the list (the stray token is part of the list, the annotator reports it). An
+// explicit list instead of a predicate in front of valuePlaceholderToken: the closing "}" and the words of the module
+// structure are never consumed.
+private syntaxJunk ::= syntaxJunkToken
+
+private syntaxJunkToken ::=
+    EXPLICIT | IMPLICIT | AUTOMATIC | TAGS | EXTENSIBILITY | IMPLIED | INSTRUCTIONS | TRUE | FALSE | NULL_KEYWORD
+    | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | OF_KEYWORD | LPAREN | RPAREN | MINUS | COLON | NUMBER | REAL_NUMBER
+    | STRING_START | STRING_TEXT | STRING_ESCAPE | STRING_END | BINARY_START | BINARY_TEXT | BINARY_END
+    | OTHER_SYMBOL | BAD_CHARACTER | UNIVERSAL_KEYWORD | APPLICATION_KEYWORD | PRIVATE_KEYWORD | SIZE_KEYWORD
+    | FROM_KEYWORD | PATTERN_KEYWORD | SETTINGS_KEYWORD | INCLUDES_KEYWORD | WITH_KEYWORD | COMPONENT_KEYWORD
+    | COMPONENTS_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD
+    | INTERSECTION_KEYWORD | EXCEPT_KEYWORD | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD
+    | CONSTRAINED_KEYWORD | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
+    | EXCLAMATION | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD | DOT | AT_SIGN
+
+private syntaxRecover ::= !(RBRACE | LBRACKET | RBRACKET | IDENTIFIER | UPPER_REFERENCE | AMPERSAND | COMMA | ASSIGN | BEGIN
+                           | END | DEFINITIONS)
+
+// ---------------------------------------------------------------------------------------------------------
+// Information object assignment (ITU-T X.681, clause 11), e.g.
+//   rawRead OPERATION ::= { &code 1, &Argument INTEGER }           -- default (raw) syntax
+//   syntaxRead OPERATION ::= { CODE 1 ARGUMENT INTEGER }           -- the WITH SYNTAX of the class
+// Told from a value assignment by a guard: a name, a class name that is declared as class, "::=" and "{". The body is a
+// flat, tolerant sequence of items; which item belongs to which field of the class is decided by AsnObjectSupport, and
+// everything that is wrong (unknown or missing fields, a mixture of both notations, wrong words) is reported by
+// AsnObjectAnnotator, never by the parser (skill "parser"). The mixin implements PsiNameIdentifierOwner so the object
+// can be renamed and be resolved to from a value reference.
+// ---------------------------------------------------------------------------------------------------------
+objectAssignment ::= IDENTIFIER definedClass ASSIGN objectBody
+    { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectAssignmentNameOwner" }
+
+// A reference, by name, to the class assignment the object is an instance of. The mixin resolves it.
+definedClass ::= UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedClassMixin" }
+
+// No recoverWhile: objectJunk accepts every token that is no structure, so there is nothing left to skip. A "{" always
+// opens a nested body, which also covers object identifier and named values written as a setting. The body ends in front
+// of anything that looks like the next assignment, so an unclosed body does not swallow the rest of the module.
+objectBody ::= LBRACE objectItem* RBRACE { pin=1 extraRoot=true }
+
+// The objectClassFieldType alternative is tried before objectFieldSetting: without it, the "&" of a type given to a
+// type field in the notation of WITH SYNTAX (e.g. "ARGUMENT OPERATION.&code") would start a new, unrelated field
+// setting of its own instead of being read as part of that type, the same two token lookahead as objectClassFieldTypeGuard
+// (typeBody) tells it apart from a plain word.
+private objectItem ::= !<<isAssignmentAhead>> ((&objectClassFieldTypeGuard objectClassFieldType) | objectFieldSetting | objectWord | (&LBRACE objectBody) | objectValue | objectJunk)
+
+// The raw notation: "&name value" for a value field, "&Name Type" for a type field. The case of the first letter of the
+// name tells which of both follows; a missing or wrong part stays local.
+objectFieldSetting ::= AMPERSAND ((&IDENTIFIER objectFieldRef objectSettingValue?) | (&UPPER_REFERENCE objectFieldRef objectSettingType?))?
+
+private objectSettingValue ::= (&LBRACE objectBody) | objectValue
+
+private objectSettingType ::= &objectTypeStart typeNotation
+
+private objectTypeStart ::= UPPER_REFERENCE | NULL_KEYWORD | LBRACKET
+
+// The name of a field of the class written in the raw notation. The mixin resolves it to the field of the class.
+objectFieldRef ::= IDENTIFIER | UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectFieldRefMixin" }
+
+// A word of the written form (the notation of WITH SYNTAX) or, behind a field, the word of a type; a comma is a word as
+// well. Which one it is, is decided by AsnObjectSupport. The mixin resolves a word that is a literal of the WITH SYNTAX
+// list to the field it introduces.
+objectWord ::= UPPER_REFERENCE | COMMA { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectWordMixin" }
+
+// A value; the placeholder of valueNotation is never reached, the guard lists the tokens of a real value.
+private objectValue ::= &objectValueStart valueNotation
+
+private objectValueStart ::= NUMBER | REAL_NUMBER | MINUS | STRING_START | BINARY_START | TRUE | FALSE | NULL_KEYWORD
+                          | IDENTIFIER | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER
+
+private objectJunk ::= objectJunkToken
+
+private objectJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET
+
+// ---------------------------------------------------------------------------------------------------------
+// Information object set assignment (ITU-T X.681, clause 12), e.g.
+//   Operations OPERATION ::= { read | write ^ allowed EXCEPT legacy, ... }
+// Written like an object, told from it by the first letter of the name (an object starts with a lowercase letter, a set
+// with an uppercase one, see <<isObjectSetAssignmentStart>>). The body is a flat, tolerant sequence of items: the names of
+// objects and of other sets, the operators of the element set (| UNION, ^ INTERSECTION, EXCEPT, ALL EXCEPT), the
+// extension marker "..." with its commas, a parenthesised group and an inline object definition. What is wrong with it
+// (an unknown name, an element of another class, an operator without operand, a second "...") is reported by
+// AsnObjectSetAnnotator, never by the parser (skill "parser"). The mixin implements PsiNameIdentifierOwner so the set can
+// be renamed and resolved to from the element of another set.
+// ---------------------------------------------------------------------------------------------------------
+objectSetAssignment ::= UPPER_REFERENCE definedClass ASSIGN objectSetBody
+    { pin=3 mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetAssignmentMixin" implements="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetAssignmentNameOwner" }
+
+// No recoverWhile, like objectBody: objectSetJunk accepts every token that is no structure. The body ends in front of
+// anything that looks like the next assignment, so an unclosed body does not swallow the rest of the module.
+objectSetBody ::= LBRACE objectSetItem* RBRACE { pin=1 extraRoot=true }
+
+private objectSetItem ::= !<<isAssignmentAhead>> (objectSetOperator | objectSetExtension | COMMA | objectSetGroup
+                        | (&LBRACE objectBody) | objectSetElementRef | objectSetJunk)
+
+// X.681 12.3: the union, the intersection and the exclusion of element sets; "ALL" starts an "ALL EXCEPT".
+objectSetOperator ::= PIPE | UNION_KEYWORD | CARET | INTERSECTION_KEYWORD | EXCEPT_KEYWORD | ALL_KEYWORD
+
+// X.681 12.2: the extension marker. Its commas are the ones of the body, AsnObjectSetAnnotator checks where they stand.
+objectSetExtension ::= ELLIPSIS
+
+// A part of the set in parentheses. The closing parenthesis is optional, so a group that is not closed (yet) never
+// breaks the body, AsnObjectSetAnnotator reports it. A stray ")" in the group ends it.
+objectSetGroup ::= LPAREN (!RPAREN objectSetItem)* RPAREN? { pin=1 }
+
+// The name of an object (lowercase) or of another object set (uppercase); both are told by the mixin, so a wrong
+// spelling does not break the structure. The mixin resolves the reference.
+objectSetElementRef ::= IDENTIFIER | UPPER_REFERENCE { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetElementRefMixin" }
+
+private objectSetJunk ::= objectSetJunkToken
+
+private objectSetJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET | AMPERSAND
+
+// ---------------------------------------------------------------------------------------------------------
+// Information from objects (ITU-T X.681, clause 14), e.g.
+//   OPERATION.&ArgumentType     -- a type field, the type itself
+//   OPERATION.&operationCode    -- a value field, the type the field was declared with
+// Told from a plain type reference (definedType) by the "." right behind the class name (objectClassFieldTypeGuard,
+// used by typeBody above); syntactically valid at every type position, including an inline component type. The field
+// may be any field of the class, in either letter case; a wrong or unknown field never breaks the surrounding type,
+// it is reported by the annotator (skill "parser"), never by the parser. definedClass is the exact same rule an
+// object or object set is declared against, so its resolution and highlighting are identical here.
+// ---------------------------------------------------------------------------------------------------------
+objectClassFieldType ::= definedClass DOT objectClassFieldRef { pin=2 }
+
+// The field written behind the "." of an ObjectClassFieldType, e.g. the "ArgumentType" of "OPERATION.&ArgumentType".
+// The ampersand is tolerated to be missing, reported by the annotator the same way a class field or a raw object
+// setting is. The name itself is tolerated to be missing as well (e.g. "OPERATION." right in front of "}" or "::=",
+// which objectItem's own lookahead cannot rule out), so a dangling "." never pins a real parser error; the annotator
+// already skips the field checks it cannot run without a name (AsnObjectClassFieldTypeAnnotator). The mixin resolves
+// the reference to the field of the class named in front of the ".".
+objectClassFieldRef ::= AMPERSAND? (IDENTIFIER | UPPER_REFERENCE)?
+    { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldRefMixin" }
+
+// ---------------------------------------------------------------------------------------------------------
 // Constraints (ITU-T X.680, clauses 49 to 53, and X.682). Every kind of constraint is accepted behind every type;
+// the leading keyword of a constraint may be written more than once (SIZE SIZE (1)), AsnConstraintAnnotator reports the
+// repetition;
 // whether it fits the type is checked by AsnConstraintAnnotator. Every constraint is pinned on its "(" and closed
 // by <<closeConstraint>>, which skips whatever cannot be parsed up to the matching ")", so a broken constraint
 // stays local.
 // ---------------------------------------------------------------------------------------------------------
 constraint ::= LPAREN constraintSpec exceptionSpec? <<closeConstraint>> { pin=1 }
 
-private constraintSpec ::= userDefinedConstraint | contentsConstraint | elementSetSpecs
+private constraintSpec ::= userDefinedConstraint | contentsConstraint | (&tableConstraintGuard tableConstraint) | elementSetSpecs
+
+// ---------------------------------------------------------------------------------------------------------
+// Table constraint (ITU-T X.682, clauses 10 to 12), e.g.
+//   OPERATION.&ArgumentType ({Operations})
+//   OPERATION.&ArgumentType ({Operations}{@operationCode})
+// A table constraint restricts an ObjectClassFieldType to the values its field takes in the objects of a given
+// object set (the simple table constraint), optionally narrowed further by the value of a sibling component (the
+// relational, "at", constraint, X.682 clause 12.1). Told from a plain element set (e.g. a value list, "{ a, b }")
+// by a lookahead on a lone name immediately closed by "}": no builtin value notation of this grammar ever looks
+// like that (skill "parser"). objectSetElementRef is the exact same rule an element of an object set is written
+// with, so its resolution and highlighting are identical here. Whether the constrained type is actually an
+// ObjectClassFieldType, and whether the object set is one of the right class, is checked by AsnConstraintAnnotator.
+// ---------------------------------------------------------------------------------------------------------
+private tableConstraintGuard ::= LBRACE (IDENTIFIER | UPPER_REFERENCE) RBRACE
+
+tableConstraint ::= LBRACE objectSetElementRef RBRACE relationalConstraint?
+
+// The relational ("at") constraint of a table constraint: a reference to a sibling component of the structured type
+// the constrained component itself belongs to. Pinned on "@": a missing or unparsable component name behind it is
+// reported right there.
+relationalConstraint ::= LBRACE AT_SIGN atComponentRef RBRACE { pin=1 }
+
+// The sibling component an "at" reference names. The mixin resolves the reference to that component.
+atComponentRef ::= IDENTIFIER
+    { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnAtComponentRefMixin" }
 
 // X.680 clause 50: the root, optionally followed by the extension marker and the extension additions.
 private elementSetSpecs ::= elementSetSpec extensionPart?
@@ -560,7 +809,7 @@ private intersectionMark ::= CARET | INTERSECTION_KEYWORD
 
 intersectionElements ::= elements exclusions?
 
-exclusions ::= EXCEPT_KEYWORD elements { pin=1 }
+exclusions ::= EXCEPT_KEYWORD repeatExcept* elements { pin=1 }
 
 // X.680 clause 51. A value range is tried before a single value, both may start with a value.
 private elements ::= sizeConstraint | permittedAlphabet | patternConstraint | propertySettings | innerTypeConstraints
@@ -582,28 +831,28 @@ valueRange ::= lowerEndpoint openBoundMark? RANGE openBoundMark? upperEndpoint {
 // "<" excludes the bound next to it. Always optional, so no error message has to name it.
 private openBoundMark ::= LESS
 
-lowerEndpoint ::= MIN_KEYWORD | constraintValue
+lowerEndpoint ::= (MIN_KEYWORD repeatMin*) | constraintValue
 
-upperEndpoint ::= MAX_KEYWORD | constraintValue
+upperEndpoint ::= (MAX_KEYWORD repeatMax*) | constraintValue
 
 // "INCLUDES" may be omitted, except for the null type (clause 51.3.1), whose bare "NULL" is a single value.
 containedSubtype ::= includesSubtype | (&UPPER_REFERENCE typeNotation)
 
-private includesSubtype ::= INCLUDES_KEYWORD typeNotation { pin=1 }
+private includesSubtype ::= INCLUDES_KEYWORD repeatIncludes* typeNotation { pin=1 }
 
-sizeConstraint ::= SIZE_KEYWORD constraint { pin=1 }
+sizeConstraint ::= SIZE_KEYWORD repeatSize* constraint { pin=1 }
 
-permittedAlphabet ::= FROM_KEYWORD constraint { pin=1 }
+permittedAlphabet ::= FROM_KEYWORD repeatFrom* constraint { pin=1 }
 
-patternConstraint ::= PATTERN_KEYWORD constraintValue { pin=1 }
+patternConstraint ::= PATTERN_KEYWORD repeatPattern* constraintValue { pin=1 }
 
-propertySettings ::= SETTINGS_KEYWORD constraintValue { pin=1 }
+propertySettings ::= SETTINGS_KEYWORD repeatSettings* constraintValue { pin=1 }
 
-innerTypeConstraints ::= WITH_KEYWORD (singleTypeConstraint | multipleTypeConstraintsPart) { pin=1 }
+innerTypeConstraints ::= WITH_KEYWORD repeatWith* (singleTypeConstraint | multipleTypeConstraintsPart) { pin=1 }
 
-private singleTypeConstraint ::= COMPONENT_KEYWORD constraint { pin=1 }
+private singleTypeConstraint ::= COMPONENT_KEYWORD (repeatWith? repeatComponent)* constraint { pin=1 }
 
-private multipleTypeConstraintsPart ::= COMPONENTS_KEYWORD multipleTypeConstraints { pin=1 }
+private multipleTypeConstraintsPart ::= COMPONENTS_KEYWORD (repeatWith? repeatComponents)* multipleTypeConstraints { pin=1 }
 
 multipleTypeConstraints ::= LBRACE partialMarker? (namedConstraint (<<listSeparator>> namedConstraint)*)?
     <<noTrailingComma>> RBRACE { pin=1 recoverWhile=namedBitListRecover }
@@ -615,12 +864,12 @@ namedConstraint ::= constraintComponentRef constraint? presenceConstraint?
 // A reference to a component of the constrained type. The mixin resolves and renames this reference.
 constraintComponentRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintComponentRefMixin" }
 
-presenceConstraint ::= PRESENT_KEYWORD | ABSENT_KEYWORD | OPTIONAL_KEYWORD
+presenceConstraint ::= (PRESENT_KEYWORD | ABSENT_KEYWORD | OPTIONAL_KEYWORD) repeatPresence*
 
 // X.682 clause 11: the content of a BIT STRING or OCTET STRING.
 contentsConstraint ::= containingClause | encodedByClause
 
-private containingClause ::= CONTAINING_KEYWORD typeNotation encodedByClause? { pin=1 }
+private containingClause ::= CONTAINING_KEYWORD repeatContaining* typeNotation encodedByClause? { pin=1 }
 
 encodedByClause ::= ENCODED_KEYWORD BY_KEYWORD constraintValue { pin=1 }
 
@@ -638,6 +887,22 @@ private exceptionIdentification ::= typedException | constraintValue
 
 private typedException ::= typeNotation COLON constraintValue
 
+// The repetition of a leading keyword (SIZE SIZE (1)): consumed without being named as an expected token, so it does not
+// show up in the message of an error right behind the first keyword. AsnConstraintAnnotator reports the repetition.
+private repeatExcept ::= EXCEPT_KEYWORD
+private repeatIncludes ::= INCLUDES_KEYWORD
+private repeatSize ::= SIZE_KEYWORD
+private repeatFrom ::= FROM_KEYWORD
+private repeatPattern ::= PATTERN_KEYWORD
+private repeatSettings ::= SETTINGS_KEYWORD
+private repeatWith ::= WITH_KEYWORD
+private repeatComponent ::= COMPONENT_KEYWORD
+private repeatComponents ::= COMPONENTS_KEYWORD
+private repeatContaining ::= CONTAINING_KEYWORD
+private repeatMin ::= MIN_KEYWORD
+private repeatMax ::= MAX_KEYWORD
+private repeatPresence ::= PRESENT_KEYWORD | ABSENT_KEYWORD | OPTIONAL_KEYWORD
+
 // What may legally follow a type or a value inside or behind a constraint: no list recovery may skip it.
 private constraintFollower ::= LPAREN | RPAREN | PIPE | CARET | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
                              | RANGE | LESS | EXCLAMATION | ENCODED_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD | OF_KEYWORD
@@ -651,7 +916,7 @@ definitiveObjIdComponent ::= definitiveNameAndNumberForm | nameForm | definitive
 
 definitiveNameAndNumberForm ::= nameForm LPAREN definitiveNumberForm RPAREN { pin=2 }
 
-definitiveNumberForm ::= NUMBER
+definitiveNumberForm ::= anyNumber
 
 // ---------------------------------------------------------------------------------------------------------
 // Object identifier value (ITU-T X.680, clause 32) as a description of its own: reused wherever an object
@@ -671,7 +936,7 @@ objIdComponents ::= nameAndNumberForm | nameForm | numberForm
 
 nameAndNumberForm ::= nameForm LPAREN numberForm RPAREN { pin=2 }
 
-numberForm ::= NUMBER | definedValue
+numberForm ::= anyNumber | definedValue
 
 // X.680 clause 13.9: a reference, by name, to a value assigned elsewhere in the same module by a value
 // assignment (e.g. the "x" in "name(x)", used as a NamedBit's or a NumberForm's bit position). The mixin

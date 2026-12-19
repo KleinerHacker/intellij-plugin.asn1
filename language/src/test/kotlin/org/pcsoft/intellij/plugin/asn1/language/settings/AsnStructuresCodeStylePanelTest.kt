@@ -63,6 +63,51 @@ class AsnStructuresCodeStylePanelTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the tab is laid out; the choices of all sections (also the lines without blank lines and the phrase of
+     * the objects) are compared.
+     * Expected: the choices start in the same column and have the same width, so no gap is left between the sections.
+     */
+    fun testChoicesFillTheirColumn() {
+        val scroll = com.intellij.util.ui.UIUtil.findComponentOfType(panel.panel, javax.swing.JScrollPane::class.java)!!
+        val view = scroll.viewport.view as javax.swing.JComponent
+        view.setSize(view.preferredSize)
+        layoutRecursively(view)
+
+        val boxes = com.intellij.util.ui.UIUtil.findComponentsOfType(view, com.intellij.openapi.ui.ComboBox::class.java)
+        assertEquals(AsnListGroup.entries.size + 2, boxes.size)
+        assertEquals(boxes.map { it.width }.toString(), 1, boxes.map { it.width }.toSet().size)
+        assertEquals(
+            1,
+            boxes.map { javax.swing.SwingUtilities.convertPoint(it, 0, 0, view).x }.toSet().size,
+        )
+        assertTrue(boxes.first().width > 0)
+    }
+
+    private fun layoutRecursively(component: java.awt.Component) {
+        if (component is java.awt.Container) {
+            component.doLayout()
+            component.components.forEach { layoutRecursively(it) }
+        }
+    }
+
+    /**
+     * Use case: the tab is shown; its controls are in a scroll pane next to the preview.
+     * Expected: the controls have a margin on every side, and the right one is wider than the left one, so the scroll bar
+     * does not lie on top of the controls.
+     */
+    fun testControlsHaveMargin() {
+        val scroll = com.intellij.util.ui.UIUtil.findComponentOfType(panel.panel, javax.swing.JScrollPane::class.java)
+
+        assertNotNull(scroll)
+        val view = scroll!!.viewport.view as javax.swing.JComponent
+        val insets = view.border.getBorderInsets(view)
+        assertTrue(insets.toString(), insets.top > 0)
+        assertTrue(insets.toString(), insets.bottom > 0)
+        assertTrue(insets.toString(), insets.left > 0)
+        assertTrue(insets.toString(), insets.right > insets.left)
+    }
+
+    /**
      * Use case: every group of lists is set to another layout and another number, and the user does not touch the controls.
      * Expected: the tab does not report a change, and writing the controls into other settings gives the same layout and
      * number for every group, and the same blank lines for every group of the types.
@@ -85,6 +130,50 @@ class AsnStructuresCodeStylePanelTest : BasePlatformTestCase() {
             assertEquals(group.name, 10 + index, written.listWrapCount(group))
             assertEquals(group.name, if (group.section == AsnListSection.TYPES) index else 0, written.typeBlankLines(group))
         }
+    }
+
+    /**
+     * Use case: the layout of one phrase of an object and its number of parts are set differently for the raw notation and
+     * the notation of `WITH SYNTAX`, and the user does not touch the controls.
+     * Expected: the tab does not report a change, writing the controls into other settings gives the same layout and number
+     * for each notation, and both lines are found by the search of the settings.
+     */
+    fun testPhraseSettingsAreShownAndWrittenBack() {
+        custom.setObjectPhraseWrap(AsnListGroup.OBJECT_RAW, AsnListWrap.WRAP_ABOVE_COUNT)
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 7)
+        custom.setObjectPhraseWrap(AsnListGroup.OBJECT_SYNTAX, AsnListWrap.ALWAYS_WRAPPED)
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_SYNTAX, 4)
+
+        panel.reset(settings)
+        val target = CodeStyle.createTestSettings(null)
+        panel.apply(target)
+
+        assertFalse(panel.isModified(settings))
+        val written = target.getCustomSettings(AsnCodeStyleSettings::class.java)
+        assertEquals(AsnListWrap.WRAP_ABOVE_COUNT, written.objectPhraseWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(7, written.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, written.objectPhraseWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(4, written.objectPhraseWrapCount(AsnListGroup.OBJECT_SYNTAX))
+        val options = panel.processListOptions()
+        assertTrue(options.contains(AsnBundle.message("codestyle.object-phrase-raw")))
+        assertTrue(options.contains(AsnBundle.message("codestyle.object-phrase-syntax")))
+        assertTrue(options.contains(AsnBundle.message("codestyle.list-group.object-raw")))
+        assertTrue(options.contains(AsnBundle.message("codestyle.list-group.object-syntax")))
+    }
+
+    /**
+     * Use case: the tab is shown for settings that have not been changed.
+     * Expected: the raw notation of the objects is always wrapped, the notation of `WITH SYNTAX` is wrapped only if it
+     * does not fit, the choices of both notations are shown that way.
+     */
+    fun testObjectDefaultsDifferByNotation() {
+        panel.reset(settings)
+        val target = CodeStyle.createTestSettings(null)
+        panel.apply(target)
+
+        val written = target.getCustomSettings(AsnCodeStyleSettings::class.java)
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, written.listWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, written.listWrap(AsnListGroup.OBJECT_SYNTAX))
     }
 
     /**

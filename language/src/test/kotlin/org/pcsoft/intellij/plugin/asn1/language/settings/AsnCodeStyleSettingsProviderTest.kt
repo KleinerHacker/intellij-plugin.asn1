@@ -61,4 +61,21 @@ class AsnCodeStyleSettingsProviderTest : BasePlatformTestCase() {
             configurable.disposeUIResources()
         }
     }
+
+    /**
+     * Use case: the code samples of the tabs of the page are shown as the preview and formatted with the current settings.
+     * Expected: the sample of the tab "Wrapping and Braces" has a structure with `OPTIONAL` and `DEFAULT`, a class and a
+     * `WITH COMPONENTS` constraint, so the three switches of the alignment in columns have something to show.
+     */
+    fun testWrappingSampleShowsEveryAlignedKind() {
+        val sample = AsnLanguageCodeStyleSettingsProvider().getCodeSample(
+            com.intellij.psi.codeStyle.LanguageCodeStyleSettingsProvider.SettingsType.WRAPPING_AND_BRACES_SETTINGS,
+        )
+
+        assertTrue(sample, sample.contains("OPTIONAL"))
+        assertTrue(sample, sample.contains("DEFAULT"))
+        assertTrue(sample, sample.contains("CLASS {"))
+        assertTrue(sample, sample.contains("WITH SYNTAX"))
+        assertTrue(sample, sample.contains("WITH COMPONENTS"))
+    }
 }

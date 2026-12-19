@@ -58,6 +58,36 @@ class AsnModuleCodeStylePanelTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the tab is laid out; the choices and the numbers of both groups are compared.
+     * Expected: all of them start in the same column and have the same width, so no gap is left between the groups. The
+     * borders of a text field and of a list differ by a few pixels, so the widths and the starts may differ by that much.
+     */
+    fun testControlsFillTheirColumn() {
+        val scroll = com.intellij.util.ui.UIUtil.findComponentOfType(panel.panel, javax.swing.JScrollPane::class.java)!!
+        val view = scroll.viewport.view as javax.swing.JComponent
+        view.setSize(view.preferredSize)
+        layoutRecursively(view)
+
+        val boxes = com.intellij.util.ui.UIUtil.findComponentsOfType(view, com.intellij.openapi.ui.ComboBox::class.java)
+        val numbers = com.intellij.util.ui.UIUtil.findComponentsOfType(view, com.intellij.ui.components.fields.IntegerField::class.java)
+        val all = boxes + numbers
+        assertEquals(6, boxes.size)
+        assertEquals(2, numbers.size)
+        val widths = all.map { it.width }
+        val starts = all.map { javax.swing.SwingUtilities.convertPoint(it, 0, 0, view).x }
+        assertTrue(widths.toString(), widths.max() - widths.min() <= 8)
+        assertTrue(starts.toString(), starts.max() - starts.min() <= 8)
+        assertTrue(all.first().width > 0)
+    }
+
+    private fun layoutRecursively(component: java.awt.Component) {
+        if (component is java.awt.Container) {
+            component.doLayout()
+            component.components.forEach { layoutRecursively(it) }
+        }
+    }
+
+    /**
      * Use case: the controls show settings that are not the defaults, and the user does not touch them.
      * Expected: after showing the settings the tab does not report a change, and writing the controls into other settings
      * gives the same values for the header layout, the blank lines and the switch.

@@ -220,4 +220,50 @@ class AsnTypeResolverTest : BasePlatformTestCase() {
             }
         }
     }
+
+    /**
+     * Use case: `TypeA ::= Op.&id` names a value field declared as `&id INTEGER` (X.681 clause 9.4).
+     * Expected: the chain is followed into the field's own type notation, whose builtin type is `INTEGER`.
+     */
+    fun testObjectClassFieldTypeOfValueFieldFollowsItsDeclaredType() {
+        configure("Op ::= CLASS { &id INTEGER } TypeA ::= Op.&id")
+        val resolved = AsnTypeResolver.resolve(notationOf("TypeA"))
+        assertEquals(AsnTypeStatus.RESOLVED, resolved.status)
+        assertEquals(AsnBuiltinType.INTEGER, AsnTypeResolver.builtinTypeOf(notationOf("TypeA")))
+    }
+
+    /**
+     * Use case: `TypeA ::= Op.&Argument` names a type field (X.681 clause 9.4), an open type with no type of its own.
+     * Expected: the chain ends where it stands, same as a type written out; no builtin type is found.
+     */
+    fun testObjectClassFieldTypeOfTypeFieldIsNotFollowed() {
+        configure("Op ::= CLASS { &Argument } TypeA ::= Op.&Argument")
+        val resolved = AsnTypeResolver.resolve(notationOf("TypeA"))
+        assertEquals(AsnTypeStatus.RESOLVED, resolved.status)
+        assertSame(notationOf("TypeA"), resolved.target)
+        assertNull(AsnTypeResolver.builtinTypeOf(notationOf("TypeA")))
+    }
+
+    /**
+     * Use case: `TypeA ::= Missing.&id` names an unknown class, `TypeB ::= Op.&nope` an unknown field of a known one.
+     * Expected: neither is followed, no exception, no builtin type is found.
+     */
+    fun testObjectClassFieldTypeOfUnknownClassOrFieldIsNotFollowed() {
+        configure("Op ::= CLASS { &id INTEGER } TypeA ::= Missing.&id TypeB ::= Op.&nope")
+        for (name in listOf("TypeA", "TypeB")) {
+            val resolved = AsnTypeResolver.resolve(notationOf(name))
+            assertEquals(name, AsnTypeStatus.RESOLVED, resolved.status)
+            assertNull(name, AsnTypeResolver.builtinTypeOf(notationOf(name)))
+        }
+    }
+
+    /**
+     * Use case: `Outer.&x` names a value field whose own declared type is itself `Inner.&id`, a value field of
+     * another class declared as `&id INTEGER`.
+     * Expected: the chain is followed through both value fields down to `INTEGER`.
+     */
+    fun testObjectClassFieldTypeChainsThroughAnotherValueField() {
+        configure("Inner ::= CLASS { &id INTEGER } Outer ::= CLASS { &x Inner.&id } TypeA ::= Outer.&x")
+        assertEquals(AsnBuiltinType.INTEGER, AsnTypeResolver.builtinTypeOf(notationOf("TypeA")))
+    }
 }

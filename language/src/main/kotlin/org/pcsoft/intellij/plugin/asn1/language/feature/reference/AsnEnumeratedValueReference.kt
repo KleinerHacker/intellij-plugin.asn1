@@ -19,13 +19,14 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.IncorrectOperationException
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
  * Resolves an `enumeratedValueRef`, a value written as a bare name. If the value's own type is `ENUMERATED`, the
  * name is first looked up in its enumeration item list (`x ENUMERATED { yes, no } ::= no`). Otherwise, or if there
  * is no such item, the name is a value reference (X.680 clause 14, e.g. `DEFAULT maxAge`) to a value assignment of
- * the same module; a value assignment never resolves to itself. The grammar cannot tell both apart. Works on
+ * the same module, or to an information object assignment (X.681 clause 11); an assignment never resolves to itself. The grammar cannot tell both apart. Works on
  * incomplete trees: anything missing simply resolves to `null` instead of failing.
  */
 class AsnEnumeratedValueReference(element: PsiElement) :
@@ -39,7 +40,8 @@ class AsnEnumeratedValueReference(element: PsiElement) :
 
     private fun resolveValueAssignment(): PsiElement? {
         val moduleBody = AsnDefinedValueSupport.ownerModuleBody(element) ?: return null
-        return AsnDefinedValueSupport.valueAssignmentByName(moduleBody, element.text)
+        return (AsnDefinedValueSupport.valueAssignmentByName(moduleBody, element.text)
+            ?: AsnObjectSupport.objectAssignmentByName(moduleBody, element.text))
             ?.takeUnless { PsiTreeUtil.isAncestor(it, element, false) }
     }
 

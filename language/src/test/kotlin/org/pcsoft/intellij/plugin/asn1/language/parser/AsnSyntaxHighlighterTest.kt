@@ -44,11 +44,15 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
 
     /**
      * Use case: operators, numbers, comments, braces, parentheses and the square brackets of a tag.
-     * Expected: each token type maps to its own key with the matching standard fallback.
+     * Expected: the assignment operator `::=` and the constraint operators (including the "@" of a table
+     * constraint's relational reference) share the one operator key; every other token type maps to its own key
+     * with the matching standard fallback. The colon and the "." of an ObjectClassFieldType share the comma key, see
+     * [testCommaColonAndDot].
      */
     fun testOtherTokens() {
-        assertEquals(listOf(AsnSyntaxHighlighter.ASSIGNMENT), highlighter.getTokenHighlights(AsnTypes.ASSIGN).toList())
-        assertEquals(listOf(AsnSyntaxHighlighter.ASSIGNMENT), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.ASSIGN).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.RANGE).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.AT_SIGN).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.NUMBER).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.LINE_COMMENT), highlighter.getTokenHighlights(AsnTypes.LINE_COMMENT).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BLOCK_COMMENT), highlighter.getTokenHighlights(AsnTypes.BLOCK_COMMENT).toList())
@@ -59,11 +63,22 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.LBRACKET).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BRACES), highlighter.getTokenHighlights(AsnTypes.RBRACKET).toList())
 
-        assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.ASSIGNMENT.fallbackAttributeKey)
+        assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.OPERATOR.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.NUMBER, AsnSyntaxHighlighter.NUMBER.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.LINE_COMMENT, AsnSyntaxHighlighter.LINE_COMMENT.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.BLOCK_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.BRACES, AsnSyntaxHighlighter.BRACES.fallbackAttributeKey)
+    }
+
+    /**
+     * Use case: the comma, the colon of a `CHOICE` value and the "." of an ObjectClassFieldType (X.681 clause 14).
+     * Expected: all three share the comma key, distinct from the operator key.
+     */
+    fun testCommaColonAndDot() {
+        assertEquals(listOf(AsnSyntaxHighlighter.COMMA), highlighter.getTokenHighlights(AsnTypes.COMMA).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.COMMA), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.COMMA), highlighter.getTokenHighlights(AsnTypes.DOT).toList())
+        assertSame(DefaultLanguageHighlighterColors.COMMA, AsnSyntaxHighlighter.COMMA.fallbackAttributeKey)
     }
 
     /**
@@ -127,8 +142,9 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: the keywords, special values and operators of constraints.
-     * Expected: words get the keyword key, operators the operator key with the standard operator color.
+     * Use case: the keywords, special values and operators of constraints, and the minus sign of a number.
+     * Expected: words get the keyword key, operators (the minus sign included) the operator key with the standard
+     * operator color.
      */
     fun testConstraintTokens() {
         listOf(
@@ -141,6 +157,7 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(it).toList()) }
         listOf(
             AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
+            AsnTypes.MINUS,
         ).forEach { assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(it).toList()) }
         assertSame(DefaultLanguageHighlighterColors.OPERATION_SIGN, AsnSyntaxHighlighter.OPERATOR.fallbackAttributeKey)
     }

@@ -88,6 +88,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertEquals(AsnAssignPosition.NEW_LINE, custom.assignPosition)
         assertEquals(-1, common.RIGHT_MARGIN)
         assertTrue(custom.SPACE_AROUND_ASSIGN)
+        assertFalse(custom.SPACE_AROUND_DOT)
         assertTrue(common.SPACE_WITHIN_BRACES)
         assertFalse(common.SPACE_WITHIN_PARENTHESES)
         assertTrue(custom.SPACE_BEFORE_BRACES)
@@ -191,6 +192,60 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the settings of the body of an information object and of its phrases, for both notations, unchanged and
+     * changed.
+     * Expected: the raw notation is always wrapped by default, the notation of `WITH SYNTAX` is wrapped if it does not fit
+     * (above 3 phrases when the count is chosen); a phrase of both is wrapped only if it does not fit; the two notations
+     * are set apart from each other, the numbers are limited, an unknown stored layout falls back to the default, and
+     * everything is persisted.
+     */
+    fun testObjectSettings() {
+        val container = CodeStyle.createTestSettings(null)
+        val custom = AsnCodeStyleSettings(container)
+
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, custom.listWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, custom.listWrap(AsnListGroup.OBJECT_SYNTAX))
+        for (group in listOf(AsnListGroup.OBJECT_RAW, AsnListGroup.OBJECT_SYNTAX)) {
+            assertEquals(group.name, 3, custom.listWrapCount(group))
+            assertEquals(group.name, AsnListWrap.WRAP_IF_LONG, custom.objectPhraseWrap(group))
+            assertEquals(group.name, 3, custom.objectPhraseWrapCount(group))
+        }
+
+        custom.setListWrap(AsnListGroup.OBJECT_RAW, AsnListWrap.SINGLE_LINE)
+        custom.setListWrapCount(AsnListGroup.OBJECT_SYNTAX, 9)
+        custom.setObjectPhraseWrap(AsnListGroup.OBJECT_RAW, AsnListWrap.WRAP_ABOVE_COUNT)
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 1000)
+        assertEquals(AsnCodeStyleSettings.MAX_LIST_WRAP_COUNT, custom.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 0)
+        assertEquals(AsnCodeStyleSettings.MIN_LIST_WRAP_COUNT, custom.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_RAW, 5)
+        custom.setObjectPhraseWrap(AsnListGroup.OBJECT_SYNTAX, AsnListWrap.ALWAYS_WRAPPED)
+        custom.setObjectPhraseWrapCount(AsnListGroup.OBJECT_SYNTAX, 6)
+
+        // The other notation and the other groups are not touched.
+        assertEquals(AsnListWrap.WRAP_IF_LONG, custom.listWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(3, custom.listWrapCount(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListGroup.WITH_SYNTAX.defaultWrap, custom.listWrap(AsnListGroup.WITH_SYNTAX))
+
+        val element = Element("code_scheme")
+        custom.writeExternal(element, AsnCodeStyleSettings(container))
+        val read = AsnCodeStyleSettings(container)
+        read.readExternal(element)
+        assertEquals(AsnListWrap.SINGLE_LINE, read.listWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.listWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(9, read.listWrapCount(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(AsnListWrap.WRAP_ABOVE_COUNT, read.objectPhraseWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(5, read.objectPhraseWrapCount(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.ALWAYS_WRAPPED, read.objectPhraseWrap(AsnListGroup.OBJECT_SYNTAX))
+        assertEquals(6, read.objectPhraseWrapCount(AsnListGroup.OBJECT_SYNTAX))
+
+        read.OBJECT_RAW_PHRASE_WRAP = -1
+        read.OBJECT_SYNTAX_PHRASE_WRAP = -1
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.objectPhraseWrap(AsnListGroup.OBJECT_RAW))
+        assertEquals(AsnListWrap.WRAP_IF_LONG, read.objectPhraseWrap(AsnListGroup.OBJECT_SYNTAX))
+    }
+
+    /**
      * Use case: the standard indent options of ASN.1 without any change by the user.
      * Expected: the defaults of Java, indent 4, continuation indent 8, tab size 4, spaces instead of tabs.
      */
@@ -254,6 +309,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         changed.DEFINITIONS_POSITION = AsnDefinitionsPosition.SAME_LINE.id
         changed.ASSIGN_POSITION = AsnAssignPosition.SAME_LINE.id
         changed.SPACE_AROUND_ASSIGN = false
+        changed.SPACE_AROUND_DOT = true
         changed.SPACE_BEFORE_BRACES = false
         changed.SPACE_BEFORE_CONSTRAINT_PARENTHESES = false
         changed.SPACE_BEFORE_NUMBER_PARENTHESES = true
@@ -285,6 +341,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertEquals(AsnDefinitionsPosition.SAME_LINE, read.definitionsPosition)
         assertEquals(AsnAssignPosition.SAME_LINE, read.assignPosition)
         assertFalse(read.SPACE_AROUND_ASSIGN)
+        assertTrue(read.SPACE_AROUND_DOT)
         assertFalse(read.SPACE_BEFORE_BRACES)
         assertFalse(read.SPACE_BEFORE_CONSTRAINT_PARENTHESES)
         assertTrue(read.SPACE_BEFORE_NUMBER_PARENTHESES)
@@ -310,14 +367,25 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
     /**
      * Use case: the settings page asks the provider which options the tab "Wrapping and Braces" shows.
-     * Expected: only the right margin (hard wrap) as standard option of the IDE; the options of the module and of the
-     * lists are in the tabs "Module" and "Structures", which cannot be shown by a standard tab (they need numbers).
+     * Expected: the right margin (hard wrap) as standard option of the IDE and the five switches that align a list in
+     * columns as custom options; the options of the module and of the lists are in the tabs "Module" and "Structures",
+     * which cannot be shown by a standard tab (they need numbers).
      */
     fun testWrappingTabShowsOnlyTheRightMargin() {
         val customizer = customizedFor(LanguageCodeStyleSettingsProvider.SettingsType.WRAPPING_AND_BRACES_SETTINGS)
 
         assertEquals(listOf("RIGHT_MARGIN"), customizer.standardOptions)
-        assertTrue(customizer.options.isEmpty())
+        assertEquals(
+            listOf(
+                AsnCodeStyleSettings.FIELD_ALIGN_STRUCTURES,
+                AsnCodeStyleSettings.FIELD_ALIGN_CLASSES,
+                AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_RAW,
+                AsnCodeStyleSettings.FIELD_ALIGN_OBJECT_SYNTAX,
+                AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
+            ),
+            customizer.options.keys.toList(),
+        )
+        assertTrue(customizer.options.values.all { it.group == AsnBundle.message("codestyle.group.align") })
     }
 
     /**
@@ -334,23 +402,30 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
 
         assertEquals(
             listOf(
-                "SPACE_WITHIN_BRACES", "SPACE_WITHIN_PARENTHESES", "SPACE_BEFORE_COMMA", "SPACE_AFTER_COMMA",
+                "SPACE_WITHIN_BRACES", "SPACE_WITHIN_PARENTHESES", "SPACE_WITHIN_BRACKETS", "SPACE_BEFORE_COMMA",
+                "SPACE_AFTER_COMMA",
                 "SPACE_BEFORE_COLON", "SPACE_AFTER_COLON",
             ),
             customizer.standardOptions,
         )
         assertEquals(
-            mapOf("SPACE_WITHIN_BRACES" to AsnBundle.message("codestyle.option.space-within-braces")),
+            mapOf(
+                "SPACE_WITHIN_BRACES" to AsnBundle.message("codestyle.option.space-within-braces"),
+                "SPACE_WITHIN_BRACKETS" to AsnBundle.message("codestyle.option.space-within-brackets"),
+            ),
             customizer.renamedOptions,
         )
         assertEquals(
             listOf(
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
+                AsnCodeStyleSettings.FIELD_SPACE_AROUND_DOT,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+                AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACKETS,
                 AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES,
                 AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
+                AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACKETS,
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_RANGE,
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_SET_OPERATORS,
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_EXCEPTION_MARK,
@@ -358,14 +433,22 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
             options.keys.toList(),
         )
         assertTrue(options.values.all { it.options.isEmpty() })
+        assertEquals(
+            AsnBundle.message("codestyle.group.object-class-field"),
+            options.getValue(AsnCodeStyleSettings.FIELD_SPACE_AROUND_DOT).group,
+        )
         for (field in listOf(
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
+            AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACKETS,
         )) {
             assertEquals(AsnBundle.message("codestyle.group.before-brackets"), options.getValue(field).group)
         }
-        for (field in listOf(AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES)) {
+        for (field in listOf(
+            AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACES, AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_PARENTHESES,
+            AsnCodeStyleSettings.FIELD_SPACE_IN_EMPTY_BRACKETS,
+        )) {
             assertEquals(AsnBundle.message("codestyle.group.empty-brackets"), options.getValue(field).group)
         }
         for (field in listOf(
