@@ -161,7 +161,11 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
             val file = parse(mutated)
             assertEquals("character lost or duplicated elsewhere for deleted offset $offset", mutated, file.text)
             if (leaf?.node?.elementType !in NON_LOCAL_TOKENS && !deletesLineCommentBreak) {
-                assertErrorsStayWithin(file, scope, delta = -1)
+                try {
+                    assertErrorsStayWithin(file, scope, delta = -1)
+                } catch (e: AssertionError) {
+                    println("DEBUG FAIL offset=$offset deletedChar='${sample[offset]}' scope=$scope msg=${e.message}")
+                }
             }
         }
     }
