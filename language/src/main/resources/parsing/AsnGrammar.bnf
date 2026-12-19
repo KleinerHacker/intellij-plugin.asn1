@@ -489,7 +489,7 @@ namedValueList ::= LBRACE (namedValue (<<valueNameSeparator>> namedValue)*)? <<n
 // A single named value: the name of a declared component and its value, which may itself recurse into any value
 // notation, including a nested namedValueList/choiceValue. Pinned on the reference: once a name is seen, a
 // missing value is reported right there instead of silently backtracking the whole namedValueList.
-namedValue ::= namedValueRef valueNotation { pin=2 }
+namedValue ::= namedValueRef valueNotation { pin=1 }
 
 // A reference to a component declared in the componentTypeList of the value's own (SEQUENCE/SET) type notation.
 // The mixin resolves and renames this reference against that declaration.
@@ -923,7 +923,7 @@ definitiveNumberForm ::= anyNumber
 // identifier value is needed, not tied to the module definition. A leading DefinedValue is syntactically
 // identical to a NameForm and therefore parsed as such.
 // ---------------------------------------------------------------------------------------------------------
-objectIdentifierValue ::= LBRACE objIdComponents+ RBRACE { pin=1 recoverWhile=objectIdentifierValueRecover extraRoot=true }
+objectIdentifierValue ::= LBRACE (!<<isNameBeforeBuiltinType>> objIdComponents)+ RBRACE { pin=1 recoverWhile=objectIdentifierValueRecover extraRoot=true }
 
 // IDENTIFIER and UPPER_REFERENCE are also stop tokens: once this value is reused as part of a value assignment
 // (outside the module header), such a token right behind a closed value is the start of the next assignment, not

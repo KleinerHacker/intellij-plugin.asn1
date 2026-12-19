@@ -569,14 +569,15 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      */
     @JvmStatic
     fun valueSeparator(builder: PsiBuilder, level: Int): Boolean =
-        !isNameBeforeBuiltinType(builder) && separator(builder) { it in VALUE_START_TOKENS }
+        !isNameBeforeBuiltinType(builder, level) && separator(builder) { it in VALUE_START_TOKENS }
 
     /**
      * Whether the current token is an `IDENTIFIER` directly followed by a word of a builtin type (`name INTEGER`). No
      * value is ever written like that, so it is the name of the next assignment: an unclosed value list ends in front
-     * of it instead of swallowing the rest of the module.
+     * of it instead of swallowing the rest of the module. A zero width guard (`!<<isNameBeforeBuiltinType>>`).
      */
-    private fun isNameBeforeBuiltinType(builder: PsiBuilder): Boolean =
+    @JvmStatic
+    fun isNameBeforeBuiltinType(builder: PsiBuilder, level: Int): Boolean =
         builder.tokenType == AsnTypes.IDENTIFIER && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
             wordAhead(builder, 1)?.second in BUILTIN_TYPE_WORDS
 
@@ -587,7 +588,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      */
     @JvmStatic
     fun valueNameSeparator(builder: PsiBuilder, level: Int): Boolean =
-        !isNameBeforeBuiltinType(builder) && listSeparator(builder, level)
+        !isNameBeforeBuiltinType(builder, level) && listSeparator(builder, level)
 
     private val VALUE_START_TOKENS = setOf(
         AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS, AsnTypes.STRING_START,
