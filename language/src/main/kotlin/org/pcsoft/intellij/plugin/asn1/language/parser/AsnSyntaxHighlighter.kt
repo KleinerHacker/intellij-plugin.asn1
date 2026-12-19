@@ -44,9 +44,9 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.CLASS_KEYWORD, AsnTypes.UNIQUE_KEYWORD, AsnTypes.SYNTAX_KEYWORD ->
             KEYWORD_KEYS
 
-        AsnTypes.ASSIGN, AsnTypes.COLON,
+        AsnTypes.ASSIGN,
         AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
-        AsnTypes.MINUS ->
+        AsnTypes.MINUS, AsnTypes.AT_SIGN ->
             OPERATOR_KEYS
 
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
@@ -58,7 +58,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN, AsnTypes.LBRACKET, AsnTypes.RBRACKET ->
             BRACES_KEYS
-        AsnTypes.COMMA -> COMMA_KEYS
+        AsnTypes.COMMA, AsnTypes.COLON, AsnTypes.DOT -> COMMA_KEYS
         AsnTypes.BAD_CHARACTER, TokenType.BAD_CHARACTER -> BAD_CHARACTER_KEYS
         else -> EMPTY_KEYS
     }
@@ -75,8 +75,9 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val KEYWORD: TextAttributesKey = createTextAttributesKey("ASN1_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD)
 
         /**
-         * All operators: the assignment operator `::=`, the colon, the operators of constraints (`..`, `...`,
-         * `|`, `^`, `<` and `!`) and the minus sign in front of a number.
+         * All operators: the assignment operator `::=`, the operators of constraints (`..`, `...`,
+         * `|`, `^`, `<` and `!`), the "@" of a table constraint's relational reference and the minus sign in front
+         * of a number. Neither the colon nor the "." carry this key, see [COMMA].
          */
         @JvmField
         val OPERATOR: TextAttributesKey =
@@ -109,7 +110,9 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val BRACES: TextAttributesKey = createTextAttributesKey("ASN1_BRACES", DefaultLanguageHighlighterColors.BRACES)
 
         /**
-         * The comma `,` separating the entries of a list, e.g. a named bit list. Neither a brace nor an operator.
+         * The comma `,` separating the entries of a list, e.g. a named bit list, the colon `:` of a CHOICE value
+         * and the "." that separates an information object class from one of its fields (X.681 clause 14, e.g. the
+         * "." of `OPERATION.&ArgumentType`). Neither a brace nor an operator.
          */
         @JvmField
         val COMMA: TextAttributesKey = createTextAttributesKey("ASN1_COMMA", DefaultLanguageHighlighterColors.COMMA)

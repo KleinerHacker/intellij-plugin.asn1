@@ -96,6 +96,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <object>read</object> <class>Operation</class> ::= { CODE 1 ARGUMENT <builtin>INTEGER</builtin> }
             <object>write</object> <class>Operation</class> ::= { <field>&code</field> 2<comma>,</comma> <typefield>&Argument</typefield> <builtin>INTEGER</builtin> }
             <objectset>Operations</objectset> <class>Operation</class> ::= { <object>read</object> | <object>write</object> }
+            <type>Invoke</type> ::= <builtin>SEQUENCE</builtin> { <field>opcode</field> <class>Operation</class>.<field>&code</field> (<objectset>Operations</objectset>{@<field>opcode</field>}) }
 
             END
         """.trimIndent()

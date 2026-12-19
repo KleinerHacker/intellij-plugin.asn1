@@ -18,6 +18,7 @@ import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.openapi.editor.colors.TextAttributesKey
 import com.intellij.openapi.project.DumbAware
 import com.intellij.psi.PsiElement
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnAtComponentReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnClassFieldReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
@@ -27,6 +28,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValu
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectClassFieldReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectFieldReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectSetElementReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassSupport
@@ -66,6 +68,8 @@ class AsnNameHighlightingAnnotator : Annotator, DumbAware {
             AsnTypes.ENUMERATED_VALUE_REF -> keyOfReference(AsnEnumeratedValueReference(element).resolve())
             AsnTypes.DEFINED_VALUE -> keyOfReference(AsnDefinedValueReference(element).resolve())
             AsnTypes.OBJECT_SET_ELEMENT_REF -> keyOfReference(AsnObjectSetElementReference(element).resolve())
+            AsnTypes.OBJECT_CLASS_FIELD_REF -> keyOfDeclaration(AsnObjectClassFieldReference(element).resolve())
+            AsnTypes.AT_COMPONENT_REF -> keyOfDeclaration(AsnAtComponentReference(element).resolve())
             AsnTypes.DEFINED_TYPE ->
                 AsnSyntaxHighlighter.TYPE_NAME.takeIf { AsnDefinedTypeReference(element).resolve() != null }
             else -> null

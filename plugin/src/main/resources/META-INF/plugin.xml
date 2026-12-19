@@ -46,6 +46,13 @@
 
         <h3>Language</h3>
         <ul>
+            <li><b>Information from objects</b> &mdash; <code>OPERATION.&amp;ArgumentType</code> (ITU-T X.681 clause 14)
+                as a type wherever a type is written, including inline component types, with references to the class
+                and the field, the same highlighting as their definitions and completion, popping up automatically
+                behind <code>.</code>.</li>
+            <li><b>Table constraints</b> &mdash; <code>OPERATION.&amp;ArgumentType ({Operations}{@operationCode})</code>
+                (ITU-T X.682 clauses 10 to 12), with references to the object set and a relational reference to a
+                sibling component, checks and completion.</li>
             <li><b>Information objects</b> &mdash; <code>read OPERATION ::= { CODE 1 ARGUMENT INTEGER }</code> in the raw
                 notation (<code>&amp;code 1</code>) and in the notation of <code>WITH SYNTAX</code>, with references to the
                 class, its fields and other objects, an own color, checks, completion and folding.</li>

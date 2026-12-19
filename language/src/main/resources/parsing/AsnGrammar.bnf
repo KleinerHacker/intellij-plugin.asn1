@@ -49,6 +49,8 @@
   name("syntaxList")="syntax list"
   name("objectBody")="object body"
   name("objectSetBody")="object set body"
+  name("objectClassFieldRef")="class field"
+  name("atComponentRef")="component"
 
   // These take part in no error message: the catch-all token rules, otherwise "END expected" would list every token,
   // and the optional continuations of a complete constraint, which nobody is required to type.
@@ -128,6 +130,8 @@
     CLASS_KEYWORD    = "CLASS"
     UNIQUE_KEYWORD   = "UNIQUE"
     SYNTAX_KEYWORD   = "SYNTAX"
+    DOT              = "."
+    AT_SIGN          = "@"
 
     NUMBER          = "regexp:[0-9]+"
     REAL_NUMBER     = "regexp:[0-9]+\.[0-9]+([eE][+-]?[0-9]+)?"
@@ -273,7 +277,13 @@ private tagRecover ::= !(LBRACKET | UPPER_REFERENCE | NULL_KEYWORD | IDENTIFIER 
 private typeBody ::= (&<<isCollectionKeyword>> collectionTypeNotation)
                    | (&<<isEnumeratedKeyword>> enumeratedTypeNotation)
                    | (&<<isStructuredKeyword>> structuredTypeNotation)
+                   | (&objectClassFieldTypeGuard objectClassFieldType)
                    | genericTypeNotation
+
+// X.681 clause 14.1: an ObjectClassFieldType (`KLASSE.&Feld`) and a plain type reference (`definedType`) both start
+// with an UPPER_REFERENCE; only a "." right behind it ever belongs to the former, so this two token lookahead
+// disambiguates them without needing semantic knowledge, the same way e.g. choiceValueGuard does below.
+private objectClassFieldTypeGuard ::= UPPER_REFERENCE DOT
 
 // Pinned right away, isCollectionKeyword has already decided: a missing OF or element type is reported right there.
 private collectionTypeNotation ::= UPPER_REFERENCE collectionConstraint? OF_KEYWORD elementDeclaration { pin=1 }
@@ -523,7 +533,7 @@ private valuePlaceholderToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AU
                     | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
                     | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD | CONSTRAINED_KEYWORD
                     | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
-                    | EXCLAMATION | AMPERSAND | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD
+                    | EXCLAMATION | AMPERSAND | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD | DOT | AT_SIGN
 
 private assignmentJunk ::= bodyToken
 
@@ -538,7 +548,7 @@ private bodyToken ::= DEFINITIONS | BEGIN | EXPLICIT | IMPLICIT | AUTOMATIC | TA
                     | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD | INTERSECTION_KEYWORD | EXCEPT_KEYWORD
                     | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD | CONSTRAINED_KEYWORD
                     | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
-                    | EXCLAMATION | AMPERSAND | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD
+                    | EXCLAMATION | AMPERSAND | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD | DOT | AT_SIGN
 
 private headerRecover ::= !(DEFINITIONS | ASSIGN | BEGIN | END)
 
@@ -615,7 +625,7 @@ private syntaxJunkToken ::=
     | COMPONENTS_KEYWORD | PRESENT_KEYWORD | ABSENT_KEYWORD | MIN_KEYWORD | MAX_KEYWORD | UNION_KEYWORD
     | INTERSECTION_KEYWORD | EXCEPT_KEYWORD | ALL_KEYWORD | CONTAINING_KEYWORD | ENCODED_KEYWORD | BY_KEYWORD
     | CONSTRAINED_KEYWORD | PLUS_INFINITY | MINUS_INFINITY | NOT_A_NUMBER | ELLIPSIS | RANGE | PIPE | CARET | LESS
-    | EXCLAMATION | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD
+    | EXCLAMATION | CLASS_KEYWORD | UNIQUE_KEYWORD | SYNTAX_KEYWORD | DOT | AT_SIGN
 
 private syntaxRecover ::= !(RBRACE | LBRACKET | RBRACKET | IDENTIFIER | UPPER_REFERENCE | AMPERSAND | COMMA | ASSIGN | BEGIN
                            | END | DEFINITIONS)
@@ -711,6 +721,24 @@ private objectSetJunk ::= objectSetJunkToken
 private objectSetJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET | AMPERSAND
 
 // ---------------------------------------------------------------------------------------------------------
+// Information from objects (ITU-T X.681, clause 14), e.g.
+//   OPERATION.&ArgumentType     -- a type field, the type itself
+//   OPERATION.&operationCode    -- a value field, the type the field was declared with
+// Told from a plain type reference (definedType) by the "." right behind the class name (objectClassFieldTypeGuard,
+// used by typeBody above); syntactically valid at every type position, including an inline component type. The field
+// may be any field of the class, in either letter case; a wrong or unknown field never breaks the surrounding type,
+// it is reported by the annotator (skill "parser"), never by the parser. definedClass is the exact same rule an
+// object or object set is declared against, so its resolution and highlighting are identical here.
+// ---------------------------------------------------------------------------------------------------------
+objectClassFieldType ::= definedClass DOT objectClassFieldRef { pin=2 }
+
+// The field written behind the "." of an ObjectClassFieldType, e.g. the "ArgumentType" of "OPERATION.&ArgumentType".
+// The ampersand is tolerated to be missing, reported by the annotator the same way a class field or a raw object
+// setting is. The mixin resolves the reference to the field of the class named in front of the ".".
+objectClassFieldRef ::= AMPERSAND? (IDENTIFIER | UPPER_REFERENCE)
+    { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldRefMixin" }
+
+// ---------------------------------------------------------------------------------------------------------
 // Constraints (ITU-T X.680, clauses 49 to 53, and X.682). Every kind of constraint is accepted behind every type;
 // the leading keyword of a constraint may be written more than once (SIZE SIZE (1)), AsnConstraintAnnotator reports the
 // repetition;
@@ -720,7 +748,32 @@ private objectSetJunkToken ::= syntaxJunkToken | LBRACKET | RBRACKET | AMPERSAND
 // ---------------------------------------------------------------------------------------------------------
 constraint ::= LPAREN constraintSpec exceptionSpec? <<closeConstraint>> { pin=1 }
 
-private constraintSpec ::= userDefinedConstraint | contentsConstraint | elementSetSpecs
+private constraintSpec ::= userDefinedConstraint | contentsConstraint | (&tableConstraintGuard tableConstraint) | elementSetSpecs
+
+// ---------------------------------------------------------------------------------------------------------
+// Table constraint (ITU-T X.682, clauses 10 to 12), e.g.
+//   OPERATION.&ArgumentType ({Operations})
+//   OPERATION.&ArgumentType ({Operations}{@operationCode})
+// A table constraint restricts an ObjectClassFieldType to the values its field takes in the objects of a given
+// object set (the simple table constraint), optionally narrowed further by the value of a sibling component (the
+// relational, "at", constraint, X.682 clause 12.1). Told from a plain element set (e.g. a value list, "{ a, b }")
+// by a lookahead on a lone name immediately closed by "}": no builtin value notation of this grammar ever looks
+// like that (skill "parser"). objectSetElementRef is the exact same rule an element of an object set is written
+// with, so its resolution and highlighting are identical here. Whether the constrained type is actually an
+// ObjectClassFieldType, and whether the object set is one of the right class, is checked by AsnConstraintAnnotator.
+// ---------------------------------------------------------------------------------------------------------
+private tableConstraintGuard ::= LBRACE (IDENTIFIER | UPPER_REFERENCE) RBRACE
+
+tableConstraint ::= LBRACE objectSetElementRef RBRACE relationalConstraint?
+
+// The relational ("at") constraint of a table constraint: a reference to a sibling component of the structured type
+// the constrained component itself belongs to. Pinned on "@": a missing or unparsable component name behind it is
+// reported right there.
+relationalConstraint ::= LBRACE AT_SIGN atComponentRef RBRACE { pin=1 }
+
+// The sibling component an "at" reference names. The mixin resolves the reference to that component.
+atComponentRef ::= IDENTIFIER
+    { mixin="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnAtComponentRefMixin" }
 
 // X.680 clause 50: the root, optionally followed by the extension marker and the extension additions.
 private elementSetSpecs ::= elementSetSpec extensionPart?

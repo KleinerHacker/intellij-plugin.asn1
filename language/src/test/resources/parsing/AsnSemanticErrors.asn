@@ -357,3 +357,29 @@ ObjectSet-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
         secondOp
     }
 END
+
+ObjectClassField-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    Op ::= CLASS { &code INTEGER UNIQUE, &Argument } WITH SYNTAX { CODE &code ARGUMENT &Argument }
+    Other ::= CLASS { &id INTEGER }
+    firstOp Op ::= {
+        CODE 1
+        ARGUMENT INTEGER
+    }
+    Operations Op ::= { firstOp }
+    otherObject Other ::= {
+        &id 1
+    }
+    OtherSet Other ::= { otherObject }
+
+    -- Information from objects (X.681 clause 14)
+    unknownClass Unknown.&code ::= 1
+    noAmpersand SEQUENCE { a Op.code } ::= { a 1 }
+    unknownField Op.&other ::= 1
+
+    -- Table constraints (X.682 clauses 10 to 12)
+    notFieldType SEQUENCE { a INTEGER ({Operations}) } ::= { a 1 }
+    setUnknown SEQUENCE { a Op.&code ({missing}) } ::= { a 1 }
+    classMismatch SEQUENCE { a Op.&code ({OtherSet}) } ::= { a 1 }
+    relationalUnknown SEQUENCE { a Op.&code, b Op.&Argument ({Operations}{@missing}) } ::= { a 1, b INTEGER }
+    noStructure Op.&code ({Operations}{@a}) ::= 1
+END

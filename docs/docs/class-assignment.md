@@ -96,6 +96,8 @@ start with the class color of Java.
 
 ## Not supported yet
 
-* Information objects, information object sets and their use in constraints (`{ OPERATION }`, `&code`-references outside
-  of the class)
 * Parameterized classes, the field kinds of X.681 other than type and value fields
+
+Information objects and information object sets are their own topic, see [Information Objects](object-assignment.md)
+and [Information Object Sets](object-set-assignment.md). A field of a class may be used as a type outside of the
+class, including table constraints, see [Information From Objects](information-from-objects.md).

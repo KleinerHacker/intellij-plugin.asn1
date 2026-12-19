@@ -76,6 +76,14 @@ IDEs.
   bold), completion of the classes, elements and operators, checks (unknown element, other class, cycle, missing operand
   or operator, extension marker), an unused warning with quickfix, folding, an own formatter option (one line as long as it
   fits), structure view, breadcrumbs
+* Information from objects (`OPERATION.&ArgumentType`, X.681 clause 14) as a type wherever a type is written, including
+  inline component types: a type field yields its type directly, a value or value-set field the type it was declared
+  with; references to the class and the field (navigation, rename, unresolved ones in red), the same highlighting as
+  the class and field definitions, completion of the classes, the fields behind `.` and, with autopopup on typing `.`
+* Table constraints (`OPERATION.&ArgumentType ({Operations}{@opcode})`, X.682 clauses 10 to 12): a simple table
+  constraint restricting the field to an information object set of the right class, and a relational (`@`) constraint
+  naming a sibling component; references, completion and checks (unknown class, unknown or wrong class of object set,
+  unresolved or misplaced relational reference) for both
 * Intention to extract the type of a value assignment or type assignment (again and again) into a type assignment of its
   own, with the in place rename started on the new name, optionally replacing the same type everywhere in the module
   (dialog with identical and complete types); a `SEQUENCE`, `SET` or `CHOICE` written out in a value assignment is reported as weak warning
@@ -257,7 +265,9 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | Information object sets (`{ a \| b ^ C EXCEPT d, ... }`), elements, operators, groups, extension marker | Implemented |
 | Object set elements resolve (navigation, rename), own color (bold), completion, checks, unused warning | Implemented |
 | Folding, formatting (own option), structure view and breadcrumbs of object sets                 | Implemented |
-| Parameterized object sets, object sets from objects (`Obj.&Field`), use of a class in constraints | Planned     |
+| Information from objects (`Operation.&ArgumentType`, X.681 clause 14) as a type, including inline component types | Implemented |
+| Table constraints (`Operation.&ArgumentType ({Operations}{@opcode})`, X.682 clauses 10 to 12), relational reference | Implemented |
+| Parameterized object sets                                                                    | Planned     |
 | Field kinds beyond type and value fields (object, object set, variable type value fields)     | Planned     |
 
 ### Tagging (X.680, clause 30)
@@ -288,7 +298,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680) and [ITU-T X.681](
 | `CONTAINING`, `ENCODED BY`, `CONSTRAINED BY` (not checked against values) | Partial |
 | References to type assignments inside constraints (`INCLUDES`) | Implemented |
 | References to class definitions inside constraints (not resolved) | Partial |
-| Table constraints (information object classes) | Planned |
+| Table constraints (information object classes), simple and relational (`@`) | Implemented |
 
 ### Object Identifier Value (X.680, clause 32)
 

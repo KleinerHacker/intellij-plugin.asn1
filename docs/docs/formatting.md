@@ -63,6 +63,7 @@ The other options of the page:
 | Around `!`                     | Spacing              | `(1..4 ! 5)` or `(1..4!5)`                                   | A space                         |
 | Before and behind a comma      | Spacing              | The standard options of the IDE                              | No space before, a space behind |
 | Before and behind a colon      | Spacing              | The standard options of the IDE                              | No space before, a space behind |
+| Around the `.` of `Class.&field` | Spacing            | `OPERATION.&ArgumentType` or `OPERATION . &ArgumentType`, see [Information From Objects](information-from-objects.md) | No space |
 
 ### Object identifier position
 

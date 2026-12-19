@@ -43,6 +43,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSuppo
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectBody
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetBody
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetGroup
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetSupport
@@ -115,6 +116,16 @@ class AsnCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             PlatformPatterns.psiElement().withLanguage(AsnLanguage),
             ObjectSetProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            ObjectClassFieldProvider,
+        )
+        extend(
+            CompletionType.BASIC,
+            PlatformPatterns.psiElement().withLanguage(AsnLanguage),
+            TableConstraintProvider,
         )
         // In front of the providers that stop the completion once they offered something.
         extend(
@@ -466,6 +477,7 @@ class AsnCompletionContributor : CompletionContributor() {
                 )
             }
             addTypeAssignments(position, result)
+            addClassAssignments(position, result)
         }
 
         /**
@@ -481,6 +493,22 @@ class AsnCompletionContributor : CompletionContributor() {
                     LookupElementBuilder.create(name)
                         .withIcon(AsnIcons.TYPE)
                         .withTypeText(AsnBundle.message("completion.type.assignment"), true),
+                )
+            }
+        }
+
+        /**
+         * Offers the name of every class assignment of the module [position] is in: written behind it with a "."
+         * and one of its fields, the class forms an ObjectClassFieldType (X.681 clause 14).
+         */
+        fun addClassAssignments(position: PsiElement, result: CompletionResultSet) {
+            val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
+            for (classAssignment in moduleBody.children.filter { it.node?.elementType == AsnTypes.CLASS_ASSIGNMENT }) {
+                val name = AsnTypeAssignmentSupport.nameOf(classAssignment) ?: continue
+                result.addElement(
+                    LookupElementBuilder.create(name)
+                        .withIcon(AsnIcons.CLASS)
+                        .withTypeText(AsnBundle.message("completion.keyword.class"), true),
                 )
             }
         }
@@ -544,6 +572,112 @@ class AsnCompletionContributor : CompletionContributor() {
         }
 
         private val TAG_ENDS = setOf(AsnTypes.RBRACKET, AsnTypes.IMPLICIT, AsnTypes.EXPLICIT)
+    }
+
+    /**
+     * Offers the fields of a class behind the "." of an ObjectClassFieldType (X.681 clause 14, e.g.
+     * `OPERATION.<caret>`): every field as `&name`/`&Name`, inserting the ampersand if it is typed without one.
+     * Calls [CompletionResultSet.stopHere], so no other provider adds names that do not fit there.
+     */
+    object ObjectClassFieldProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val fieldType = fieldTypeAround(position) ?: return
+            val classAssignment = AsnObjectClassFieldSupport.classOf(fieldType) ?: return
+            for (field in AsnClassSupport.fieldsOf(classAssignment)) {
+                val name = AsnClassSupport.nameOf(field) ?: continue
+                val isType = AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE
+                result.addElement(
+                    LookupElementBuilder.create(name)
+                        .withPresentableText("&" + name)
+                        .withIcon(if (isType) AsnIcons.TYPE_FIELD else AsnIcons.COMPONENT)
+                        .withTypeText(
+                            AsnBundle.message(if (isType) "completion.class-field.type" else "completion.class-field.value"),
+                            true,
+                        )
+                        .withInsertHandler(ClassProvider.AmpersandInsertHandler),
+                )
+            }
+            result.stopHere()
+        }
+
+        /**
+         * The `objectClassFieldType` [position] is written inside the `objectClassFieldRef` of, or `null` if it is
+         * not written there, with or without the field already typed.
+         */
+        private fun fieldTypeAround(position: PsiElement): PsiElement? {
+            val ref = position.parent?.takeIf { it.node?.elementType == AsnTypes.OBJECT_CLASS_FIELD_REF }
+                ?: previousSignificantLeaf(position)?.parent
+                    ?.takeIf { it.node?.elementType == AsnTypes.OBJECT_CLASS_FIELD_REF }
+                ?: return null
+            return ref.parent?.takeIf { it.node?.elementType == AsnTypes.OBJECT_CLASS_FIELD_TYPE }
+        }
+    }
+
+    /**
+     * Offers the parts of a table constraint (X.682 clauses 10 to 12, e.g. `({Operations}{@operationCode})`): the
+     * objects and sets of the module that belong to the class of the constrained field inside its first `{ }`, and
+     * the sibling components of the surrounding structure behind `@`. Calls [CompletionResultSet.stopHere] in both
+     * places, so no other provider adds names that do not fit there.
+     */
+    object TableConstraintProvider : CompletionProvider<CompletionParameters>() {
+        override fun addCompletions(
+            parameters: CompletionParameters,
+            context: ProcessingContext,
+            result: CompletionResultSet,
+        ) {
+            val position = parameters.position
+            if (position is PsiComment) return
+            val atRef = position.parent?.takeIf { it.node?.elementType == AsnTypes.AT_COMPONENT_REF }
+            if (atRef != null) {
+                addComponents(atRef, result)
+                result.stopHere()
+                return
+            }
+            val elementRef = position.parent?.takeIf {
+                it.node?.elementType == AsnTypes.OBJECT_SET_ELEMENT_REF &&
+                    it.parent?.node?.elementType == AsnTypes.TABLE_CONSTRAINT
+            } ?: return
+            addElements(elementRef, position, result)
+            result.stopHere()
+        }
+
+        /**
+         * Offers the sibling components of the structured type the table constraint behind [atRef] restricts.
+         */
+        private fun addComponents(atRef: PsiElement, result: CompletionResultSet) {
+            val list = AsnObjectClassFieldSupport.siblingListOf(atRef) ?: return
+            for (component in AsnComponentTypeSupport.componentTypesOf(list)) {
+                val name = AsnComponentTypeSupport.nameOf(component) ?: continue
+                result.addElement(LookupElementBuilder.create(name).withIcon(AsnIcons.COMPONENT))
+            }
+        }
+
+        /**
+         * Offers the objects and the sets of the module that belong to the class of the field [elementRef]'s table
+         * constraint restricts (all of them if that class is unknown).
+         */
+        private fun addElements(elementRef: PsiElement, position: PsiElement, result: CompletionResultSet) {
+            val tableConstraint = elementRef.parent ?: return
+            val typeNotation = tableConstraint.parent?.parent
+                ?.takeIf { it.node?.elementType == AsnTypes.TYPE_NOTATION } ?: return
+            val fieldType = typeNotation.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_TYPE)?.psi ?: return
+            val classAssignment = AsnObjectClassFieldSupport.classOf(fieldType)
+            val moduleBody = AsnDefinedValueSupport.ownerModuleBody(position) ?: return
+            for (target in AsnObjectSupport.objectAssignmentsOf(moduleBody) + AsnObjectSetSupport.objectSetAssignmentsOf(moduleBody)) {
+                if (classAssignment != null && AsnObjectSetSupport.classOfTarget(target) != classAssignment) continue
+                val isSet = target.node?.elementType == AsnTypes.OBJECT_SET_ASSIGNMENT
+                val name = (if (isSet) AsnObjectSetSupport.nameOf(target) else AsnObjectSupport.nameOf(target)) ?: continue
+                result.addElement(
+                    LookupElementBuilder.create(name).withIcon(if (isSet) AsnIcons.OBJECT_SET else AsnIcons.OBJECT),
+                )
+            }
+        }
     }
 
     /**
@@ -1015,9 +1149,10 @@ class AsnCompletionContributor : CompletionContributor() {
             generateSequence(element) { it.parent }.firstOrNull { it.node?.elementType == AsnTypes.SYNTAX_LIST }
 
         /**
-         * Writes the ampersand in front of an inserted field name that is written without one.
+         * Writes the ampersand in front of an inserted field name that is written without one. Also used by
+         * [ObjectClassFieldProvider] for the field of an ObjectClassFieldType.
          */
-        private object AmpersandInsertHandler : InsertHandler<LookupElement> {
+        object AmpersandInsertHandler : InsertHandler<LookupElement> {
             override fun handleInsert(context: InsertionContext, item: LookupElement) {
                 val start = context.startOffset
                 if (start > 0 && context.document.charsSequence[start - 1] == '&') return

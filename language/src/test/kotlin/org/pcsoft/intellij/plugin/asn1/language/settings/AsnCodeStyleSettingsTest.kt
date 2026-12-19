@@ -88,6 +88,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertEquals(AsnAssignPosition.NEW_LINE, custom.assignPosition)
         assertEquals(-1, common.RIGHT_MARGIN)
         assertTrue(custom.SPACE_AROUND_ASSIGN)
+        assertFalse(custom.SPACE_AROUND_DOT)
         assertTrue(common.SPACE_WITHIN_BRACES)
         assertFalse(common.SPACE_WITHIN_PARENTHESES)
         assertTrue(custom.SPACE_BEFORE_BRACES)
@@ -308,6 +309,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         changed.DEFINITIONS_POSITION = AsnDefinitionsPosition.SAME_LINE.id
         changed.ASSIGN_POSITION = AsnAssignPosition.SAME_LINE.id
         changed.SPACE_AROUND_ASSIGN = false
+        changed.SPACE_AROUND_DOT = true
         changed.SPACE_BEFORE_BRACES = false
         changed.SPACE_BEFORE_CONSTRAINT_PARENTHESES = false
         changed.SPACE_BEFORE_NUMBER_PARENTHESES = true
@@ -339,6 +341,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertEquals(AsnDefinitionsPosition.SAME_LINE, read.definitionsPosition)
         assertEquals(AsnAssignPosition.SAME_LINE, read.assignPosition)
         assertFalse(read.SPACE_AROUND_ASSIGN)
+        assertTrue(read.SPACE_AROUND_DOT)
         assertFalse(read.SPACE_BEFORE_BRACES)
         assertFalse(read.SPACE_BEFORE_CONSTRAINT_PARENTHESES)
         assertTrue(read.SPACE_BEFORE_NUMBER_PARENTHESES)
@@ -415,6 +418,7 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
         assertEquals(
             listOf(
                 AsnCodeStyleSettings.FIELD_SPACE_AROUND_ASSIGN,
+                AsnCodeStyleSettings.FIELD_SPACE_AROUND_DOT,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,
                 AsnCodeStyleSettings.FIELD_SPACE_BEFORE_NUMBER_PARENTHESES,
@@ -429,6 +433,10 @@ class AsnCodeStyleSettingsTest : BasePlatformTestCase() {
             options.keys.toList(),
         )
         assertTrue(options.values.all { it.options.isEmpty() })
+        assertEquals(
+            AsnBundle.message("codestyle.group.object-class-field"),
+            options.getValue(AsnCodeStyleSettings.FIELD_SPACE_AROUND_DOT).group,
+        )
         for (field in listOf(
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
             AsnCodeStyleSettings.FIELD_SPACE_BEFORE_CONSTRAINT_PARENTHESES,

@@ -934,7 +934,7 @@ internal class AsnFormattingBlock(
     private fun operatorSpacing(left: ASTNode, right: ASTNode): Spacing? {
         val l = left.elementType
         val r = right.elementType
-        if (l == AsnTypes.MINUS) {
+        if (l == AsnTypes.MINUS || l == AsnTypes.AT_SIGN || r == AsnTypes.AT_SIGN) {
             return noSpace()
         }
         val space = when {
@@ -942,6 +942,7 @@ internal class AsnFormattingBlock(
             l == AsnTypes.COMMA -> options.spaceAfterComma
             r == AsnTypes.COLON -> options.spaceBeforeColon
             l == AsnTypes.COLON -> options.spaceAfterColon
+            r == AsnTypes.DOT || l == AsnTypes.DOT -> options.spaceAroundDot
             l in SET_OPERATORS || r in SET_OPERATORS -> options.spaceAroundSetOperators
             l == AsnTypes.EXCLAMATION || firstLeaf(right).elementType == AsnTypes.EXCLAMATION -> options.spaceAroundExceptionMark
             myNode.elementType == AsnTypes.VALUE_RANGE -> return rangeSpacing(l, r)
@@ -1280,7 +1281,9 @@ internal class AsnFormattingBlock(
         /**
          * The nodes whose name sticks to an ampersand in front of it.
          */
-        val AMPERSAND_OWNERS = setOf(AsnTypes.CLASS_FIELD, AsnTypes.SYNTAX_FIELD_REF, AsnTypes.OBJECT_FIELD_SETTING)
+        val AMPERSAND_OWNERS = setOf(
+            AsnTypes.CLASS_FIELD, AsnTypes.SYNTAX_FIELD_REF, AsnTypes.OBJECT_FIELD_SETTING, AsnTypes.OBJECT_CLASS_FIELD_REF,
+        )
 
         /**
          * The tokens of a list that are no elements.

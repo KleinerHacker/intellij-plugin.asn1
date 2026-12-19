@@ -38,6 +38,9 @@ module header:
 - **Information object sets** — `Name CLASS ::= { read | write ^ Other, ... }` with the operators `|`, `^`, `EXCEPT` and
   `ALL EXCEPT`, the extension marker, references, an own color (bold), checks, completion, folding and an own formatter
   option, see [Information Object Sets](object-set-assignment.md)
+- **Information from objects** — `Class.&field` as a type, including table constraints (`Class.&field ({Set}{@sibling})`),
+  with references, the same highlighting as their definitions, checks and completion, see
+  [Information From Objects](information-from-objects.md)
 - **Tagging** — tagged types (`[APPLICATION 5] IMPLICIT INTEGER`) with checks, greyed out redundant modes, intentions
   and completion, see [Tagging](tagging.md)
 - **Structure view** — modules, value and type assignments and the components and elements of structured types, with

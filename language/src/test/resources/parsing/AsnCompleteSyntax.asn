@@ -385,6 +385,22 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     OpenOperations OPERATION ::= { ... }
     GroupedOperations OPERATION ::= { (rawOperation | syntaxOperation) ^ AllOperations }
     InlineOperations OPERATION ::= { { CODE 9 ARGUMENT INTEGER } | minimalOperation }
+
+    -- Information from objects (X.681 clause 14): a type field and a value field as a type, at a type assignment,
+    -- a value assignment, a component type and a SEQUENCE OF element type
+    ArgumentType ::= OPERATION.&Argument
+    invokeOpcode OPERATION.&code ::= 1
+    Invoke ::= SEQUENCE {
+        opcode OPERATION.&code,
+        argument OPERATION.&Argument
+    }
+    Arguments ::= SEQUENCE OF OPERATION.&Argument
+
+    -- Table constraints (X.682 clauses 10 to 12): a simple table constraint and a relational ("at") constraint
+    InvokeConstrained ::= SEQUENCE {
+        opcode OPERATION.&code ({AllOperations}),
+        argument OPERATION.&Argument ({AllOperations}{@opcode})
+    }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

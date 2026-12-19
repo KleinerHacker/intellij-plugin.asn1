@@ -363,6 +363,13 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var SPACE_IN_EMPTY_BRACKETS: Boolean = false
 
     /**
+     * Whether a space stands before and behind the `.` of an ObjectClassFieldType (X.681 clause 14,
+     * `OPERATION . &ArgumentType`) or none (`OPERATION.&ArgumentType`).
+     */
+    @JvmField
+    var SPACE_AROUND_DOT: Boolean = false
+
+    /**
      * Whether the parts of a component of `SEQUENCE`, `SET` and `CHOICE` and of a named value of `SEQUENCE` and `SET`
      * (name, type or value, `OPTIONAL` or `DEFAULT`) are aligned in columns while the list is wrapped
      * ([AsnListGroup.STRUCTURE_TYPE] and [AsnListGroup.STRUCTURE_VALUE]).
@@ -740,6 +747,11 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field [SPACE_IN_EMPTY_BRACKETS].
          */
         const val FIELD_SPACE_IN_EMPTY_BRACKETS: String = "SPACE_IN_EMPTY_BRACKETS"
+
+        /**
+         * The name of the field [SPACE_AROUND_DOT].
+         */
+        const val FIELD_SPACE_AROUND_DOT: String = "SPACE_AROUND_DOT"
 
         /**
          * The name of the field [ALIGN_STRUCTURES].

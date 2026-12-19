@@ -6,6 +6,20 @@
 
 ### Added
 
+- **Information from objects.** A field of an information object class (ITU-T X.681 clause 14,
+  `OPERATION.&ArgumentType`) is accepted as a type wherever a type is written, including inline component types, the
+  element type of `SEQUENCE OF`/`SET OF` and tagged types. A type field yields its type directly, a value or
+  value-set field the type it was declared with. An unknown class or field and a missing ampersand are reported. The
+  class and the field resolve (Ctrl+click, rename) with the same highlighting as the class and field definitions.
+  Completion offers the declared classes at every type position and, behind `.`, the fields of that class (inserted
+  with their ampersand); the completion list pops up automatically behind `.`.
+- **Table constraints.** A field of an information object class used as a type (ITU-T X.682 clauses 10 to 12,
+  `OPERATION.&ArgumentType ({Operations})`) may carry a table constraint: a parenthesized reference to an information
+  object set of the same class, optionally followed by a relational ("at") reference to a sibling component
+  (`{@operationCode}`). An unknown or wrong-class object set, an unresolved relational reference and a relational
+  reference outside of a structured type are reported. The object set and the sibling component resolve (Ctrl+click,
+  rename). Completion offers the objects and sets of the right class inside the first `{ }` and the sibling
+  components behind `@`.
 - **Information object sets.** The module body parses object set assignments (ITU-T X.681 clause 12,
   `Operations OPERATION ::= { read | write ^ Other, ... }`): the elements (objects, other sets, inline objects), the
   operators `|`/`UNION`, `^`/`INTERSECTION`, `EXCEPT` and `ALL EXCEPT`, the extension marker and groups in parentheses.

@@ -84,6 +84,11 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                     AsnBundle.message("codestyle.option.space-around-assign"),
                     AsnBundle.message("codestyle.group.assignment"),
                 )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_AROUND_DOT,
+                    AsnBundle.message("codestyle.option.space-around-dot"),
+                    AsnBundle.message("codestyle.group.object-class-field"),
+                )
                 val beforeGroup = AsnBundle.message("codestyle.group.before-brackets")
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_SPACE_BEFORE_BRACES,
@@ -246,6 +251,7 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 pick CHOICE { name UTF8String, number INTEGER } ::= number: 5
                 blank INTEGER ( ) ::= 0
                 Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] [ ] }
+                invoke SEQUENCE { opcode Operation.&code ({Operations}) } ::= { opcode 1 }
 
             END
         """.trimIndent()

@@ -30,6 +30,7 @@ The editor accepts every constraint behind every type and then checks it in thre
 | Time properties | `(SETTINGS "Basic=Date Date=YMD")` | `TIME`, `DATE`, `TIME-OF-DAY`, `DATE-TIME`, `DURATION` |
 | Contents (X.682) | `(CONTAINING INTEGER)`, `(ENCODED BY { 2 1 1 })` | `BIT STRING`, `OCTET STRING` |
 | User defined (X.682) | `(CONSTRAINED BY { -- text -- })` | every type |
+| Table constraint (X.682), see [Information From Objects](information-from-objects.md) | `({Operations})`, `({Operations}{@opcode})` | an ObjectClassFieldType only |
 
 Inside `FROM` only single values, contained subtypes, value ranges and `SIZE` are allowed.
 
@@ -75,7 +76,8 @@ others SET (SIZE (0..3)) OF INTEGER ::= { }                        -- the list
     Time ranges and `SETTINGS`, `CONSTRAINED BY`, `CONTAINING` and `ENCODED BY`, references to class definitions, and
     `\N{...}` or `{reference}` inside a pattern are accepted without checking the values.
 
-Information object classes are not supported, therefore neither are table constraints.
+Table constraints restrict a field of an information object class used as a type, see
+[Information From Objects](information-from-objects.md).
 
 ## Editing
 

@@ -47,6 +47,8 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectSetAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectClassFieldTypeAnnotator"/>
         <localInspection language="ASN.1"
                          shortName="AsnModuleFileName"
                          bundle="messages.AsnBundle"
@@ -199,6 +201,8 @@
 
         <completion.contributor language="ASN.1"
                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnCompletionContributor"/>
+
+        <typedHandler implementation="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDotTypedHandler"/>
 
         <psi.referenceContributor language="ASN.1"
                                   implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>

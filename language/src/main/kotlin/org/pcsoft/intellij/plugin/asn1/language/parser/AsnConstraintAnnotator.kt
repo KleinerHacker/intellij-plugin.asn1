@@ -24,6 +24,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSuppo
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintEvaluator
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnGovernor
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPattern
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnPatternTranslator
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeResolver
@@ -50,6 +52,8 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
             AsnTypes.MULTIPLE_TYPE_CONSTRAINTS -> checkComponentConstraints(element, holder)
             AsnTypes.PATTERN_CONSTRAINT -> checkPattern(element, holder)
             AsnTypes.PROPERTY_SETTINGS -> checkSettings(element, holder)
+            AsnTypes.TABLE_CONSTRAINT -> checkTableConstraint(element, holder)
+            AsnTypes.AT_COMPONENT_REF -> checkAtComponentRef(element, holder)
         }
         if (element.node?.elementType in KEYWORD_CARRIERS) checkRepeatedKeywords(element, holder)
     }
@@ -248,6 +252,52 @@ class AsnConstraintAnnotator : Annotator, DumbAware {
         val settings = stringBehind(propertySettings) ?: return
         val invalid = AsnTimeSettings.firstInvalidPart(settings) ?: return
         error(holder, propertySettings, "annotator.constraint.settings.invalid", invalid)
+    }
+
+    /**
+     * Checks a table constraint (X.682 clauses 10 to 12): it restricts an `objectClassFieldType` only, and its
+     * object set is one of the class that field's class names.
+     */
+    private fun checkTableConstraint(tableConstraint: PsiElement, holder: AnnotationHolder) {
+        val typeNotation = tableConstraint.parent?.takeIf { it.node?.elementType == AsnTypes.CONSTRAINT }
+            ?.parent?.takeIf { it.node?.elementType == AsnTypes.TYPE_NOTATION }
+        val fieldType = typeNotation?.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_TYPE)?.psi
+        val elementRef = tableConstraint.node?.findChildByType(AsnTypes.OBJECT_SET_ELEMENT_REF)?.psi
+        if (fieldType == null) {
+            error(holder, tableConstraint, "annotator.constraint.table.not-field-type")
+            return
+        }
+        if (elementRef == null) return
+        val target = AsnObjectSetSupport.resolveElement(elementRef)
+        if (target == null) {
+            holder.newAnnotation(
+                HighlightSeverity.ERROR,
+                AsnBundle.message("annotator.constraint.table.set-unknown", elementRef.text),
+            ).range(elementRef).textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE).create()
+            return
+        }
+        val fieldClass = AsnObjectClassFieldSupport.classOf(fieldType)
+        val targetClass = AsnObjectSetSupport.classOfTarget(target)
+        if (fieldClass != null && targetClass != null && fieldClass != targetClass) {
+            error(holder, elementRef, "annotator.constraint.table.class-mismatch")
+        }
+    }
+
+    /**
+     * Checks the relational ("at") reference of a table constraint: it is written inside a structured type and
+     * names one of its components.
+     */
+    private fun checkAtComponentRef(ref: PsiElement, holder: AnnotationHolder) {
+        if (AsnObjectClassFieldSupport.siblingListOf(ref) == null) {
+            error(holder, ref, "annotator.constraint.relational.no-structure")
+            return
+        }
+        if (AsnObjectClassFieldSupport.resolveAtComponentRef(ref) == null) {
+            holder.newAnnotation(
+                HighlightSeverity.ERROR,
+                AsnBundle.message("annotator.constraint.relational.unknown", ref.text),
+            ).range(ref).textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE).create()
+        }
     }
 
     private companion object {

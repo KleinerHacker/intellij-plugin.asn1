@@ -44,13 +44,15 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
 
     /**
      * Use case: operators, numbers, comments, braces, parentheses and the square brackets of a tag.
-     * Expected: the assignment operator `::=`, the colon and the constraint operators share the one operator key;
-     * every other token type maps to its own key with the matching standard fallback.
+     * Expected: the assignment operator `::=` and the constraint operators (including the "@" of a table
+     * constraint's relational reference) share the one operator key; every other token type maps to its own key
+     * with the matching standard fallback. The colon and the "." of an ObjectClassFieldType share the comma key, see
+     * [testCommaColonAndDot].
      */
     fun testOtherTokens() {
         assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.ASSIGN).toList())
-        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.RANGE).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.OPERATOR), highlighter.getTokenHighlights(AsnTypes.AT_SIGN).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.NUMBER), highlighter.getTokenHighlights(AsnTypes.NUMBER).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.LINE_COMMENT), highlighter.getTokenHighlights(AsnTypes.LINE_COMMENT).toList())
         assertEquals(listOf(AsnSyntaxHighlighter.BLOCK_COMMENT), highlighter.getTokenHighlights(AsnTypes.BLOCK_COMMENT).toList())
@@ -66,6 +68,17 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
         assertSame(DefaultLanguageHighlighterColors.LINE_COMMENT, AsnSyntaxHighlighter.LINE_COMMENT.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.BLOCK_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT.fallbackAttributeKey)
         assertSame(DefaultLanguageHighlighterColors.BRACES, AsnSyntaxHighlighter.BRACES.fallbackAttributeKey)
+    }
+
+    /**
+     * Use case: the comma, the colon of a `CHOICE` value and the "." of an ObjectClassFieldType (X.681 clause 14).
+     * Expected: all three share the comma key, distinct from the operator key.
+     */
+    fun testCommaColonAndDot() {
+        assertEquals(listOf(AsnSyntaxHighlighter.COMMA), highlighter.getTokenHighlights(AsnTypes.COMMA).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.COMMA), highlighter.getTokenHighlights(AsnTypes.COLON).toList())
+        assertEquals(listOf(AsnSyntaxHighlighter.COMMA), highlighter.getTokenHighlights(AsnTypes.DOT).toList())
+        assertSame(DefaultLanguageHighlighterColors.COMMA, AsnSyntaxHighlighter.COMMA.fallbackAttributeKey)
     }
 
     /**

@@ -69,6 +69,7 @@ internal class AsnListWrapOption(val wrap: AsnListWrap, val count: Int)
  * @property spaceAroundRange Whether a space stands before and behind `..`.
  * @property spaceAroundSetOperators Whether a space stands before and behind `|` and `^`.
  * @property spaceAroundExceptionMark Whether a space stands before and behind `!`.
+ * @property spaceAroundDot Whether a space stands before and behind the `.` of an ObjectClassFieldType.
  * @property spaceBeforeComma Whether a space stands in front of a comma.
  * @property spaceAfterComma Whether a space stands behind a comma.
  * @property spaceBeforeColon Whether a space stands in front of a colon.
@@ -103,6 +104,7 @@ internal class AsnFormattingOptions(
     val spaceAroundRange: Boolean,
     val spaceAroundSetOperators: Boolean,
     val spaceAroundExceptionMark: Boolean,
+    val spaceAroundDot: Boolean,
     val spaceBeforeComma: Boolean,
     val spaceAfterComma: Boolean,
     val spaceBeforeColon: Boolean,
@@ -173,6 +175,7 @@ internal class AsnFormattingOptions(
                 custom.SPACE_AROUND_RANGE,
                 custom.SPACE_AROUND_SET_OPERATORS,
                 custom.SPACE_AROUND_EXCEPTION_MARK,
+                custom.SPACE_AROUND_DOT,
                 common.SPACE_BEFORE_COMMA,
                 common.SPACE_AFTER_COMMA,
                 common.SPACE_BEFORE_COLON,

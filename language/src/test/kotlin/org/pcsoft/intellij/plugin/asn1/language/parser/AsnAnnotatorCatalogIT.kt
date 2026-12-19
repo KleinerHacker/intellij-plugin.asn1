@@ -407,6 +407,48 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
     )
 
+    private val fieldClass =
+        "OP ::= CLASS { &code INTEGER UNIQUE, &Argument } WITH SYNTAX { CODE &code ARGUMENT &Argument }"
+    private val fieldObjects = "$fieldClass firstOp OP ::= { CODE 1 ARGUMENT INTEGER } Operations OP ::= { firstOp }"
+
+    private val objectClassFieldCases = listOf(
+        Case(
+            "annotator.object-class-field.class-unknown", wrap = false, args = listOf("OP"),
+            text = "A DEFINITIONS ::= BEGIN OP ::= CLASS { &code INTEGER } END " +
+                "B DEFINITIONS ::= BEGIN x ${OPEN}OP$CLOSE.&code ::= 1 END",
+        ),
+        Case(
+            "annotator.object-class-field.ampersand-missing", "$fieldClass x OP.${OPEN}code$CLOSE ::= 1",
+            fixes = listOf(fix("quickfix.class-field.add-ampersand", "code")), after = "$fieldClass x OP.&code ::= 1",
+        ),
+        Case(
+            "annotator.object-class-field.field-unknown", "$fieldClass x OP.${OPEN}&other$CLOSE ::= 1",
+            args = listOf("other"),
+        ),
+        Case(
+            "annotator.constraint.table.not-field-type",
+            "$fieldObjects x SEQUENCE { a INTEGER (${OPEN}{Operations}$CLOSE) } ::= { a 1 }",
+        ),
+        Case(
+            "annotator.constraint.table.set-unknown",
+            "$fieldObjects x OP.&code ({${OPEN}missing$CLOSE}) ::= 1", args = listOf("missing"),
+        ),
+        Case(
+            "annotator.constraint.table.class-mismatch",
+            "$fieldObjects OTHER2 ::= CLASS { &id INTEGER } otherObj OTHER2 ::= { &id 1 } OtherSet OTHER2 ::= { otherObj } " +
+                "x OP.&code ({${OPEN}OtherSet$CLOSE}) ::= 1",
+        ),
+        Case(
+            "annotator.constraint.relational.unknown",
+            "$fieldObjects x SEQUENCE { a OP.&code, b OP.&Argument ({Operations}{@${OPEN}missing$CLOSE}) } ::= { a 1, b INTEGER }",
+            args = listOf("missing"),
+        ),
+        Case(
+            "annotator.constraint.relational.no-structure",
+            "$fieldObjects x OP.&code ({Operations}{@${OPEN}a$CLOSE}) ::= 1", args = listOf("a"),
+        ),
+    )
+
     private val tagCases = listOf(
         Case(
             "annotator.tag.universal", "x [${OPEN}UNIVERSAL$CLOSE 2] INTEGER ::= 1", severity = HighlightSeverity.WARNING,
@@ -544,6 +586,14 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testObjectSetMessages() = check(objectSetCases)
 
     /**
+     * Use case: the messages about information from objects (X.681 clause 14) and table constraints (X.682 clauses
+     * 10 to 12): unknown class, missing ampersand, unknown field, a table constraint behind a type that is no
+     * ObjectClassFieldType, an unknown or wrong-class object set and an unresolved or misplaced relational reference.
+     * Expected: every message is shown as an error on its range; the ampersand fix inserts it.
+     */
+    fun testObjectClassFieldMessages() = check(objectClassFieldCases)
+
+    /**
      * Use case: the messages about constraints: applicability, violated values, ranges, sizes, component constraints,
      * presence constraints, patterns and time settings.
      * Expected: every message is shown on the range of the offending element.
@@ -563,7 +613,8 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         stream.reader(Charsets.UTF_8).use { bundle.load(it) }
         val keys = bundle.keys.map { it.toString() }
 
-        val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + objectSetCases + tagCases + constraintCases
+        val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + objectSetCases +
+            objectClassFieldCases + tagCases + constraintCases
         val covered = cases.map { it.key }.toSet()
         val coveredFixes = cases.flatMap { it.fixes }.map { it.key }.toSet()
 
