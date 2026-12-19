@@ -127,12 +127,13 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
                 unfinished = unfinished.substring(0, unfinished.lastIndexOf('\n').coerceAtLeast(0)).trimEnd(' ', '\t', '\r', '\n')
             }
             val currentLineStart = unfinished.lastIndexOf('\n') + 1
-            // An error element may start in the white space in front of the token it is reported for, which can be
-            // the line break of the previous line, so its first significant character decides.
+            // An error element (an empty one for a missing or unexpected token) may start in the white space in front
+            // of the token it is reported for, which can be the line break of the previous line, so the first
+            // significant character at or behind its start decides.
             val text = myFixture.file.text
             val leaked = errorsOf(myFixture.file).filter { error ->
                 var start = error.textRange.startOffset
-                while (start < error.textRange.endOffset && text[start].isWhitespace()) start++
+                while (start < text.length && text[start].isWhitespace()) start++
                 start < currentLineStart
             }
             assertTrue(

@@ -580,6 +580,15 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         builder.tokenType == AsnTypes.IDENTIFIER && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
             wordAhead(builder, 1)?.second in BUILTIN_TYPE_WORDS
 
+    /**
+     * [listSeparator] for the lists of named values and of named bits of a value (`namedValueList`,
+     * `namedBitValueList`): no value is ever written as a name directly followed by a builtin type, so such a name is
+     * the one of the next assignment and ends the list instead of being taken as one more entry.
+     */
+    @JvmStatic
+    fun valueNameSeparator(builder: PsiBuilder, level: Int): Boolean =
+        !isNameBeforeBuiltinType(builder) && listSeparator(builder, level)
+
     private val VALUE_START_TOKENS = setOf(
         AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS, AsnTypes.STRING_START,
         AsnTypes.BINARY_START, AsnTypes.TRUE, AsnTypes.FALSE, AsnTypes.NULL_KEYWORD, AsnTypes.LBRACE,

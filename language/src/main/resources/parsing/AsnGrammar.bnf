@@ -469,7 +469,7 @@ private namedBitValueListGuard ::= LBRACE IDENTIFIER (COMMA | RBRACE)
 // X.680 clause 22.4: a BIT STRING value given as the list of its set named bits, e.g. { urgent, active }. Reused
 // wherever such a value is needed, not tied to the module body, the same way objectIdentifierValue is. Separator
 // and trailing comma tolerance as described above componentTypeList.
-namedBitValueList ::= LBRACE namedBitValueRef (<<listSeparator>> namedBitValueRef)* <<noTrailingComma>> RBRACE
+namedBitValueList ::= LBRACE namedBitValueRef (<<valueNameSeparator>> namedBitValueRef)* <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A reference to a named bit declared in the NamedBitList of the value's own type notation. The mixin resolves and
@@ -483,7 +483,7 @@ namedBitValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.languag
 // namedBitList/componentTypeList: once isNamedValueListStart has committed to this branch, whatever is missing
 // behind it is reported as an error rather than treated as unrelated junk. Separator and trailing comma
 // tolerance as described above componentTypeList.
-namedValueList ::= LBRACE (namedValue (<<listSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
+namedValueList ::= LBRACE (namedValue (<<valueNameSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single named value: the name of a declared component and its value, which may itself recurse into any value
