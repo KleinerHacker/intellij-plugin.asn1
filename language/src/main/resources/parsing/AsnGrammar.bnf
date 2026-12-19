@@ -469,7 +469,7 @@ private namedBitValueListGuard ::= LBRACE IDENTIFIER (COMMA | RBRACE)
 // X.680 clause 22.4: a BIT STRING value given as the list of its set named bits, e.g. { urgent, active }. Reused
 // wherever such a value is needed, not tied to the module body, the same way objectIdentifierValue is. Separator
 // and trailing comma tolerance as described above componentTypeList.
-namedBitValueList ::= LBRACE namedBitValueRef (<<listSeparator>> namedBitValueRef)* <<noTrailingComma>> RBRACE
+namedBitValueList ::= LBRACE namedBitValueRef (<<valueNameSeparator>> namedBitValueRef)* <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A reference to a named bit declared in the NamedBitList of the value's own type notation. The mixin resolves and
@@ -483,13 +483,13 @@ namedBitValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.languag
 // namedBitList/componentTypeList: once isNamedValueListStart has committed to this branch, whatever is missing
 // behind it is reported as an error rather than treated as unrelated junk. Separator and trailing comma
 // tolerance as described above componentTypeList.
-namedValueList ::= LBRACE (namedValue (<<listSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
+namedValueList ::= LBRACE (namedValue (<<valueNameSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single named value: the name of a declared component and its value, which may itself recurse into any value
 // notation, including a nested namedValueList/choiceValue. Pinned on the reference: once a name is seen, a
 // missing value is reported right there instead of silently backtracking the whole namedValueList.
-namedValue ::= namedValueRef valueNotation { pin=2 }
+namedValue ::= namedValueRef valueNotation { pin=1 }
 
 // A reference to a component declared in the componentTypeList of the value's own (SEQUENCE/SET) type notation.
 // The mixin resolves and renames this reference against that declaration.
@@ -923,7 +923,7 @@ definitiveNumberForm ::= anyNumber
 // identifier value is needed, not tied to the module definition. A leading DefinedValue is syntactically
 // identical to a NameForm and therefore parsed as such.
 // ---------------------------------------------------------------------------------------------------------
-objectIdentifierValue ::= LBRACE objIdComponents+ RBRACE { pin=1 recoverWhile=objectIdentifierValueRecover extraRoot=true }
+objectIdentifierValue ::= LBRACE (!<<isNameBeforeBuiltinType>> objIdComponents)+ RBRACE { pin=1 recoverWhile=objectIdentifierValueRecover extraRoot=true }
 
 // IDENTIFIER and UPPER_REFERENCE are also stop tokens: once this value is reused as part of a value assignment
 // (outside the module header), such a token right behind a closed value is the start of the next assignment, not
