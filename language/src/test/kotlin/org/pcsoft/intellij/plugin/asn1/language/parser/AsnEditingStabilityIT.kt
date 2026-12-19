@@ -120,7 +120,12 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
             // A prefix ending in a line break and possibly some indentation has nothing real typed on the new line
             // yet, so the line still being finished is the one holding the last non-blank character, not an empty
             // or merely indented one after it.
-            val unfinished = prefix.trimEnd(' ', '\t', '\r', '\n')
+            // A trailing line comment is no content either: the error of a still open module is reported in front of
+            // it, at the end of the last real line.
+            var unfinished = prefix.trimEnd(' ', '\t', '\r', '\n')
+            while (unfinished.substring(unfinished.lastIndexOf('\n') + 1).trimStart().startsWith("--")) {
+                unfinished = unfinished.substring(0, unfinished.lastIndexOf('\n').coerceAtLeast(0)).trimEnd(' ', '\t', '\r', '\n')
+            }
             val currentLineStart = unfinished.lastIndexOf('\n') + 1
             val leaked = errorsOf(myFixture.file).filter { it.textRange.startOffset < currentLineStart }
             assertTrue(

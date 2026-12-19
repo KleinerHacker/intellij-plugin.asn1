@@ -322,7 +322,30 @@ object AsnParserUtil : GeneratedParserUtilBase() {
             return true
         }
         builder.advanceLexer()
+        if (isValueAssignmentStartAhead(builder)) return true
         return value.parse(builder, level)
+    }
+
+    /**
+     * Whether the current token is the name of the next value assignment whose type starts with a word of a builtin
+     * type (`name INTEGER ::=`). It is no value then: a value assignment whose own value is missing (e.g. just
+     * deleted) must not swallow the name of the next assignment as its value, which would leave the rest of that
+     * assignment misread. A type named by an own type assignment is not checked, as `value Name ::=` cannot be told
+     * from a value in front of the type assignment `Name ::=`.
+     */
+    private fun isValueAssignmentStartAhead(builder: PsiBuilder): Boolean {
+        if (builder.tokenType != AsnTypes.IDENTIFIER) return false
+        val first = builder.lookAhead(1)
+        val builtin = first == AsnTypes.NULL_KEYWORD ||
+            (first == AsnTypes.UPPER_REFERENCE && wordAhead(builder, 1)?.second in BUILTIN_TYPE_WORDS)
+        if (!builtin) return false
+        for (step in 2..8) {
+            when (builder.lookAhead(step)) {
+                AsnTypes.ASSIGN -> return true
+                AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.COMMA, AsnTypes.END, null -> return false
+            }
+        }
+        return false
     }
 
     /**
