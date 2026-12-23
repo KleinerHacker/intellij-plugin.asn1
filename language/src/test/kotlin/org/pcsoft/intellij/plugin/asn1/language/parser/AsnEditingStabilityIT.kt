@@ -84,14 +84,24 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
      * text length the edit caused), so the scope still matches the edited text.
      */
     private fun assertErrorsStayWithin(file: PsiFile, scope: Scope, delta: Int) {
+        val leak = leakOf(file, scope, delta)
+        assertNull(leak, leak)
+    }
+
+    /** Describes the parser errors of [file] outside of [scope] (see [assertErrorsStayWithin]), `null` if there are none. */
+    private fun leakOf(file: PsiFile, scope: Scope, delta: Int): String? {
         val adjustedEnd = scope.end + delta
         val leaked = errorsOf(file).filter { it.textRange.startOffset < scope.start || it.textRange.endOffset > adjustedEnd }
-        assertTrue(
-            "error(s) leaked outside the allowed scope $scope (adjusted end $adjustedEnd): " +
-                leaked.joinToString { "'${it.errorDescription}' at offset ${it.textOffset}" },
-            leaked.isEmpty(),
-        )
+        if (leaked.isEmpty()) return null
+        return "error(s) leaked outside the allowed scope $scope (adjusted end $adjustedEnd): " + describe(leaked)
     }
+
+    private fun describe(errors: List<PsiErrorElement>): String =
+        errors.joinToString { "'${it.errorDescription}' at offset ${it.textOffset}" }
+
+    /** Fails with every one of the collected [failures] at once, so a single run shows all of them. */
+    private fun assertNoFailures(failures: List<String>) =
+        assertTrue("${failures.size} failure(s):\n" + failures.joinToString("\n"), failures.isEmpty())
 
     private fun numberOffsets(file: PsiFile): List<Int> =
         PsiTreeUtil.collectElements(file) { it.node?.elementType == AsnTypes.NUMBER || it.node?.elementType == AsnTypes.REAL_NUMBER }
@@ -110,6 +120,7 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
     fun testTypingCompleteSampleStaysStable() {
         val cuts = (sample.indices.filter { sample[it] == '\n' || sample[it] == ' ' || sample[it] == '{' || sample[it] == '}' } + sample.length)
             .distinct().sorted()
+        val failures = ArrayList<String>()
         for (cut in cuts) {
             val prefix = sample.substring(0, cut)
             myFixture.configureByText("Sample.asn", "$prefix<caret>")
@@ -136,12 +147,11 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
                 while (start < text.length && text[start].isWhitespace()) start++
                 start < currentLineStart
             }
-            assertTrue(
-                "error(s) reach back into an already finished line at cut $cut: " +
-                    leaked.joinToString { "'${it.errorDescription}' at offset ${it.textOffset}" },
-                leaked.isEmpty(),
-            )
+            if (leaked.isNotEmpty()) {
+                failures += "error(s) reach back into an already finished line at cut $cut: " + describe(leaked)
+            }
         }
+        assertNoFailures(failures)
     }
 
     /**
@@ -153,6 +163,7 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
      */
     fun testEveryCharacterSurvivesLocalEdit() {
         val original = parse(sample)
+        val failures = ArrayList<String>()
         for (offset in sample.indices) {
             val leaf = original.findElementAt(offset)
             val deletesLineCommentBreak = offset > 0 && original.findElementAt(offset - 1)?.node?.elementType == AsnTypes.LINE_COMMENT
@@ -161,13 +172,10 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
             val file = parse(mutated)
             assertEquals("character lost or duplicated elsewhere for deleted offset $offset", mutated, file.text)
             if (leaf?.node?.elementType !in NON_LOCAL_TOKENS && !deletesLineCommentBreak) {
-                try {
-                    assertErrorsStayWithin(file, scope, delta = -1)
-                } catch (e: AssertionError) {
-                    println("DEBUG FAIL offset=$offset deletedChar='${sample[offset]}' scope=$scope msg=${e.message}")
-                }
+                leakOf(file, scope, delta = -1)?.let { failures += "deleted '${sample[offset]}' at offset $offset: $it" }
             }
         }
+        assertNoFailures(failures)
     }
 
     /**

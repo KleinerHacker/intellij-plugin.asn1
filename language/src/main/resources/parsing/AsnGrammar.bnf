@@ -420,7 +420,12 @@ enumerationValue ::= anyNumber | definedValue
 // stringValue and binaryValue are guarded the same way on their own STRING_START resp. BINARY_START, for the
 // same reason. choiceValue (X.680 clause 29.6, a CHOICE value, "identifier: value") is tried before
 // enumeratedValueRef: both start with a bare IDENTIFIER, but only choiceValue is ever followed by a COLON.
-valueNotation ::= (&<<isValueListStart>> valueList) | (&namedBitValueListGuard namedBitValueList)
+//
+// Where the next assignment starts instead of a value (<<isNextAssignmentStart>>), the value is reported as missing and the
+// name of that assignment is left alone.
+valueNotation ::= !<<isNextAssignmentStart>> anyValue
+
+private anyValue ::= (&<<isValueListStart>> valueList) | (&namedBitValueListGuard namedBitValueList)
                  | (&<<isNamedValueListStart>> namedValueList)
                  | (&LBRACE objectIdentifierValue) | numberValue | (&STRING_START stringValue) | booleanValue
                  | nullValue | (&BINARY_START binaryValue) | (&choiceValueGuard choiceValue) | enumeratedValueRef
@@ -430,13 +435,14 @@ valueNotation ::= (&<<isValueListStart>> valueList) | (&namedBitValueListGuard n
 // { port 80, port 443 }. Every element is an ordinary valueNotation again, so lists nest to any depth. Separator and
 // trailing comma tolerance as described above componentTypeList, except that a missing "," is recognised in front of
 // every kind of value.
-valueList ::= LBRACE (valueListEntry (<<valueSeparator>> valueListEntry)*)? <<noTrailingComma>> RBRACE
+valueList ::= LBRACE (!<<isNextAssignmentStart>> valueListEntry (<<valueSeparator>> valueListEntry)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=valueListRecover extraRoot=true }
 
 private valueListEntry ::= (&namedEntryGuard namedValue) | valueNotation
 
-// A name that is neither the whole element (a value reference) nor a chosen alternative.
-private namedEntryGuard ::= IDENTIFIER !(COMMA | RBRACE | COLON)
+// A name that is neither the whole element (a value reference, also in front of the next assignment if the "}" is missing)
+// nor a chosen alternative.
+private namedEntryGuard ::= IDENTIFIER !(COMMA | RBRACE | COLON | <<isNextAssignmentStart>>)
 
 private valueListRecover ::= !(RBRACE | LBRACE | COMMA | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER
                               | UPPER_REFERENCE | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | NUMBER | REAL_NUMBER | MINUS
@@ -483,7 +489,7 @@ namedBitValueRef ::= IDENTIFIER { mixin="org.pcsoft.intellij.plugin.asn1.languag
 // namedBitList/componentTypeList: once isNamedValueListStart has committed to this branch, whatever is missing
 // behind it is reported as an error rather than treated as unrelated junk. Separator and trailing comma
 // tolerance as described above componentTypeList.
-namedValueList ::= LBRACE (namedValue (<<valueNameSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
+namedValueList ::= LBRACE (!<<isNextAssignmentStart>> namedValue (<<valueNameSeparator>> namedValue)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=namedBitListRecover extraRoot=true }
 
 // A single named value: the name of a declared component and its value, which may itself recurse into any value
@@ -564,7 +570,7 @@ classAssignment ::= <<typeNameWord>> UPPER_REFERENCE ASSIGN CLASS_KEYWORD (&LBRA
 
 // The fields of the class. Like the other lists this is only tried in front of "{", pinned on it and recovered up to
 // the next field; the separator and a trailing comma are tolerated the way <<listSeparator>> does it.
-classFieldList ::= LBRACE (classField (<<classFieldSeparator>> classField)*)? <<noTrailingComma>> RBRACE
+classFieldList ::= LBRACE (!<<isNextAssignmentStart>> classField (<<classFieldSeparator>> classField)*)? <<noTrailingComma>> RBRACE
     { pin=1 recoverWhile=classFieldListRecover extraRoot=true }
 
 // A field: "&name Type", "&Type" or, tolerated here and reported by AsnClassAnnotator, without the ampersand. The case of
@@ -594,7 +600,7 @@ withSyntaxClause ::= WITH_KEYWORD SYNTAX_KEYWORD (&LBRACE syntaxList)? { pin=1 }
 // consumed as it is, so a mistake stays local. extraRoot=true: parsed on its own in tests.
 syntaxList ::= LBRACE (syntaxItem | RBRACKET)* RBRACE { pin=1 recoverWhile=syntaxRecover extraRoot=true }
 
-private syntaxItem ::= syntaxGroup | syntaxFieldRef | syntaxWord | syntaxJunk
+private syntaxItem ::= !<<isNextAssignmentStart>> (syntaxGroup | syntaxFieldRef | syntaxWord | syntaxJunk)
 
 // An optional part: "[NAME &name]". Groups nest.
 //
