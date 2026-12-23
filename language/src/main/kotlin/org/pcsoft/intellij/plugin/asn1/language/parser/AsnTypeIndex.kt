@@ -33,7 +33,7 @@ internal class AsnTypeContext(val offset: Int, val index: () -> AsnTypeIndex)
  * reported.
  */
 class AsnTypeIndex private constructor(private val modules: List<Module>) {
-    private class Module(val start: Int, val end: Int, val types: Map<String, List<AsnToken>>)
+    private class Module(val start: Int, val end: Int, val types: Map<String, List<AsnToken>>, val classes: Set<String>)
 
     private class Token(val type: IElementType, val text: String, val offset: Int)
 
@@ -51,10 +51,9 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
 
     /**
      * Whether an information object class assignment (`Name ::= CLASS ...`) named [name] is declared in any module of
-     * the text.
+     * the text. A declaration whose `::=` or `CLASS` is just being typed counts too, so its objects stay objects.
      */
-    fun declaresClass(name: String): Boolean =
-        modules.any { module -> module.types[name]?.firstOrNull()?.type == AsnTypes.CLASS_KEYWORD }
+    fun declaresClass(name: String): Boolean = modules.any { name in it.classes }
 
     companion object {
         private val IGNORED = setOf(TokenType.WHITE_SPACE, AsnTypes.LINE_COMMENT, AsnTypes.BLOCK_COMMENT)
@@ -126,8 +125,26 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                     else -> i + 1
                 }
             }
-            return Module(tokens[begin].offset, endOffset, types)
+            val classes = body.indices.filter { startsClass(body, it) }.mapTo(HashSet()) { body[it].text }
+            return Module(tokens[begin].offset, endOffset, types, classes)
         }
+
+        /**
+         * Whether the word at [i] is the name of a class assignment: only the, possibly broken, `::=` stands between it
+         * and `CLASS`, or `CLASS` itself is broken and a field list follows (`OPERATION ::= CLAS { &code`).
+         */
+        private fun startsClass(body: List<Token>, i: Int): Boolean {
+            if (body[i].type != AsnTypes.UPPER_REFERENCE && body[i].type != AsnTypes.IDENTIFIER) return false
+            var next = i + 1
+            while (next <= i + MAX_ASSIGN_PARTS && body.getOrNull(next)?.type in ASSIGN_PARTS) next++
+            if (next > i + 1 && body.getOrNull(next)?.type == AsnTypes.CLASS_KEYWORD) return true
+            return body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN && body.getOrNull(i + 2)?.type == AsnTypes.UPPER_REFERENCE &&
+                    body.getOrNull(i + 3)?.type == AsnTypes.LBRACE && body.getOrNull(i + 4)?.type == AsnTypes.AMPERSAND
+        }
+
+        // The tokens an incomplete "::=" consists of, e.g. ":=" or "::".
+        private val ASSIGN_PARTS = setOf(AsnTypes.ASSIGN, AsnTypes.COLON, AsnTypes.OTHER_SYMBOL, AsnTypes.BAD_CHARACTER)
+        private const val MAX_ASSIGN_PARTS = 3
 
         /**
          * The token type of the token at [j] of the type that starts at [from]: a word that names a type assignment with

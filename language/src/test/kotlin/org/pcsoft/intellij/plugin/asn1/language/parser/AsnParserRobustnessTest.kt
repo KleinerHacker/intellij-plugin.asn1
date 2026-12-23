@@ -113,6 +113,21 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: one character of `::= CLASS` is missing, because the declaration of a class is just being edited.
+     * Expected: the object and the object set of the class behind it are still parsed as such.
+     */
+    fun testEditedClassKeepsItsObjects() {
+        val declaration = "::= CLASS"
+        for (offset in declaration.indices.filter { declaration[it] != ' ' }) {
+            val text = "M DEFINITIONS ::= BEGIN\nOP ${declaration.removeRange(offset, offset + 1)} { &code INTEGER }\n" +
+                    "one OP ::= { &code 1 }\nOps OP ::= { one | one }\nEND"
+            val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+            assertEquals(text, 1, count(file.node, AsnTypes.OBJECT_ASSIGNMENT))
+            assertEquals(text, 1, count(file.node, AsnTypes.OBJECT_SET_ASSIGNMENT))
+        }
+    }
+
+    /**
      * Use case: a module without `END` is followed by a second module.
      * Expected: parsing neither fails nor loses text.
      */

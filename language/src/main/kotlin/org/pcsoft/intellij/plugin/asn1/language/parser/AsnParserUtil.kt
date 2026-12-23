@@ -559,19 +559,14 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     private fun hasValueListShape(builder: PsiBuilder): Boolean {
         val tokens = TokensAhead(builder)
         val first = tokens.type(1)
-        return first != AsnTypes.IDENTIFIER && first in VALUE_START_TOKENS && isInBraces(tokens, 0) { it == AsnTypes.COMMA }
-    }
-
-    /** Whether a token that [matches] stands directly inside the braces opened at index [open], not in nested brackets. */
-    private inline fun isInBraces(tokens: TokensAhead, open: Int, matches: (IElementType) -> Boolean): Boolean {
+        if (first == AsnTypes.IDENTIFIER || first !in VALUE_START_TOKENS) return false
         var depth = 0
-        for (i in open..open + MAX_LOOKAHEAD) {
-            val type = tokens.type(i) ?: return false
-            when (type) {
-                AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return false
+        for (i in 0..MAX_LOOKAHEAD) {
+            when (tokens.type(i)) {
+                null, AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return false
                 AsnTypes.LBRACE, AsnTypes.LPAREN -> depth++
                 AsnTypes.RBRACE, AsnTypes.RPAREN -> if (--depth == 0) return false
-                else -> if (depth == 1 && matches(type)) return true
+                AsnTypes.COMMA -> if (depth == 1) return true
             }
         }
         return false
@@ -805,19 +800,14 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     /**
      * Whether the current token starts an information object assignment (X.681 clause 11): a name, the name of a
      * declared class, `::=` and `{`. Used as a zero width guard (`&<<isObjectAssignmentStart>>`) in front of
-     * `objectAssignment`, so it never consumes anything. Any other word in front of `::= {` stays a value assignment,
-     * unless the braces start like an object only (`{ &code` or `{ CODE`): the declaration of the class may just be
-     * edited.
+     * `objectAssignment`, so it never consumes anything. Any other word in front of `::= {` stays a value assignment.
      */
     @JvmStatic
     fun isObjectAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType != AsnTypes.IDENTIFIER || builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE) return false
         if (builder.lookAhead(2) != AsnTypes.ASSIGN || builder.lookAhead(3) != AsnTypes.LBRACE) return false
         val name = wordAhead(builder, 1)?.second ?: return false
-        if (typeIndex(builder).declaresClass(name)) return true
-        if (name in BUILTIN_TYPE_WORDS) return false
-        val (type, text) = wordAhead(builder, 4) ?: return false
-        return type == AsnTypes.AMPERSAND || (type == AsnTypes.UPPER_REFERENCE && text.none { it.isLowerCase() })
+        return typeIndex(builder).declaresClass(name)
     }
 
     /**
@@ -825,24 +815,15 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * an uppercase letter, the name of a declared class, `::=` and `{`, e.g. `Operations OPERATION ::= { read | write }`.
      * Used as a zero width guard (`&<<isObjectSetAssignmentStart>>`) in front of `objectSetAssignment`, behind the guard
      * of the object assignment: both are written the same way and only the first letter of the name tells them apart
-     * (X.681 clauses 7.3 and 7.4), so this is the one place where the grammar looks at the spelling of a name. Without a
-     * declared class, e.g. while its declaration is edited, an operator or an extension marker directly inside the braces
-     * decides, neither is ever part of a value.
+     * (X.681 clauses 7.3 and 7.4), so this is the one place where the grammar looks at the spelling of a name.
      */
     @JvmStatic
     fun isObjectSetAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType != AsnTypes.UPPER_REFERENCE || builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE) return false
         if (builder.lookAhead(2) != AsnTypes.ASSIGN || builder.lookAhead(3) != AsnTypes.LBRACE) return false
         val name = wordAhead(builder, 1)?.second ?: return false
-        if (typeIndex(builder).declaresClass(name)) return true
-        if (name in BUILTIN_TYPE_WORDS) return false
-        return isInBraces(TokensAhead(builder), 3) { it in OBJECT_SET_ONLY_TOKENS }
+        return typeIndex(builder).declaresClass(name)
     }
-
-    private val OBJECT_SET_ONLY_TOKENS = setOf(
-        AsnTypes.PIPE, AsnTypes.UNION_KEYWORD, AsnTypes.CARET, AsnTypes.INTERSECTION_KEYWORD, AsnTypes.EXCEPT_KEYWORD,
-        AsnTypes.ALL_KEYWORD, AsnTypes.ELLIPSIS,
-    )
 
     /**
      * Whether the current token is the start of the next assignment (`name ::=` or `name Class ::=`). The body of an
