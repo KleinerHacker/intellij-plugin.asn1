@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, master, developer, claude/loving-turing-p1dd50 ]
+    branches: [ main, master, developer ]
   pull_request:
 
 permissions:
