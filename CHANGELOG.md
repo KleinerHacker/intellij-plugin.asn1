@@ -6,6 +6,91 @@
 
 ### Added
 
+- **Information from objects.** A field of an information object class (ITU-T X.681 clause 14,
+  `OPERATION.&ArgumentType`) is accepted as a type wherever a type is written, including inline component types, the
+  element type of `SEQUENCE OF`/`SET OF` and tagged types. A type field yields its type directly, a value or
+  value-set field the type it was declared with. An unknown class or field and a missing ampersand are reported. The
+  class and the field resolve (Ctrl+click, rename) with the same highlighting as the class and field definitions.
+  Completion offers the declared classes at every type position and, behind `.`, the fields of that class (inserted
+  with their ampersand); the completion list pops up automatically behind `.`.
+- **Table constraints.** A field of an information object class used as a type (ITU-T X.682 clauses 10 to 12,
+  `OPERATION.&ArgumentType ({Operations})`) may carry a table constraint: a parenthesized reference to an information
+  object set of the same class, optionally followed by a relational ("at") reference to a sibling component
+  (`{@operationCode}`). An unknown or wrong-class object set, an unresolved relational reference and a relational
+  reference outside of a structured type are reported. The object set and the sibling component resolve (Ctrl+click,
+  rename). Completion offers the objects and sets of the right class inside the first `{ }` and the sibling
+  components behind `@`.
+- **Information object sets.** The module body parses object set assignments (ITU-T X.681 clause 12,
+  `Operations OPERATION ::= { read | write ^ Other, ... }`): the elements (objects, other sets, inline objects), the
+  operators `|`/`UNION`, `^`/`INTERSECTION`, `EXCEPT` and `ALL EXCEPT`, the extension marker and groups in parentheses.
+  A name starting with an uppercase letter makes the assignment a set, a lowercase name an object. The body is accepted in
+  any form, a mistake never breaks the rest of the file.
+- **Checks of object sets.** An unknown class, an empty set, an unknown element or one of another class, a set that
+  contains itself, an operator without operand, two elements without operator, `ALL` without `EXCEPT`, a misplaced
+  comma or extension marker, a group that is not closed and a duplicate name are reported. A set that nothing refers to is
+  shown as unused, with a quickfix that removes it.
+- **References, highlighting, completion and layout of object sets.** The class and the elements resolve (Ctrl+click,
+  rename). A set is shown in the color of an object, additionally in bold (new color setting *Information object set name
+  and reference*). Completion offers the classes, the objects and sets of the class, the operators and the extension
+  marker. The body of a set folds like the body of an object in the notation of `WITH SYNTAX`. The formatter has an own
+  option for the body of a set (code style tab *Structures*); by default a set stays in one line as long as it fits.
+  The structure view and the breadcrumbs show a set with its own icon.
+- **Information objects.** The module body parses object assignments (ITU-T X.681 clause 11,
+  `read OPERATION ::= { CODE 1 ARGUMENT INTEGER }`) in the raw notation (`{ &code 1, &Argument INTEGER }`) and in the
+  notation of the `WITH SYNTAX` list of the class. The body is accepted in any form, a mistake never breaks the rest of
+  the file.
+- **Checks of objects.** An unknown class or field, a field that is set twice or not at all (mandatory fields only), a
+  value field without value, a type field without type, a word the `WITH SYNTAX` list does not know, the notation of
+  `WITH SYNTAX` for a class without such a list, a missing or superfluous comma in the raw notation, a repeated value of
+  a `UNIQUE` field and a duplicate object name are reported.
+- **References, highlighting and completion of objects.** The class, the fields of the raw notation and the words of the
+  `WITH SYNTAX` notation resolve (Ctrl+click, rename), an object can be used by name as a value. An object is shown in
+  its own color, which starts like the name of a Java class, in italics (new color setting *Information object name and
+  reference*).
+  Completion offers the classes behind the name of an object and in its body the fields (inserted with their ampersand),
+  the words of `WITH SYNTAX`, the types of a type field and the values of a value field. The body of an object folds and shows its content in one line, cut with an ellipsis behind the last word that fits before the right margin. The structure view and the breadcrumbs show an object with its own icon. The formatter lays out the body of an object in
+  phrases like the `WITH SYNTAX` list of a class, with own code style settings. The raw notation (`{ &code 1, ... }`) and
+  the notation of `WITH SYNTAX` (`{ CODE 1 ... }`) have the same options, set apart from each other: the layout of the
+  body, the layout of the parts of one phrase (always in one line, wrapped if it does not fit, always wrapped or wrapped
+  above a number of parts) and a switch for the alignment in columns. By default an object of the `WITH SYNTAX`
+  notation stays in one line as long as it fits, an object of the raw notation is always wrapped.
+- **Quickfix, unused warning and type check of objects.** A missing mandatory field of an object is written by a
+  quickfix with the placeholder of its type, in the notation the object already uses. An object that nothing refers to
+  is shown as unused, with a quickfix that removes it. The value of a value field is checked against the type of the
+  field (a string for an `INTEGER` field is reported).
+- **Alignment in columns.** The formatter aligns the parts of the elements of a wrapped list in columns (name, type or
+  value, `OPTIONAL`/`DEFAULT`/`UNIQUE`): components and values of `SEQUENCE`, `SET` and `CHOICE`, fields of a `CLASS` and
+  the phrases of `WITH SYNTAX` (both on by default) and `WITH COMPONENTS` (off by default). Four new switches in the
+  group *Align in columns* of the tab *Wrapping and Braces*.
+- **Repeated keywords.** A leading keyword of a constraint that is written twice (`SIZE SIZE (1)`, `FROM FROM`,
+  `WITH COMPONENTS WITH COMPONENTS`, `CONTAINING CONTAINING`, `INCLUDES INCLUDES`, `EXCEPT EXCEPT`, `MIN MIN`,
+  `PRESENT PRESENT`), a second `OPTIONAL` or `DEFAULT` of a component and a `UNIQUE`, `OPTIONAL` or `DEFAULT` of a
+  class field that is superfluous are reported on the superfluous keyword, the rest of the file stays intact.
+- **Information object classes.** The module body parses class assignments (ITU-T X.681 clauses 9 and 10,
+  `OPERATION ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL } WITH SYNTAX { CODE &code [ARGUMENT &Argument] }`).
+  `CLASS`, `UNIQUE` and `SYNTAX` are keywords. A field starting with a lowercase letter is a value field with a type, a
+  field starting with an uppercase letter is a type field without one; both can be `OPTIONAL` or have a `DEFAULT`,
+  value fields can be `UNIQUE`. The `WITH SYNTAX` list has literal words, fields and optional `[ ]` groups, which can be
+  nested. Incomplete text never breaks the rest of the file.
+- **Checks of classes.** A field written without its ampersand (in the field list and in `WITH SYNTAX`), a type on a type
+  field and `UNIQUE` on a type field are errors with quickfixes (*Write "&code"*, *Remove the type of the type field*,
+  *Remove UNIQUE*); a value field without a type, a duplicate field name, a `CLASS` or `WITH SYNTAX` without its list and
+  a stray token in the `WITH SYNTAX` list are errors, too. A class name shares the namespace of the type assignments and
+  has to start with an uppercase letter.
+- **References and highlighting of class fields.** A field in `WITH SYNTAX` resolves to the field of the class (Ctrl+click,
+  rename from both sides, unknown ones in red letters). A value field (`&code`) is shown like a field of a Java class, a
+  type field (`&Argument`) like a Java generic type (new color setting *Class type field name and reference*). The
+  name of a class and its references have an own color setting (*Information object class name and reference*), which
+  starts like the one of types.
+- **Completion for classes.** `CLASS` behind `::=`, the builtin types and type assignments for value fields only,
+  `UNIQUE`, `OPTIONAL` and `DEFAULT` behind a field, `WITH SYNTAX` behind the field list and the fields of the class
+  inside `WITH SYNTAX`, which are inserted with their ampersand even if typed without it.
+- **Editor features for classes.** The structure view shows a class with its fields (new icons for the class and the type
+  field) and the phrase of the `WITH SYNTAX` list in gray behind every field; with the caret inside `WITH SYNTAX` the
+  structure view and the breadcrumbs show the field it belongs to. A class is a sticky line. The field list, the
+  `WITH SYNTAX` list and every `[ ]` group fold. The formatter lays out the fields like a `SEQUENCE` and the
+  `WITH SYNTAX` list in phrases, with new code style groups *CLASS* and *WITH SYNTAX* and new spacing options for the
+  brackets of a group (within, within empty brackets, in front of).
 - **Type assignments.** The module body parses type assignments (`Name ::= Type`, ITU-T X.680 clause 16.1). The type is
   the very same type notation a value assignment is typed with, so tags, constraints, `SEQUENCE`, `SET`, `CHOICE`,
   `ENUMERATED`, `BIT STRING`, `SEQUENCE OF`/`SET OF` and a reference to another type assignment can be assigned, in any
@@ -290,7 +375,39 @@
   default. Ctrl+Click (Cmd+Click on macOS) on the hint of a tag or of the module header opens a popup with the intentions to switch the mode or
   to set the tag default. Tags inside type assignments get hints as well.
 
+### Changed
+
+- **Folding of an object in the raw notation.** A folded object body written in the raw notation shows its content like the
+  notation of `WITH SYNTAX` of its class (`{ CODE 1 ARGUMENT BOOLEAN }`), cut at the right margin; a class without a
+  `WITH SYNTAX` list shows `{...}`. A body in the notation of `WITH SYNTAX` is shown as before.
+
+- **Used entries stay in the completion.** A field of an object or of a `WITH SYNTAX` list, a component of a
+  `SEQUENCE`/`SET` value or of `WITH COMPONENTS` and a named bit of a `BIT STRING` value that is written already is no
+  longer removed from the completion list: it stays in it, in red letters and behind the free entries. A name counts
+  as written wherever it stands in the list, in front of the caret, behind it or at it (the entry the caret stands in), in every place alike.
+- **Color settings in groups.** The page *Settings > Editor > Color Scheme > ASN.1* lists the highlightings in the groups
+  *Literals*, *Comments*, *Operators and punctuation*, *Names* and *Errors and hints* instead of one long list.
+- **One operator color.** The colors *Assignment operator* and *Constraint operator* are merged into *Operator*; `::=`
+  and the operators of constraints use the same color. A color chosen for the assignment operator has to be set again.
+
 ### Fixed
+
+- **Missing bracket or value while typing.** A missing bracket or value in one assignment no longer produces errors in the
+  assignments behind it, and the types and classes declared there stay known. A value that is missing in front of the next
+  assignment is reported. While the declaration of a class is edited, its objects and object sets stay intact.
+- **Negative zero.** A zero with a minus sign (`-0`) is shown as a weak warning, with a quickfix that removes the minus
+  sign.
+- **Numbers in every form.** Every place that takes a number (tag number, bit number of a named bit, value of an
+  enumeration item, arc of an object identifier) parses every form of a number (negative, real, with a leading zero);
+  the annotator reports what is not allowed there: a negative tag number, bit number or arc, and a real number. The value
+  of an `ENUMERATED` item may be negative (`low(-1)`, X.680 clauses 19.1 and 20.1); a duplicate value is found with
+  its sign.
+- **Minus sign.** The minus sign in front of a number (`-5`) is highlighted as an operator, like the other operators.
+
+- **Keywords in the body of an object.** The words of a builtin type in the notation of `WITH SYNTAX` (`ARGUMENT INTEGER`,
+  `OCTET STRING`) are highlighted as keywords, also in an inline object of an object set.
+
+- The color setting *Class type field name and reference* is shown without the misleading `(&Name)` in its title.
 
 - **Errors in the New ASN.1 File dialog and the object identifier editor.** Errors and missing inputs are now shown
   directly at the box they belong to (module name, file name, object identifier, encoding reference; name or
@@ -335,3 +452,14 @@
   `SEQUENCE`/`SET` is now read as a named value list, decided by the declared type.
 - **Completion of values everywhere.** Enumeration items, named bits, `CHOICE` alternatives, `TRUE`/`FALSE`/`NULL`
   and the names of fitting values are offered in `DEFAULT` and nested values too, not only behind `::=`.
+- **Value checking through a value field.** A type that names a value or value-set field of an information object
+  class (ITU-T X.681 clause 9.4, e.g. `OPERATION.&code` for `&code INTEGER`) is now followed to that field's own
+  declared type, so a value typed through it is checked the same way as a value of any other type, e.g.
+  `x OPERATION.&code ::= "wrong"` is now reported as a type mismatch. A type field (an open type with no type of
+  its own, e.g. `OPERATION.&Argument`) is unaffected, its value stays unchecked as before.
+- **`objectClassFieldType` as the type of a type field.** A type field of an information object (`ARGUMENT`/
+  `&Argument`) can now be given an `objectClassFieldType` (`OPERATION.&code`) in the notation of `WITH SYNTAX` as
+  well as in the raw notation. The notation of `WITH SYNTAX` used to misread the "&" behind the "." as the start of
+  an unrelated field setting of its own, breaking the whole object; it is now read as part of the type, the same two
+  token lookahead already used for a type notation. Completion behind a type field offers the classes of the module
+  as well, so a type there can also be started this way, the same as at every other place a type is written.

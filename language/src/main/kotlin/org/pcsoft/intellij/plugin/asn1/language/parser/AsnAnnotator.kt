@@ -30,6 +30,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnCapitalize
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnExtractTypeSupport
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnLowercaseNameFix
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveMinusFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveUnusedDeclarationFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference
@@ -66,11 +67,14 @@ class AsnAnnotator : Annotator, DumbAware {
             return
         }
         checkNameSpelling(element, holder)
+        checkNegativeZeros(element, holder)
 
         when (element.node?.elementType) {
             AsnTypes.UPPER_REFERENCE -> when (element.parent?.node?.elementType) {
                 AsnTypes.MODULE_IDENTIFIER -> color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
                 AsnTypes.TYPE_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.TYPE_NAME)
+                AsnTypes.CLASS_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.CLASS_NAME)
+                AsnTypes.OBJECT_SET_ASSIGNMENT -> color(element, holder, AsnSyntaxHighlighter.OBJECT_SET_NAME)
             }
 
             AsnTypes.IDENTIFIER ->
@@ -78,6 +82,8 @@ class AsnAnnotator : Annotator, DumbAware {
                     color(element, holder, AsnSyntaxHighlighter.OID_ARC_NAME)
                 } else if (element.parent?.node?.elementType == AsnTypes.VALUE_ASSIGNMENT) {
                     color(element, holder, AsnSyntaxHighlighter.VALUE_NAME)
+                } else if (element.parent?.node?.elementType == AsnTypes.OBJECT_ASSIGNMENT) {
+                    color(element, holder, AsnSyntaxHighlighter.OBJECT_NAME)
                 } else if (element.parent?.node?.elementType == AsnTypes.MODULE_IDENTIFIER) {
                     color(element, holder, AsnSyntaxHighlighter.MODULE_NAME)
                     holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.module.name.lowercase"))
@@ -86,6 +92,11 @@ class AsnAnnotator : Annotator, DumbAware {
                 }
 
             AsnTypes.NUMBER -> checkNumber(element, holder)
+            AsnTypes.BIT_NUMBER, AsnTypes.ENUMERATION_VALUE -> checkWholeNumber(element, holder)
+            AsnTypes.NUMBER_FORM, AsnTypes.DEFINITIVE_NUMBER_FORM -> {
+                checkWholeNumber(element, holder)
+                checkArcNumber(element, holder)
+            }
             AsnTypes.MODULE_DEFINITION -> checkHeaderDefaults(element, holder)
             AsnTypes.MODULE_BODY -> {
                 checkModuleBodyDuplicates(element, holder)
@@ -101,7 +112,8 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkValueAssignmentType(element, holder)
                 checkInlineStructure(element, holder)
             }
-            AsnTypes.TYPE_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
+            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT, AsnTypes.OBJECT_SET_ASSIGNMENT ->
+                checkTypeAssignmentName(element, holder)
             AsnTypes.DEFINED_TYPE -> checkDefinedType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> {
                 checkNamedBitList(element, holder)
@@ -119,9 +131,11 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkUnusedComponentTypes(element, holder)
             }
             AsnTypes.COMPONENT_OPTIONALITY -> {
+                checkOptionalityRepeated(element, holder)
                 checkOptionalityNotAllowedInChoice(element, holder)
                 checkComponentDefaultValueType(element, holder)
             }
+            AsnTypes.CLASS_FIELD_OPTIONALITY -> checkComponentDefaultValueType(element, holder)
             AsnTypes.NAMED_VALUE_LIST -> {
                 checkNamedValueListDuplicates(element, holder)
                 checkMissingMandatoryComponents(element, holder)
@@ -197,7 +211,14 @@ class AsnAnnotator : Annotator, DumbAware {
             }
         }
         val seenTypeNames = mutableSetOf<String>()
-        for (typeAssignment in AsnTypeAssignmentSupport.typeAssignmentsOf(moduleBody)) {
+        // A class assignment (X.681 clause 9) and an object set assignment (clause 12) share the name space of the type
+        // assignments.
+        val namedTypes = moduleBody.children.filter {
+            it.node?.elementType.let { type ->
+                type == AsnTypes.TYPE_ASSIGNMENT || type == AsnTypes.CLASS_ASSIGNMENT || type == AsnTypes.OBJECT_SET_ASSIGNMENT
+            }
+        }
+        for (typeAssignment in namedTypes) {
             val nameElement = AsnTypeAssignmentSupport.nameElementOf(typeAssignment)
             if (nameElement != null && !seenTypeNames.add(nameElement.text)) {
                 holder.newAnnotation(
@@ -336,6 +357,19 @@ class AsnAnnotator : Annotator, DumbAware {
                 .withFix(AsnRemoveUnusedDeclarationFix(componentType))
                 .create()
         }
+    }
+
+    /**
+     * Checks that a component has only one `OPTIONAL` or `DEFAULT`: every `componentOptionality` behind the first one is
+     * reported, the grammar accepts them all.
+     */
+    private fun checkOptionalityRepeated(componentOptionality: PsiElement, holder: AnnotationHolder) {
+        val repeated = generateSequence(componentOptionality.node?.treePrev) { it.treePrev }
+            .any { it.elementType == AsnTypes.COMPONENT_OPTIONALITY }
+        if (!repeated) return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.component.optionality-repeated"))
+            .range(componentOptionality)
+            .create()
     }
 
     /**
@@ -636,7 +670,9 @@ class AsnAnnotator : Annotator, DumbAware {
         val parent = element.parent?.node?.elementType
         val first = element.text.firstOrNull() ?: return
         when (type) {
-            AsnTypes.UPPER_REFERENCE -> if (parent == AsnTypes.TYPE_ASSIGNMENT && first.isLowerCase()) {
+            AsnTypes.UPPER_REFERENCE -> if (
+                (parent == AsnTypes.TYPE_ASSIGNMENT || parent == AsnTypes.CLASS_ASSIGNMENT) && first.isLowerCase()
+            ) {
                 holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.type-assignment.name.lowercase"))
                     .range(element)
                     .withFix(AsnCapitalizeTypeNameFix(element))
@@ -659,12 +695,58 @@ class AsnAnnotator : Annotator, DumbAware {
             .create()
     }
 
+    /**
+     * Checks that a place which takes a whole number (the bit number of a named bit, the value of an enumeration item, the
+     * number of an arc of an object identifier) has no real number such as `1.5`. The parser accepts every form of a
+     * number there.
+     */
+    private fun checkWholeNumber(element: PsiElement, holder: AnnotationHolder) {
+        if (element.node?.findChildByType(AsnTypes.REAL_NUMBER) == null) return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.number.not-whole"))
+            .range(element)
+            .create()
+    }
+
+    /**
+     * Checks that the number of an arc of an object identifier (X.680 clause 32.3, a `number`) is not negative; the parser
+     * accepts a sign there.
+     */
+    private fun checkArcNumber(element: PsiElement, holder: AnnotationHolder) {
+        if (element.node?.findChildByType(AsnTypes.MINUS) == null) return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.oid.number.negative"))
+            .range(element)
+            .create()
+    }
+
     private fun checkNumber(element: PsiElement, holder: AnnotationHolder) {
         val text = element.text
         if (text.length > 1 && text.startsWith('0')) {
             holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.number.leading-zero"))
                 .range(element)
                 .create()
+        }
+    }
+
+    /**
+     * Reports every zero with a minus sign (`-0`) that is a direct child of [parent]: the sign has no effect. A weak
+     * warning on both tokens with a quickfix that removes the minus sign. It is checked at the element that holds both
+     * tokens, since an annotation must lie inside the element it is made for. The minus sign belongs to the number if
+     * it stands directly in front of it (whitespace and comments aside).
+     */
+    private fun checkNegativeZeros(parent: PsiElement, holder: AnnotationHolder) {
+        var child = parent.firstChild
+        while (child != null) {
+            if (child.node?.elementType == AsnTypes.MINUS) {
+                var zero = child.nextSibling
+                while (zero is PsiWhiteSpace || zero is PsiComment) zero = zero.nextSibling
+                if (zero?.node?.elementType == AsnTypes.NUMBER && zero.text.all { it == '0' }) {
+                    holder.newAnnotation(HighlightSeverity.WEAK_WARNING, AsnBundle.message("annotator.number.negative-zero"))
+                        .range(child.textRange.union(zero.textRange))
+                        .withFix(AsnRemoveMinusFix(child))
+                        .create()
+                }
+            }
+            child = child.nextSibling
         }
     }
 
@@ -718,7 +800,13 @@ class AsnAnnotator : Annotator, DumbAware {
                     .create()
             }
             val numberElement = namedBit.node?.findChildByType(AsnTypes.BIT_NUMBER)?.psi
-            if (numberElement != null && !seenNumbers.add(numberElement.text)) {
+            if (numberElement != null && numberElement.node.findChildByType(AsnTypes.MINUS) != null) {
+                // X.680 clause 22.1: the bit number is a plain number, a SignedNumber is not allowed here.
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-bit.number.negative"))
+                    .range(numberElement)
+                    .create()
+            }
+            if (numberElement != null && !seenNumbers.add(numberElement.text.filterNot { it.isWhitespace() })) {
                 holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.named-bit.number.duplicate"))
                     .range(numberElement)
                     .create()
@@ -801,7 +889,7 @@ class AsnAnnotator : Annotator, DumbAware {
                 ).range(nameElement).create()
             }
             val valueElement = enumerationItem.node?.findChildByType(AsnTypes.ENUMERATION_VALUE)?.psi
-            if (valueElement != null && !seenValues.add(valueElement.text)) {
+            if (valueElement != null && !seenValues.add(valueElement.text.filterNot { it.isWhitespace() })) {
                 holder.newAnnotation(
                     HighlightSeverity.ERROR,
                     AsnBundle.message("annotator.enumeration-item.value.duplicate"),

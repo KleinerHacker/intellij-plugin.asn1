@@ -12,6 +12,7 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.feature.structure
 
+import com.intellij.formatting.Alignment
 import com.intellij.formatting.Block
 import com.intellij.formatting.ChildAttributes
 import com.intellij.formatting.Indent
@@ -22,6 +23,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.TokenType
 import com.intellij.psi.formatter.common.AbstractBlock
 import com.intellij.psi.tree.IElementType
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnAssignPosition
 import org.pcsoft.intellij.plugin.asn1.language.settings.AsnBeginWrap
@@ -50,6 +52,16 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   whose type is a structure, an enumeration or a bit string with a list (between two of them it is the greater
  *   number, never both added); the type of a type assignment is laid out exactly like the one of a value assignment,
  * * the space around every `::=`,
+ * * an information object class assignment: the fields of its `CLASS` like the components of a `SEQUENCE`, the
+ *   `WITH SYNTAX` list in phrases (a phrase ends in a field or in an optional `[ ]` group, and every phrase stands in a
+ *   line of its own while the list is wrapped), no space behind an ampersand, and the space within, before and within
+ *   empty brackets of an optional group, which keeps its line breaks,
+ * * an information object assignment: the body in phrases, like the `WITH SYNTAX` list (a phrase is a setting of the raw
+ *   notation, or the words and values from a word of the class's syntax up to the next one), every phrase in a line of
+ *   its own while the body is wrapped; the parts of one phrase stay in one line, are wrapped if they do not fit, are
+ *   always wrapped or are wrapped above a number of parts, as chosen; no space behind an ampersand. The raw notation
+ *   ([AsnListGroup.OBJECT_RAW]) and the notation of `WITH SYNTAX` ([AsnListGroup.OBJECT_SYNTAX]) have the same options,
+ *   each with its own values: the notation a body is written in decides which of them is used (see [groupOf]),
  * * the space next to every brace and parenthesis: within the pair (`{ a }` or `{a}`, `( a )` or `(a)`), within an
  *   empty pair (`{ }` or `{}`, `( )` or `()`) and in front of an opening one (`SEQUENCE {` or `SEQUENCE{`,
  *   `INTEGER (1..10)` or `INTEGER(1..10)`, `iso (1)` or `iso(1)`); two braces or parentheses in a row follow the space
@@ -60,6 +72,12 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *   the list of `WITH COMPONENTS`. Every group is laid out as chosen: always in one line, wrapped if the list does not fit
  *   into the right margin, wrapped above a number of elements or always wrapped; wrapped means `{`, one element per line,
  *   indented, and `}` in a line of its own. An empty list is never wrapped,
+ * * the columns of a wrapped list whose elements have more than one part, if the code style says so (see the settings
+ *   of the sets of groups in `AsnCodeStyleSettings`): the name, the type (or value, or constraint) and the
+ *   modifiers (`OPTIONAL`, `DEFAULT`, `UNIQUE`, `PRESENT`, ...) of a component, a named value, a class field or an
+ *   element of `WITH COMPONENTS`, and the words of a phrase of a `WITH SYNTAX` list, each start in the same column in
+ *   every line of the list. The names start every line and are not moved; a row stays out of the columns behind a part
+ *   that is itself wrapped over several lines or stands behind a comment,
  * * the space around the operators of a constraint (`..`, `|`, `^`, `!`), the comma and the colon, and none behind a
  *   minus sign,
  * * a tag: always in one line (a line break inside it is removed, a block comment inside it is joined), no space
@@ -69,31 +87,121 @@ import org.pcsoft.intellij.plugin.asn1.language.settings.AsnOidWrap
  *
  * Strings, binary values, comments and text that is not parsed are never touched by the last rule. Works on incomplete
  * trees: a node that is not known is not touched, a missing child is simply not there.
+ *
+ * @param columns The alignments of the columns of the list this block is an element of, shared by all elements of the
+ * list and extended on demand; `null` for every block that is no element of a list that is aligned in columns.
  */
 internal class AsnFormattingBlock(
     node: ASTNode,
     private val blockIndent: Indent,
     private val options: AsnFormattingOptions,
     wrap: Wrap? = null,
-) : AbstractBlock(node, wrap, null) {
+    alignment: Alignment? = null,
+    private val columns: MutableList<Alignment>? = null,
+) : AbstractBlock(node, wrap, alignment) {
+    /**
+     * The state of the row of a table while its parts are given their column: the parts are counted in the order they
+     * stand.
+     */
+    private class Row {
+        /** Whether the part of the row behind the name (the type, the value or the constraint) has been seen. */
+        var bodySeen = false
+
+        /** The number of modifiers seen. */
+        var modifiers = 0
+
+        /** The number of words seen in a phrase of a `WITH SYNTAX` list. */
+        var words = 0
+
+        /** Whether a part of the row is wrapped over several lines, which takes the rest of the row out of the columns. */
+        var broken = false
+    }
+
     /**
      * The children as blocks, each with the indent it has inside this block. The elements of a list that is wrapped if it
-     * is too long share one wrap, so the formatter wraps all of them or none.
+     * is too long share one wrap, so the formatter wraps all of them or none. The elements of a list that is aligned in
+     * columns share the alignments of the columns.
      */
     override fun buildChildren(): List<Block> {
         val children = ArrayList<Block>()
         val listWrap = createListWrap()
+        val listColumns = createListColumns()
+        val isObject = myNode.elementType == AsnTypes.OBJECT_BODY
+        val isSet = myNode.elementType == AsnTypes.OBJECT_SET_BODY
+        val objectGroup = if (isObject) objectGroupOf(myNode) else AsnListGroup.OBJECT_SYNTAX
+        val phrases = myNode.elementType == AsnTypes.SYNTAX_LIST || isObject
+        val starts = if (isObject) objectPhraseStarts(myNode) else emptySet()
+        val settingKind = if (myNode.elementType == AsnTypes.OBJECT_FIELD_SETTING) {
+            phraseKind(settingPartCount(myNode), AsnListGroup.OBJECT_RAW)
+        } else {
+            PhraseKind.ONE_LINE
+        }
+        val opener = openerOfThis()
+        val closer = closerOfThis()
         var insideBraces = false
+        var startsPhrase = true
+        var kind = PhraseKind.ONE_LINE
+        var phraseWrap: Wrap? = null
+        var previous: ASTNode? = null
+        val row = Row()
         var child = myNode.firstChildNode
         while (child != null) {
             if (!isIgnored(child)) {
-                val wrap = if (listWrap != null && (isElement(child) || child.elementType == AsnTypes.RBRACE)) listWrap else null
-                children += AsnFormattingBlock(child, indentOfChild(child, insideBraces), options, wrap)
-                if (child.elementType == AsnTypes.LBRACE) {
+                val begins = if (isObject) child in starts else startsPhrase
+                val inPhrase = phrases && isElement(child) && !isCommaWord(child)
+                // The operator of an object set stays at the end of its line, only the operands start one.
+                val target = isElement(child) && (!phrases || (begins && !isCommaWord(child))) &&
+                    !(isSet && child.elementType == AsnTypes.OBJECT_SET_OPERATOR)
+                val listLevelWrap = if (listWrap != null && (target || child.elementType == AsnTypes.RBRACE)) listWrap else null
+                if (inPhrase && begins) {
+                    row.words = 0
+                    row.broken = false
+                    if (isObject) {
+                        kind = phraseKind(partCount(child, starts), objectGroup)
+                        phraseWrap = if (kind == PhraseKind.IF_LONG) Wrap.createWrap(WrapType.CHOP_DOWN_IF_LONG, true) else null
+                        // A phrase that is wrapped for sure takes no part in the columns.
+                        row.broken = kind == PhraseKind.WRAPPED
+                    }
+                }
+                val partWrap = when {
+                    isObject && inPhrase && !begins -> when (kind) {
+                        PhraseKind.IF_LONG -> phraseWrap
+                        PhraseKind.WRAPPED -> Wrap.createWrap(WrapType.ALWAYS, true)
+                        PhraseKind.ONE_LINE -> null
+                    }
+
+                    settingKind != PhraseKind.ONE_LINE && isValuePart(child) ->
+                        Wrap.createWrap(if (settingKind == PhraseKind.WRAPPED) WrapType.ALWAYS else WrapType.NORMAL, true)
+
+                    else -> null
+                }
+                val afterComment = previous != null && isComment(previous)
+                val alignment = when {
+                    columns != null -> elementCellAlignment(columns, child, row, afterComment)
+                    listColumns != null && phrases -> phraseCellAlignment(listColumns, child, row, afterComment)
+                    else -> null
+                }
+                val elementColumns = when {
+                    listColumns == null || child.elementType !in TABLE_ELEMENTS -> null
+                    !phrases -> listColumns
+                    isObject && kind != PhraseKind.WRAPPED -> listColumns
+                    else -> null
+                }
+                val indent = when {
+                    partWrap == null -> indentOfChild(child, insideBraces)
+                    isObject -> Indent.getContinuationIndent()
+                    else -> Indent.getNormalIndent()
+                }
+                children += AsnFormattingBlock(child, indent, options, listLevelWrap ?: partWrap, alignment, elementColumns)
+                if (child.elementType == opener) {
                     insideBraces = true
-                } else if (child.elementType == AsnTypes.RBRACE) {
+                } else if (child.elementType == closer) {
                     insideBraces = false
                 }
+                if (phrases && !isObject && isElement(child)) {
+                    startsPhrase = endsPhrase(child)
+                }
+                previous = child
             }
             child = child.treeNext
         }
@@ -111,9 +219,17 @@ internal class AsnFormattingBlock(
     override fun isLeaf(): Boolean = myNode.firstChildNode == null
 
     /**
-     * The whitespace between the two neighbors [child1] and [child2] of this block, `null` to leave it as it is.
+     * The whitespace between the two neighbors [child1] and [child2] of this block, `null` to leave it as it is. In front
+     * of a part that is aligned in a column the spaces are not limited, so the formatter can fill up to the column.
      */
     override fun getSpacing(child1: Block?, child2: Block): Spacing? {
+        val base = baseSpacing(child1, child2)
+        val right = child2 as? AsnFormattingBlock ?: return base
+        val left = (child1 as? AsnFormattingBlock)?.node ?: return base
+        return if (right.alignment != null) columnSpacing(left, right.node) else base
+    }
+
+    private fun baseSpacing(child1: Block?, child2: Block): Spacing? {
         val left = (child1 as? AsnFormattingBlock)?.node ?: return null
         val right = (child2 as? AsnFormattingBlock)?.node ?: return null
         return when (myNode.elementType) {
@@ -130,13 +246,18 @@ internal class AsnFormattingBlock(
 
             AsnTypes.DEFINITIVE_NAME_AND_NUMBER_FORM ->
                 commentSpacing(left, right) ?: joinedBracketSpacing(left, right) ?: joinedBeforeOpeningSpacing(left, right) ?: noSpace()
-
             AsnTypes.ENCODING_REFERENCE_DEFAULT, AsnTypes.TAG_DEFAULT, AsnTypes.EXTENSION_DEFAULT ->
                 commentSpacing(left, right) ?: oneSpace()
 
             AsnTypes.TAG -> if (isError(left) || isError(right)) null else tagSpacing(left, right)
 
             TokenType.ERROR_ELEMENT, AsnTypes.STRING_VALUE, AsnTypes.BINARY_VALUE -> null
+
+            AsnTypes.SYNTAX_GROUP -> syntaxGroupSpacing(left, right)
+
+            AsnTypes.OBJECT_FIELD_SETTING -> settingSpacing(left, right)
+
+            AsnTypes.OBJECT_SET_GROUP -> setGroupSpacing(left, right)
 
             in LIST_GROUPS.keys -> listSpacing(left, right)
 
@@ -167,21 +288,35 @@ internal class AsnFormattingBlock(
 
     private fun isInsideBraces(beforeIndex: Int): Boolean {
         var inside = false
+        val opener = openerOfThis()
+        val closer = closerOfThis()
         for (block in subBlocks.take(beforeIndex)) {
             when ((block as? AsnFormattingBlock)?.node?.elementType) {
-                AsnTypes.LBRACE -> inside = true
-                AsnTypes.RBRACE -> inside = false
+                opener -> inside = true
+                closer -> inside = false
             }
         }
         return inside
     }
+
+    /**
+     * The token that opens the content of this node: `[` for a group of a `WITH SYNTAX` list, `{` for everything else.
+     */
+    private fun openerOfThis(): IElementType =
+        if (myNode.elementType == AsnTypes.SYNTAX_GROUP) AsnTypes.LBRACKET else AsnTypes.LBRACE
+
+    /**
+     * The token that closes the content of this node: `]` for a group of a `WITH SYNTAX` list, `}` for everything else.
+     */
+    private fun closerOfThis(): IElementType =
+        if (myNode.elementType == AsnTypes.SYNTAX_GROUP) AsnTypes.RBRACKET else AsnTypes.RBRACE
 
     private fun isIgnored(node: ASTNode): Boolean = node.elementType == TokenType.WHITE_SPACE || node.textLength == 0
 
     private fun indentOfChild(child: ASTNode, insideBraces: Boolean): Indent = when (myNode.elementType) {
         AsnTypes.MODULE_BODY -> Indent.getNormalIndent()
         AsnTypes.MODULE_DEFINITION -> moduleChildIndent(child)
-        else -> if (insideBraces && child.elementType != AsnTypes.RBRACE) Indent.getNormalIndent() else Indent.getNoneIndent()
+        else -> if (insideBraces && child.elementType != closerOfThis()) Indent.getNormalIndent() else Indent.getNoneIndent()
     }
 
     /**
@@ -233,25 +368,75 @@ internal class AsnFormattingBlock(
     // ---------------------------------------------------------------------------------------------------------
 
     /**
+     * The group of the settings of [list], `null` if it is no list between braces. The body of an object is laid out by the
+     * group of the notation it is written in ([objectGroupOf]), every other list by the one of its node type.
+     */
+    private fun groupOf(list: ASTNode): AsnListGroup? =
+        if (list.elementType == AsnTypes.OBJECT_BODY) objectGroupOf(list) else LIST_GROUPS[list.elementType]
+
+    /**
+     * The group of the body of an object: [AsnListGroup.OBJECT_RAW] if it is written in the raw notation (it has a
+     * setting like `&code 1`), [AsnListGroup.OBJECT_SYNTAX] for the notation of `WITH SYNTAX` and for everything that
+     * cannot be told (an empty body, a body without a class).
+     */
+    private fun objectGroupOf(body: ASTNode): AsnListGroup =
+        if (isRawBody(body)) AsnListGroup.OBJECT_RAW else AsnListGroup.OBJECT_SYNTAX
+
+    /**
+     * Whether the body of an object is written in the raw notation: one of its items is a setting.
+     */
+    private fun isRawBody(body: ASTNode): Boolean =
+        generateSequence(body.firstChildNode) { it.treeNext }.any { it.elementType == AsnTypes.OBJECT_FIELD_SETTING }
+
+    /**
      * Whether [node] is an element of a list: not a brace, a comma, a comment or a part of the tree that is in error.
      */
     private fun isElement(node: ASTNode): Boolean =
         !isIgnored(node) && node.elementType !in LIST_PUNCTUATION && !isComment(node) && node.elementType != TokenType.ERROR_ELEMENT
 
     /**
-     * The number of elements of this list, its direct children only.
+     * The number of elements of [list] (this node by default), its direct children only.
      */
-    private fun elementCount(): Int = generateSequence(myNode.firstChildNode) { it.treeNext }.count { isElement(it) }
+    private fun elementCount(list: ASTNode = myNode): Int {
+        val elements = generateSequence(list.firstChildNode) { it.treeNext }.filter { isElement(it) }.toList()
+        if (list.elementType == AsnTypes.OBJECT_SET_BODY) {
+            // The body of an object set is counted in operands: the objects, the sets, the groups and the inline objects.
+            return elements.count { it.elementType in SET_OPERANDS }
+        }
+        if (list.elementType == AsnTypes.OBJECT_BODY) {
+            // The body of an object is counted in phrases, at least one.
+            return if (elements.isEmpty()) 0 else maxOf(1, objectPhraseStarts(list).size)
+        }
+        if (list.elementType != AsnTypes.SYNTAX_LIST || elements.isEmpty()) {
+            return elements.size
+        }
+        // A `WITH SYNTAX` list is counted in phrases: the fields and groups it refers to, at least one.
+        return maxOf(1, elements.count { it.elementType == AsnTypes.SYNTAX_FIELD_REF || it.elementType == AsnTypes.SYNTAX_GROUP })
+    }
 
     /**
-     * Whether this list is wrapped for sure: always wrapped, or wrapped above the number of elements set. A list that is
-     * wrapped only if it is too long is not decided here, the formatter does it ([createListWrap]). An empty list is never
-     * wrapped.
+     * Whether [node] is a comma of a `WITH SYNTAX` list or of the body of an object, which is a word of it and no
+     * punctuation of the list.
      */
-    private fun isListWrapped(): Boolean {
-        val group = LIST_GROUPS[myNode.elementType] ?: return false
+    private fun isCommaWord(node: ASTNode): Boolean =
+        (node.elementType == AsnTypes.SYNTAX_WORD || node.elementType == AsnTypes.OBJECT_WORD) &&
+            firstLeaf(node).elementType == AsnTypes.COMMA
+
+    /**
+     * Whether [node] ends a phrase of a `WITH SYNTAX` list: a field, an optional group or a comma.
+     */
+    private fun endsPhrase(node: ASTNode): Boolean =
+        node.elementType == AsnTypes.SYNTAX_FIELD_REF || node.elementType == AsnTypes.SYNTAX_GROUP || isCommaWord(node)
+
+    /**
+     * Whether [list] (this node by default) is wrapped for sure: always wrapped, or wrapped above the number of elements
+     * set. A list that is wrapped only if it is too long is not decided here, the formatter does it ([createListWrap]). An
+     * empty list is never wrapped.
+     */
+    private fun isListWrapped(list: ASTNode = myNode): Boolean {
+        val group = groupOf(list) ?: return false
         val option = options.listWrap(group)
-        val count = elementCount()
+        val count = elementCount(list)
         return when (option.wrap) {
             AsnListWrap.SINGLE_LINE, AsnListWrap.WRAP_IF_LONG -> false
             AsnListWrap.WRAP_ABOVE_COUNT -> count > option.count
@@ -260,11 +445,20 @@ internal class AsnFormattingBlock(
     }
 
     /**
+     * Whether [list] may be wrapped: it is wrapped for sure ([isListWrapped]) or only if it is too long, which only the
+     * formatter knows.
+     */
+    private fun mayBeWrapped(list: ASTNode): Boolean {
+        val group = groupOf(list) ?: return false
+        return isListWrapped(list) || (options.listWrap(group).wrap == AsnListWrap.WRAP_IF_LONG && elementCount(list) > 0)
+    }
+
+    /**
      * The wrap the elements and the closing brace of this list share if it is wrapped only if it is too long: all of them
      * are wrapped as soon as one does not fit into the right margin. `null` for every other node and layout.
      */
     private fun createListWrap(): Wrap? {
-        val group = LIST_GROUPS[myNode.elementType] ?: return null
+        val group = groupOf(myNode) ?: return null
         if (options.listWrap(group).wrap != AsnListWrap.WRAP_IF_LONG || elementCount() == 0) {
             return null
         }
@@ -289,11 +483,306 @@ internal class AsnFormattingBlock(
             l == AsnTypes.LBRACE || r == AsnTypes.RBRACE -> if (wrapped) lineBreak() else joined(options.spaceWithinBraces)
             r == AsnTypes.COMMA -> joined(options.spaceBeforeComma)
             l == AsnTypes.COMMA -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
+            myNode.elementType == AsnTypes.SYNTAX_LIST -> syntaxItemSpacing(left, right, wrapped)
+            myNode.elementType == AsnTypes.OBJECT_BODY -> objectItemSpacing(left, right, wrapped)
+            myNode.elementType == AsnTypes.OBJECT_SET_BODY -> objectSetItemSpacing(left, right, wrapped)
             else -> if (wrapped) lineBreak() else joined(true)
         }
     }
 
+    /**
+     * The whitespace between two items of a `WITH SYNTAX` list: the words in front of a field stay in the line of the
+     * field, a phrase (ended by a field, an optional group or a comma) starts a line if the list is wrapped.
+     */
+    private fun syntaxItemSpacing(left: ASTNode, right: ASTNode, wrapped: Boolean): Spacing = when {
+        isCommaWord(right) -> joined(options.spaceBeforeComma)
+        isCommaWord(left) -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
+        !endsPhrase(left) -> joined(true)
+        wrapped -> lineBreak()
+        right.elementType == AsnTypes.SYNTAX_GROUP -> joined(options.spaceBeforeBrackets)
+        else -> joined(true)
+    }
+
+    /**
+     * The whitespace between two items of the body of an object: a phrase starts a line if the body is wrapped, the parts
+     * of a phrase stay in one line (a wrap of the phrase, if it is set, is made by the formatter, not by the spacing),
+     * a comma sticks to the phrase in front of it.
+     */
+    private fun objectItemSpacing(left: ASTNode, right: ASTNode, wrapped: Boolean): Spacing = when {
+        isCommaWord(right) -> joined(options.spaceBeforeComma)
+        isCommaWord(left) -> if (wrapped) lineBreak() else joined(options.spaceAfterComma)
+        wrapped && right in objectPhraseStarts(myNode) -> lineBreak()
+        else -> partSpacing(left, right)
+    }
+
+    /**
+     * The whitespace between two items of the body of an object set: an operator sticks to the element in front of it and
+     * ends its line if the body is wrapped, so the next element starts a line; the signs `|` and `^` have the space of the
+     * set operators of a constraint, the words (`UNION`, `INTERSECTION`, `EXCEPT`, `ALL`) always one blank.
+     */
+    private fun objectSetItemSpacing(left: ASTNode, right: ASTNode, wrapped: Boolean): Spacing {
+        fun spaceAround(operator: ASTNode) =
+            if (firstLeaf(operator).elementType in SET_OPERATORS) options.spaceAroundSetOperators else true
+        return when {
+            right.elementType == AsnTypes.OBJECT_SET_OPERATOR -> joined(spaceAround(right))
+            left.elementType == AsnTypes.OBJECT_SET_OPERATOR -> if (wrapped) lineBreak() else joined(spaceAround(left))
+            else -> joined(true)
+        }
+    }
+
+    /**
+     * The whitespace inside a group in parentheses of an object set: the space within the parentheses of the code style,
+     * one blank between the items; a group is never wrapped.
+     */
+    private fun setGroupSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        commentSpacing(left, right)?.let { return it }
+        val l = left.elementType
+        val r = right.elementType
+        return when {
+            l == AsnTypes.LPAREN && r == AsnTypes.RPAREN -> joined(options.spaceInEmptyParentheses)
+            l == AsnTypes.LPAREN || r == AsnTypes.RPAREN -> joined(options.spaceWithinParentheses)
+            else -> objectSetItemSpacing(left, right, false)
+        }
+    }
+
+    /**
+     * One space between two parts of a phrase (none behind an ampersand), or the space set in front of an opening brace
+     * or parenthesis; never a line break, a line break in the text is removed.
+     */
+    private fun partSpacing(left: ASTNode, right: ASTNode): Spacing {
+        val spaces = if (left.elementType == AsnTypes.AMPERSAND) 0 else spacesBeforeOpening(left, right) ?: 1
+        return Spacing.createSpacing(spaces, spaces, 0, false, 0)
+    }
+
+    /**
+     * The whitespace inside a setting of the raw notation of an object (`&code 1`): no space behind the ampersand, one
+     * space (or the one in front of an opening brace) in front of the value, never a line break kept; a part that is in
+     * error is not touched.
+     */
+    private fun settingSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        return commentSpacing(left, right) ?: partSpacing(left, right)
+    }
+
+    /**
+     * The layout of one phrase of an object with [parts] parts, as chosen in the settings of [group] (the notation the
+     * body is written in): a phrase of one part is never wrapped.
+     */
+    private fun phraseKind(parts: Int, group: AsnListGroup): PhraseKind {
+        if (parts < 2) {
+            return PhraseKind.ONE_LINE
+        }
+        val option = options.objectPhraseWrap(group)
+        return when (option.wrap) {
+            AsnListWrap.SINGLE_LINE -> PhraseKind.ONE_LINE
+            AsnListWrap.WRAP_IF_LONG -> PhraseKind.IF_LONG
+            AsnListWrap.ALWAYS_WRAPPED -> PhraseKind.WRAPPED
+            AsnListWrap.WRAP_ABOVE_COUNT -> if (parts > option.count) PhraseKind.WRAPPED else PhraseKind.ONE_LINE
+        }
+    }
+
+    /**
+     * The items of the body [list] of an object that start a phrase. In the raw notation every item does. In the
+     * notation of `WITH SYNTAX` it is the first item and the word the class's syntax list starts a field with; a body
+     * without a class, a nested body and an incomplete tree have only the first item, so they are never wrapped inside.
+     * Calculated once per body.
+     */
+    private fun objectPhraseStarts(list: ASTNode): Set<ASTNode> = options.objectPhraseCache.getOrPut(list) {
+        val items = generateSequence(list.firstChildNode) { it.treeNext }.filter { isElement(it) && !isCommaWord(it) }.toList()
+        val starts = HashSet<ASTNode>()
+        if (items.isNotEmpty()) {
+            starts += items.first()
+            if (isRawBody(list)) {
+                starts += items
+            } else {
+                val owner = list.treeParent
+                if (owner != null && owner.elementType == AsnTypes.OBJECT_ASSIGNMENT) {
+                    val itemSet = items.toHashSet()
+                    AsnObjectSupport.layoutOf(owner.psi).entries.mapNotNull { it.name.node }.filterTo(starts) { it in itemSet }
+                }
+            }
+        }
+        starts
+    }
+
+    /**
+     * The number of parts of the phrase that starts with [first]: the items up to the next start of a phrase, or the name
+     * and the value of a setting of the raw notation.
+     */
+    private fun partCount(first: ASTNode, starts: Set<ASTNode>): Int {
+        if (first.elementType == AsnTypes.OBJECT_FIELD_SETTING) {
+            return settingPartCount(first)
+        }
+        var count = 1
+        var next = first.treeNext
+        while (next != null && next !in starts) {
+            if (isElement(next) && !isCommaWord(next)) {
+                count++
+            }
+            next = next.treeNext
+        }
+        return count
+    }
+
+    /**
+     * The number of parts of a setting of the raw notation: its name (the ampersand and the field) and its value, if it has
+     * one.
+     */
+    private fun settingPartCount(setting: ASTNode): Int = 1 + generateSequence(setting.firstChildNode) { it.treeNext }.count { isValuePart(it) }
+
+    /**
+     * Whether [node] is the value (or type) of a setting of the raw notation: not its ampersand or field, not a comment and
+     * not a part that is in error.
+     */
+    private fun isValuePart(node: ASTNode): Boolean =
+        !isIgnored(node) && node.elementType !in SETTING_NAME_PARTS && !isComment(node) && node.elementType != TokenType.ERROR_ELEMENT
+
+    /**
+     * The whitespace inside an optional group `[ ... ]` of a `WITH SYNTAX` list: the space within the brackets, within
+     * empty brackets and in front of a nested group as set, around a comma as set and one space otherwise; a line break
+     * stays as it is.
+     */
+    private fun syntaxGroupSpacing(left: ASTNode, right: ASTNode): Spacing? {
+        if (isError(left) || isError(right)) {
+            return bracketAndAssignSpacing(left, right)
+        }
+        commentSpacing(left, right)?.let { return it }
+        val l = left.elementType
+        val r = right.elementType
+        val space = when {
+            l == AsnTypes.LBRACKET && r == AsnTypes.RBRACKET -> options.spaceInEmptyBrackets
+            l == AsnTypes.LBRACKET || r == AsnTypes.RBRACKET -> options.spaceWithinBrackets
+            isCommaWord(right) -> options.spaceBeforeComma
+            isCommaWord(left) -> options.spaceAfterComma
+            r == AsnTypes.SYNTAX_GROUP -> options.spaceBeforeBrackets
+            else -> true
+        }
+        return keepLineBreaks(if (space) 1 else 0)
+    }
+
     private fun isError(node: ASTNode): Boolean = node.elementType == TokenType.ERROR_ELEMENT
+
+    // ---------------------------------------------------------------------------------------------------------
+    // Columns
+    // ---------------------------------------------------------------------------------------------------------
+
+    /**
+     * The alignments of the columns of this list, empty at first and extended on demand: only if the list has a group
+     * that is aligned in columns, has elements and is wrapped (for sure, or only if it is too long). `null` for every
+     * other node and layout.
+     */
+    private fun createListColumns(): MutableList<Alignment>? {
+        val group = groupOf(myNode) ?: return null
+        if (!options.alignInColumns(group) || !mayBeWrapped(myNode)) {
+            return null
+        }
+        return ArrayList()
+    }
+
+    /**
+     * The alignment of column [index] in [list], created if the list has no such column yet. A part that stands behind a
+     * wider part of an earlier row may be moved to the right by the alignment (the first argument), so all rows end in the
+     * same columns.
+     */
+    private fun columnAlignment(list: MutableList<Alignment>, index: Int): Alignment {
+        while (list.size <= index) {
+            list += Alignment.createAlignment(true)
+        }
+        return list[index]
+    }
+
+    /**
+     * The alignment of [child], a part of an element of a list that is aligned in columns, in the column of its role: 0
+     * for the name (which starts the line and is not aligned), 1 for the type, the value or the constraint, 2 and on for
+     * the modifiers, one column each. A part of a row that is missing leaves its column empty. `null` for a comment, a
+     * part that is in error, the name, a part behind a comment and everything behind a part that is wrapped.
+     */
+    private fun elementCellAlignment(list: MutableList<Alignment>, child: ASTNode, row: Row, afterComment: Boolean): Alignment? {
+        val type = child.elementType
+        if (isComment(child) || isError(child)) {
+            return null
+        }
+        val column = when {
+            !row.bodySeen && row.modifiers == 0 && type in NAME_PARTS -> 0
+            !row.bodySeen && type in BODY_PARTS -> {
+                row.bodySeen = true
+                1
+            }
+
+            // A row without a type (`&Argument OPTIONAL`) puts its first modifier into the column of the types, so its
+            // name counts for the width of the names like the name of every other row.
+            !row.bodySeen && row.modifiers == 0 -> {
+                row.bodySeen = true
+                1
+            }
+
+            else -> 2 + row.modifiers++
+        }
+        return cellAlignment(list, column, child, row, afterComment)
+    }
+
+    /**
+     * The alignment of [child], an item of a `WITH SYNTAX` list: the words of a phrase are the columns, the first word of
+     * a phrase starts the line and is not aligned. `null` for a comment, a comma, a part that is in error and everything
+     * the rules of [cellAlignment] exclude.
+     */
+    private fun phraseCellAlignment(list: MutableList<Alignment>, child: ASTNode, row: Row, afterComment: Boolean): Alignment? {
+        if (!isElement(child) || isCommaWord(child)) {
+            return null
+        }
+        return cellAlignment(list, row.words++, child, row, afterComment)
+    }
+
+    /**
+     * The alignment of the cell [child] in column [column] of its row: none for the first column, behind a comment and
+     * behind a part of the row that is wrapped. Remembers whether [child] is wrapped itself.
+     */
+    private fun cellAlignment(list: MutableList<Alignment>, column: Int, child: ASTNode, row: Row, afterComment: Boolean): Alignment? {
+        // A part that stands in several lines is not moved: its inner lines would be indented from the moved start.
+        val spans = spansLines(child)
+        val aligned = column >= 1 && !row.broken && !afterComment && !spans
+        if (spans) {
+            row.broken = true
+        }
+        return if (aligned) columnAlignment(list, column) else null
+    }
+
+    /**
+     * Whether [node] stands in more than one line after formatting: it has a list that may be wrapped. A line break in the
+     * text does not count, the formatter removes it (e.g. inside a tag) or leaves the lines of plain text where they are.
+     */
+    private fun spansLines(node: ASTNode): Boolean {
+        if (mayBeWrapped(node)) {
+            return true
+        }
+        var child = node.firstChildNode
+        while (child != null) {
+            if (spansLines(child)) {
+                return true
+            }
+            child = child.treeNext
+        }
+        return false
+    }
+
+    /**
+     * The whitespace in front of [right], a part aligned in a column: at least the space the settings ask for, at most as
+     * many as the column needs. Inside a `WITH SYNTAX` list a line break is not kept, like there.
+     */
+    private fun columnSpacing(left: ASTNode, right: ASTNode): Spacing {
+        val minSpaces = when {
+            right.elementType == AsnTypes.SYNTAX_GROUP -> if (options.spaceBeforeBrackets) 1 else 0
+            else -> spacesBeforeOpening(left, right) ?: 1
+        }
+        val keepLineBreaks = myNode.elementType != AsnTypes.SYNTAX_LIST && myNode.elementType != AsnTypes.OBJECT_BODY &&
+            myNode.elementType != AsnTypes.OBJECT_FIELD_SETTING
+        return Spacing.createSpacing(minSpaces, minSpaces, 0, keepLineBreaks, if (keepLineBreaks) options.keepBlankLines else 0)
+    }
 
     // ---------------------------------------------------------------------------------------------------------
     // Spacing
@@ -445,7 +934,7 @@ internal class AsnFormattingBlock(
     private fun operatorSpacing(left: ASTNode, right: ASTNode): Spacing? {
         val l = left.elementType
         val r = right.elementType
-        if (l == AsnTypes.MINUS) {
+        if (l == AsnTypes.MINUS || l == AsnTypes.AT_SIGN || r == AsnTypes.AT_SIGN) {
             return noSpace()
         }
         val space = when {
@@ -453,6 +942,7 @@ internal class AsnFormattingBlock(
             l == AsnTypes.COMMA -> options.spaceAfterComma
             r == AsnTypes.COLON -> options.spaceBeforeColon
             l == AsnTypes.COLON -> options.spaceAfterColon
+            r == AsnTypes.DOT || l == AsnTypes.DOT -> options.spaceAroundDot
             l in SET_OPERATORS || r in SET_OPERATORS -> options.spaceAroundSetOperators
             l == AsnTypes.EXCLAMATION || firstLeaf(right).elementType == AsnTypes.EXCLAMATION -> options.spaceAroundExceptionMark
             myNode.elementType == AsnTypes.VALUE_RANGE -> return rangeSpacing(l, r)
@@ -483,6 +973,10 @@ internal class AsnFormattingBlock(
     private fun contentSpacing(left: ASTNode, right: ASTNode): Spacing? {
         if (isError(left) || isError(right)) {
             return bracketAndAssignSpacing(left, right)
+        }
+        // The name of a class field or of a field in a `WITH SYNTAX` list sticks to its ampersand.
+        if (left.elementType == AsnTypes.AMPERSAND && myNode.elementType in AMPERSAND_OWNERS) {
+            return noSpace()
         }
         return bracketAndAssignSpacing(left, right) ?: operatorSpacing(left, right) ?: keepLineBreaks(1)
     }
@@ -660,10 +1154,12 @@ internal class AsnFormattingBlock(
     }
 
     /**
-     * Whether [node] is a value assignment or a type assignment.
+     * Whether [node] is a value assignment, a type assignment, a class assignment or an object assignment.
      */
     private fun isAssignment(node: ASTNode): Boolean =
-        node.elementType == AsnTypes.VALUE_ASSIGNMENT || node.elementType == AsnTypes.TYPE_ASSIGNMENT
+        node.elementType == AsnTypes.VALUE_ASSIGNMENT || node.elementType == AsnTypes.TYPE_ASSIGNMENT ||
+            node.elementType == AsnTypes.CLASS_ASSIGNMENT || node.elementType == AsnTypes.OBJECT_ASSIGNMENT ||
+            node.elementType == AsnTypes.OBJECT_SET_ASSIGNMENT
 
     /**
      * The group of the first list of the type in [assignment]: in a value assignment the type stands in front of the `::=`
@@ -691,6 +1187,11 @@ internal class AsnFormattingBlock(
         visit(assignment)
         return found
     }
+
+    /**
+     * How one phrase of the body of an object is laid out: in one line, wrapped only if it does not fit, or wrapped.
+     */
+    private enum class PhraseKind { ONE_LINE, IF_LONG, WRAPPED }
 
     /**
      * The kinds of opening braces and parentheses, each with an option for the space in front of it.
@@ -726,7 +1227,8 @@ internal class AsnFormattingBlock(
         }
 
         /**
-         * The nodes that are a list between braces, each with the group of its settings.
+         * The nodes that are a list between braces, each with the group of its settings. The body of an object is in the
+         * map only to be a list: its group depends on its notation and is found by [groupOf], not here.
          */
         val LIST_GROUPS: Map<IElementType, AsnListGroup> = mapOf(
             AsnTypes.COMPONENT_TYPE_LIST to AsnListGroup.STRUCTURE_TYPE,
@@ -737,6 +1239,50 @@ internal class AsnFormattingBlock(
             AsnTypes.NAMED_BIT_VALUE_LIST to AsnListGroup.BIT_STRING_VALUE,
             AsnTypes.OBJECT_IDENTIFIER_VALUE to AsnListGroup.OID_VALUE,
             AsnTypes.MULTIPLE_TYPE_CONSTRAINTS to AsnListGroup.WITH_COMPONENTS,
+            AsnTypes.CLASS_FIELD_LIST to AsnListGroup.CLASS_TYPE,
+            AsnTypes.SYNTAX_LIST to AsnListGroup.WITH_SYNTAX,
+            AsnTypes.OBJECT_BODY to AsnListGroup.OBJECT_SYNTAX,
+            AsnTypes.OBJECT_SET_BODY to AsnListGroup.OBJECT_SET,
+        )
+
+        /**
+         * The items of the body of an object set that are operands of its element sets: they are counted as elements.
+         */
+        val SET_OPERANDS = setOf(AsnTypes.OBJECT_SET_ELEMENT_REF, AsnTypes.OBJECT_SET_GROUP, AsnTypes.OBJECT_BODY)
+
+        /**
+         * The elements of a list that have several parts, which a list aligned in columns puts into columns: a component, a
+         * named value, a field of a class and an element of `WITH COMPONENTS`.
+         */
+        val TABLE_ELEMENTS = setOf(
+            AsnTypes.COMPONENT_TYPE, AsnTypes.NAMED_VALUE, AsnTypes.CLASS_FIELD, AsnTypes.NAMED_CONSTRAINT, AsnTypes.OBJECT_FIELD_SETTING,
+        )
+
+        /**
+         * The parts of an element of a table that make its name (column 0): the ampersand and the word of a class field,
+         * the name of a component, of a named value and of an element of `WITH COMPONENTS`.
+         */
+        val NAME_PARTS = setOf(
+            AsnTypes.AMPERSAND, AsnTypes.IDENTIFIER, AsnTypes.UPPER_REFERENCE, AsnTypes.NAMED_VALUE_REF, AsnTypes.CONSTRAINT_COMPONENT_REF,
+            AsnTypes.OBJECT_FIELD_REF,
+        )
+
+        /**
+         * The parts of a setting of the raw notation of an object that make its name: the ampersand and the field.
+         */
+        val SETTING_NAME_PARTS = setOf(AsnTypes.AMPERSAND, AsnTypes.OBJECT_FIELD_REF)
+
+        /**
+         * The parts of an element of a table behind the name (column 1): the type of a component or of a class field, the
+         * value of a named value and the constraint of an element of `WITH COMPONENTS`.
+         */
+        val BODY_PARTS = setOf(AsnTypes.TYPE_NOTATION, AsnTypes.VALUE_NOTATION, AsnTypes.CONSTRAINT, AsnTypes.OBJECT_BODY)
+
+        /**
+         * The nodes whose name sticks to an ampersand in front of it.
+         */
+        val AMPERSAND_OWNERS = setOf(
+            AsnTypes.CLASS_FIELD, AsnTypes.SYNTAX_FIELD_REF, AsnTypes.OBJECT_FIELD_SETTING, AsnTypes.OBJECT_CLASS_FIELD_REF,
         )
 
         /**

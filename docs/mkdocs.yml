@@ -51,6 +51,10 @@ nav:
   - Module Definition: module-definition.md
   - Builtin Types: builtin-types.md
   - Type Assignments: type-assignment.md
+  - Information Object Classes: class-assignment.md
+  - Information Objects: object-assignment.md
+  - Information Object Sets: object-set-assignment.md
+  - Information From Objects: information-from-objects.md
   - Constraints: constraints.md
   - Tagging: tagging.md
   - Structure View: structure-view.md

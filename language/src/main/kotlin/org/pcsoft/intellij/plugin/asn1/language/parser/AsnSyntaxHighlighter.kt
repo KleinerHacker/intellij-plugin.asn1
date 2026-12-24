@@ -40,13 +40,15 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.MAX_KEYWORD, AsnTypes.UNION_KEYWORD, AsnTypes.INTERSECTION_KEYWORD, AsnTypes.EXCEPT_KEYWORD,
         AsnTypes.ALL_KEYWORD, AsnTypes.CONTAINING_KEYWORD, AsnTypes.ENCODED_KEYWORD, AsnTypes.BY_KEYWORD,
         AsnTypes.CONSTRAINED_KEYWORD, AsnTypes.PLUS_INFINITY, AsnTypes.MINUS_INFINITY, AsnTypes.NOT_A_NUMBER,
-        AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD, AsnTypes.PRIVATE_KEYWORD ->
+        AsnTypes.UNIVERSAL_KEYWORD, AsnTypes.APPLICATION_KEYWORD, AsnTypes.PRIVATE_KEYWORD,
+        AsnTypes.CLASS_KEYWORD, AsnTypes.UNIQUE_KEYWORD, AsnTypes.SYNTAX_KEYWORD ->
             KEYWORD_KEYS
 
-        AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION ->
+        AsnTypes.ASSIGN,
+        AsnTypes.RANGE, AsnTypes.ELLIPSIS, AsnTypes.PIPE, AsnTypes.CARET, AsnTypes.LESS, AsnTypes.EXCLAMATION,
+        AsnTypes.MINUS, AsnTypes.AT_SIGN ->
             OPERATOR_KEYS
 
-        AsnTypes.ASSIGN, AsnTypes.COLON -> ASSIGNMENT_KEYS
         AsnTypes.NUMBER, AsnTypes.REAL_NUMBER -> NUMBER_KEYS
         AsnTypes.STRING_START, AsnTypes.STRING_TEXT, AsnTypes.STRING_END,
         AsnTypes.BINARY_START, AsnTypes.BINARY_TEXT, AsnTypes.BINARY_END ->
@@ -56,7 +58,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN, AsnTypes.LBRACKET, AsnTypes.RBRACKET ->
             BRACES_KEYS
-        AsnTypes.COMMA -> COMMA_KEYS
+        AsnTypes.COMMA, AsnTypes.COLON, AsnTypes.DOT -> COMMA_KEYS
         AsnTypes.BAD_CHARACTER, TokenType.BAD_CHARACTER -> BAD_CHARACTER_KEYS
         else -> EMPTY_KEYS
     }
@@ -73,14 +75,9 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val KEYWORD: TextAttributesKey = createTextAttributesKey("ASN1_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD)
 
         /**
-         * The assignment operator `::=`.
-         */
-        @JvmField
-        val ASSIGNMENT: TextAttributesKey =
-            createTextAttributesKey("ASN1_ASSIGNMENT", DefaultLanguageHighlighterColors.OPERATION_SIGN)
-
-        /**
-         * The operators of constraints: `..`, `...`, `|`, `^`, `<` and `!`.
+         * All operators: the assignment operator `::=`, the operators of constraints (`..`, `...`,
+         * `|`, `^`, `<` and `!`), the "@" of a table constraint's relational reference and the minus sign in front
+         * of a number. Neither the colon nor the "." carry this key, see [COMMA].
          */
         @JvmField
         val OPERATOR: TextAttributesKey =
@@ -113,7 +110,9 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val BRACES: TextAttributesKey = createTextAttributesKey("ASN1_BRACES", DefaultLanguageHighlighterColors.BRACES)
 
         /**
-         * The comma `,` separating the entries of a list, e.g. a named bit list. Neither a brace nor an operator.
+         * The comma `,` separating the entries of a list, e.g. a named bit list, the colon `:` of a CHOICE value
+         * and the "." that separates an information object class from one of its fields (X.681 clause 14, e.g. the
+         * "." of `OPERATION.&ArgumentType`). Neither a brace nor an operator.
          */
         @JvmField
         val COMMA: TextAttributesKey = createTextAttributesKey("ASN1_COMMA", DefaultLanguageHighlighterColors.COMMA)
@@ -149,12 +148,54 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             createTextAttributesKey("ASN1_TYPE_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
 
         /**
+         * The name of an information object class (`Operation ::= CLASS { ... }`) and every reference to it, also the
+         * one in front of an object (set by the [AsnAnnotator] and the [AsnNameHighlightingAnnotator]). A class is no
+         * type, so it has its own key and its own color setting; it starts like [TYPE_NAME] (the class name of the
+         * language defaults) and can be changed on its own.
+         */
+        @JvmField
+        val CLASS_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_CLASS_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+
+        /**
          * The name of a component of a `SEQUENCE`, `SET` or `CHOICE` type or of the element of a `SEQUENCE OF`/
          * `SET OF` type, and every reference to it (set by the [AsnNameHighlightingAnnotator]).
          */
         @JvmField
         val FIELD_NAME: TextAttributesKey =
             createTextAttributesKey("ASN1_FIELD_NAME", DefaultLanguageHighlighterColors.INSTANCE_FIELD)
+
+        /**
+         * The name of a type field of an information object class, e.g. `&Argument` (the ampersand included), and
+         * every reference to it in the `WITH SYNTAX` list (set by the [AsnNameHighlightingAnnotator]). Looks like a
+         * generic type parameter in Java: the platform has no such key to fall back to, so the default color is
+         * bundled in `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`.
+         */
+        @JvmField
+        val TYPE_FIELD_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_TYPE_FIELD_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+
+        /**
+         * The name of an information object (`read OPERATION ::= { ... }`) and every reference to it (set by the
+         * [AsnNameHighlightingAnnotator]). An object is no value but a concrete form of its class (a type level
+         * description that is never encoded), so it looks like the name of a Java class, in italics: the foreground
+         * comes from the fallback [DefaultLanguageHighlighterColors.CLASS_NAME], the italic font is bundled in
+         * `colorSchemes/ASN1.xml` / `ASN1Darcula.xml` (Java's own "abstract class" key belongs to the Java plugin, which
+         * `language` must not depend on). Its own key, so the color can be changed on its own.
+         */
+        @JvmField
+        val OBJECT_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_OBJECT_NAME", DefaultLanguageHighlighterColors.CLASS_NAME)
+
+        /**
+         * The name of an information object set (`Operations OPERATION ::= { read | write }`) and every reference to it
+         * (set by the [AsnNameHighlightingAnnotator]). A set looks like an object, the same color in italics, and is
+         * additionally bold: the foreground comes from the fallback [OBJECT_NAME], the font is bundled in
+         * `colorSchemes/ASN1.xml` / `ASN1Darcula.xml`. Its own key, so the color can be changed on its own.
+         */
+        @JvmField
+        val OBJECT_SET_NAME: TextAttributesKey =
+            createTextAttributesKey("ASN1_OBJECT_SET_NAME", OBJECT_NAME)
 
         /**
          * The name of an enumeration item or of a named bit / named number, and every reference to it (set by the
@@ -204,7 +245,6 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         val UNUSED_DECLARATION: TextAttributesKey = createTextAttributesKey("ASN1_UNUSED_DECLARATION")
 
         private val KEYWORD_KEYS = arrayOf(KEYWORD)
-        private val ASSIGNMENT_KEYS = arrayOf(ASSIGNMENT)
         private val NUMBER_KEYS = arrayOf(NUMBER)
         private val OPERATOR_KEYS = arrayOf(OPERATOR)
         private val STRING_KEYS = arrayOf(STRING)

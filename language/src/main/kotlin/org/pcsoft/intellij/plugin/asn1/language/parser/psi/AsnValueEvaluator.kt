@@ -109,6 +109,12 @@ object AsnValueEvaluator {
         val numbers = value.children.map { component ->
             val numberForm = PsiTreeUtil.collectElements(component) { it.node?.elementType == AsnTypes.NUMBER_FORM }
                 .firstOrNull() ?: return null
+            // A sign or a fraction is no arc (reported by the annotator), the arcs cannot be read then.
+            if (numberForm.node?.findChildByType(AsnTypes.MINUS) != null ||
+                numberForm.node?.findChildByType(AsnTypes.REAL_NUMBER) != null
+            ) {
+                return null
+            }
             numberForm.node?.findChildByType(AsnTypes.NUMBER)?.text ?: run {
                 val definedValue = numberForm.node?.findChildByType(AsnTypes.DEFINED_VALUE)?.psi ?: return null
                 val target = AsnDefinedValueReference(definedValue).resolve() ?: return null

@@ -46,6 +46,7 @@ class AsnTagAnnotator : Annotator {
             AsnTypes.TAG -> {
                 checkClass(element, holder)
                 checkNumber(element, holder)
+                checkWholeNumber(element, holder)
                 checkImplicitOnChoice(element, holder)
             }
 
@@ -59,6 +60,13 @@ class AsnTagAnnotator : Annotator {
         holder.newAnnotation(HighlightSeverity.WARNING, AsnBundle.message("annotator.tag.universal"))
             .range(classToken)
             .withFix(AsnRemoveTagClassFix(classToken))
+            .create()
+    }
+
+    private fun checkWholeNumber(tag: PsiElement, holder: AnnotationHolder) {
+        val real = tag.node?.findChildByType(AsnTypes.REAL_NUMBER)?.psi ?: return
+        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.number.not-whole"))
+            .range(real)
             .create()
     }
 

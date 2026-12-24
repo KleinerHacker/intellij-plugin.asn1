@@ -68,7 +68,8 @@ A `BIT STRING` type may declare a named bit list directly after the type (ITU-T 
 Flags ::= BIT STRING { urgent(0), active(1), locked(7) }
 ```
 
-The bit position in the parentheses is either a literal number or a reference to an already defined value. Its
+The bit position in the parentheses is either a literal number or a reference to an already defined value; it must not
+be negative (clause 22.1 allows a plain number only, a minus sign is reported). Its
 value may then be given as the list of its set named bits (clause 22.4), instead of the simple literal form:
 
 ```asn1
@@ -79,7 +80,8 @@ Each name in such a value list resolves to its declaration in the named bit list
 
 * **Navigate to declaration / find usages** work on the declared names.
 * **Rename refactoring** on a declared name renames every usage along with it.
-* **Completion** inside the braces offers exactly the names declared for that value's own type.
+* **Completion** inside the braces offers exactly the names declared for that value's own type. A named bit that is
+  written already stays in the list, in red letters and behind the others.
 * A name that is not declared is shown in red letters, like an unresolved symbol.
 * A named bit value list written on a type other than `BIT STRING` is reported as an error.
 * A literal empty brace pair (`{ }`, clause 22.9's own empty form, meaning no named bit is set) is accepted too.
@@ -104,10 +106,12 @@ written inline on a value assignment:
 flag ENUMERATED { yes, no } ::= no
 ```
 
-Each item's value is optional and, if given, either a literal number or a reference to an already defined value:
+Each item's value is optional and, if given, either a literal number or a reference to an already defined value. The
+number is a signed number (clause 19.1), so it may be negative:
 
 ```asn1
 flag ENUMERATED { yes(1), no(2) } ::= no
+level ENUMERATED { low(-1), zero(0), high(1) } ::= low
 ```
 
 Each name used as the value resolves to its declaration in the enumeration item list of the value's own type
@@ -175,7 +179,9 @@ value's own type notation, the same reference pattern as a named bit or enumerat
 * **Navigate to declaration / find usages** work on the declared names.
 * **Rename refactoring** on a declared name renames every usage along with it.
 * **Completion** inside the named value list's braces, resp. directly behind `::=` for a `CHOICE`, offers exactly
-  the names declared for that value's own type.
+  the names declared for that value's own type. A component of a `SEQUENCE` or `SET` that is written already stays in
+  the list, in red letters and behind the others. The elements of a `SEQUENCE OF` and a `SET OF` may repeat, so none is
+  marked.
 * A name that is not declared is shown in red letters, like an unresolved symbol; a named value list or a chosen
   alternative written on a type other than the one it requires is reported as an error.
 * A resolved name's own value is in turn checked against that component's declared type, recursively - e.g.

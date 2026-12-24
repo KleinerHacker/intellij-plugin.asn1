@@ -14,24 +14,37 @@ package org.pcsoft.intellij.plugin.asn1.language.feature.reference
 
 import com.intellij.patterns.PlatformPatterns.psiElement
 import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiReference
 import com.intellij.psi.PsiReferenceContributor
 import com.intellij.psi.PsiReferenceProvider
 import com.intellij.psi.PsiReferenceRegistrar
 import com.intellij.util.ProcessingContext
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnAtComponentRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnChoiceValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintComponentRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedClass
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValue
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumeratedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectClassFieldRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectFieldRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetElementRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectWord
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
  * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef`, [AsnEnumeratedValueReference] to every
  * `enumeratedValueRef`, [AsnDefinedValueReference] to every `definedValue`, [AsnDefinedTypeReference] to every
  * `definedType`, [AsnNamedValueReference] to every
- * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef` and [AsnConstraintComponentReference] to
- * every `constraintComponentRef`.
+ * `namedValueRef`, [AsnChoiceValueReference] to every `choiceValueRef`, [AsnConstraintComponentReference] to
+ * every `constraintComponentRef`, [AsnClassFieldReference] to every `syntaxFieldRef`, [AsnDefinedClassReference] to
+ * every `definedClass`, [AsnObjectFieldReference] to every `objectFieldRef` and [AsnObjectWordReference] to every
+ * literal word of an object, [AsnObjectSetElementReference] to every `objectSetElementRef` of an object set or a
+ * table constraint, [AsnObjectClassFieldReference] to every `objectClassFieldRef` of an ObjectClassFieldType and
+ * [AsnAtComponentReference] to every `atComponentRef` of a table constraint's relational reference.
  */
 class AsnReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
@@ -45,6 +58,53 @@ class AsnReferenceContributor : PsiReferenceContributor() {
             psiElement(AsnConstraintComponentRef::class.java),
             ConstraintComponentRefProvider,
         )
+        registrar.registerReferenceProvider(psiElement(AsnSyntaxFieldRef::class.java), SyntaxFieldRefProvider)
+        registrar.registerReferenceProvider(psiElement(AsnDefinedClass::class.java), DefinedClassProvider)
+        registrar.registerReferenceProvider(psiElement(AsnObjectFieldRef::class.java), ObjectFieldRefProvider)
+        registrar.registerReferenceProvider(psiElement(AsnObjectWord::class.java), ObjectWordProvider)
+        registrar.registerReferenceProvider(psiElement(AsnObjectSetElementRef::class.java), ObjectSetElementRefProvider)
+        registrar.registerReferenceProvider(psiElement(AsnObjectClassFieldRef::class.java), ObjectClassFieldRefProvider)
+        registrar.registerReferenceProvider(psiElement(AsnAtComponentRef::class.java), AtComponentRefProvider)
+    }
+
+    private object ObjectSetElementRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnObjectSetElementReference(element))
+    }
+
+    private object ObjectClassFieldRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnObjectClassFieldReference(element))
+    }
+
+    private object AtComponentRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnAtComponentReference(element))
+    }
+
+    private object DefinedClassProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnDefinedClassReference(element))
+    }
+
+    private object ObjectFieldRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnObjectFieldReference(element))
+    }
+
+    /** Only a word has a reference, a comma has none. */
+    private object ObjectWordProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            if (element.firstChild?.node?.elementType == AsnTypes.UPPER_REFERENCE) {
+                arrayOf(AsnObjectWordReference(element))
+            } else {
+                PsiReference.EMPTY_ARRAY
+            }
+    }
+
+    private object SyntaxFieldRefProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext) =
+            arrayOf(AsnClassFieldReference(element))
     }
 
     private object ConstraintComponentRefProvider : PsiReferenceProvider() {

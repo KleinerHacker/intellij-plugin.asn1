@@ -11,6 +11,7 @@ line jumps to it.
 | Declaration of a `SEQUENCE`, `SET` or `CHOICE`    | Line with the name             |
 | Declaration of a list of such structures          | Line with the name             |
 | Type assignment of such a structure or list       | Line with the name             |
+| Information object class                          | Line with the name             |
 | Named value of a `SEQUENCE`, `SET` or `CHOICE`    | Line with the name             |
 
 Every level of nested structures gets its own line.
@@ -30,6 +31,8 @@ END
 ```
 
 Scrolled to `work NULL`, the lines of `Test`, `p`, `address` and `kind` are pinned.
+
+The fields of a class and its `WITH SYNTAX` list are not pinned.
 
 Values without a name, i.e. a bare `{ ... }` such as the value behind `::=` or an element of a value list, are not
 pinned. Other declarations, e.g. of an `ENUMERATED` or `SEQUENCE OF INTEGER`, are not pinned either.

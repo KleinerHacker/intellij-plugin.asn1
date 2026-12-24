@@ -1,0 +1,387 @@
+-- Sample of ASN.1 that is syntactically correct but wrong in its content. The parser MUST accept every line of it
+-- without an error element (the tolerance model: the grammar accepts, the annotator reports), see AsnSemanticErrorsIT.
+-- Every message of the annotators is provoked at least once; whenever a new message is added, add its provocation
+-- here as well. The names are unique on purpose, so one mistake never hides another one.
+
+-- annotator.unexpected-token
+1
+
+-- annotator.object.syntax-missing
+Object-Syntax-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    PlainOnly ::= CLASS { &a INTEGER }
+    inlineSyntax PlainOnly ::= {
+        A 1
+    }
+END
+
+-- annotator.module.name.lowercase
+lowerModule DEFINITIONS ::= BEGIN END
+
+-- annotator.module.default.order
+Order-Errors DEFINITIONS EXTENSIBILITY IMPLIED AUTOMATIC TAGS ::= BEGIN END
+
+-- annotator.module.default.duplicate
+Duplicate-Defaults DEFINITIONS AUTOMATIC TAGS IMPLICIT TAGS ::= BEGIN END
+
+-- annotator.number.leading-zero
+Leading-Zero { 1 007 } DEFINITIONS ::= BEGIN END
+
+-- annotator.oid.arc-unknown
+Unknown-Arc { 1 30 } DEFINITIONS ::= BEGIN END
+
+-- inspection.tag.redundant-default
+Redundant-Default DEFINITIONS EXPLICIT TAGS ::= BEGIN END
+
+Declaration-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    -- Spelling of names
+    person ::= INTEGER
+    uppercaseComponent SEQUENCE { Name INTEGER } ::= { name 1 }
+    Limit INTEGER ::= 5
+    UTF8String ::= INTEGER
+
+    -- Duplicates and cycles
+    Dup ::= INTEGER
+    Dup ::= BOOLEAN
+    dupValue INTEGER ::= 1
+    dupValue INTEGER ::= 2
+    CycleA ::= CycleB
+    CycleB ::= CycleA
+
+    -- Unused declarations and structures written out in a value assignment
+    UnusedType ::= INTEGER
+    unusedValue INTEGER ::= 1
+    inlineStruct SEQUENCE { a INTEGER } ::= { a 1 }
+
+    -- Components
+    dupComponent SEQUENCE { a INTEGER, a INTEGER OPTIONAL } ::= { a 1 }
+    unusedComponent SEQUENCE { a INTEGER, b INTEGER OPTIONAL } ::= { a -1 }
+    usesComponent BIT STRING { r(unusedComponent) } ::= '0'B
+    emptyChoice CHOICE ::= 1
+    choiceOptional CHOICE { a INTEGER OPTIONAL } ::= a: 1
+
+    -- Keywords of a component that are written twice
+    twiceOptional SEQUENCE { a INTEGER OPTIONAL OPTIONAL } ::= { }
+    optionalAndDefault SEQUENCE { a INTEGER OPTIONAL DEFAULT 1 } ::= { }
+    defaultAndOptional SEQUENCE { a INTEGER DEFAULT 1 OPTIONAL } ::= { }
+    twiceDefault SEQUENCE { a INTEGER DEFAULT 1 DEFAULT 2 } ::= { }
+    twiceOptionalInSet SET { a INTEGER OPTIONAL OPTIONAL, b BOOLEAN DEFAULT TRUE DEFAULT FALSE } ::= { }
+
+    -- Named bits and enumerations
+    dupBit BIT STRING { a(0), a(1) } ::= '0'B
+    dupBitNumber BIT STRING { a(0), b(0) } ::= '0'B
+    negativeBit BIT STRING { a(-1) } ::= '0'B
+    realBit BIT STRING { a(1.5) } ::= '0'B
+    realEnumValue ENUMERATED { a(1.5) } ::= a
+    realTag [1.5] INTEGER ::= 1
+    negativeArc OBJECT IDENTIFIER ::= { 1 -2 }
+    realArc OBJECT IDENTIFIER ::= { 1 2.5 }
+    dupSignedEnumValue ENUMERATED { a(-1), b(-1) } ::= a
+    unusedBit BIT STRING { a(0), b(1) } ::= { a }
+    dupEnum ENUMERATED { a, a } ::= a
+    dupEnumValue ENUMERATED { a(0), b(0) } ::= a
+    unusedEnum ENUMERATED { yes, no } ::= yes
+    missingEnumList ENUMERATED ::= a
+    emptyEnumList ENUMERATED { } ::= a
+END
+
+Value-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    mismatch INTEGER ::= "abc"
+    boolValue BOOLEAN ::= TRUE
+    wrongReference OCTET STRING ::= boolValue
+    wrongBitPosition BIT STRING { a(boolValue) } ::= '0'B
+    wrongBitList OCTET STRING ::= { a }
+    dupNamedValue SEQUENCE { a INTEGER, b INTEGER } ::= { a 1, a 2, b 3 }
+    wrongNamedList INTEGER ::= { a 1, b 2 }
+    wrongChoiceValue INTEGER ::= a: 1
+    unnamedElement SEQUENCE OF INTEGER ::= { port 1 }
+    missingMandatory SEQUENCE { a INTEGER, b INTEGER } ::= { a -1 }
+    multiLine UTF8String ::= "first line
+        second line"
+
+    -- References to nothing
+    undefinedType Undefined ::= 1
+    undefinedValue INTEGER ::= undefinedName
+    selfReference INTEGER ::= selfReference
+    undefinedChoice CHOICE { a INTEGER } ::= b: 1
+    nestedWrong SEQUENCE { a CHOICE { b INTEGER } } ::= { a b: "x", c { } }
+END
+
+Tag-Errors DEFINITIONS ::= BEGIN
+    universalTag [UNIVERSAL 2] INTEGER ::= 1
+    negativeTag [-1] INTEGER ::= 1
+    negativeSpacedTag [- 1] INTEGER ::= 1
+    negativeZeroTag [-0] INTEGER ::= 1
+    negativeZeroValue INTEGER ::= -0
+    negativeNumber INTEGER ::= -1
+    negativeReferencedTag [negativeNumber] INTEGER ::= 1
+    implicitChoice [0] IMPLICIT CHOICE { a INTEGER, b BOOLEAN } ::= a: 1
+    duplicateTag SET { a INTEGER, b INTEGER } ::= { a 1, b 2 }
+    redundantMode [0] EXPLICIT INTEGER ::= 1
+END
+
+Constraint-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    notApplicable BOOLEAN (SIZE (1)) ::= TRUE
+    notInAlphabet SEQUENCE { c IA5String (FROM (PATTERN "a")) OPTIONAL } ::= { }
+    violated INTEGER (0..9) ::= 10
+    outsideRoot INTEGER (0..9, ...) ::= 10
+    constraintMismatch INTEGER ("a") ::= 1
+    notInParent INTEGER (0..10) (20) ::= 1
+    negativeSize UTF8String (SIZE (-1..2)) ::= "a"
+    emptyRange INTEGER (2..1) ::= 1
+    notACharacter IA5String (FROM ("ab".."z")) ::= "a"
+    containedMismatch INTEGER (INCLUDES REAL) ::= 1
+    unknownComponent SEQUENCE { c SEQUENCE { a INTEGER, b INTEGER OPTIONAL } (WITH COMPONENTS { ..., z }) OPTIONAL } ::= { }
+    dupConstrainedComponent SEQUENCE { c SEQUENCE { a INTEGER, b INTEGER OPTIONAL } (WITH COMPONENTS { ..., a, a }) OPTIONAL } ::= { }
+    orderOfComponents SEQUENCE { c SEQUENCE { a INTEGER, b INTEGER OPTIONAL } (WITH COMPONENTS { ..., b, a }) OPTIONAL } ::= { }
+    presenceNotOptional SEQUENCE { c SEQUENCE { a INTEGER, b INTEGER OPTIONAL } (WITH COMPONENTS { ..., a PRESENT }) OPTIONAL } ::= { }
+    optionalInChoice SEQUENCE { c CHOICE { a INTEGER, b INTEGER } (WITH COMPONENTS { a OPTIONAL }) OPTIONAL } ::= { }
+    twoPresent SEQUENCE { c CHOICE { a INTEGER, b INTEGER } (WITH COMPONENTS { a PRESENT, b PRESENT }) OPTIONAL } ::= { }
+
+    -- Keywords of a constraint that are written twice
+    twiceSize UTF8String (SIZE SIZE (1)) ::= "a"
+    twiceFrom IA5String (FROM FROM ("a")) ::= "a"
+    twicePresent SEQUENCE { c SEQUENCE { a INTEGER, b INTEGER OPTIONAL } (WITH COMPONENTS { ..., b PRESENT PRESENT }) OPTIONAL } ::= { }
+    twiceAbsent SEQUENCE { c SEQUENCE { a INTEGER, b INTEGER OPTIONAL } (WITH COMPONENTS { ..., b ABSENT ABSENT }) OPTIONAL } ::= { }
+    twiceWithComponents SEQUENCE { c SEQUENCE { a INTEGER } (WITH COMPONENTS WITH COMPONENTS { a }) OPTIONAL } ::= { }
+    twiceContaining OCTET STRING (CONTAINING CONTAINING INTEGER) ::= '00'H
+    twiceIncludes INTEGER (INCLUDES INCLUDES INTEGER) ::= 1
+    twiceExcept INTEGER (ALL EXCEPT EXCEPT 5) ::= 1
+    twiceMin INTEGER (MIN MIN..9) ::= 1
+    invalidPattern IA5String (PATTERN "(a") ::= ""
+    invalidSettings TIME (SETTINGS "Basic=Nothing") ::= "1"
+
+    -- A constraint that is repeated without sense
+    constrainedConstraint INTEGER (0..9) (0..9) (0..9) ::= 11
+END
+
+Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    NoFields ::= CLASS
+    NoSyntaxList ::= CLASS { &a INTEGER } WITH SYNTAX
+    DupFields ::= CLASS { &a INTEGER, &a INTEGER }
+    NoName ::= CLASS { & }
+    NoAmpersand ::= CLASS { code INTEGER }
+    NoType ::= CLASS { &code }
+    DefaultType ::= CLASS { &code INTEGER DEFAULT INTEGER }
+    DefaultValue ::= CLASS { &Arg DEFAULT 3 }
+    DefaultMismatch ::= CLASS { &code INTEGER DEFAULT "text" }
+    TypeWithType ::= CLASS { &Arg INTEGER }
+    UniqueType ::= CLASS { &Arg UNIQUE }
+    UniqueTypeOptional ::= CLASS { &Arg UNIQUE OPTIONAL, &Res UNIQUE DEFAULT INTEGER }
+
+    -- Keywords of a field that are written twice
+    TwiceUnique ::= CLASS { &code INTEGER UNIQUE UNIQUE }
+    TwiceOptional ::= CLASS { &code INTEGER OPTIONAL OPTIONAL, &Arg OPTIONAL OPTIONAL }
+    OptionalAndDefault ::= CLASS { &code INTEGER OPTIONAL DEFAULT 3, &Arg DEFAULT INTEGER OPTIONAL }
+    TwiceDefault ::= CLASS { &code INTEGER DEFAULT 3 DEFAULT 4, &Arg DEFAULT INTEGER DEFAULT BOOLEAN }
+    UniqueAfterDefault ::= CLASS { &code INTEGER DEFAULT 3 UNIQUE }
+    TwiceUniqueAndOptional ::= CLASS { &code INTEGER UNIQUE OPTIONAL UNIQUE OPTIONAL }
+
+    SyntaxNoAmpersand ::= CLASS { &code INTEGER } WITH SYNTAX { CODE code }
+    SyntaxNoName ::= CLASS { &code INTEGER } WITH SYNTAX { CODE & }
+    SyntaxUnknown ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &other }
+    SyntaxUnexpected ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code 5 }
+    SyntaxStray ::= CLASS { &code INTEGER } WITH SYNTAX { "text" ( ) : - CODE &code OPTIONAL ] }
+    EverythingWrong ::= CLASS {
+        code INTEGER UNIQUE,
+        Arg INTEGER,
+        &Res UNIQUE OPTIONAL,
+        &x,
+        &Y INTEGER DEFAULT 3,
+        &code DEFAULT "dup"
+    } WITH SYNTAX {
+        CODE code ARG Arg [RES &Res X &x] 5 [[ ]] [ & ] &unknown
+    }
+    lowerClass ::= CLASS { &a INTEGER }
+    DuplicateName ::= INTEGER
+    DuplicateName ::= CLASS { &a INTEGER }
+END
+
+Object-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    Op ::= CLASS { &code INTEGER UNIQUE, &name UTF8String OPTIONAL, &Argument } WITH SYNTAX { CODE &code [NAME &name] ARGUMENT &Argument }
+    PlainClass ::= CLASS { &a INTEGER }
+
+    -- Mistakes of the fields written
+    firstOp Op ::= {
+        CODE 1
+        ARGUMENT INTEGER
+    }
+    sameCode Op ::= {
+        CODE 1
+        ARGUMENT INTEGER
+    }
+    unknownField Op ::= {
+        &code 2,
+        &other 3,
+        &Argument INTEGER
+    }
+    duplicateField Op ::= {
+        &code 3,
+        &code 4,
+        &Argument INTEGER
+    }
+    missingFields Op ::= {
+        &name "x"
+    }
+    typeMismatch Op ::= {
+        &code "not a number",
+        &Argument INTEGER
+    }
+    valueMissing Op ::= {
+        &code,
+        &Argument INTEGER
+    }
+    typeMissing Op ::= {
+        &code 5,
+        &Argument
+    }
+    itemUnexpected Op ::= {
+        &code 6,
+        &Argument INTEGER,
+        7
+    }
+    loneAmpersand Op ::= {
+        &code 8,
+        &,
+        &Argument INTEGER
+    }
+
+    -- Mistakes of the notation
+    unknownWord Op ::= {
+        CODE 9 BOGUS
+        ARGUMENT INTEGER
+    }
+    noSyntax PlainClass ::= {
+        A 1
+    }
+    noComma Op ::= {
+        &code 10
+        &Argument INTEGER
+    }
+    superfluousComma Op ::= {
+        &code 11,,
+        &Argument INTEGER,
+    }
+    duplicateName Op ::= {
+        CODE 12
+        ARGUMENT INTEGER
+    }
+    duplicateName Op ::= {
+        CODE 13
+        ARGUMENT INTEGER
+    }
+END
+
+Object-Class-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    strayObject Op ::= { code 1 }
+    StraySet Op ::= { code }
+END
+
+ObjectSet-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    Op ::= CLASS { &code INTEGER UNIQUE } WITH SYNTAX { CODE &code }
+    Other ::= CLASS { &id INTEGER }
+    firstOp Op ::= {
+        CODE 1
+    }
+    secondOp Op ::= {
+        CODE 2
+    }
+    otherObject Other ::= {
+        &id 1
+    }
+    notAnObject INTEGER ::= 5
+
+    -- Mistakes of the elements
+    UnknownElement Op ::= {
+        missing
+    }
+    WrongKind Op ::= {
+        notAnObject
+    }
+    WrongClass Op ::= {
+        otherObject
+    }
+    Itself Op ::= {
+        Itself | firstOp
+    }
+    CycleA Op ::= {
+        CycleB
+    }
+    CycleB Op ::= {
+        CycleA
+    }
+    EmptySet Op ::= {
+    }
+    Stray Op ::= {
+        firstOp 5
+    }
+
+    -- Mistakes of the operators
+    DanglingLeft Op ::= {
+        | firstOp
+    }
+    DanglingRight Op ::= {
+        firstOp |
+    }
+    DoubleOperator Op ::= {
+        firstOp | | secondOp
+    }
+    MissingOperator Op ::= {
+        firstOp secondOp
+    }
+    AllWithoutExcept Op ::= {
+        ALL firstOp
+    }
+
+    -- Mistakes of the extension marker and the groups
+    TwiceExtension Op ::= {
+        firstOp, ..., ...
+    }
+    NoSeparator Op ::= {
+        firstOp ...
+    }
+    SuperfluousComma Op ::= {
+        firstOp, secondOp
+    }
+    ExtensionInGroup Op ::= {
+        (firstOp, ...)
+    }
+    OpenGroup Op ::= {
+        (firstOp
+    }
+
+    -- A name that is declared twice
+    DuplicateSet Op ::= {
+        firstOp
+    }
+    DuplicateSet Op ::= {
+        secondOp
+    }
+END
+
+ObjectClassField-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
+    Op ::= CLASS { &code INTEGER UNIQUE, &Argument } WITH SYNTAX { CODE &code ARGUMENT &Argument }
+    Other ::= CLASS { &id INTEGER }
+    firstOp Op ::= {
+        CODE 1
+        ARGUMENT INTEGER
+    }
+    Operations Op ::= { firstOp }
+    otherObject Other ::= {
+        &id 1
+    }
+    OtherSet Other ::= { otherObject }
+
+    -- Information from objects (X.681 clause 14)
+    unknownClass Unknown.&code ::= 1
+    noAmpersand SEQUENCE { a Op.code } ::= { a 1 }
+    unknownField Op.&other ::= 1
+    valueFieldMismatch Op.&code ::= "text"
+    componentFieldMismatch SEQUENCE { a Op.&code } ::= { a "text" }
+
+    -- Table constraints (X.682 clauses 10 to 12)
+    notFieldType SEQUENCE { a INTEGER ({Operations}) } ::= { a 1 }
+    setUnknown SEQUENCE { a Op.&code ({missing}) } ::= { a 1 }
+    classMismatch SEQUENCE { a Op.&code ({OtherSet}) } ::= { a 1 }
+    relationalUnknown SEQUENCE { a Op.&code, b Op.&Argument ({Operations}{@missing}) } ::= { a 1, b INTEGER }
+    noStructure Op.&code ({Operations}{@a}) ::= 1
+END

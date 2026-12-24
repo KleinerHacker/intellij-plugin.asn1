@@ -23,7 +23,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 /**
  * Tests for the module body as a sequence of type assignments (ITU-T X.680, clause 16.1): `Name ::= Type`. The type
  * of a type assignment is the same `typeNotation` the type of a value assignment uses, there is no second type
- * parser. Includes the error tolerance rules of `.claude/rules/parsing.md`: every prefix and suffix of a complete
+ * parser. Includes the error tolerance rules of skill `parser` (`.claude/skills/parser/SKILL.md`): every prefix and suffix of a complete
  * example parses without exception and the tree covers the whole text.
  */
 class AsnTypeAssignmentParserTest : BasePlatformTestCase() {
