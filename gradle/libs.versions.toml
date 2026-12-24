@@ -1,6 +1,6 @@
 [versions]
 junit = "4.13.2"
-jackson = "3.3.0"
+jackson = "3.3.1"
 # Pinned to the Kotlin version bundled with the target IDE (2026.3 ships a 2.4.x stdlib/reflect). A newer Kotlin puts
 # a newer kotlin-reflect next to the older bundled stdlib on the test classpath and every platform test fails with a
 # NoSuchMethodError during project setup. Excluded from minor/major Dependabot updates (.github/dependabot.yml); raise

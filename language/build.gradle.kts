@@ -18,7 +18,7 @@ plugins {
     // the same version). Replaces the archived standalone plugin org.jetbrains.grammarkit, which scanned every bundled
     // plugin of the target IDE on each configuration cache miss and stalled the build for minutes.
     id("org.jetbrains.intellij.platform.grammarkit")
-    id("org.jetbrains.dokka") version "2.3.0"
+    id("org.jetbrains.dokka") version "2.3.1"
     id("org.jetbrains.kotlinx.kover") version "0.9.11"
 }
 
