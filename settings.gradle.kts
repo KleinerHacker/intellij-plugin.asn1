@@ -52,8 +52,8 @@ plugins {
 // Relocate the local build cache when GRADLE_BUILD_CACHE_DIR is set. On CI the `build` job populates that
 // directory and the two test jobs restore it, so the test jobs reuse the compilation output of the build
 // instead of recompiling everything themselves (see .github/actions/setup-gradle). A directory inside the
-// workspace is used there because it must be handed to actions/cache, which cannot reach into the Gradle
-// user home managed by actions/setup-java. Without the variable Gradle keeps its default location.
+// workspace is used there to keep it apart from the Gradle user home, which belongs to the longer-lived
+// dependency cache. Without the variable Gradle keeps its default location.
 buildCache {
     local {
         System.getenv("GRADLE_BUILD_CACHE_DIR")?.takeIf { it.isNotBlank() }?.let { directory = file(it) }
