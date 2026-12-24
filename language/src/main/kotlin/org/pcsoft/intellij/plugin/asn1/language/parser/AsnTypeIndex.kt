@@ -33,7 +33,7 @@ internal class AsnTypeContext(val offset: Int, val index: () -> AsnTypeIndex)
  * reported.
  */
 class AsnTypeIndex private constructor(private val modules: List<Module>) {
-    private class Module(val start: Int, val end: Int, val types: Map<String, List<AsnToken>>)
+    private class Module(val start: Int, val end: Int, val types: Map<String, List<AsnToken>>, val classes: Set<String>)
 
     private class Token(val type: IElementType, val text: String, val offset: Int)
 
@@ -51,10 +51,9 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
 
     /**
      * Whether an information object class assignment (`Name ::= CLASS ...`) named [name] is declared in any module of
-     * the text.
+     * the text. A declaration whose `::=` or `CLASS` is just being typed counts too, so its objects stay objects.
      */
-    fun declaresClass(name: String): Boolean =
-        modules.any { module -> module.types[name]?.firstOrNull()?.type == AsnTypes.CLASS_KEYWORD }
+    fun declaresClass(name: String): Boolean = modules.any { name in it.classes }
 
     companion object {
         private val IGNORED = setOf(TokenType.WHITE_SPACE, AsnTypes.LINE_COMMENT, AsnTypes.BLOCK_COMMENT)
@@ -126,8 +125,26 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                     else -> i + 1
                 }
             }
-            return Module(tokens[begin].offset, endOffset, types)
+            val classes = body.indices.filter { startsClass(body, it) }.mapTo(HashSet()) { body[it].text }
+            return Module(tokens[begin].offset, endOffset, types, classes)
         }
+
+        /**
+         * Whether the word at [i] is the name of a class assignment: only the, possibly broken, `::=` stands between it
+         * and `CLASS`, or `CLASS` itself is broken and a field list follows (`OPERATION ::= CLAS { &code`).
+         */
+        private fun startsClass(body: List<Token>, i: Int): Boolean {
+            if (body[i].type != AsnTypes.UPPER_REFERENCE && body[i].type != AsnTypes.IDENTIFIER) return false
+            var next = i + 1
+            while (next <= i + MAX_ASSIGN_PARTS && body.getOrNull(next)?.type in ASSIGN_PARTS) next++
+            if (next > i + 1 && body.getOrNull(next)?.type == AsnTypes.CLASS_KEYWORD) return true
+            return body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN && body.getOrNull(i + 2)?.type == AsnTypes.UPPER_REFERENCE &&
+                    body.getOrNull(i + 3)?.type == AsnTypes.LBRACE && body.getOrNull(i + 4)?.type == AsnTypes.AMPERSAND
+        }
+
+        // The tokens an incomplete "::=" consists of, e.g. ":=" or "::".
+        private val ASSIGN_PARTS = setOf(AsnTypes.ASSIGN, AsnTypes.COLON, AsnTypes.OTHER_SYMBOL, AsnTypes.BAD_CHARACTER)
+        private const val MAX_ASSIGN_PARTS = 3
 
         /**
          * The token type of the token at [j] of the type that starts at [from]: a word that names a type assignment with
@@ -155,6 +172,15 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
             )
 
         /**
+         * Whether an assignment starts at [i], the same decision the parser takes. Inside brackets it shows that one of
+         * them is not closed, so the assignments behind stay known while the one in front is edited.
+         */
+        private fun startsAssignment(body: List<Token>, i: Int, lowerTypes: Set<String>): Boolean =
+            AsnParserUtil.isAssignmentStart(
+                { body.getOrNull(i + it)?.type }, { body.getOrNull(i + it)?.text ?: "" }, { it in lowerTypes },
+            )
+
+        /**
          * The index behind the type of a type assignment that starts at [from]: the type ends in front of the next
          * assignment, which is a name followed by `::=`, or a lower case name (a value assignment), unless that name
          * is the one of an element type (`SEQUENCE OF name Type`), or in front of the end of the module.
@@ -167,7 +193,7 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                 when {
                     type in OPENING -> depth++
                     type in CLOSING -> if (depth > 0) depth--
-                    depth > 0 -> Unit
+                    depth > 0 -> if (startsAssignment(body, i, lowerTypes)) return i
                     type == AsnTypes.END || type == AsnTypes.ASSIGN -> return i
                     type == AsnTypes.UPPER_REFERENCE && body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN -> return i
                     startsValueAssignmentWithWrongName(body, i, lowerTypes) -> return i
@@ -191,9 +217,14 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                 when {
                     type in OPENING -> depth++
                     type in CLOSING -> if (depth > 0) depth--
+                    // No "::=" stands inside brackets, so it is the own one, also if a bracket is not closed.
+                    type == AsnTypes.ASSIGN -> return skipValue(body, i + 1, lowerTypes)
                     depth > 0 -> Unit
-                    type == AsnTypes.ASSIGN -> return skipValue(body, i + 1)
                     type == AsnTypes.END -> return i
+                    // The own "::=" is missing and a type assignment follows.
+                    i > from && type == AsnTypes.UPPER_REFERENCE && body[i].text !in AsnParserUtil.BUILTIN_TYPE_WORDS &&
+                            body.getOrNull(i + 1)?.type == AsnTypes.ASSIGN &&
+                            body.getOrNull(i + 2)?.type in AsnParserUtil.TYPE_ONLY_START_TOKENS -> return i
                     // The type of the assignment may be a lowercase reference, `::=` follows it right away.
                     type == AsnTypes.IDENTIFIER && body.getOrNull(i - 1)?.type != AsnTypes.OF_KEYWORD &&
                             !(i == from && body[i].text in lowerTypes) -> return i
@@ -211,13 +242,13 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
             i == from && body[i].text in lowerTypes && body.getOrNull(i + 1)?.type != AsnTypes.ASSIGN
 
         /** The index behind the value that starts at [from]; [from] itself if no value starts there. */
-        private fun skipValue(body: List<Token>, from: Int): Int {
+        private fun skipValue(body: List<Token>, from: Int, lowerTypes: Set<String>): Int {
             var i = from
             // The alternatives in front of a chosen value, "a: b: 1".
             while (body.getOrNull(i)?.type == AsnTypes.IDENTIFIER && body.getOrNull(i + 1)?.type == AsnTypes.COLON) i += 2
             val type = body.getOrNull(i)?.type ?: return body.size
             return when (type) {
-                AsnTypes.LBRACE -> skipBraces(body, i)
+                AsnTypes.LBRACE -> skipBraces(body, i, lowerTypes)
                 AsnTypes.MINUS -> if (body.getOrNull(i + 1)?.type.let { it == AsnTypes.NUMBER || it == AsnTypes.REAL_NUMBER }) i + 2 else i + 1
                 AsnTypes.STRING_START -> skipThrough(body, i + 1, AsnTypes.STRING_END)
                 AsnTypes.BINARY_START -> skipThrough(body, i + 1, AsnTypes.BINARY_END)
@@ -226,8 +257,8 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
             }
         }
 
-        /** The index behind the `}` that closes the `{` at [open]. */
-        private fun skipBraces(body: List<Token>, open: Int): Int {
+        /** The index behind the `}` that closes the `{` at [open], or of the next assignment if it is missing. */
+        private fun skipBraces(body: List<Token>, open: Int, lowerTypes: Set<String>): Int {
             var depth = 0
             var i = open
             while (i < body.size) {
@@ -235,6 +266,7 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
                     AsnTypes.LBRACE -> depth++
                     AsnTypes.RBRACE -> if (--depth == 0) return i + 1
                     AsnTypes.END -> return i
+                    AsnTypes.IDENTIFIER, AsnTypes.UPPER_REFERENCE -> if (startsAssignment(body, i, lowerTypes)) return i
                 }
                 i++
             }

@@ -392,6 +392,9 @@
 
 ### Fixed
 
+- **Missing bracket or value while typing.** A missing bracket or value in one assignment no longer produces errors in the
+  assignments behind it, and the types and classes declared there stay known. A value that is missing in front of the next
+  assignment is reported. While the declaration of a class is edited, its objects and object sets stay intact.
 - **Negative zero.** A zero with a minus sign (`-0`) is shown as a weak warning, with a quickfix that removes the minus
   sign.
 - **Numbers in every form.** Every place that takes a number (tag number, bit number of a named bit, value of an

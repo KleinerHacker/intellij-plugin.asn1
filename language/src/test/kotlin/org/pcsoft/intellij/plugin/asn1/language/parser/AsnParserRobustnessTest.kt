@@ -13,12 +13,15 @@
 package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.lang.ASTNode
+import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.impl.DebugUtil
 import com.intellij.psi.tree.IElementType
+import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueAssignment
 
 /**
  * Error tolerance tests (see skill `parser` (`.claude/skills/parser/SKILL.md`)): whatever text is in the editor while the user is
@@ -73,6 +76,55 @@ class AsnParserRobustnessTest : BasePlatformTestCase() {
             "[", "]", "[]", "[[0]]", "[APPLICATION", "A DEFINITIONS ::= BEGIN [ END", "A DEFINITIONS ::= BEGIN x [0] /* open",
             "A DEFINITIONS ::= BEGIN x [0] -- line", "A DEFINITIONS ::= BEGIN x [ /* c */ 0 ] INTEGER ::= 1 END",
         ).forEach { assertParsesCompletely(it) }
+    }
+
+    /**
+     * Use case: a bracket or the value of an assignment was just deleted, while a complete assignment follows it.
+     * Expected: the assignment behind is still recognised as one of its own, whatever is missing in front of it.
+     */
+    fun testMissingPartKeepsNextAssignment() {
+        val valueAssignments = listOf(
+            "a INTEGER ::=", "a [0 INTEGER ::= 1", "a SEQUENCE { } ::= {", "a SEQUENCE OF INTEGER ::= { 1, 2",
+            "a SEQUENCE OF ENUMERATED { x, y } ::= { x, y", "a BIT STRING { x(0) } ::= { x", "a OBJECT IDENTIFIER ::= { 1 2",
+            "T ::= INTEGER (1..2", "T ::= SEQUENCE { x INTEGER, y BOOLEAN", "T ::= CLASS {", "T ::= CLASS { &x INTEGER } WITH SYNTAX { X &x",
+        )
+        for (start in valueAssignments) {
+            for (next in listOf("next INTEGER ::= 5", "next [1] INTEGER (0..9) ::= 5", "next Other ::= { x 1, y TRUE }")) {
+                val text = "M DEFINITIONS ::= BEGIN\n$start\n$next\nEND"
+                val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+                val names = PsiTreeUtil.findChildrenOfType(file, AsnValueAssignment::class.java).map { it.node.firstChildNode.text }
+                assertTrue("Next assignment lost, found $names in '$text'", "next" in names)
+                assertEquals(text, file.text)
+            }
+        }
+    }
+
+    /**
+     * Use case: a type assignment that only names another type is followed by a further one whose type is not typed yet
+     * (`Grade ::= Level`, `Mark ::=`).
+     * Expected: the first one keeps its type; only the second one is reported as incomplete.
+     */
+    fun testUnfinishedTypeAssignmentKeepsPreviousType() {
+        val text = "M DEFINITIONS ::= BEGIN\nLevel ::= INTEGER\nGrade ::= Level\nMark ::="
+        val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+        assertEquals(3, count(file.node, AsnTypes.TYPE_ASSIGNMENT))
+        val errors = PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java)
+        assertTrue(errors.joinToString { "${it.errorDescription} at ${it.textOffset}" }, errors.all { it.textOffset >= text.indexOf("Mark") })
+    }
+
+    /**
+     * Use case: one character of `::= CLASS` is missing, because the declaration of a class is just being edited.
+     * Expected: the object and the object set of the class behind it are still parsed as such.
+     */
+    fun testEditedClassKeepsItsObjects() {
+        val declaration = "::= CLASS"
+        for (offset in declaration.indices.filter { declaration[it] != ' ' }) {
+            val text = "M DEFINITIONS ::= BEGIN\nOP ${declaration.removeRange(offset, offset + 1)} { &code INTEGER }\n" +
+                    "one OP ::= { &code 1 }\nOps OP ::= { one | one }\nEND"
+            val file = PsiFileFactory.getInstance(project).createFileFromText("test.asn", AsnFileType, text)
+            assertEquals(text, 1, count(file.node, AsnTypes.OBJECT_ASSIGNMENT))
+            assertEquals(text, 1, count(file.node, AsnTypes.OBJECT_SET_ASSIGNMENT))
+        }
     }
 
     /**
