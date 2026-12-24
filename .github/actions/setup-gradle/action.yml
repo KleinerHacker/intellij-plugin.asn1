@@ -34,7 +34,8 @@ runs:
         distribution: temurin
         java-version: '25'
 
-    # gradle-deps-<os>-<IDE version>-<ISO week>-<hash of the Gradle files>
+    # gradle-deps-v<n>-<os>-<IDE version>-<ISO week>-<hash of the Gradle files>
+    #   v<n>         raise it to discard all existing caches, e.g. after changing what the build job puts in
     #   IDE version  part of every fallback key: a platform bump starts from scratch instead of dragging the
     #                previous IDE (several GB) along
     #   ISO week     caches are immutable, so this is what renews them regularly
@@ -46,7 +47,7 @@ runs:
         FILES_HASH: ${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
       run: |
         IDEA=$(sed -nE 's/^idea *= *"([^"]+)".*/\1/p' gradle/libs.versions.toml)
-        PREFIX="gradle-deps-${RUNNER_OS}-${IDEA:-unknown}-"
+        PREFIX="gradle-deps-v2-${RUNNER_OS}-${IDEA:-unknown}-"
         WEEK=$(date -u +%G-W%V)
         {
           echo "prefix=${PREFIX}"

@@ -117,13 +117,16 @@ jobs:
       # This job is the only one that saves the dependency cache, so it has to fetch what the OTHER jobs need as
       # well. The test suites run with a filter that matches no class: that resolves the test runtime and the
       # platform test framework without executing a test. Runs only when a new cache is due.
+      #
+      # NEVER add `cyclonedxBom` or `verifyPlugin`: both resolve the IDEs of the plugin verifier, which blows the
+      # cache up from about 3 GB to 15 GB — more than the 10 GB GitHub grants the whole repository.
       - name: Complete the dependency cache
         if: steps.setup.outputs.dependency-cache-save == 'true'
         uses: ./.github/actions/gradle
         with:
           arguments: >-
             developerTest --tests no.such.Test integrationTest --tests no.such.Test
-            koverFindJar licensee cyclonedxBom :plugin:generateLicenseReport dokkaGeneratePublicationHtml
+            koverFindJar licensee :plugin:generateLicenseReport dokkaGeneratePublicationHtml
             --stacktrace
 
       # A running daemon still holds files of the Gradle user home open.
