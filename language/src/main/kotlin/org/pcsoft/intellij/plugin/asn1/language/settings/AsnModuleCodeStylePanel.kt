@@ -13,6 +13,10 @@
 package org.pcsoft.intellij.plugin.asn1.language.settings
 
 import com.intellij.psi.codeStyle.CodeStyleSettings
+import com.intellij.ui.dsl.builder.AlignX
+import com.intellij.ui.dsl.builder.Cell
+import com.intellij.ui.dsl.builder.Panel
+import com.intellij.ui.dsl.builder.RowLayout
 import com.intellij.ui.dsl.builder.panel
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
 import javax.swing.JComponent
@@ -22,6 +26,9 @@ import javax.swing.JComponent
  * with the elements behind it, `::=` and `BEGIN`) and the blank lines behind `BEGIN` and in front of `END`, with the
  * switch that keeps further blank lines there. The space around `::=` is in the tab "Spacing", because it applies to
  * the whole text.
+ *
+ * All rows of both groups share one grid (labels in the first column, controls in the second), and every control fills
+ * its column, so all controls have the same width and no gap is left between them.
  */
 internal class AsnModuleCodeStylePanel(currentSettings: CodeStyleSettings, settings: CodeStyleSettings) :
     AsnCodeStyleTabPanel(currentSettings, settings) {
@@ -47,20 +54,31 @@ internal class AsnModuleCodeStylePanel(currentSettings: CodeStyleSettings, setti
             AsnBundle.message("codestyle.option.keep-extra-blank-lines"), { it.KEEP_EXTRA_BLANK_LINES }, { s, v -> s.KEEP_EXTRA_BLANK_LINES = v },
         )
         return panel {
-            group(AsnBundle.message("codestyle.group.module-header")) {
-                row(AsnBundle.message("codestyle.option.oid-position")) { cell(oidPosition) }
-                row(AsnBundle.message("codestyle.option.oid-wrap")) { cell(oidWrap) }
-                row(AsnBundle.message("codestyle.option.definitions-position")) { cell(definitionsPosition) }
-                row(AsnBundle.message("codestyle.option.definitions-wrap")) { cell(definitionsWrap) }
-                row(AsnBundle.message("codestyle.option.assign-position")) { cell(assignPosition) }
-                row(AsnBundle.message("codestyle.option.begin-wrap")) { cell(beginWrap) }
+            groupRowsRange(AsnBundle.message("codestyle.group.module-header")) {
+                labeled("codestyle.option.oid-position", oidPosition)
+                labeled("codestyle.option.oid-wrap", oidWrap)
+                labeled("codestyle.option.definitions-position", definitionsPosition)
+                labeled("codestyle.option.definitions-wrap", definitionsWrap)
+                labeled("codestyle.option.assign-position", assignPosition)
+                labeled("codestyle.option.begin-wrap", beginWrap)
             }
-            group(AsnBundle.message("codestyle.group.blank-lines")) {
-                row(AsnBundle.message("codestyle.option.blank-lines-after-begin")) { cell(afterBegin) }
-                row(AsnBundle.message("codestyle.option.blank-lines-before-end")) { cell(beforeEnd) }
-                row { cell(keepExtra) }
+            groupRowsRange(AsnBundle.message("codestyle.group.blank-lines")) {
+                labeled("codestyle.option.blank-lines-after-begin", afterBegin)
+                labeled("codestyle.option.blank-lines-before-end", beforeEnd)
+                row { cell(keepExtra).align(AlignX.FILL) }
             }
         }
+    }
+
+    /**
+     * A row with the text of [labelKey] and the [control] in the parent grid, which the control fills.
+     */
+    private fun <T : JComponent> Panel.labeled(labelKey: String, control: T): Cell<T> {
+        lateinit var cell: Cell<T>
+        row(AsnBundle.message(labelKey)) {
+            cell = cell(control).align(AlignX.FILL)
+        }.layout(RowLayout.PARENT_GRID)
+        return cell
     }
 
     /**

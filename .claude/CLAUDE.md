@@ -8,6 +8,7 @@ ASN.1 Syntax Parser Plugin for IntelliJ
   MUST ALWAYS be executed through an agent (Task tool)
   * NOT through a background command of the shell
   * The agent returns the result; only the result is reported
+  * The agent MUST ALWAYS be instructed to run the process itself, NOT to spawn further sub agents for it
 
 ## Limiting search
 

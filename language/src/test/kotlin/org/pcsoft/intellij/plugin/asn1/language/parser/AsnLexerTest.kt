@@ -124,15 +124,15 @@ class AsnLexerTest : BasePlatformTestCase() {
 
     /**
      * Use case: incomplete or foreign characters are typed.
-     * Expected: `::` and non-ASCII characters are bad characters, ASCII punctuation is an ordinary symbol,
-     * nothing makes the lexer fail.
+     * Expected: `::` and non-ASCII characters are bad characters, ASCII punctuation without its own token type is an
+     * ordinary symbol, nothing makes the lexer fail.
      */
     fun testBadAndOtherCharacters() {
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "::"), lex("::"))
         assertEquals(listOf(AsnTypes.BAD_CHARACTER to "§"), lex("§"))
         assertEquals(
-            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "@", AsnTypes.OTHER_SYMBOL to "\\"),
-            lex("; @ \\"),
+            listOf(AsnTypes.OTHER_SYMBOL to ";", AsnTypes.OTHER_SYMBOL to "\\"),
+            lex("; \\"),
         )
     }
 
@@ -202,7 +202,21 @@ class AsnLexerTest : BasePlatformTestCase() {
             types("... .. | ^ < !"),
         )
         assertEquals(listOf(AsnTypes.NUMBER, AsnTypes.RANGE, AsnTypes.NUMBER), types("1..2"))
-        assertEquals(listOf(AsnTypes.OTHER_SYMBOL), types("."))
+    }
+
+    /**
+     * Use case: the "." of an ObjectClassFieldType (X.681 clause 14) and the "@" of a table constraint's relational
+     * reference (X.682 clause 12.1) are typed, also directly next to a word.
+     * Expected: each gets its own token type, distinct from the other ASCII punctuation (`OTHER_SYMBOL`); a real
+     * number still wins over a lone `.`.
+     */
+    fun testObjectClassFieldTokens() {
+        assertEquals(listOf(AsnTypes.DOT to ".", AsnTypes.AT_SIGN to "@"), lex(". @"))
+        assertEquals(
+            listOf(AsnTypes.UPPER_REFERENCE to "A", AsnTypes.DOT to ".", AsnTypes.AMPERSAND to "&", AsnTypes.UPPER_REFERENCE to "B"),
+            lex("A.&B"),
+        )
+        assertEquals(listOf(AsnTypes.REAL_NUMBER to "1.5"), lex("1.5"))
     }
 
     /**

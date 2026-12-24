@@ -156,7 +156,9 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         if (count < 2 || type(count) != AsnTypes.ASSIGN) return false
         if ((1..count - 2).any { text(it) !in BUILTIN_TYPE_WORDS }) return false
         val behind = type(count + 1)
-        if (behind == AsnTypes.UPPER_REFERENCE || behind == AsnTypes.LBRACKET) return false
+        if (behind in TYPE_ONLY_START_TOKENS) return false
+        // Nothing is typed behind the "::=" yet: only a builtin type in front of it tells a value assignment.
+        if (behind == null || behind == AsnTypes.END) return text(count - 1) in BUILTIN_TYPE_WORDS
         return !(behind == AsnTypes.IDENTIFIER && isDeclaredType(text(count + 1)))
     }
 
@@ -187,10 +189,16 @@ object AsnParserUtil : GeneratedParserUtilBase() {
 
     /**
      * Zero width guard in front of the name of a value assignment: a word followed by the start of a type is
-     * accepted; one that starts with an uppercase letter is turned into an `IDENTIFIER`, see [typeNameWord].
+     * accepted; one that starts with an uppercase letter is turned into an `IDENTIFIER`, see [typeNameWord]. In front of
+     * a type assignment (`Level Levels ::= SEQUENCE OF Level`) such a word is a leftover, not a name.
      */
     @JvmStatic
-    fun valueNameWord(builder: PsiBuilder, level: Int): Boolean = nameWord(builder) { startsTypeOrKnownAt(builder, 1) }
+    fun valueNameWord(builder: PsiBuilder, level: Int): Boolean =
+        nameWord(builder) { startsTypeOrKnownAt(builder, 1) && !isTypeAssignmentBehind(builder) }
+
+    private fun isTypeAssignmentBehind(builder: PsiBuilder): Boolean =
+        builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE && builder.lookAhead(2) == AsnTypes.ASSIGN &&
+            builder.lookAhead(3) in TYPE_ONLY_START_TOKENS && wordAhead(builder, 1)?.second !in BUILTIN_TYPE_WORDS
 
     /**
      * [valueNameWord] for the name of a component of a `SEQUENCE`, `SET` or `CHOICE`.
@@ -247,11 +255,10 @@ object AsnParserUtil : GeneratedParserUtilBase() {
             ((builder.lookAhead(2) == AsnTypes.ASSIGN && wordAhead(builder, 1)?.second !in BUILTIN_TYPE_WORDS) ||
                 startsValueAssignmentWithWrongName(builder, 1))
 
-    private fun declaresTypeNamed(builder: PsiBuilder, name: String): Boolean {
-        val index = builder.getUserData(DECLARED_TYPES)
-            ?: AsnTypeIndex.of(builder.originalText).also { builder.putUserData(DECLARED_TYPES, it) }
-        return index.declaresType(name)
-    }
+    private fun declaresTypeNamed(builder: PsiBuilder, name: String): Boolean = typeIndex(builder).declaresType(name)
+
+    private fun typeIndex(builder: PsiBuilder): AsnTypeIndex = builder.getUserData(DECLARED_TYPES)
+        ?: AsnTypeIndex.of(builder.originalText).also { builder.putUserData(DECLARED_TYPES, it) }
 
     private val DECLARED_TYPES = Key.create<AsnTypeIndex>("asn.declared.types")
 
@@ -326,6 +333,133 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     }
 
     /**
+     * Whether the current token starts the next assignment of the module body, see [isAssignmentStart]. Everything that
+     * is still open in front of it (a list, a value, a constraint) ends there, so one missing bracket or value does not
+     * swallow the assignment behind. A zero width guard.
+     */
+    @JvmStatic
+    fun isNextAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        val first = builder.tokenType
+        if (first != AsnTypes.IDENTIFIER && first != AsnTypes.UPPER_REFERENCE) return false
+        val tokens = TokensAhead(builder)
+        return isAssignmentStart(tokens::type, tokens::text) { declaresTypeNamed(builder, it) }
+    }
+
+    /** The significant tokens from the current one on, read lazily and each of them only once. */
+    private class TokensAhead(private val builder: PsiBuilder) {
+        private val types = ArrayList<IElementType>()
+        private val starts = ArrayList<Int>()
+        private var raw = 0
+
+        fun type(index: Int): IElementType? = if (read(index)) types[index] else null
+
+        fun text(index: Int): String {
+            if (!read(index)) return ""
+            val step = starts[index]
+            return builder.originalText.subSequence(builder.rawTokenTypeStart(step), builder.rawTokenTypeStart(step + 1)).toString()
+        }
+
+        private fun read(index: Int): Boolean {
+            while (types.size <= index) {
+                val type = builder.rawLookup(raw) ?: return false
+                if (type != TokenType.WHITE_SPACE && type != AsnTypes.LINE_COMMENT && type != AsnTypes.BLOCK_COMMENT) {
+                    types += type
+                    starts += raw
+                }
+                raw++
+            }
+            return true
+        }
+    }
+
+    /**
+     * Whether an assignment starts at index 0 of the tokens given by [type] and [text]: `Name ::=` or a name, a complete
+     * type and `::=`. In `colour Level ::= INTEGER` the assignment starts at `Level`, not at `colour`, since a type and
+     * no value stands behind the `::=`; where that cannot be told the answer is `false`, so correct text is never cut.
+     * Shared with the [AsnTypeIndex], which reads the same decision from its own tokens.
+     */
+    internal fun isAssignmentStart(
+        type: (Int) -> IElementType?,
+        text: (Int) -> String,
+        isDeclaredType: (String) -> Boolean,
+    ): Boolean {
+        val first = type(0)
+        if (first != AsnTypes.IDENTIFIER && (first != AsnTypes.UPPER_REFERENCE || text(0) in BUILTIN_TYPE_WORDS)) return false
+        // A lowercase word directly in front of "::=" may as well be the end of a type whose "}" is missing.
+        if (type(1) == AsnTypes.ASSIGN) return first == AsnTypes.UPPER_REFERENCE || type(2) in TYPE_ONLY_START_TOKENS
+        val end = endOfTypeAt(1, type, text, isDeclaredType)
+        if (end < 0 || type(end) != AsnTypes.ASSIGN) return false
+        if (end > 2 || type(1) == AsnTypes.NULL_KEYWORD || text(1) in BUILTIN_TYPE_WORDS) return true
+        return when (val behind = type(end + 1)) {
+            null, AsnTypes.NULL_KEYWORD, in TYPE_ONLY_START_TOKENS -> false
+            else -> behind != AsnTypes.IDENTIFIER || !isDeclaredType(text(end + 1))
+        }
+    }
+
+    // What stands behind the "::=" of a type or class assignment, but never starts a value.
+    internal val TYPE_ONLY_START_TOKENS = setOf(AsnTypes.UPPER_REFERENCE, AsnTypes.LBRACKET, AsnTypes.CLASS_KEYWORD)
+
+    /** The index behind the complete type that starts at index [from], `-1` if none stands there. */
+    private fun endOfTypeAt(
+        from: Int,
+        type: (Int) -> IElementType?,
+        text: (Int) -> String,
+        isDeclaredType: (String) -> Boolean,
+    ): Int {
+        var i = from
+        while (type(i) == AsnTypes.LBRACKET) {
+            i = behindBrackets(i, type)
+            if (i < 0) return -1
+            if (type(i) == AsnTypes.IMPLICIT || type(i) == AsnTypes.EXPLICIT) i++
+        }
+        fun isBuiltinWord(index: Int): Boolean = type(index) == AsnTypes.NULL_KEYWORD ||
+            (type(index) == AsnTypes.UPPER_REFERENCE && text(index) in BUILTIN_TYPE_WORDS)
+        if (isBuiltinWord(i)) {
+            while (isBuiltinWord(i)) i++
+            if (text(i - 1) in COLLECTION_KEYWORDS) {
+                var of = i
+                if (type(of) == AsnTypes.SIZE_KEYWORD) of++
+                if (type(of) == AsnTypes.LPAREN) of = behindBrackets(of, type)
+                if (of >= 0 && type(of) == AsnTypes.OF_KEYWORD) {
+                    val named = type(of + 1) == AsnTypes.IDENTIFIER && type(of + 2) in ELEMENT_TYPE_START_TOKENS
+                    return endOfTypeAt(if (named) of + 2 else of + 1, type, text, isDeclaredType)
+                }
+            }
+        } else if (type(i) == AsnTypes.UPPER_REFERENCE) {
+            i++
+            if (type(i) == AsnTypes.DOT) {
+                i++
+                if (type(i) == AsnTypes.AMPERSAND) i++
+                if (type(i) == AsnTypes.UPPER_REFERENCE || type(i) == AsnTypes.IDENTIFIER) i++
+            }
+        } else if (type(i) == AsnTypes.IDENTIFIER && isDeclaredType(text(i))) {
+            i++
+        } else {
+            return -1
+        }
+        if (type(i) == AsnTypes.LBRACE) i = behindBrackets(i, type)
+        while (i >= 0 && type(i) == AsnTypes.LPAREN) i = behindBrackets(i, type)
+        return i
+    }
+
+    private val ELEMENT_TYPE_START_TOKENS = setOf(AsnTypes.UPPER_REFERENCE, AsnTypes.NULL_KEYWORD, AsnTypes.LBRACKET)
+
+    /** The index behind the bracket that closes the one at index [open], `-1` if it is not closed in its assignment. */
+    private fun behindBrackets(open: Int, type: (Int) -> IElementType?): Int {
+        var depth = 0
+        var i = open
+        while (i - open <= MAX_LOOKAHEAD) {
+            when (type(i)) {
+                null, AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return -1
+                AsnTypes.LBRACE, AsnTypes.LPAREN, AsnTypes.LBRACKET -> depth++
+                AsnTypes.RBRACE, AsnTypes.RPAREN, AsnTypes.RBRACKET -> if (--depth == 0) return i + 1
+            }
+            i++
+        }
+        return -1
+    }
+
+    /**
      * Consumes the `)` that closes a constraint. Anything unexpected in front of it is skipped as one error up to the
      * matching `)`. If there is none, the skipping ends in front of whatever ends the surrounding construct, so an
      * unfinished constraint does not swallow the rest of the file. Where something else is missing in front of the
@@ -346,7 +480,9 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         while (!closed && !builder.eof()) {
             val type = builder.tokenType
             if (type in CONSTRAINT_HARD_STOPS) break
-            if (!hasClosingParenthesis && parentheses == 0 && braces == 0 && type in CONSTRAINT_LIST_STOPS) break
+            if (!hasClosingParenthesis && parentheses == 0 && braces == 0 &&
+                (type in CONSTRAINT_LIST_STOPS || isNextAssignmentStart(builder, level))
+            ) break
             when (type) {
                 AsnTypes.LPAREN -> parentheses++
                 AsnTypes.LBRACE -> braces++
@@ -358,6 +494,13 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         }
         if (!skipped && AsnPrecedingTokens.of(builder).typeAt(1) in TOKENS_AWAITING_CONTENT) {
             marker.drop()
+            return true
+        }
+        if (!skipped) {
+            // Nothing to enclose: a plain error stays at the end of the constraint, an empty one would move behind the
+            // white space to the next assignment.
+            marker.drop()
+            builder.error(AsnBundle.message("parser.constraint.unclosed"))
             return true
         }
         val key = if (closed) "parser.constraint.unexpected" else "parser.constraint.unclosed"
@@ -402,11 +545,32 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     /**
      * Whether the current `{` opens the value of a `SEQUENCE OF`/`SET OF`. Its braces can look like every other braced
      * value (`{ a, b }` like named bits, `{ 80 }` like an `OBJECT IDENTIFIER`), so only the declared type decides
-     * ([AsnExpectedTypeScanner]).
+     * ([AsnExpectedTypeScanner]). If that is unknown, e.g. because its declaration is just being edited, a list that
+     * no other value can be (`{ 1, 2 }`) is still recognised by its shape.
      */
     @JvmStatic
-    fun isValueListStart(builder: PsiBuilder, level: Int): Boolean =
-        builder.tokenType == AsnTypes.LBRACE && expectedBuiltinType(builder)?.isCollection == true
+    fun isValueListStart(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != AsnTypes.LBRACE) return false
+        val expected = expectedBuiltinType(builder) ?: return hasValueListShape(builder)
+        return expected.isCollection
+    }
+
+    /** Whether the braces start with a value that is no name and contain a `,` of their own. */
+    private fun hasValueListShape(builder: PsiBuilder): Boolean {
+        val tokens = TokensAhead(builder)
+        val first = tokens.type(1)
+        if (first == AsnTypes.IDENTIFIER || first !in VALUE_START_TOKENS) return false
+        var depth = 0
+        for (i in 0..MAX_LOOKAHEAD) {
+            when (tokens.type(i)) {
+                null, AsnTypes.ASSIGN, AsnTypes.BEGIN, AsnTypes.END -> return false
+                AsnTypes.LBRACE, AsnTypes.LPAREN -> depth++
+                AsnTypes.RBRACE, AsnTypes.RPAREN -> if (--depth == 0) return false
+                AsnTypes.COMMA -> if (depth == 1) return true
+            }
+        }
+        return false
+    }
 
     private fun expectedBuiltinType(builder: PsiBuilder): AsnBuiltinType? =
         AsnExpectedTypeScanner.typeOfValueAt(AsnPrecedingTokens.of(builder))?.builtinType
@@ -538,14 +702,36 @@ object AsnParserUtil : GeneratedParserUtilBase() {
      * already been seen is covered there.
      */
     @JvmStatic
-    fun listSeparator(builder: PsiBuilder, level: Int): Boolean = separator(builder) { it == AsnTypes.IDENTIFIER }
+    fun listSeparator(builder: PsiBuilder, level: Int): Boolean =
+        !isNextAssignmentStart(builder, level) && separator(builder) { it == AsnTypes.IDENTIFIER }
 
     /**
      * [listSeparator] for a `valueList`, whose elements are values of any kind, so a missing `,` is recognised in
      * front of every token that can start a value.
      */
     @JvmStatic
-    fun valueSeparator(builder: PsiBuilder, level: Int): Boolean = separator(builder) { it in VALUE_START_TOKENS }
+    fun valueSeparator(builder: PsiBuilder, level: Int): Boolean =
+        !isNameBeforeBuiltinType(builder, level) && separator(builder) { it in VALUE_START_TOKENS }
+
+    /**
+     * Whether the current token is an `IDENTIFIER` directly followed by a word of a builtin type (`name INTEGER`) or the
+     * start of the next assignment ([isNextAssignmentStart]). No value is ever written like that, so it is the name of
+     * the next assignment: an unclosed value list ends in front of it instead of swallowing the rest of the module. A
+     * zero width guard (`!<<isNameBeforeBuiltinType>>`).
+     */
+    @JvmStatic
+    fun isNameBeforeBuiltinType(builder: PsiBuilder, level: Int): Boolean =
+        (builder.tokenType == AsnTypes.IDENTIFIER && builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE &&
+            wordAhead(builder, 1)?.second in BUILTIN_TYPE_WORDS) || isNextAssignmentStart(builder, level)
+
+    /**
+     * [listSeparator] for the lists of named values and of named bits of a value (`namedValueList`,
+     * `namedBitValueList`): no value is ever written as a name directly followed by a builtin type, so such a name is
+     * the one of the next assignment and ends the list instead of being taken as one more entry.
+     */
+    @JvmStatic
+    fun valueNameSeparator(builder: PsiBuilder, level: Int): Boolean =
+        !isNameBeforeBuiltinType(builder, level) && listSeparator(builder, level)
 
     private val VALUE_START_TOKENS = setOf(
         AsnTypes.IDENTIFIER, AsnTypes.NUMBER, AsnTypes.REAL_NUMBER, AsnTypes.MINUS, AsnTypes.STRING_START,
@@ -587,5 +773,68 @@ object AsnParserUtil : GeneratedParserUtilBase() {
             marker.error(AsnBundle.message("parser.list.separator-extra"))
         }
         return true
+    }
+
+    /**
+     * Whether the current token starts an information object class assignment (X.681 clause 9): a name, `::=` and the
+     * keyword `CLASS`. Used as a zero width guard (`&<<isClassAssignmentStart>>`) in front of `classAssignment`, so it
+     * never consumes anything. The spelling of the name is irrelevant here, see [typeNameWord].
+     */
+    @JvmStatic
+    fun isClassAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        if (type != AsnTypes.UPPER_REFERENCE && type != AsnTypes.IDENTIFIER) return false
+        return builder.lookAhead(1) == AsnTypes.ASSIGN && builder.lookAhead(2) == AsnTypes.CLASS_KEYWORD
+    }
+
+    /**
+     * The separator between two fields of a `classFieldList`, tolerant like [listSeparator]: a missing `,` in front of
+     * the start of another field (`&`, or a word, since a field may be written without its ampersand) is reported
+     * locally and every superfluous `,` is consumed and reported.
+     */
+    @JvmStatic
+    fun classFieldSeparator(builder: PsiBuilder, level: Int): Boolean =
+        !isNextAssignmentStart(builder, level) &&
+            separator(builder) { it == AsnTypes.AMPERSAND || it == AsnTypes.IDENTIFIER || it == AsnTypes.UPPER_REFERENCE }
+
+    /**
+     * Whether the current token starts an information object assignment (X.681 clause 11): a name, the name of a
+     * declared class, `::=` and `{`. Used as a zero width guard (`&<<isObjectAssignmentStart>>`) in front of
+     * `objectAssignment`, so it never consumes anything. Any other word in front of `::= {` stays a value assignment.
+     */
+    @JvmStatic
+    fun isObjectAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != AsnTypes.IDENTIFIER || builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE) return false
+        if (builder.lookAhead(2) != AsnTypes.ASSIGN || builder.lookAhead(3) != AsnTypes.LBRACE) return false
+        val name = wordAhead(builder, 1)?.second ?: return false
+        return typeIndex(builder).declaresClass(name)
+    }
+
+    /**
+     * Whether the current token starts an information object set assignment (X.681 clause 12): a name that starts with
+     * an uppercase letter, the name of a declared class, `::=` and `{`, e.g. `Operations OPERATION ::= { read | write }`.
+     * Used as a zero width guard (`&<<isObjectSetAssignmentStart>>`) in front of `objectSetAssignment`, behind the guard
+     * of the object assignment: both are written the same way and only the first letter of the name tells them apart
+     * (X.681 clauses 7.3 and 7.4), so this is the one place where the grammar looks at the spelling of a name.
+     */
+    @JvmStatic
+    fun isObjectSetAssignmentStart(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType != AsnTypes.UPPER_REFERENCE || builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE) return false
+        if (builder.lookAhead(2) != AsnTypes.ASSIGN || builder.lookAhead(3) != AsnTypes.LBRACE) return false
+        val name = wordAhead(builder, 1)?.second ?: return false
+        return typeIndex(builder).declaresClass(name)
+    }
+
+    /**
+     * Whether the current token is the start of the next assignment (`name ::=` or `name Class ::=`). The body of an
+     * object or of an object set ends in front of it, so a missing `}` does not swallow the rest of the module. A zero
+     * width guard.
+     */
+    @JvmStatic
+    fun isAssignmentAhead(builder: PsiBuilder, level: Int): Boolean {
+        val type = builder.tokenType
+        if (type != AsnTypes.IDENTIFIER && type != AsnTypes.UPPER_REFERENCE) return false
+        if (builder.lookAhead(1) == AsnTypes.ASSIGN) return true
+        return builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE && builder.lookAhead(2) == AsnTypes.ASSIGN
     }
 }

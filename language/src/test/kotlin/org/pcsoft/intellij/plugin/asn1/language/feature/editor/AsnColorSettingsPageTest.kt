@@ -35,24 +35,75 @@ class AsnColorSettingsPageTest : BasePlatformTestCase() {
 
     /**
      * Use case: the user wants to change a color of the ASN.1 language.
-     * Expected: every highlighting key is listed with a readable name.
+     * Expected: every highlighting key is listed once, in the order of its group, with a readable name; the
+     * assignment operator has no key of its own any more.
      */
     fun testEveryKeyIsListed() {
         val keys = page.attributeDescriptors.map { it.key }
         assertEquals(
             listOf(
-                AsnSyntaxHighlighter.KEYWORD, AsnSyntaxHighlighter.ASSIGNMENT, AsnSyntaxHighlighter.OPERATOR,
-                AsnSyntaxHighlighter.NUMBER,
-                AsnSyntaxHighlighter.STRING, AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
-                AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT, AsnSyntaxHighlighter.BRACES,
-                AsnSyntaxHighlighter.COMMA, AsnSyntaxHighlighter.MODULE_NAME,
-                AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME, AsnSyntaxHighlighter.TYPE_NAME,
-                AsnSyntaxHighlighter.FIELD_NAME, AsnSyntaxHighlighter.CONSTANT_NAME, AsnSyntaxHighlighter.BAD_CHARACTER,
-                AsnSyntaxHighlighter.UNRESOLVED_REFERENCE, AsnSyntaxHighlighter.UNUSED_DECLARATION,
+                AsnSyntaxHighlighter.KEYWORD,
+                AsnSyntaxHighlighter.NUMBER, AsnSyntaxHighlighter.STRING, AsnSyntaxHighlighter.VALID_STRING_ESCAPE,
+                AsnSyntaxHighlighter.LINE_COMMENT, AsnSyntaxHighlighter.BLOCK_COMMENT,
+                AsnSyntaxHighlighter.OPERATOR, AsnSyntaxHighlighter.BRACES, AsnSyntaxHighlighter.COMMA,
+                AsnSyntaxHighlighter.MODULE_NAME, AsnSyntaxHighlighter.OID_ARC_NAME, AsnSyntaxHighlighter.VALUE_NAME,
+                AsnSyntaxHighlighter.TYPE_NAME, AsnSyntaxHighlighter.CLASS_NAME, AsnSyntaxHighlighter.FIELD_NAME,
+                AsnSyntaxHighlighter.TYPE_FIELD_NAME, AsnSyntaxHighlighter.OBJECT_NAME, AsnSyntaxHighlighter.OBJECT_SET_NAME,
+                AsnSyntaxHighlighter.CONSTANT_NAME,
+                AsnSyntaxHighlighter.BAD_CHARACTER, AsnSyntaxHighlighter.UNRESOLVED_REFERENCE,
+                AsnSyntaxHighlighter.UNUSED_DECLARATION,
             ),
             keys,
         )
+        assertEquals(keys.size, keys.toSet().size)
         assertTrue(page.attributeDescriptors.none { it.displayName.isBlank() })
+    }
+
+    /**
+     * Use case: the user changes the color of an information object class.
+     * Expected: the class has its own entry (not the one of the type assignments) with its own tag in the demo text,
+     * and its own name in the group "Names".
+     */
+    fun testClassHasItsOwnEntryAndTag() {
+        val tags = page.additionalHighlightingTagToDescriptorMap
+
+        assertSame(AsnSyntaxHighlighter.CLASS_NAME, tags["class"])
+        assertNotSame(AsnSyntaxHighlighter.TYPE_NAME, AsnSyntaxHighlighter.CLASS_NAME)
+        assertEquals(
+            "Names//Information object class name and reference",
+            page.attributeDescriptors.first { it.key == AsnSyntaxHighlighter.CLASS_NAME }.displayName,
+        )
+    }
+
+    /**
+     * Use case: the color settings show the highlightings as a tree of groups, not as one long list.
+     * Expected: only the keyword stands alone; every other entry is written as `Group//Name`, so the platform shows
+     * it below its group; the groups are the five of the page.
+     */
+    fun testEntriesAreGrouped() {
+        val names = page.attributeDescriptors.associate { it.key to it.displayName }
+
+        assertFalse(names.getValue(AsnSyntaxHighlighter.KEYWORD).contains("//"))
+        val grouped = names.filterKeys { it != AsnSyntaxHighlighter.KEYWORD }.values
+        for (name in grouped) {
+            val parts = name.split("//")
+            assertEquals(name, 2, parts.size)
+            assertTrue(name, parts.none { it.isBlank() })
+        }
+        assertEquals(
+            setOf("Literals", "Comments", "Operators and punctuation", "Names", "Errors and hints"),
+            grouped.map { it.substringBefore("//") }.toSet(),
+        )
+    }
+
+    /**
+     * Use case: the names of the entries are shown in a dialog, where an ampersand marks a mnemonic and is not drawn.
+     * Expected: no name of the page contains an ampersand, so none is shown wrongly.
+     */
+    fun testNamesContainNoAmpersand() {
+        assertTrue(page.attributeDescriptors.none { it.displayName.contains('&') })
+        assertEquals("Names//Class type field name and reference", page.attributeDescriptors
+            .first { it.key == AsnSyntaxHighlighter.TYPE_FIELD_NAME }.displayName)
     }
 
     /**

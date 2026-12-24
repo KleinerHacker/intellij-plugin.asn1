@@ -65,7 +65,7 @@ class AsnParserErrorMessageTest : BasePlatformTestCase() {
             "x INTEGER (ALL 5) ::= 1" to "EXCEPT expected",
             "x SEQUENCE OF INTEGER (WITH (1)) ::= { }" to "COMPONENT or COMPONENTS expected",
             "x BIT STRING { f() } ::= { }" to "<number or value reference> expected",
-            "x ENUMERATED { , on } ::= on" to "identifier expected",
+            "x ENUMERATED { , on } ::= on" to "This ',' is superfluous",
         )
         for ((body, expected) in cases) {
             assertEquals(body, expected, firstMessage(body))

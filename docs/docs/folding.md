@@ -16,6 +16,11 @@ opened; lists with a short content and all constraints are collapsed.
 | Named bit value                      | Between `{` and `}`, spanning lines only | `{ urgent, active }`, content kept |
 | Named bit list of `BIT STRING`       | Between `{` and `}`, spanning lines only | `{ urgent(0), active(1) }`, content kept |
 | Enumeration list of `ENUMERATED`     | Between `{` and `}`, spanning lines only | `{ red, green(2) }`, content kept |
+| Field list of a `CLASS`              | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
+| `WITH SYNTAX` list                   | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
+| Body of an information object        | Between `{` and `}`, spanning lines only | `{ CODE 1 ARGUMENT BOOLEAN }`, content in one line, expanded by default |
+| Body of an information object set    | Between `{` and `}`, spanning lines only | `{ read \| write }`, content in one line, expanded by default |
+| Optional group of `WITH SYNTAX`      | Between `[` and `]`, spanning lines only | `[...]`, brackets visible |
 | Constraint                           | Between `(` and `)`, also in one line    | `(...)`, parentheses visible, collapsed |
 
 ```text
@@ -41,12 +46,20 @@ Folding the module shows `Test DEFINITIONS ::= ...`. Folding the declaration of 
 folding its value `p SEQUENCE { ... } ::= {...}`. Every nested structure, in the declaration as well as in the value,
 can be folded on its own.
 
+## Body of an information object in the raw notation
+
+A folded body written in the raw notation (`{ &Argument BOOLEAN, &code 1 }`) is shown as if it was written in the notation
+of `WITH SYNTAX` of its class, in the order of the list: `{ CODE 1 ARGUMENT BOOLEAN }`; it is cut at the right margin like
+every body of an object. If the class has no `WITH SYNTAX` list, only `{...}` is shown. A body in the notation of
+`WITH SYNTAX` is shown as it is written.
+
 ## Notes
 
 * A structure or value written in a single line, e.g. `SEQUENCE { a INTEGER }` or `{ a 1 }`, cannot be folded.
 * A module without `BEGIN` or `END` (while it is typed) has no region.
 * A `CHOICE` value (`kind: value`) has no braces of its own; a braced value inside of it folds.
 * The object identifier of the module header is not folded.
+* The regions of a class are expanded by default; nested `[ ]` groups fold on their own.
 
 ## Object Identifier, Named Bit and Enumeration Lists
 

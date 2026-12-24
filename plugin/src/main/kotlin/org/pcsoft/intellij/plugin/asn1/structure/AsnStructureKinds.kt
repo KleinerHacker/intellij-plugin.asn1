@@ -28,6 +28,10 @@ val AsnStructureKind.icon: Icon
         AsnStructureKind.CHOICE -> AsnIcons.CHOICE
         AsnStructureKind.SEQUENCE_OF -> AsnIcons.SEQUENCE_OF
         AsnStructureKind.SET_OF -> AsnIcons.SET_OF
+        AsnStructureKind.CLASS -> AsnIcons.CLASS
+        AsnStructureKind.OBJECT -> AsnIcons.OBJECT
+        AsnStructureKind.OBJECT_SET -> AsnIcons.OBJECT_SET
+        AsnStructureKind.TYPE_FIELD -> AsnIcons.TYPE_FIELD
     }
 
 /** The kind of a node of the type [builtinType], or [fallback] if the type has no kind of its own. */

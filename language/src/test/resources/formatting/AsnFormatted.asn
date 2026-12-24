@@ -15,10 +15,10 @@ DEFINITIONS
     flag BOOLEAN ::= TRUE -- trailing comment
 
     shape SEQUENCE {
-        width [0] INTEGER,
+        width  [0] INTEGER,
         height [1] INTEGER
     } ::= {
-        width 4,
+        width  4,
         height 2
     }
 

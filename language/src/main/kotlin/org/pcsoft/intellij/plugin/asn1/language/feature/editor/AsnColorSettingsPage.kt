@@ -39,8 +39,6 @@ class AsnColorSettingsPage : ColorSettingsPage {
 
     override fun getAttributeDescriptors(): Array<AttributesDescriptor> = arrayOf(
         AttributesDescriptor(AsnBundle.message("color-settings.keyword"), AsnSyntaxHighlighter.KEYWORD),
-        AttributesDescriptor(AsnBundle.message("color-settings.assignment"), AsnSyntaxHighlighter.ASSIGNMENT),
-        AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.number"), AsnSyntaxHighlighter.NUMBER),
         AttributesDescriptor(AsnBundle.message("color-settings.string"), AsnSyntaxHighlighter.STRING),
         AttributesDescriptor(
@@ -49,13 +47,18 @@ class AsnColorSettingsPage : ColorSettingsPage {
         ),
         AttributesDescriptor(AsnBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
         AttributesDescriptor(AsnBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
         AttributesDescriptor(AsnBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
         AttributesDescriptor(AsnBundle.message("color-settings.module-name"), AsnSyntaxHighlighter.MODULE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.oid-arc-name"), AsnSyntaxHighlighter.OID_ARC_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.value-name"), AsnSyntaxHighlighter.VALUE_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.type-name"), AsnSyntaxHighlighter.TYPE_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.class-name"), AsnSyntaxHighlighter.CLASS_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.field-name"), AsnSyntaxHighlighter.FIELD_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.type-field-name"), AsnSyntaxHighlighter.TYPE_FIELD_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.object-name"), AsnSyntaxHighlighter.OBJECT_NAME),
+        AttributesDescriptor(AsnBundle.message("color-settings.object-set-name"), AsnSyntaxHighlighter.OBJECT_SET_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.constant-name"), AsnSyntaxHighlighter.CONSTANT_NAME),
         AttributesDescriptor(AsnBundle.message("color-settings.bad-character"), AsnSyntaxHighlighter.BAD_CHARACTER),
         AttributesDescriptor(
@@ -88,6 +91,12 @@ class AsnColorSettingsPage : ColorSettingsPage {
             <value>limit</value> <type>Grade</type> ::= 5
             <value>tagged</value> [APPLICATION 1] EXPLICIT <builtin>INTEGER</builtin> ::= 7
             <value>code</value> <builtin>IA5String</builtin> (SIZE (1..4) ^ FROM ("A".."Z")) ::= <string>"AB"</string>
+            <class>Operation</class> ::= CLASS { <field>&code</field> <builtin>INTEGER</builtin> UNIQUE, <typefield>&Argument</typefield> OPTIONAL }
+                WITH SYNTAX { CODE <field>&code</field> [ARGUMENT <typefield>&Argument</typefield>] }
+            <object>read</object> <class>Operation</class> ::= { CODE 1 ARGUMENT <builtin>INTEGER</builtin> }
+            <object>write</object> <class>Operation</class> ::= { <field>&code</field> 2<comma>,</comma> <typefield>&Argument</typefield> <builtin>INTEGER</builtin> }
+            <objectset>Operations</objectset> <class>Operation</class> ::= { <object>read</object> | <object>write</object> }
+            <type>Invoke</type> ::= <builtin>SEQUENCE</builtin> { <field>opcode</field> <class>Operation</class>.<field>&code</field> (<objectset>Operations</objectset>{@<field>opcode</field>}) }
 
             END
         """.trimIndent()
@@ -97,7 +106,11 @@ class AsnColorSettingsPage : ColorSettingsPage {
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
             "value" to AsnSyntaxHighlighter.VALUE_NAME,
             "type" to AsnSyntaxHighlighter.TYPE_NAME,
+            "class" to AsnSyntaxHighlighter.CLASS_NAME,
             "field" to AsnSyntaxHighlighter.FIELD_NAME,
+            "typefield" to AsnSyntaxHighlighter.TYPE_FIELD_NAME,
+            "object" to AsnSyntaxHighlighter.OBJECT_NAME,
+            "objectset" to AsnSyntaxHighlighter.OBJECT_SET_NAME,
             "constant" to AsnSyntaxHighlighter.CONSTANT_NAME,
             "builtin" to AsnSyntaxHighlighter.KEYWORD,
             "string" to AsnSyntaxHighlighter.STRING,

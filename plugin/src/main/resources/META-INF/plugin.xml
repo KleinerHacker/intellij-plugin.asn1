@@ -34,17 +34,32 @@
 
         <h3>Navigation</h3>
         <ul>
-            <li><b>Structure view</b> &mdash; modules, their value and type assignments (the latter with an icon of their own) and the
+            <li><b>Structure view</b> &mdash; modules, their value and type assignments (the latter with an icon of their own), the fields
+                of information object classes (with the phrase of their <code>WITH SYNTAX</code> list in gray) and the
                 components and elements of structured types, with own icons, alphabetical sorting, switchable attributes, constraints, values
                 and compact nested lists, and marked errors and warnings.</li>
             <li><b>Breadcrumbs</b> &mdash; the path from the module to the element at the caret, including
-                components, enumeration items, named bits and the parts of a value.</li>
-            <li><b>Sticky lines</b> &mdash; the module, every type assignment of a structure and every nested
+                classes, class fields (also from inside <code>WITH SYNTAX</code>), components, enumeration items, named bits and the parts of a value.</li>
+            <li><b>Sticky lines</b> &mdash; the module, every class assignment, every type assignment of a structure and every nested
                 <code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> with a name stay visible at the top of the editor while scrolling.</li>
         </ul>
 
         <h3>Language</h3>
         <ul>
+            <li><b>Information from objects</b> &mdash; <code>OPERATION.&amp;ArgumentType</code> (ITU-T X.681 clause 14)
+                as a type wherever a type is written, including inline component types, with references to the class
+                and the field, the same highlighting as their definitions and completion, popping up automatically
+                behind <code>.</code>.</li>
+            <li><b>Table constraints</b> &mdash; <code>OPERATION.&amp;ArgumentType ({Operations}{@operationCode})</code>
+                (ITU-T X.682 clauses 10 to 12), with references to the object set and a relational reference to a
+                sibling component, checks and completion.</li>
+            <li><b>Information objects</b> &mdash; <code>read OPERATION ::= { CODE 1 ARGUMENT INTEGER }</code> in the raw
+                notation (<code>&amp;code 1</code>) and in the notation of <code>WITH SYNTAX</code>, with references to the
+                class, its fields and other objects, an own color, checks, completion and folding.</li>
+            <li><b>Information object sets</b> &mdash; <code>Operations OPERATION ::= { read | write ^ Other, ... }</code>
+                with the operators <code>|</code>, <code>^</code>, <code>EXCEPT</code> and <code>ALL EXCEPT</code>, the extension
+                marker, references to objects and other sets, an own color (bold), checks, completion, folding and an own
+                formatter option.</li>
             <li><b>Module definition</b> &mdash; the module header including the object identifier and the encoding,
                 tag and extension defaults is parsed; incomplete text is tolerated while typing.</li>
             <li><b>Syntax highlighting</b> &mdash; keywords, <code>::=</code>, numbers, comments, braces, module name
@@ -54,12 +69,14 @@
                 references.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code>, <code>( )</code> and <code>[ ]</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
-                multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code> and their multi-line values
+                multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>, their multi-line values, the field list
+                and the <code>WITH SYNTAX</code> list of a class (with its <code>[ ]</code> groups)
                 between the braces, every nested structure on its own, shown as <code>...</code> and expanded by
                 default; a multi-line object identifier value, named bit value, named bit list or enumeration item list keeps its content in one line
                 (<code>{ iso(1) 3 }</code>) and is collapsed by default up to the right margin; a constraint
                 folds between its parentheses (<code>(...)</code>) and is always collapsed by default.</li>
-            <li><b>Code formatting</b> &mdash; <i>Reformat Code</i> lays out the module header and the module body (one indent per value and type assignment). The position and the layout of the object identifier, of <code>DEFINITIONS</code>, of the elements behind it, of <code>::=</code> and of <code>BEGIN</code>, the space around <code>::=</code>, within braces and parentheses (also when empty), in front of opening braces and parentheses, the number of blank lines behind <code>BEGIN</code> and in front of <code>END</code> (and whether further ones are kept), the right margin and the indent options are set in the code style of ASN.1. Lists between braces (structures, enumerations, bit strings, object identifier values, <code>WITH COMPONENTS</code>) are laid out in one line or wrapped, always, if they do not fit or above a number of elements; the spaces around the constraint operators, commas and colons are set as well, and the number of blank lines before and behind structures, enumerations and bit strings.</li>
+            <li><b>Code formatting</b> &mdash; <i>Reformat Code</i> lays out the module header and the module body (one indent per value and type assignment). The position and the layout of the object identifier, of <code>DEFINITIONS</code>, of the elements behind it, of <code>::=</code> and of <code>BEGIN</code>, the space around <code>::=</code>, within braces and parentheses (also when empty), in front of opening braces and parentheses, the number of blank lines behind <code>BEGIN</code> and in front of <code>END</code> (and whether further ones are kept), the right margin and the indent options are set in the code style of ASN.1. Lists between braces (structures, enumerations, bit strings, object identifier values, <code>WITH COMPONENTS</code>) are laid out in one line or wrapped, always, if they do not fit or above a number of elements; the spaces around the constraint operators, commas and colons are set as well, and the number of blank lines before and behind structures, enumerations, bit strings and classes; class fields and the
+                <code>WITH SYNTAX</code> list are laid out like structures, with the spaces within and in front of the <code>[ ]</code> groups set as well. The parts of the elements of a wrapped list (name, type or value, <code>OPTIONAL</code>, <code>DEFAULT</code>) are aligned in columns, with one switch each for structures, classes, objects in the raw notation, objects in the <code>WITH SYNTAX</code> notation and <code>WITH COMPONENTS</code>. The body of an information object is laid out in phrases like the <code>WITH SYNTAX</code> list, with its own settings for the body and for the parts of one phrase (in one line, wrapped if they do not fit, always wrapped or wrapped above a number of parts), separately for the raw notation (always wrapped by default) and the <code>WITH SYNTAX</code> notation (in one line if it fits, by default).</li>
             <li><b>Strings over several lines</b> &mdash; a character string that spans several lines is reported (the line break and the spaces next to it are not part of its value), with a quickfix that writes it in one line.</li>
             <li><b>Quote handling</b> &mdash; typing <code>"</code> or <code>'</code> inserts its matching partner
                 automatically, and wraps a text selection in the typed quote instead of replacing it.</li>
@@ -68,7 +85,10 @@
                 <code>/* */</code>, so no part of it turns back into code.</li>
             <li><b>Completion</b> &mdash; the tag default <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code>
                 and <code>AUTOMATIC TAGS</code>, and the module keywords <code>DEFINITIONS</code>,
-                <code>BEGIN</code> and <code>END</code>.</li>
+                <code>BEGIN</code> and <code>END</code>. Where a name may be written only once (fields of an
+                information object and of a <code>WITH SYNTAX</code> list, components of a <code>SEQUENCE</code> or
+                <code>SET</code> value and of <code>WITH COMPONENTS</code>, named bits of a <code>BIT STRING</code>
+                value) the names written already stay in the list, in red letters and behind the others.</li>
             <li><b>Tagging</b> &mdash; tagged types (<code>[APPLICATION 5] IMPLICIT INTEGER</code>, also several tags
                 in a row) in front of every type, component and collection element, with highlighting, bracket
                 matching, completion of classes and modes and formatting in one line. <code>IMPLICIT</code> in front
@@ -103,6 +123,16 @@
                 number of levels for the checks of values, components, tags and constraints; unresolved names in red
                 letters, cycles, duplicates and names of builtin types as errors; type assignments that are not
                 referenced are reported as unused.</li>
+            <li><b>Information object class</b> &mdash; <code>Name ::= CLASS { &amp;code INTEGER UNIQUE, &amp;Argument OPTIONAL }
+                WITH SYNTAX { CODE &amp;code [ARGUMENT &amp;Argument] }</code> (X.681) with value fields (<code>&amp;lower</code>,
+                shown like Java fields) and type fields (<code>&amp;Upper</code>, shown like Java generic types), keywords
+                <code>CLASS</code>, <code>UNIQUE</code> and <code>SYNTAX</code>, optional nested <code>[ ]</code> groups, fields in
+                <code>WITH SYNTAX</code> that navigate, rename and are reported when unknown, completion everywhere (types only
+                for value fields, fields with their ampersand), errors with quickfixes for a missing ampersand, a type on a type
+                field and <code>UNIQUE</code> on a type field.</li>
+            <li><b>Information object checks</b> &mdash; a missing mandatory field is written by a quickfix with a default
+                value, an object nothing refers to is shown as unused (with a quickfix removing it), and the value of a
+                field is checked against the type of the field.</li>
             <li><b>Extract type</b> &mdash; an intention moves the type of a value assignment or type assignment, with its
                 tags and constraints, into a type assignment of its own (again and again) and starts the in place rename
                 of the new name, optionally replacing the same type in the whole module (identical types, or

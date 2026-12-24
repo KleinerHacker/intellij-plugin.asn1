@@ -52,6 +52,7 @@ DEFINITIONS
     -- Enumerations, with automatic, literal and referenced values
     blueValue INTEGER ::= 5
     colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
+    signedLevel ENUMERATED { low(-1), zero(0), high(1) } ::= low
 
     -- Object identifier values
     countryArc INTEGER ::= 840
@@ -333,6 +334,85 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     typedLevels Levels ::= { 1, 2 }
     typedTagged TaggedLevel ::= 5
     typedNames Names ::= { name "a" }
+
+    -- Information object classes: value fields, type fields, UNIQUE, OPTIONAL, DEFAULT and WITH SYNTAX with optional groups
+    OPERATION ::= CLASS {
+        &code INTEGER UNIQUE,
+        &name UTF8String OPTIONAL,
+        &retries INTEGER DEFAULT 3,
+        &Argument,
+        &Result OPTIONAL,
+        &Fallback DEFAULT INTEGER
+    }
+    WITH SYNTAX {
+        CODE &code
+        [NAME &name [RETRIES &retries]]
+        ARGUMENT &Argument
+        [RESULT &Result, FALLBACK &Fallback]
+    }
+    NOTHING ::= CLASS { }
+
+    -- Information objects: the raw notation with ampersand fields and the notation of WITH SYNTAX
+    rawOperation OPERATION ::= {
+        &code 1,
+        &name "read",
+        &retries 3,
+        &Argument INTEGER,
+        &Result OCTET STRING
+    }
+    syntaxOperation OPERATION ::= {
+        CODE 2
+        NAME "write"
+        RETRIES 5
+        ARGUMENT INTEGER
+        RESULT BOOLEAN, FALLBACK NULL
+    }
+    minimalOperation OPERATION ::= {
+        CODE 3
+        ARGUMENT OCTET STRING
+    }
+    indirectOperation OPERATION ::= {
+        CODE 4
+        ARGUMENT OPERATION.&code
+    }
+    indirectRawOperation OPERATION ::= {
+        &code 5,
+        &Argument OPERATION.&code
+    }
+
+    -- Information object sets: objects and sets as elements, union, intersection, exclusion, extension, groups, inline objects
+    AllOperations OPERATION ::= { rawOperation | syntaxOperation | minimalOperation }
+    SomeOperations OPERATION ::= { rawOperation UNION syntaxOperation }
+    SingleOperation OPERATION ::= { minimalOperation }
+    CommonOperations OPERATION ::= { AllOperations ^ SomeOperations }
+    SharedOperations OPERATION ::= { AllOperations INTERSECTION SomeOperations }
+    OtherOperations OPERATION ::= { AllOperations EXCEPT rawOperation }
+    RestOperations OPERATION ::= { ALL EXCEPT AllOperations }
+    ExtensibleOperations OPERATION ::= { rawOperation, ... }
+    FurtherOperations OPERATION ::= { rawOperation, ..., syntaxOperation }
+    OpenOperations OPERATION ::= { ... }
+    GroupedOperations OPERATION ::= { (rawOperation | syntaxOperation) ^ AllOperations }
+    InlineOperations OPERATION ::= { { CODE 9 ARGUMENT INTEGER } | minimalOperation }
+
+    -- Information from objects (X.681 clause 14): a type field and a value field as a type, at a type assignment,
+    -- a value assignment, a component type and a SEQUENCE OF element type
+    ArgumentType ::= OPERATION.&Argument
+    invokeOpcode OPERATION.&code ::= 1
+    Invoke ::= SEQUENCE {
+        opcode OPERATION.&code,
+        argument OPERATION.&Argument
+    }
+    Arguments ::= SEQUENCE OF OPERATION.&Argument
+    -- A value of a type instantiated through a value field (opcode) and through an open type field (argument),
+    -- checked against the value field's own declared type (OPERATION.&code is INTEGER) the same way as any other type
+    anInvoke Invoke ::= { opcode 1, argument 2 }
+
+    -- Table constraints (X.682 clauses 10 to 12): a simple table constraint and a relational ("at") constraint
+    InvokeConstrained ::= SEQUENCE {
+        opcode OPERATION.&code ({AllOperations}),
+        argument OPERATION.&Argument ({AllOperations}{@opcode})
+    }
+    anInvokeConstrained InvokeConstrained ::= { opcode 1, argument 2 }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END

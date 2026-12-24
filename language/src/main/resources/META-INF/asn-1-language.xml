@@ -41,6 +41,14 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnTagAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectIdentifierAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnClassAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectSetAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectClassFieldTypeAnnotator"/>
         <localInspection language="ASN.1"
                          shortName="AsnModuleFileName"
                          bundle="messages.AsnBundle"
@@ -167,7 +175,8 @@
                                               descriptionKey="inlay.oid-arcs.description"/>
         <codeInsight.inlayActionHandler handlerId="asn1.tag.modes.click"
                                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayActionHandler"/>
-        <colorSettingsPage implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"/>
+        <colorSettings implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"
+                       displayName="ASN.1"/>
         <additionalTextAttributes scheme="Default" file="colorSchemes/ASN1.xml"/>
         <additionalTextAttributes scheme="Darcula" file="colorSchemes/ASN1Darcula.xml"/>
 
@@ -192,6 +201,8 @@
 
         <completion.contributor language="ASN.1"
                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnCompletionContributor"/>
+
+        <typedHandler implementation="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDotTypedHandler"/>
 
         <psi.referenceContributor language="ASN.1"
                                   implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>

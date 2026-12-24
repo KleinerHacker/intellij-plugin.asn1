@@ -78,6 +78,8 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
 
     private val removeUnused = fix("quickfix.declaration.remove-unused")
 
+    private val addMissingFields = fix("quickfix.object.add-missing-fields")
+
     private val constraintHeader = "AUTOMATIC TAGS "
 
     /**
@@ -250,6 +252,13 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
             "annotator.named-bit.name.duplicate", "x BIT STRING { a(0), ${OPEN}a$CLOSE(1) } ::= '0'B",
         ),
         Case("annotator.named-bit.number.duplicate", "x BIT STRING { a(0), b(${OPEN}0$CLOSE) } ::= '0'B"),
+        Case("annotator.named-bit.number.negative", "x BIT STRING { a(${OPEN}-1$CLOSE) } ::= '0'B"),
+        Case(
+            "annotator.number.negative-zero", "x INTEGER ::= ${OPEN}-0$CLOSE", severity = HighlightSeverity.WEAK_WARNING,
+            fixes = listOf(fix("quickfix.number.remove-minus")), after = "x INTEGER ::= 0",
+        ),
+        Case("annotator.number.not-whole", "x BIT STRING { a(${OPEN}1.5$CLOSE) } ::= '0'B"),
+        Case("annotator.oid.number.negative", "x OBJECT IDENTIFIER ::= { 1 ${OPEN}-2$CLOSE }"),
         Case(
             "annotator.named-bit.unused", "x BIT STRING { a(0), ${OPEN}b$CLOSE(1) } ::= { a }", args = listOf("b"),
             severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("b(1)"),
@@ -288,6 +297,158 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
     )
 
+    private val classCases = listOf(
+        Case("annotator.class-assignment.field-list-missing", "OP ::= CLASS"),
+        Case("annotator.class-assignment.syntax-list-missing", "OP ::= CLASS { &a INTEGER } WITH SYNTAX"),
+        Case("annotator.class-field.name.duplicate", "OP ::= CLASS { &a INTEGER, &a INTEGER }"),
+        Case("annotator.class-field.name-missing", "OP ::= CLASS { & }"),
+        Case(
+            "annotator.class-field.ampersand-missing", "OP ::= CLASS { code INTEGER }",
+            fixes = listOf(fix("quickfix.class-field.add-ampersand", "code")), after = "OP ::= CLASS { &code INTEGER }",
+        ),
+        Case("annotator.class-field.type-missing", "OP ::= CLASS { &code }"),
+        Case("annotator.component.optionality-repeated", "x SEQUENCE { a INTEGER OPTIONAL OPTIONAL } ::= { }"),
+        Case("annotator.class-field.keyword-repeated", "OP ::= CLASS { &code INTEGER UNIQUE UNIQUE }"),
+        Case("annotator.class-field.default-value-expected", "OP ::= CLASS { &code INTEGER DEFAULT INTEGER }"),
+        Case("annotator.class-field.default-type-expected", "OP ::= CLASS { &Arg DEFAULT 3 }"),
+        Case(
+            "annotator.class-field.type-not-allowed", "OP ::= CLASS { &Arg INTEGER }",
+            fixes = listOf(fix("quickfix.class-field.remove-type")), after = "OP ::= CLASS { &Arg }",
+        ),
+        Case(
+            "annotator.class-field.unique-not-allowed", "OP ::= CLASS { &Arg UNIQUE }",
+            fixes = listOf(fix("quickfix.class-field.remove-unique")), after = "OP ::= CLASS { &Arg }",
+        ),
+        Case(
+            "annotator.syntax.ampersand-missing", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE code }",
+            fixes = listOf(fix("quickfix.class-field.add-ampersand", "code")),
+            after = "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code }",
+        ),
+        Case("annotator.syntax.field-name-missing", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE & }"),
+        Case(
+            "annotator.syntax.field-unknown", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &other }",
+            args = listOf("other"),
+        ),
+        Case("annotator.syntax.unexpected", "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code 5 }"),
+    )
+
+    private val objectClass =
+        "OP ::= CLASS { &code INTEGER UNIQUE, &name UTF8String OPTIONAL, &Arg } WITH SYNTAX { CODE &code [NAME &name] ARG &Arg }"
+
+    private val objectCases = listOf(
+        Case(
+            "annotator.object.class-unknown", wrap = false, args = listOf("OP"),
+            text = "A DEFINITIONS ::= BEGIN OP ::= CLASS { &code INTEGER } END B DEFINITIONS ::= BEGIN x ${OPEN}OP$CLOSE ::= { code 1 } END",
+        ),
+        Case("annotator.object.field-unknown", "$objectClass a OP ::= { &code 1, &${OPEN}other$CLOSE 2, &Arg INTEGER }", args = listOf("other")),
+        Case("annotator.object.field-duplicate", "$objectClass a OP ::= { &code 1, &${OPEN}code$CLOSE 2, &Arg INTEGER }", args = listOf("code")),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { &Arg INTEGER }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("{ &Arg INTEGER, &code 0 }"),
+        ),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { ARG INTEGER }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("{ ARG INTEGER CODE 0 }"),
+        ),
+        Case(
+            "annotator.object.field-missing", "$objectClass ${OPEN}a$CLOSE OP ::= { }", args = listOf("code"),
+            fixes = listOf(addMissingFields), afterContains = listOf("&code 0"),
+        ),
+        Case(
+            "annotator.object.value-type-mismatch", "$objectClass a OP ::= { &code ${OPEN}\"x\"$CLOSE, &Arg INTEGER }",
+            args = listOf("code", "INTEGER"),
+        ),
+        Case(
+            "annotator.object.unused", "$objectClass ${OPEN}a$CLOSE OP ::= { &code 1, &Arg INTEGER }", args = listOf("a"),
+            severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("&code 1"),
+        ),
+        Case("annotator.object.value-missing", "$objectClass a OP ::= { &${OPEN}code$CLOSE, &Arg INTEGER }", args = listOf("code")),
+        Case("annotator.object.type-missing", "$objectClass a OP ::= { &code 1, &${OPEN}Arg$CLOSE }", args = listOf("Arg")),
+        Case("annotator.object.item-unexpected", "$objectClass a OP ::= { &code 1, &Arg INTEGER, ${OPEN}7$CLOSE }"),
+        Case("annotator.object.word-unknown", "$objectClass a OP ::= { CODE 1 ${OPEN}BOGUS$CLOSE ARG INTEGER }", args = listOf("BOGUS")),
+        Case("annotator.object.syntax-missing", "P ::= CLASS { &a INTEGER } b P ::= { ${OPEN}A$CLOSE 1 }"),
+        Case("annotator.object.separator-missing", "$objectClass a OP ::= { &code 1 ${OPEN}&${CLOSE}Arg INTEGER }"),
+        Case("annotator.object.comma-unexpected", "$objectClass a OP ::= { &code 1,${OPEN},$CLOSE &Arg INTEGER }"),
+        Case(
+            "annotator.object.unique-duplicate", args = listOf("code"),
+            text = "$objectClass a OP ::= { CODE 1 ARG INTEGER } b OP ::= { CODE ${OPEN}1$CLOSE ARG INTEGER }",
+        ),
+    )
+
+    private val setClass =
+        "OP ::= CLASS { &code INTEGER UNIQUE } WITH SYNTAX { CODE &code } OTHER ::= CLASS { &id INTEGER } " +
+            "one OP ::= { CODE 1 } two OP ::= { CODE 2 } foreign OTHER ::= { &id 5 } plain INTEGER ::= 5"
+
+    private val objectSetCases = listOf(
+        Case(
+            "annotator.object-set.class-unknown", wrap = false, args = listOf("OP"),
+            text = "A DEFINITIONS ::= BEGIN OP ::= CLASS { &code INTEGER } END B DEFINITIONS ::= BEGIN S ${OPEN}OP$CLOSE ::= { } END",
+        ),
+        Case("annotator.object-set.empty", "$setClass S OP ::= ${OPEN}{ }$CLOSE"),
+        Case("annotator.object-set.element-unknown", "$setClass S OP ::= { ${OPEN}missing$CLOSE }", args = listOf("missing")),
+        Case(
+            "annotator.object-set.element-class", "$setClass S OP ::= { ${OPEN}foreign$CLOSE }",
+            args = listOf("foreign", "OTHER", "OP"),
+        ),
+        Case("annotator.object-set.element-cycle", "$setClass S OP ::= { ${OPEN}S$CLOSE | one }", args = listOf("S")),
+        Case("annotator.object-set.operand-missing", "$setClass S OP ::= { ${OPEN}|$CLOSE one }", args = listOf("|")),
+        Case("annotator.object-set.operator-missing", "$setClass S OP ::= { one ${OPEN}two$CLOSE }"),
+        Case("annotator.object-set.all-except", "$setClass S OP ::= { ${OPEN}ALL$CLOSE one }"),
+        Case("annotator.object-set.comma-unexpected", "$setClass S OP ::= { one${OPEN},$CLOSE two }"),
+        Case("annotator.object-set.extension-twice", "$setClass S OP ::= { one, ..., ${OPEN}...$CLOSE }"),
+        Case("annotator.object-set.extension-separator", "$setClass S OP ::= { one ${OPEN}...$CLOSE }"),
+        Case("annotator.object-set.extension-misplaced", "$setClass S OP ::= { (one ${OPEN}...$CLOSE) }"),
+        Case("annotator.object-set.item-unexpected", "$setClass S OP ::= { one ${OPEN}5$CLOSE }"),
+        Case("annotator.object-set.group-unclosed", "$setClass S OP ::= { ${OPEN}($CLOSE one }"),
+        Case(
+            "annotator.object-set.unused",
+            "OP ::= CLASS { &code INTEGER } WITH SYNTAX { CODE &code } one OP ::= { CODE 1 } ${OPEN}S$CLOSE OP ::= { one }", args = listOf("S"),
+            severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused), afterLacks = listOf("S OP"),
+        ),
+    )
+
+    private val fieldClass =
+        "OP ::= CLASS { &code INTEGER UNIQUE, &Argument } WITH SYNTAX { CODE &code ARGUMENT &Argument }"
+    private val fieldObjects = "$fieldClass firstOp OP ::= { CODE 1 ARGUMENT INTEGER } Operations OP ::= { firstOp }"
+
+    private val objectClassFieldCases = listOf(
+        Case(
+            "annotator.object-class-field.class-unknown", wrap = false, args = listOf("OP"),
+            text = "A DEFINITIONS ::= BEGIN OP ::= CLASS { &code INTEGER } END " +
+                "B DEFINITIONS ::= BEGIN x ${OPEN}OP$CLOSE.&code ::= 1 END",
+        ),
+        Case(
+            "annotator.object-class-field.ampersand-missing", "$fieldClass x OP.${OPEN}code$CLOSE ::= 1",
+            fixes = listOf(fix("quickfix.class-field.add-ampersand", "code")), after = "$fieldClass x OP.&code ::= 1",
+        ),
+        Case(
+            "annotator.object-class-field.field-unknown", "$fieldClass x OP.${OPEN}&other$CLOSE ::= 1",
+            args = listOf("other"),
+        ),
+        Case(
+            "annotator.constraint.table.not-field-type",
+            "$fieldObjects x SEQUENCE { a INTEGER (${OPEN}{Operations}$CLOSE) } ::= { a 1 }",
+        ),
+        Case(
+            "annotator.constraint.table.set-unknown",
+            "$fieldObjects x OP.&code ({${OPEN}missing$CLOSE}) ::= 1", args = listOf("missing"),
+        ),
+        Case(
+            "annotator.constraint.table.class-mismatch",
+            "$fieldObjects OTHER2 ::= CLASS { &id INTEGER } otherObj OTHER2 ::= { &id 1 } OtherSet OTHER2 ::= { otherObj } " +
+                "x OP.&code ({${OPEN}OtherSet$CLOSE}) ::= 1",
+        ),
+        Case(
+            "annotator.constraint.relational.unknown",
+            "$fieldObjects x SEQUENCE { a OP.&code, b OP.&Argument ({Operations}{@${OPEN}missing$CLOSE}) } ::= { a 1, b INTEGER }",
+            args = listOf("missing"),
+        ),
+        Case(
+            "annotator.constraint.relational.no-structure",
+            "$fieldObjects x OP.&code ({Operations}{@${OPEN}a$CLOSE}) ::= 1", args = listOf("a"),
+        ),
+    )
+
     private val tagCases = listOf(
         Case(
             "annotator.tag.universal", "x [${OPEN}UNIVERSAL$CLOSE 2] INTEGER ::= 1", severity = HighlightSeverity.WARNING,
@@ -308,6 +469,7 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     private fun component(type: String) = "x SEQUENCE { c $type OPTIONAL } ::= { }"
 
     private val constraintCases = listOf(
+        Case("annotator.constraint.keyword-repeated", "x UTF8String (SIZE SIZE (1)) ::= \"a\"", args = listOf("SIZE")),
         Case(
             "annotator.constraint.not-applicable", "x BOOLEAN (SIZE (1)) ::= TRUE",
             args = listOf(AsnConstraintKind.SIZE.label, AsnBuiltinType.BOOLEAN.phrase),
@@ -402,6 +564,36 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testTagMessages() = check(tagCases)
 
     /**
+     * Use case: the messages about information object classes: missing lists, field names, the type of a field, `UNIQUE`
+     * and the fields of the `WITH SYNTAX` list.
+     * Expected: every message is shown as an error; the quick fixes add the ampersand and remove the type or `UNIQUE`.
+     */
+    fun testClassMessages() = check(classCases)
+
+    /**
+     * Use case: the messages about information objects: unknown class and field, duplicate and missing fields, missing
+     * values and types, unknown words, the commas of the raw notation and a repeated `UNIQUE` value.
+     * Expected: every message is shown as an error on its range.
+     */
+    fun testObjectMessages() = check(objectCases)
+
+    /**
+     * Use case: the messages about information object sets: unknown class, empty body, unknown elements and elements of
+     * another class, cycles, operators without operand, `ALL` without `EXCEPT`, the extension marker and its commas, a
+     * group that is not closed and an unused set.
+     * Expected: every message is shown on its range; the unused set is a weak warning with the quick fix that removes it.
+     */
+    fun testObjectSetMessages() = check(objectSetCases)
+
+    /**
+     * Use case: the messages about information from objects (X.681 clause 14) and table constraints (X.682 clauses
+     * 10 to 12): unknown class, missing ampersand, unknown field, a table constraint behind a type that is no
+     * ObjectClassFieldType, an unknown or wrong-class object set and an unresolved or misplaced relational reference.
+     * Expected: every message is shown as an error on its range; the ampersand fix inserts it.
+     */
+    fun testObjectClassFieldMessages() = check(objectClassFieldCases)
+
+    /**
      * Use case: the messages about constraints: applicability, violated values, ranges, sizes, component constraints,
      * presence constraints, patterns and time settings.
      * Expected: every message is shown on the range of the offending element.
@@ -421,7 +613,8 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         stream.reader(Charsets.UTF_8).use { bundle.load(it) }
         val keys = bundle.keys.map { it.toString() }
 
-        val cases = moduleCases + declarationCases + valueCases + tagCases + constraintCases
+        val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + objectSetCases +
+            objectClassFieldCases + tagCases + constraintCases
         val covered = cases.map { it.key }.toSet()
         val coveredFixes = cases.flatMap { it.fixes }.map { it.key }.toSet()
 

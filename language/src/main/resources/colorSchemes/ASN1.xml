@@ -23,4 +23,22 @@
             <option name="STRIKEOUT" value="true"/>
         </value>
     </option>
+    <!-- A type field of an information object class (&Name) looks like a Java generic type parameter. -->
+    <option name="ASN1_TYPE_FIELD_NAME">
+        <value>
+            <option name="FOREGROUND" value="20999d"/>
+        </value>
+    </option>
+    <!-- An information object looks like the name of a Java class (foreground of the fallback key), in italics. -->
+    <option name="ASN1_OBJECT_NAME">
+        <value>
+            <option name="FONT_TYPE" value="2"/>
+        </value>
+    </option>
+    <!-- An information object set looks like an information object (foreground of its key), in bold italics. -->
+    <option name="ASN1_OBJECT_SET_NAME">
+        <value>
+            <option name="FONT_TYPE" value="3"/>
+        </value>
+    </option>
 </attributes>
