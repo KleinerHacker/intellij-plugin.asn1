@@ -1,9 +1,9 @@
 name: Set up Gradle build environment
 description: >-
-  Installs the JDK and wires up the shared Gradle build cache. Used by the build job (which produces the
-  cache) and by both test jobs (which consume it), so all three provably start from identical preconditions
-  — with the steps duplicated per job they would drift apart over time, and GitHub Actions has no YAML
-  anchors to prevent that.
+  Installs the JDK, restores the dependency cache and wires up the shared Gradle build cache. Used by EVERY
+  job that runs Gradle, so all of them provably start from identical preconditions — with the steps
+  duplicated per job they would drift apart over time, and GitHub Actions has no YAML anchors to prevent
+  that.
 
   Saving the cache is NOT part of this action: a composite action cannot register a post-job step, so the
   save has to run after the Gradle invocation. The producing job therefore appends its own
@@ -12,22 +12,90 @@ description: >-
   The repository checkout is NOT part of this action either: a local action can only be resolved once the
   repository is already on disk, so the calling job must run actions/checkout first.
 
+outputs:
+  dependency-cache-key:
+    description: Key under which the build job has to save the dependency cache.
+    value: ${{ steps.dependency-key.outputs.key }}
+  dependency-cache-save:
+    description: >-
+      'true' if the restored dependency cache is outdated or missing and a new one should be saved. Only the
+      build job of ci.yml acts on it.
+    value: ${{ steps.dependency-state.outputs.save }}
+
 runs:
   using: composite
   steps:
+    # No `cache: gradle` here: setup-java lets whichever job finishes first save the cache, and its keys are
+    # immutable. The cache then lacked everything that job had not needed (the test jobs downloaded 170 files on
+    # every run), and a changed Gradle file meant starting from an empty cache. The steps below replace it.
     - name: Set up JDK
       uses: actions/setup-java@v5
       with:
         distribution: temurin
         java-version: '25'
-        cache: gradle
+
+    # gradle-deps-<os>-<IDE version>-<ISO week>-<hash of the Gradle files>
+    #   IDE version  part of every fallback key: a platform bump starts from scratch instead of dragging the
+    #                previous IDE (several GB) along
+    #   ISO week     caches are immutable, so this is what renews them regularly
+    #   hash         a changed dependency yields a new cache
+    - name: Determine dependency cache key
+      id: dependency-key
+      shell: bash
+      env:
+        FILES_HASH: ${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+      run: |
+        IDEA=$(sed -nE 's/^idea *= *"([^"]+)".*/\1/p' gradle/libs.versions.toml)
+        PREFIX="gradle-deps-${RUNNER_OS}-${IDEA:-unknown}-"
+        WEEK=$(date -u +%G-W%V)
+        {
+          echo "prefix=${PREFIX}"
+          echo "week=${PREFIX}${WEEK}-"
+          echo "hash=${FILES_HASH}"
+          echo "key=${PREFIX}${WEEK}-${FILES_HASH}"
+        } >> "$GITHUB_OUTPUT"
+
+    # Without an exact hit the newest older cache is used, so only what actually changed is downloaded.
+    - name: Restore dependency cache
+      id: dependency-cache
+      uses: actions/cache/restore@v6
+      with:
+        # MUST match the save step of the build job in ci.yml, the paths are part of the cache identity.
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ steps.dependency-key.outputs.key }}
+        restore-keys: |
+          ${{ steps.dependency-key.outputs.week }}
+          ${{ steps.dependency-key.outputs.prefix }}
+
+    # A cache takes more than 3 GB of the 10 GB a repository gets, and one saved by a pull request is visible to
+    # that pull request only. Pull requests therefore save only if they change the dependencies; the weekly
+    # renewal is left to the default branch, whose caches every branch can read.
+    - name: Decide whether the dependency cache has to be saved
+      id: dependency-state
+      shell: bash
+      env:
+        KEY: ${{ steps.dependency-key.outputs.key }}
+        FILES_HASH: ${{ steps.dependency-key.outputs.hash }}
+        MATCHED: ${{ steps.dependency-cache.outputs.cache-matched-key }}
+        IS_DEFAULT_BRANCH: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+      run: |
+        SAVE=false
+        if [ "$MATCHED" != "$KEY" ]; then
+          if [ "$IS_DEFAULT_BRANCH" = "true" ] || [ "${MATCHED%"$FILES_HASH"}" = "$MATCHED" ]; then
+            SAVE=true
+          fi
+        fi
+        echo "Restored: ${MATCHED:-nothing} / wanted: $KEY / save: $SAVE"
+        echo "save=$SAVE" >> "$GITHUB_OUTPUT"
 
     - name: Make Gradle wrapper executable
       run: chmod +x ./gradlew
       shell: bash
 
-    # The build cache lives inside the workspace, not in the Gradle user home: the latter is managed by
-    # actions/setup-java above, and two cache actions writing the same directory would fight over it.
+    # The build cache lives inside the workspace, not in the Gradle user home: the latter belongs to the
+    # dependency cache above, which lives for a week, whereas this one is written anew by every run.
     # settings.gradle.kts picks this variable up and relocates the local build cache accordingly.
     - name: Point Gradle at the shared build cache directory
       run: echo "GRADLE_BUILD_CACHE_DIR=${{ github.workspace }}/.gradle-build-cache" >> "$GITHUB_ENV"

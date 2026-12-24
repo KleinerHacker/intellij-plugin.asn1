@@ -59,9 +59,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      # JDK, executable wrapper and Gradle caches come from the shared composite action. A plain
-      # actions/setup-java with `cache: gradle` found no cache in the sibling jobs and spent minutes at the
-      # end of the job trying to save one the registry rejected.
+      # JDK, executable wrapper and Gradle caches come from the shared composite action.
       - uses: ./.github/actions/setup-gradle
 
       # Every Gradle invocation below goes through the local `gradle` action instead of calling ./gradlew
@@ -95,6 +93,7 @@ jobs:
         uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup-gradle
+        id: setup
 
       - name: Assemble
         uses: ./.github/actions/gradle
@@ -114,6 +113,34 @@ jobs:
           enableCrossOsArchive: true
           path: ${{ github.workspace }}/.gradle-build-cache
           key: gradle-build-cache-${{ github.run_id }}
+
+      # This job is the only one that saves the dependency cache, so it has to fetch what the OTHER jobs need as
+      # well. The test suites run with a filter that matches no class: that resolves the test runtime and the
+      # platform test framework without executing a test. Runs only when a new cache is due.
+      - name: Complete the dependency cache
+        if: steps.setup.outputs.dependency-cache-save == 'true'
+        uses: ./.github/actions/gradle
+        with:
+          arguments: >-
+            developerTest --tests no.such.Test integrationTest --tests no.such.Test
+            koverFindJar licensee cyclonedxBom :plugin:generateLicenseReport dokkaGeneratePublicationHtml
+            --stacktrace
+
+      # A running daemon still holds files of the Gradle user home open.
+      - name: Stop Gradle before saving
+        if: steps.setup.outputs.dependency-cache-save == 'true'
+        run: ./gradlew --stop
+
+      # Kept across pipelines until GitHub evicts it (7 days without access by default, see the repository
+      # settings). The paths MUST match the restore step in .github/actions/setup-gradle.
+      - name: Save dependency cache
+        if: steps.setup.outputs.dependency-cache-save == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.setup.outputs.dependency-cache-key }}
 
   # Developer tests: every test class NOT named *IT. The fast inner-loop suite.
   # Runs in parallel with the integration tests, both fed by the build job's cache.
@@ -323,15 +350,7 @@ jobs:
       - name: Pip Update
         run: pip install --upgrade pip
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: gradle
-
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
+      - uses: ./.github/actions/setup-gradle
 
       # Retried as well: the task installs the MkDocs toolchain from PyPI, which is exactly the same kind
       # of exposure to a remote repository.

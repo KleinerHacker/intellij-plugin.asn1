@@ -25,3 +25,11 @@ description: Job structure of the GitHub Actions pipelines ci.yml and release.ym
         * `Verify` internally in parallel as well
     * `Release` at the end
         * Deployment errors MUST be ignored, but shown as a warning
+
+## Caching
+
+* EVERY job running Gradle MUST use `.github/actions/setup-gradle`; NEVER use `cache: gradle` of `actions/setup-java`
+* The dependency cache (`gradle-deps-*`) is shared across pipelines and renewed weekly
+    * ONLY the `build` job of `ci.yml` saves it, all other jobs restore it
+    * If a job needs additional dependencies, they MUST be added to the step `Complete the dependency cache`
+* The build cache (`gradle-build-cache-*`) hands the compilation output of one run to its later jobs
