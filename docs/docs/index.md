@@ -19,39 +19,36 @@ cryptography (e.g. X.509 certificates) and network protocols (e.g. SNMP, LDAP).
 
 ---
 
-## What this Plugin does
+## Editor Features
 
-The plugin brings language support for ASN.1 to any JetBrains IDE. The current state is the basic structure and the
-module header:
+| Page                                | What it covers                                                                     |
+|-------------------------------------|------------------------------------------------------------------------------------|
+| [Highlighting](highlighting.md)     | Colors of keywords, literals, comments and of every kind of name                   |
+| [References](references.md)         | Navigation, rename and unresolved or unused names                                  |
+| [Structure](structure.md)           | Structure view, breadcrumbs, sticky lines and code folding                         |
+| [Code Formatting](formatting.md)    | *Reformat Code* and the code style of ASN.1                                        |
+| [Inlay Hints](inlay-hints.md)       | Tag modes, automatic tags and object identifier arcs                               |
+| [General](general.md)               | File type, project view, completion, inspections, intentions                       |
 
-- **File types** — `.asn` and `.asn1` files are recognised and shown with a dedicated icon
-- **Module definition** — parsing of the module header including the object identifier, syntax highlighting,
-  brace matching, quote handling (auto-close and surround selection for `"`/`'`) and completion of the tag default
-  (`EXPLICIT TAGS`, `IMPLICIT TAGS`, `AUTOMATIC TAGS`), of the module keywords `DEFINITIONS`, `BEGIN` and `END` and
-  of the known object identifier arcs
-- **Type assignments** — `Name ::= Type` with references, highlighting like a Java class, checks through any number of
-  levels and completion, see [Type Assignments](type-assignment.md)
-- **Information object classes** — `Name ::= CLASS { &field Type }` with `WITH SYNTAX`, field references, checks,
-  quickfixes and completion, see [Information Object Classes](class-assignment.md)
-- **Information objects** — `name CLASS ::= { ... }` in the raw notation and in the notation of `WITH SYNTAX`, with
-  references, an own color, checks and completion, see [Information Objects](object-assignment.md)
-- **Information object sets** — `Name CLASS ::= { read | write ^ Other, ... }` with the operators `|`, `^`, `EXCEPT` and
-  `ALL EXCEPT`, the extension marker, references, an own color (bold), checks, completion, folding and an own formatter
-  option, see [Information Object Sets](object-set-assignment.md)
-- **Information from objects** — `Class.&field` as a type, including table constraints (`Class.&field ({Set}{@sibling})`),
-  with references, the same highlighting as their definitions, checks and completion, see
-  [Information From Objects](information-from-objects.md)
-- **Tagging** — tagged types (`[APPLICATION 5] IMPLICIT INTEGER`) with checks, greyed out redundant modes, intentions
-  and completion, see [Tagging](tagging.md)
-- **Structure view** — modules, value and type assignments and the components and elements of structured types, with
-  switchable details and marked errors, see [Structure View](structure-view.md)
-- **Sticky lines** — modules and nested, named `SEQUENCE`, `SET` and `CHOICE` blocks stay visible at the top of the
-  editor, see [Sticky Lines](sticky-lines.md)
-- **Code folding** — modules (`BEGIN` ... `END`), multi-line `SEQUENCE`, `SET` and `CHOICE` structures and their values
-  can be folded; constraints are collapsed to `(...)` by default, see [Code Folding](folding.md)
-- **Code formatting** — the module header and the module body are laid out by *Reformat Code*, the layout is set in
-  the code style of ASN.1; a string over several lines is reported with a quickfix, see
-  [Code Formatting](formatting.md)
+## Supported ASN.1 Notation
 
-See [File Types](file-types.md) and [Module Definition](module-definition.md) for details. The full list of supported features is kept in the
+Every page lists what it supports, per element of the notation. The notation itself is documented per construct:
+
+| Notation                                                         | Spec                      | Status      |
+|------------------------------------------------------------------|---------------------------|-------------|
+| [Module header](module-definition.md): name, object identifier, encoding reference, tag and extension default | X.680 clause 13 | Implemented |
+| Exports and imports, IRI value behind the object identifier      | X.680 clause 13           | Planned     |
+| [Value assignments](builtin-types.md) of all builtin types (values of the common types are checked) | X.680 clause 16 | Implemented |
+| [Type assignments](type-assignment.md), also through any number of levels | X.680 clause 16.1 | Implemented |
+| Parameterized assignments                                        | X.683                     | Planned     |
+| `BIT STRING`, `ENUMERATED`, `SEQUENCE`, `SET`, `CHOICE`, `SEQUENCE OF`, `SET OF` with their values | X.680 clauses 20 to 29 | Implemented |
+| [Tagging](tagging.md)                                            | X.680 clause 30           | Implemented |
+| Object identifier values                                         | X.680 clause 32           | Implemented |
+| [Constraints](constraints.md)                                    | X.680 clauses 49 to 53, X.682 | Implemented; `CONTAINING`, `ENCODED BY`, `CONSTRAINED BY`, `SETTINGS` are not checked against values (Partial) |
+| [Information object classes](class-assignment.md)                | X.681 clauses 9, 10       | Implemented (value and type fields; other field kinds Planned) |
+| [Information objects](object-assignment.md)                      | X.681 clause 11           | Implemented |
+| [Information object sets](object-set-assignment.md)              | X.681 clause 12           | Implemented |
+| [Information from objects](information-from-objects.md), table constraints | X.681 clause 14, X.682 | Implemented |
+
+The same status is kept in the
 [README](https://github.com/KleinerHacker/intellij-plugin.asn1#implementation-status).

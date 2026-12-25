@@ -47,21 +47,23 @@ theme:
 
 nav:
   - Home: index.md
-  - File Types: file-types.md
-  - Module Definition: module-definition.md
-  - Builtin Types: builtin-types.md
-  - Type Assignments: type-assignment.md
-  - Information Object Classes: class-assignment.md
-  - Information Objects: object-assignment.md
-  - Information Object Sets: object-set-assignment.md
-  - Information From Objects: information-from-objects.md
-  - Constraints: constraints.md
-  - Tagging: tagging.md
-  - Structure View: structure-view.md
-  - Breadcrumbs: breadcrumbs.md
-  - Sticky Lines: sticky-lines.md
-  - Code Folding: folding.md
-  - Code Formatting: formatting.md
+  - Editor Features:
+      - Highlighting: highlighting.md
+      - References: references.md
+      - Structure: structure.md
+      - Code Formatting: formatting.md
+      - Inlay Hints: inlay-hints.md
+      - General: general.md
+  - ASN.1 Notation:
+      - Module Definition: module-definition.md
+      - Builtin Types: builtin-types.md
+      - Type Assignments: type-assignment.md
+      - Information Object Classes: class-assignment.md
+      - Information Objects: object-assignment.md
+      - Information Object Sets: object-set-assignment.md
+      - Information From Objects: information-from-objects.md
+      - Constraints: constraints.md
+      - Tagging: tagging.md
   - API Docs: dokka/html/index.html
   - Licences:
       - Overview: licensing.md

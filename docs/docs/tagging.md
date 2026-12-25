@@ -127,8 +127,8 @@ Ctrl+Click (Cmd+Click on macOS) on the hint of a tag or of the module header ope
 intentions; while Ctrl is held, the hint is shown as a link. The popup offers behind a tag the switch to the
 other mode (not offered where it is forbidden, e.g. `IMPLICIT` in front of an untagged `CHOICE`), in
 the module header setting `EXPLICIT`, `IMPLICIT` or `AUTOMATIC TAGS`, with the dialog of
-[Changing the Tag Default](#changing-the-tag-default). Only value assignments are parsed so far, so tags inside type
-assignments get no hints yet.
+[Changing the Tag Default](#changing-the-tag-default). Tags inside type assignments get hints as well. All hints are
+described on the page [Inlay Hints](inlay-hints.md).
 
 ## Editor Support
 

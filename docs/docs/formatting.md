@@ -5,6 +5,23 @@ comment or a string. ITU-T X.680 does not prescribe any layout (clause 5.6 and 1
 the layout described here is the one of this plugin. It is set under *Settings > Editor > Code Style > ASN.1*, with
 a preview in every tab.
 
+## Supported Notation
+
+| ASN.1 element                                                      | Spec                    | Status      |
+|--------------------------------------------------------------------|-------------------------|-------------|
+| Module header: object identifier, encoding reference, tag default, extension default, `::= BEGIN` | X.680 clause 13 | Implemented |
+| Module body: indent per value and type assignment, `END`, blank lines | X.680 clause 16      | Implemented |
+| Lists between braces of `SEQUENCE`, `SET`, `CHOICE`, `ENUMERATED`, `BIT STRING` and their values | X.680 clauses 20 to 29 | Implemented |
+| Object identifier values                                           | X.680 clause 32         | Implemented |
+| Tags in one line                                                   | X.680 clause 30         | Implemented |
+| Constraints, their operators and `WITH COMPONENTS`                 | X.680 clauses 49 to 53  | Implemented |
+| Information object classes, `WITH SYNTAX` lists and groups         | X.681 clause 9          | Implemented |
+| Information objects (raw and `WITH SYNTAX` notation) and object sets | X.681 clauses 11, 12  | Implemented |
+| `Class.&field` and table constraints                               | X.681 clause 14, X.682  | Implemented |
+| Alignment of wrapped lists in columns                              | -                       | Implemented |
+| Character strings over several lines (warning and quickfix)        | X.680 clause 12         | Implemented |
+| Alignment of comments, blank lines between value assignments       | -                       | Planned     |
+
 ## Module Header
 
 With the default settings a header with several elements behind `DEFINITIONS` is wrapped like this:

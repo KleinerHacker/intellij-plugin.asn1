@@ -78,6 +78,6 @@ behind an element the operators and `, ...`.
   A set is no sticky line.
 * The body of a set that spans several lines is folded like the body of an object in the notation of `WITH SYNTAX`: its
   content is shown in one line (`{ read | write }`), cut with an ellipsis behind the last word that fits before the right
-  margin, expanded by default. See [Code Folding](folding.md).
+  margin, expanded by default. See [Structure](structure.md#code-folding).
 * The formatter has an own option for the body of a set, see [Code Formatting](formatting.md). By default a set stays in
   one line as long as it fits before the right margin.
