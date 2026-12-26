@@ -1,0 +1,216 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>AsnCollectionTypeSupport</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":language/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":language/main" data-filter=":language/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="language::org.pcsoft.intellij.plugin.asn1.language.parser.psi/AsnCollectionTypeSupport///PointingToDeclaration//487544024">
+  <div class="breadcrumbs"><a href="../../index.html">language</a><span class="delimiter">/</span><a href="../index.html">org.pcsoft.intellij.plugin.asn1.language.parser.psi</a><span class="delimiter">/</span><span class="current">AsnCollectionTypeSupport</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Asn</span><wbr><span>Collection</span><wbr><span>Type</span><wbr><span><span>Support</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">AsnCollectionTypeSupport</a></div><p class="paragraph">Null-safe PSI queries around <code class="lang-kotlin">SEQUENCE OF</code>/<code class="lang-kotlin">SET OF</code> types and their values (X.680 clauses 25, 27). The element type is an ordinary <code class="lang-kotlin">typeNotation</code>, either directly below the collection's <code class="lang-kotlin">typeNotation</code> or inside a <code class="lang-kotlin">namedType</code> (<code class="lang-kotlin">SET OF port INTEGER</code>). A collection type that is named by a type assignment is followed to the end of its reference chain first (<a href="../-asn-type-resolver/effective.html">AsnTypeResolver.effective</a>); the element type is returned as it is written. Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-2095017112%2FFunctions%2F487544024" anchor-label="elementTypeNotationOf" id="-2095017112%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="element-type-notation-of.html"><span>element</span><wbr><span>Type</span><wbr><span>Notation</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2095017112%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="element-type-notation-of.html"><span class="token function">elementTypeNotationOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">typeNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">typeNotation</code> of the elements of <a href="element-type-notation-of.html">typeNotation</a>, or <code class="lang-kotlin">null</code> if <a href="element-type-notation-of.html">typeNotation</a> is no collection or its element type is missing.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-908897599%2FFunctions%2F487544024" anchor-label="elementTypeNotationOfValueList" id="-908897599%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="element-type-notation-of-value-list.html"><span>element</span><wbr><span>Type</span><wbr><span>Notation</span><wbr><span>Of</span><wbr><span>Value</span><wbr><span><span>List</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-908897599%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="element-type-notation-of-value-list.html"><span class="token function">elementTypeNotationOfValueList</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">valueList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">typeNotation</code> every element of <a href="element-type-notation-of-value-list.html">valueList</a> has to match, or <code class="lang-kotlin">null</code> if it cannot be determined.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="920050811%2FFunctions%2F487544024" anchor-label="namedElementOf" id="920050811%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="named-element-of.html"><span>named</span><wbr><span>Element</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="920050811%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="named-element-of.html"><span class="token function">namedElementOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">typeNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">namedType</code> of the element of <a href="named-element-of.html">typeNotation</a>, or <code class="lang-kotlin">null</code> if the element has no name or <a href="named-element-of.html">typeNotation</a> is no collection.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-174944498%2FFunctions%2F487544024" anchor-label="namedElementOfValueList" id="-174944498%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="named-element-of-value-list.html"><span>named</span><wbr><span>Element</span><wbr><span>Of</span><wbr><span>Value</span><wbr><span><span>List</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-174944498%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="named-element-of-value-list.html"><span class="token function">namedElementOfValueList</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">valueList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">namedType</code> of the elements of <a href="named-element-of-value-list.html">valueList</a>, or <code class="lang-kotlin">null</code> if they have no name.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="729266090%2FFunctions%2F487544024" anchor-label="ownerTypeNotationOfValueList" id="729266090%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="owner-type-notation-of-value-list.html"><span>owner</span><wbr><span>Type</span><wbr><span>Notation</span><wbr><span>Of</span><wbr><span>Value</span><wbr><span><span>List</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="729266090%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="owner-type-notation-of-value-list.html"><span class="token function">ownerTypeNotationOfValueList</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">valueList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The collection <code class="lang-kotlin">typeNotation</code> that the <code class="lang-kotlin">valueList</code> <a href="owner-type-notation-of-value-list.html">valueList</a> is a value of, or <code class="lang-kotlin">null</code> if it cannot be determined.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1593764314%2FFunctions%2F487544024" anchor-label="valuesOf" id="1593764314%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="values-of.html"><span>values</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1593764314%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="values-of.html"><span class="token function">valuesOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">valueList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">The unnamed values of <a href="values-of.html">valueList</a>, in order; a named element value is a <code class="lang-kotlin">namedValue</code> of its own.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

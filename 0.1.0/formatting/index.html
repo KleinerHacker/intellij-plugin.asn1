@@ -1,0 +1,2339 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="JetBrains plugin providing language support for ASN.1 (ITU-T X.680) in all IntelliJ-platform IDEs — code and documentation largely created with AI assistance (transparency notice pursuant to the EU AI Act)">
+      
+      
+        <meta name="author" content="PCSoft">
+      
+      
+      
+        <link rel="prev" href="../structure/">
+      
+      
+        <link rel="next" href="../inlay-hints/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/logo-header.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Code Formatting - ASN.1 – JetBrains Plugin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#code-formatting" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-header__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ASN.1 – JetBrains Plugin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Code Formatting
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-nav__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    ASN.1 – JetBrains Plugin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editor Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../highlighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Highlighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code Formatting
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code Formatting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#supported-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-header" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Header
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Module Header">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object identifier position
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object identifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFINITIONS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elements-behind-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elements behind DEFINITIONS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ::=
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BEGIN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blank-lines-behind-begin-and-in-front-of-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blank lines behind BEGIN and in front of END
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#braces-and-parentheses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Braces and Parentheses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Body
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-between-braces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists between braces
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lists between braces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#information-object-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Information object sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#information-objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Information objects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#align-in-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Align in columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blank-lines-around-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blank lines around structures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spaces-between-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spaces between tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constraint-operators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constraint operators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inlay-hints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inlay Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../general/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ASN.1 Notation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ASN.1 Notation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../builtin-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builtin Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Type Assignments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../class-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-set-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Sets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../information-from-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information From Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constraints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tagging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tagging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dokka/html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licences
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Licences
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#supported-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-header" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Header
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Module Header">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-position" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object identifier position
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object identifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DEFINITIONS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#elements-behind-definitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Elements behind DEFINITIONS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ::=
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#begin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BEGIN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blank-lines-behind-begin-and-in-front-of-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blank lines behind BEGIN and in front of END
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#braces-and-parentheses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Braces and Parentheses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Body
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lists-between-braces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists between braces
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Lists between braces">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#information-object-sets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Information object sets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#information-objects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Information objects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#align-in-columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Align in columns
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blank-lines-around-structures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blank lines around structures
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#spaces-between-tokens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Spaces between tokens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#constraint-operators" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constraint operators
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Strings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="code-formatting">Code Formatting</h1>
+<p><em>Code &gt; Reformat Code</em> formats an ASN.1 file. The formatter changes whitespace only: it never changes a token, a
+comment or a string. ITU-T X.680 does not prescribe any layout (clause 5.6 and 11.1: layout is not significant), so
+the layout described here is the one of this plugin. It is set under <em>Settings &gt; Editor &gt; Code Style &gt; ASN.1</em>, with
+a preview in every tab.</p>
+<h2 id="supported-notation">Supported Notation</h2>
+<table>
+<thead>
+<tr>
+<th>ASN.1 element</th>
+<th>Spec</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module header: object identifier, encoding reference, tag default, extension default, <code>::= BEGIN</code></td>
+<td>X.680 clause 13</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Module body: indent per value and type assignment, <code>END</code>, blank lines</td>
+<td>X.680 clause 16</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Lists between braces of <code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code>, <code>ENUMERATED</code>, <code>BIT STRING</code> and their values</td>
+<td>X.680 clauses 20 to 29</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Object identifier values</td>
+<td>X.680 clause 32</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Tags in one line</td>
+<td>X.680 clause 30</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Constraints, their operators and <code>WITH COMPONENTS</code></td>
+<td>X.680 clauses 49 to 53</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Information object classes, <code>WITH SYNTAX</code> lists and groups</td>
+<td>X.681 clause 9</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Information objects (raw and <code>WITH SYNTAX</code> notation) and object sets</td>
+<td>X.681 clauses 11, 12</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td><code>Class.&amp;field</code> and table constraints</td>
+<td>X.681 clause 14, X.682</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Alignment of wrapped lists in columns</td>
+<td>-</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Character strings over several lines (warning and quickfix)</td>
+<td>X.680 clause 12</td>
+<td>Implemented</td>
+</tr>
+<tr>
+<td>Alignment of comments, blank lines between value assignments</td>
+<td>-</td>
+<td>Planned</td>
+</tr>
+</tbody>
+</table>
+<h2 id="module-header">Module Header</h2>
+<p>With the default settings a header with several elements behind <code>DEFINITIONS</code> is wrapped like this:</p>
+<pre><code class="language-asn1">Complete-Module { iso(1) identified-organization(3) dod 6 }
+DEFINITIONS
+    XER INSTRUCTIONS
+    AUTOMATIC TAGS
+    EXTENSIBILITY IMPLIED
+::= BEGIN
+</code></pre>
+<p>With <code>DEFINITIONS</code> in the line of the module definition (the option <em>DEFINITIONS</em>) it is laid out like this:</p>
+<pre><code class="language-asn1">Complete-Module { iso(1) identified-organization(3) dod 6 } DEFINITIONS
+    XER INSTRUCTIONS
+    AUTOMATIC TAGS
+    EXTENSIBILITY IMPLIED
+::= BEGIN
+</code></pre>
+<p>The options are in the tab <em>Module</em> of the code style page, except the space around <code>::=</code>, which is in the tab
+<em>Spacing</em> because it applies to the whole text:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Choices</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object identifier position</td>
+<td>In the line of the module name; in a new line</td>
+<td>In the line of the module name</td>
+</tr>
+<tr>
+<td>Object identifier</td>
+<td>In one line; one component per line</td>
+<td>In one line</td>
+</tr>
+<tr>
+<td><code>DEFINITIONS</code></td>
+<td>In the line of the module definition; in a new line</td>
+<td>In a new line</td>
+</tr>
+<tr>
+<td>Elements behind <code>DEFINITIONS</code>, up to <code>::=</code></td>
+<td>Always in one line; in one line if only one element is set; always wrapped</td>
+<td>In one line if only one element</td>
+</tr>
+<tr>
+<td><code>::=</code></td>
+<td>In a new line; behind the preceding element</td>
+<td>In a new line</td>
+</tr>
+<tr>
+<td><code>BEGIN</code></td>
+<td>In the line of <code>::=</code>; in a new line after <code>::=</code></td>
+<td>In the line of <code>::=</code></td>
+</tr>
+<tr>
+<td>Blank lines behind <code>BEGIN</code></td>
+<td>A number from 0 to 10</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Blank lines in front of <code>END</code></td>
+<td>A number from 0 to 10</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Keep further blank lines</td>
+<td>On: more blank lines behind <code>BEGIN</code>, in front of <code>END</code> and around structures are kept; off: exactly the set number</td>
+<td>On</td>
+</tr>
+</tbody>
+</table>
+<p>The other options of the page:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Tab</th>
+<th>Choices</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lists between braces</td>
+<td>Structures</td>
+<td>see <em>Lists between braces</em> below</td>
+<td>see below</td>
+</tr>
+<tr>
+<td>Hard wrap at</td>
+<td>Wrapping and Braces</td>
+<td>Columns of the right margin (also the visual guide); the layout "wrap all if it does not fit" of a list uses it</td>
+<td>The global setting</td>
+</tr>
+<tr>
+<td>Around <code>::=</code></td>
+<td>Spacing</td>
+<td>A space before and behind <code>::=</code>, or none</td>
+<td>A space</td>
+</tr>
+<tr>
+<td>Indent, continuation, tabs</td>
+<td>Tabs and Indents</td>
+<td>The standard indent options of the IDE</td>
+<td>4, 8, spaces (like Java)</td>
+</tr>
+<tr>
+<td>Within braces <code>{ }</code></td>
+<td>Spacing</td>
+<td>A space behind <code>{</code> and in front of <code>}</code>, or none</td>
+<td>A space</td>
+</tr>
+<tr>
+<td>Within parentheses <code>( )</code></td>
+<td>Spacing</td>
+<td>A space behind <code>(</code> and in front of <code>)</code>, or none</td>
+<td>No space</td>
+</tr>
+<tr>
+<td>Before <code>{</code></td>
+<td>Spacing</td>
+<td><code>SEQUENCE {</code> or <code>SEQUENCE{</code>, the same for every brace</td>
+<td>A space</td>
+</tr>
+<tr>
+<td>Before <code>(</code> of a constraint</td>
+<td>Spacing</td>
+<td><code>INTEGER (1..10)</code> or <code>INTEGER(1..10)</code></td>
+<td>A space</td>
+</tr>
+<tr>
+<td>Before <code>(</code> of a named number</td>
+<td>Spacing</td>
+<td><code>iso (1)</code> or <code>iso(1)</code></td>
+<td>No space</td>
+</tr>
+<tr>
+<td>Within empty braces</td>
+<td>Spacing</td>
+<td><code>{ }</code> or <code>{}</code></td>
+<td><code>{ }</code></td>
+</tr>
+<tr>
+<td>Within empty parentheses</td>
+<td>Spacing</td>
+<td><code>( )</code> or <code>()</code></td>
+<td><code>()</code></td>
+</tr>
+<tr>
+<td>Around <code>..</code></td>
+<td>Spacing</td>
+<td><code>1..10</code> or <code>1 .. 10</code></td>
+<td>No space</td>
+</tr>
+<tr>
+<td>Around <code>\|</code> and <code>^</code></td>
+<td>Spacing</td>
+<td><code>1 \| 2</code> or <code>1\|2</code></td>
+<td>A space</td>
+</tr>
+<tr>
+<td>Around <code>!</code></td>
+<td>Spacing</td>
+<td><code>(1..4 ! 5)</code> or <code>(1..4!5)</code></td>
+<td>A space</td>
+</tr>
+<tr>
+<td>Before and behind a comma</td>
+<td>Spacing</td>
+<td>The standard options of the IDE</td>
+<td>No space before, a space behind</td>
+</tr>
+<tr>
+<td>Before and behind a colon</td>
+<td>Spacing</td>
+<td>The standard options of the IDE</td>
+<td>No space before, a space behind</td>
+</tr>
+<tr>
+<td>Around the <code>.</code> of <code>Class.&amp;field</code></td>
+<td>Spacing</td>
+<td><code>OPERATION.&amp;ArgumentType</code> or <code>OPERATION . &amp;ArgumentType</code>, see <a href="../information-from-objects/">Information From Objects</a></td>
+<td>No space</td>
+</tr>
+</tbody>
+</table>
+<h3 id="object-identifier-position">Object identifier position</h3>
+<p>In the line of the module name (default): <code>Module { iso(1) 3 }</code>. In a new line: the object identifier starts the line
+below the module name, without indent, and <code>DEFINITIONS</code> follows the closing brace (or starts a line of its own, see
+below):</p>
+<pre><code class="language-asn1">Module
+{ iso(1) identified-organization(3) dod 6 } DEFINITIONS
+</code></pre>
+<h3 id="object-identifier">Object identifier</h3>
+<p>In one line: <code>Module { iso(1) identified-organization(3) dod 6 }</code>. A name and its number are always written together
+(<code>iso(1)</code>).</p>
+<p>One component per line:</p>
+<pre><code class="language-asn1">Module {
+    iso(1)
+    identified-organization(3)
+    dod
+    6
+} DEFINITIONS ::= BEGIN
+</code></pre>
+<h3 id="definitions"><code>DEFINITIONS</code></h3>
+<p>In a new line (default): the module name (with its object identifier) stands in a line of its own, <code>DEFINITIONS</code> starts
+the next line, without indent. In the line of the module definition: <code>M DEFINITIONS</code> or <code>M { iso(1) 3 } DEFINITIONS</code>.</p>
+<h3 id="elements-behind-definitions">Elements behind <code>DEFINITIONS</code></h3>
+<p>The elements are the encoding reference (<code>XER INSTRUCTIONS</code>), the tag default (<code>AUTOMATIC TAGS</code>) and the extension
+default (<code>EXTENSIBILITY IMPLIED</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always in one line</td>
+<td>the elements stand in the line of <code>DEFINITIONS</code>: <code>DEFINITIONS AUTOMATIC TAGS EXTENSIBILITY IMPLIED</code></td>
+</tr>
+<tr>
+<td>In one line if only one element is set</td>
+<td><code>DEFINITIONS AUTOMATIC TAGS</code>; two or more elements are wrapped</td>
+</tr>
+<tr>
+<td>Always wrapped</td>
+<td>every element in a line of its own (indented), as above</td>
+</tr>
+</tbody>
+</table>
+<p>This option only decides how the elements behind <code>DEFINITIONS</code> are laid out; where <code>DEFINITIONS</code> itself stands is
+decided by the option <em>DEFINITIONS</em>, where <code>::=</code> stands by the option <em><code>::=</code></em>. A header without any element is never
+wrapped. A wrapped element is indented by one indent, <code>DEFINITIONS</code> and <code>::=</code> are not.</p>
+<h3 id="_1"><code>::=</code></h3>
+<p>In a new line (default): <code>::=</code> starts a line, without indent, <code>BEGIN</code> follows in the same line (see below). Behind the
+preceding element: <code>::=</code> stands behind the last element, or behind <code>DEFINITIONS</code> if there is no element, e.g.
+<code>DEFINITIONS AUTOMATIC TAGS ::= BEGIN</code>. This does not depend on the option for the elements.</p>
+<h3 id="begin"><code>BEGIN</code></h3>
+<p>In the line of <code>::=</code> it is <code>::= BEGIN</code>; in a new line after <code>::=</code> the keyword <code>BEGIN</code> stands in a line of its own.</p>
+<h3 id="blank-lines-behind-begin-and-in-front-of-end">Blank lines behind <code>BEGIN</code> and in front of <code>END</code></h3>
+<p>The module body is set off from <code>BEGIN</code> and <code>END</code> by a number of blank lines, one by default, in the tab <em>Module</em>
+(the group <em>Blank lines</em>). The smallest number is 0, the greatest 10. The tab <em>Blank Lines</em> of the IDE has no option of
+ASN.1 and is not shown.</p>
+<ul>
+<li>With the switch <em>Keep further blank lines</em> on (default) the number is the minimum: more blank lines that are written
+  stay. With the switch off there are exactly as many blank lines as set, more of them are removed. The switch also
+  applies to the blank lines around structures (see below).</li>
+<li>A comment in the line of <code>BEGIN</code> (<code>::= BEGIN -- note</code>) stays there, the blank lines stand behind it. A comment in
+  a line of its own counts as the start of the module body.</li>
+<li>A module without any value assignment has no blank line: <code>BEGIN</code> and <code>END</code> stand in lines of their own.</li>
+</ul>
+<h2 id="braces-and-parentheses">Braces and Parentheses</h2>
+<p>The space next to a brace or a parenthesis is set per kind, everywhere in the file (module header, structures, values,
+constraints, the name and number form <code>iso(1)</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Space (default)</th>
+<th>No space</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Within braces</td>
+<td><code>{ a 1 }</code> (default)</td>
+<td><code>{a 1}</code></td>
+</tr>
+<tr>
+<td>Within parentheses</td>
+<td><code>( 1..10 )</code></td>
+<td><code>(1..10)</code> (default)</td>
+</tr>
+<tr>
+<td>Within empty braces</td>
+<td><code>{ }</code> (default)</td>
+<td><code>{}</code></td>
+</tr>
+<tr>
+<td>Within empty parentheses</td>
+<td><code>( )</code></td>
+<td><code>()</code> (default)</td>
+</tr>
+<tr>
+<td>Within the brackets of a <code>WITH SYNTAX</code> group</td>
+<td><code>[ NAME &amp;name ]</code></td>
+<td><code>[NAME &amp;name]</code> (default)</td>
+</tr>
+<tr>
+<td>Within empty brackets</td>
+<td><code>[ ]</code></td>
+<td><code>[]</code> (default)</td>
+</tr>
+<tr>
+<td>In front of a <code>WITH SYNTAX</code> group</td>
+<td><code>&amp;code [NAME &amp;name]</code> (default)</td>
+<td><code>&amp;code[NAME &amp;name]</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An empty pair is decided by its own option, before the space within the pair: with the space within braces on and
+  the space within empty braces off an empty pair is <code>{}</code>, a pair with content is <code>{ a }</code>.</li>
+<li>Two braces or two parentheses in a row follow the space within the pair: <code>{ { a 1 }, { a 2 } }</code>, or <code>{{a 1}, {a 2}}</code>
+  if the space within braces is off. A mixed pair (<code>{(</code>, <code>)}</code>) follows the outer brace or parenthesis.</li>
+<li>A line break behind <code>{</code> or in front of <code>}</code> stays, no space is added at the end of a line. A wrapped object
+  identifier keeps <code>{</code> at the end of its line.</li>
+<li>The space in front of an opening brace is one setting for every brace (<code>SEQUENCE {</code>, <code>ids { 1 2 }</code>, <code>M { ... }</code>;
+  behind <code>::=</code> the space around <code>::=</code> decides). For parentheses it is set per kind: the parentheses of a constraint
+  (<code>INTEGER (1..10)</code>, <code>SIZE (1..4)</code>) and the parentheses of a named number (<code>iso(1)</code>, <code>red(0)</code>). Behind an opening
+  brace or parenthesis (<code>{ {</code>), behind a comma and behind <code>::=</code> it is not set again, so there are never two spaces. A
+  brace or parenthesis that starts a line gets no space in front of it, the line break stays.</li>
+<li>With the space within parentheses on, <code>iso(1)</code> of an object identifier is written <code>iso( 1 )</code>.</li>
+<li>The brackets follow the rule of the parentheses, but only the brackets of an optional group of a <code>WITH SYNTAX</code> list
+  (see <a href="../class-assignment/">Information Object Classes</a>); the brackets of a tag are laid out as described under <em>Tags</em>.
+  The groups keep their line breaks, nested groups are laid out the same way.</li>
+<li>No space stands behind the ampersand of a field (<code>&amp;code</code>).</li>
+</ul>
+<h2 id="module-body">Module Body</h2>
+<ul>
+<li>Every value assignment and every type assignment stands in a line of its own, indented by one indent. This is not
+  configurable, the size of the indent is the indent option of the IDE. The type of a type assignment is laid out like
+  the type of a value assignment, including the blank lines around a structure.</li>
+<li><code>END</code> stands in a line of its own, without indent.</li>
+<li>The blank lines behind <code>BEGIN</code> and in front of <code>END</code> are set (see above).</li>
+<li>Between the braces of a structure or a value the lines are indented by one more indent, the closing brace is not.
+  Whether a list stands in one line or is wrapped is set in the tab <em>Structures</em> (see below).</li>
+<li>Between two tokens of a line stands exactly one space, there is no option for it. Line breaks that are not decided
+  by a list stay. The text of strings, binary values and comments, and text with a syntax error, is not touched.</li>
+<li>Up to two blank lines between two lines are kept.</li>
+<li>Every module starts in a line of its own.</li>
+</ul>
+<pre><code class="language-asn1">Test DEFINITIONS ::= BEGIN
+
+    p SEQUENCE {
+        name UTF8String,
+        age INTEGER
+    } ::= { name &quot;Max&quot;, age 42 }
+
+END
+</code></pre>
+<h2 id="lists-between-braces">Lists between braces</h2>
+<p>The tab <em>Structures</em> sets, for every kind of list between braces, how it is laid out. A list that is wrapped has <code>{</code> at
+the end of its line (the line of the type, or of <code>::=</code>), every element in a line of its own, indented by one indent,
+and <code>}</code> in a line of its own; the comma stays at its element. An empty list (<code>{ }</code>) is never wrapped. A line comment
+inside a list always keeps its line break, so the text behind it does not become part of the comment.</p>
+<p>There are four layouts, which every group chooses from:</p>
+<table>
+<thead>
+<tr>
+<th>Layout</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always in one line</td>
+<td><code>{ a INTEGER, b INTEGER }</code></td>
+</tr>
+<tr>
+<td>Wrap all if it does not fit</td>
+<td>wrapped if the list does not fit before the right margin, otherwise in one line</td>
+</tr>
+<tr>
+<td>Wrap all if more than x elements</td>
+<td>wrapped if the list has more than x elements (1 to 99, 3 by default)</td>
+</tr>
+<tr>
+<td>Always wrap</td>
+<td>every element in a line of its own</td>
+</tr>
+</tbody>
+</table>
+<p>The layouts "if it does not fit" and "if more than x" always wrap the whole list, never a single element. Only the
+elements of the list itself are counted, nested lists decide for themselves.</p>
+<p>The groups, in four sections:</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Group</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Types</td>
+<td><code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code></td>
+<td>Always wrap</td>
+</tr>
+<tr>
+<td>Types</td>
+<td><code>ENUMERATED</code></td>
+<td>Wrap if more than 3 elements</td>
+</tr>
+<tr>
+<td>Types</td>
+<td><code>BIT STRING</code> (named bits)</td>
+<td>Wrap if more than 3 elements</td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>SEQUENCE</code>, <code>SET</code> (also <code>SEQUENCE OF</code>, <code>SET OF</code>)</td>
+<td>Always wrap</td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>BIT STRING</code></td>
+<td>Wrap if more than 3 elements</td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>OBJECT IDENTIFIER</code></td>
+<td>Always in one line</td>
+</tr>
+<tr>
+<td>Types</td>
+<td><code>CLASS</code> (fields of an information object class)</td>
+<td>Always wrap</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td><code>WITH COMPONENTS</code></td>
+<td>Always in one line</td>
+</tr>
+<tr>
+<td>Classes</td>
+<td><code>WITH SYNTAX</code></td>
+<td>Always wrap</td>
+</tr>
+<tr>
+<td>Objects</td>
+<td>Body of an information object, raw notation</td>
+<td>Always wrap</td>
+</tr>
+<tr>
+<td>Objects</td>
+<td>Body of an information object, <code>WITH SYNTAX</code> notation</td>
+<td>Wrap if it does not fit</td>
+</tr>
+<tr>
+<td>Objects</td>
+<td>Body of an information object set</td>
+<td>Wrap if it does not fit</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The value of a type follows the group of the value, wherever it stands: behind <code>::=</code> and behind <code>DEFAULT</code>.</li>
+<li>The object identifier of a value is set independently of the object identifier of the module header (tab <em>Module</em>).
+  Its elements are the arcs, there is no comma between them.</li>
+<li><code>ENUMERATED</code> and <code>CHOICE</code> values (<code>idle</code>, <code>phone: "0"</code>) have no braces, so there is no option for them.</li>
+<li>The <code>...,</code> of <code>WITH COMPONENTS { ..., a PRESENT }</code> counts as an element and stands in a line of its own when wrapped.</li>
+<li>The fields of a <code>CLASS</code> are laid out like the components of a <code>SEQUENCE</code>. The <code>WITH SYNTAX</code> list is laid out in
+  phrases: a phrase ends in a field (<code>CODE &amp;code</code>), in an optional group (<code>[NAME &amp;name]</code>) or in a comma, and a wrapped
+  list has every phrase in a line of its own; the number of elements of "wrap above" is the number of phrases.</li>
+</ul>
+<h3 id="information-object-sets">Information object sets</h3>
+<p>The body of an information object set (<code>Doors Operation ::= { openDoor | closeDoor, ... }</code>) has its own option in the tab
+<em>Structures</em>, section <em>Information objects</em>, with the same choices as every list (always in one line, wrap if it does not
+fit, wrap if more than x elements, always wrap). The default is <em>wrap if it does not fit</em>: the set stays in one line as long
+as it fits before the right margin.</p>
+<ul>
+<li>The elements counted for "wrap above" are the objects, sets and inline objects; operators and <code>...</code> do not count.</li>
+<li>A wrapped set has every element in a line of its own; an operator stays at the end of the line of its left operand, the
+  extension marker follows its comma.</li>
+<li>A group in parentheses is laid out in the line of its parent, with one blank around the operators.</li>
+</ul>
+<h3 id="information-objects">Information objects</h3>
+<p>The body of an information object (<code>openDoor Operation ::= { ... }</code>) is laid out in phrases, like the <code>WITH SYNTAX</code> list
+of a class, with its own settings in the tab <em>Structures</em>, section <em>Information objects</em>. The two notations of an object have the
+same options, each with its own values, so they can be set apart from each other. The notation a body is written in
+decides which of them is used: a body with a setting like <code>&amp;code 1</code> is in the <strong>raw notation</strong>, every other body is in
+the notation of <strong><code>WITH SYNTAX</code></strong> (also an empty body and a body of an object without a class).</p>
+<table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Example</th>
+<th>Default of the body</th>
+<th>Default of a phrase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw</td>
+<td><code>{ &amp;code 1, &amp;Arg BOOLEAN }</code></td>
+<td>Always wrap</td>
+<td>Wrap if it does not fit</td>
+</tr>
+<tr>
+<td><code>WITH SYNTAX</code></td>
+<td><code>{ CODE 1 ARGUMENT BOOLEAN }</code></td>
+<td>Wrap if it does not fit</td>
+<td>Wrap if it does not fit</td>
+</tr>
+</tbody>
+</table>
+<p>So by default an object of the <code>WITH SYNTAX</code> notation stays in one line as long as it fits before the right margin,
+while an object of the raw notation always has one setting per line.</p>
+<ul>
+<li>A phrase is one setting of the raw notation (<code>&amp;code 1</code>), or, in the notation of <code>WITH SYNTAX</code>, the words and values
+  from a word of the syntax of the class up to the next one (<code>ARGUMENT BOOLEAN</code>). A comma stays at the end of its phrase.
+  An object without a class, a nested body and text that is not complete have no phrases to split: they are not wrapped
+  inside.</li>
+<li><strong>Body</strong>: the layout of the body is chosen like that of every list (always in one line, wrap if it does not fit, wrap if
+  more than x phrases, always wrap), once for each notation. A wrapped body has every phrase in a line of its own.</li>
+<li><strong>Parts of one phrase</strong>: a second choice, again once for each notation, sets how the parts of one phrase (the name and
+  the value of a setting, or every word and value of a syntax phrase) are laid out. A phrase of one part is never wrapped.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Layout of a phrase</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always in one line</td>
+<td>all parts in one line, a line break in the text is removed, even if the line gets long</td>
+</tr>
+<tr>
+<td>Wrap all if it does not fit</td>
+<td>in one line if it fits before the right margin, otherwise every part behind the first in a line of its own (default)</td>
+</tr>
+<tr>
+<td>Wrap all if more than x elements</td>
+<td>every part behind the first in a line of its own if the phrase has more than x parts</td>
+</tr>
+<tr>
+<td>Always wrap</td>
+<td>every part behind the first in a line of its own</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A part that is wrapped is indented one step deeper than the start of its phrase.</li>
+<li>The columns of the switches <em>Settings of information objects</em> and <em>Phrases of information objects</em> (see below) are not
+  used for a phrase that is wrapped for sure.</li>
+</ul>
+<pre><code class="language-asn1">openDoor Operation ::= {
+    CODE     1
+    ARGUMENT BOOLEAN
+}
+</code></pre>
+<h3 id="align-in-columns">Align in columns</h3>
+<p>The tab <em>Wrapping and Braces</em> has five switches in the group <em>Align in columns</em>. While a list is wrapped, the parts of
+its elements (name, type or value or constraint, modifiers such as <code>OPTIONAL</code>, <code>DEFAULT</code>, <code>UNIQUE</code>, <code>PRESENT</code>) start in
+the same column in every line. The names start the line and are not moved. A list in one line is never aligned.</p>
+<table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Groups</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Components and values of <code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code></td>
+<td>Types and values of the structures</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Fields of <code>CLASS</code> and phrases of <code>WITH SYNTAX</code></td>
+<td><code>CLASS</code>, <code>WITH SYNTAX</code></td>
+<td>On</td>
+</tr>
+<tr>
+<td>Settings of information objects (raw notation)</td>
+<td>Body of an object, raw notation</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Phrases of information objects (<code>WITH SYNTAX</code> notation)</td>
+<td>Body of an object, <code>WITH SYNTAX</code> notation</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Elements of <code>WITH COMPONENTS</code></td>
+<td><code>WITH COMPONENTS</code></td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-asn1">Person ::= SEQUENCE {
+    name UTF8String,
+    age  INTEGER OPTIONAL,
+    x    REAL    DEFAULT 1
+}
+</code></pre>
+<ul>
+<li>The rest of a row is not aligned behind a part that is wrapped over several lines itself, or behind a comment.</li>
+<li><code>ENUMERATED</code>, <code>BIT STRING</code> and object identifier lists have one word per element and are never aligned.</li>
+</ul>
+<h3 id="blank-lines-around-structures">Blank lines around structures</h3>
+<p>For the groups of the types (<code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code>, <code>ENUMERATED</code>, <code>BIT STRING</code>, <code>CLASS</code>) the tab <em>Structures</em> also sets
+the number of blank lines before and behind an assignment whose type has such a list (1 by default, 0 to 10). The
+number is set per group, so a <code>SEQUENCE</code> can be set off more than an <code>ENUMERATED</code>.</p>
+<ul>
+<li>Only a type with a list counts: <code>b BIT STRING ::= '0'B</code> or <code>SEQUENCE OF INTEGER</code> are no structures, an empty
+  <code>SEQUENCE { }</code> is.</li>
+<li>Between two structures stands the set number once, not the sum of "behind the first" and "before the second". If the
+  two groups have different numbers, the greater one is used; the same applies between a structure and another
+  assignment.</li>
+<li>A comment in a line of its own in front of a structure belongs to it: the blank lines stand in front of the comment.
+  A comment behind the assignment in its line stays there, the blank lines stand behind it.</li>
+<li>Behind <code>BEGIN</code> and in front of <code>END</code> the numbers of the tab <em>Module</em> decide.</li>
+<li>With the switch <em>Keep further blank lines</em> on (default) blank lines that are written in addition stay, otherwise
+  exactly the set number is left.</li>
+</ul>
+<p>With the defaults:</p>
+<pre><code class="language-asn1">Test DEFINITIONS ::= BEGIN
+
+    size SEQUENCE {
+        width INTEGER,
+        height INTEGER
+    } ::= {
+        width 4,
+        height 2
+    }
+    state ENUMERATED { idle, running, stopped } ::= idle
+    path OBJECT IDENTIFIER ::= { iso(1) member-body(2) 840 }
+
+END
+</code></pre>
+<h2 id="tags">Tags</h2>
+<p>A tag always stands in one line, together with its mode: a line break inside it is removed. There is no space inside
+its brackets and one space between its class and its number, in front of its mode and in front of the type behind it:</p>
+<pre><code class="language-asn1">id [APPLICATION 10] IMPLICIT INTEGER ::= 1
+</code></pre>
+<p>A block comment inside a tag is joined into its line with one space around it. Only a line comment ends the line,
+since nothing can follow it in the same line.</p>
+<h2 id="spaces-between-tokens">Spaces between tokens</h2>
+<p>Between two tokens of a line stands exactly one space; this has no option. The exceptions are the options above and
+below (braces, parentheses, comma, colon, operators, <code>::=</code>), a minus sign in front of a number (<code>-5</code>), and the text of
+strings, binary values and comments.</p>
+<h2 id="constraint-operators">Constraint operators</h2>
+<p>The operators of a constraint have their own spaces in the tab <em>Spacing</em> (group <em>Constraint operators</em>):</p>
+<table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Default</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>..</code></td>
+<td>No space</td>
+<td><code>(0..10)</code></td>
+</tr>
+<tr>
+<td><code>\|</code> and <code>^</code></td>
+<td>A space</td>
+<td><code>(1..10 \| 20..30)</code></td>
+</tr>
+<tr>
+<td><code>!</code></td>
+<td>A space</td>
+<td><code>(1..4 ! 5)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The words <code>UNION</code>, <code>INTERSECTION</code> and <code>EXCEPT</code> always have a space around them. The space before and behind a comma
+(<code>, ...</code>, list elements) and a colon (<code>phone: "0"</code>) are the standard options of the IDE in the same tab.</p>
+<h2 id="comments">Comments</h2>
+<p>A comment stays where it is. A line comment is always followed by a line break, so nothing is joined to it; inside
+the module body a comment is indented like the value assignments.</p>
+<h2 id="strings">Strings</h2>
+<p>A string is never changed by the formatter. A character string may span several lines, but the line break and the
+spaces directly next to it are not part of its value (ITU-T X.680, clause 11.14.1):</p>
+<pre><code class="language-asn1">text UTF8String ::= &quot;first line
+    second line&quot;
+</code></pre>
+<p>is the string <code>first linesecond line</code>. This is hardly ever what is meant, so such a string is reported with a warning
+and a quickfix <em>Write the string in one line</em>, which removes the line break and the spaces around it and keeps the
+value exactly the same. Bit strings and octet strings are not reported, whitespace has no meaning in them.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

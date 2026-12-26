@@ -1,0 +1,561 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>AsnParserUtil</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":language/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":language/main" data-filter=":language/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="language::org.pcsoft.intellij.plugin.asn1.language.parser/AsnParserUtil///PointingToDeclaration//487544024">
+  <div class="breadcrumbs"><a href="../../index.html">language</a><span class="delimiter">/</span><a href="../index.html">org.pcsoft.intellij.plugin.asn1.language.parser</a><span class="delimiter">/</span><span class="current">AsnParserUtil</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Asn</span><wbr><span>Parser</span><wbr><span><span>Util</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">AsnParserUtil</a> : <span data-unresolved-link="com.intellij.lang.parser/GeneratedParserUtilBase///PointingToDeclaration/">GeneratedParserUtilBase</span></div><p class="paragraph"><code class="lang-kotlin">parserUtilClass</code> of <code class="lang-kotlin">AsnGrammar.bnf</code>: extends <span data-unresolved-link="com.intellij.lang.parser/GeneratedParserUtilBase///PointingToDeclaration/">GeneratedParserUtilBase</span> (inheriting every standard helper the generated <a href="../../../language/org.pcsoft.intellij.plugin.asn1.language.parser/-asn-parser/index.html">AsnParser</a> relies on, e.g. <code class="lang-kotlin">consumeToken</code>, <code class="lang-kotlin">recursion_guard_</code>) and adds the semantic predicates and external list separator rules this grammar's declarative rules cannot express themselves - a GrammarKit guard (<code class="lang-kotlin">&amp;rule</code>) only ever looks at token <em>types</em>, never their text, and a plain <code class="lang-kotlin">COMMA</code> token reference can only accept or reject a comma, never tolerate a missing one or flag a superfluous one on its own.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-853881806%2FFunctions%2F487544024" anchor-label="assignedValue" id="-853881806%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="assigned-value.html"><span>assigned</span><wbr><span><span>Value</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-853881806%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="assigned-value.html"><span class="token function">assignedValue</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">value<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang.parser/GeneratedParserUtilBase.Parser///PointingToDeclaration/">GeneratedParserUtilBase.Parser</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Parses the <code class="lang-kotlin">::=</code> of a value assignment and the <a href="assigned-value.html">value</a> behind it. A missing <code class="lang-kotlin">::=</code> is reported on its own and nothing is consumed, so what follows, e.g. the next assignment, is not taken for the value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1611343373%2FFunctions%2F487544024" anchor-label="bitNameWord" id="-1611343373%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="bit-name-word.html"><span>bit</span><wbr><span>Name</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1611343373%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="bit-name-word.html"><span class="token function">bitNameWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph"><a href="value-name-word.html">valueNameWord</a> for the name of a named bit, which <code class="lang-kotlin">(</code> follows.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-112824780%2FFunctions%2F487544024" anchor-label="classFieldSeparator" id="-112824780%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="class-field-separator.html"><span>class</span><wbr><span>Field</span><wbr><span><span>Separator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-112824780%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="class-field-separator.html"><span class="token function">classFieldSeparator</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">The separator between two fields of a <code class="lang-kotlin">classFieldList</code>, tolerant like <a href="list-separator.html">listSeparator</a>: a missing <code class="lang-kotlin">,</code> in front of the start of another field (<code class="lang-kotlin">&amp;</code>, or a word, since a field may be written without its ampersand) is reported locally and every superfluous <code class="lang-kotlin">,</code> is consumed and reported.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1783012486%2FFunctions%2F487544024" anchor-label="closeConstraint" id="1783012486%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="close-constraint.html"><span>close</span><wbr><span><span>Constraint</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1783012486%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="close-constraint.html"><span class="token function">closeConstraint</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Consumes the <code class="lang-kotlin">)</code> that closes a constraint. Anything unexpected in front of it is skipped as one error up to the matching <code class="lang-kotlin">)</code>. If there is none, the skipping ends in front of whatever ends the surrounding construct, so an unfinished constraint does not swallow the rest of the file. Where something else is missing in front of the <code class="lang-kotlin">)</code> already, e.g. the upper end in <code class="lang-kotlin">(1..</code>, only that is reported. Always returns <code class="lang-kotlin">true</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-460307101%2FFunctions%2F487544024" anchor-label="componentNameWord" id="-460307101%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component-name-word.html"><span>component</span><wbr><span>Name</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-460307101%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="component-name-word.html"><span class="token function">componentNameWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph"><a href="value-name-word.html">valueNameWord</a> for the name of a component of a <code class="lang-kotlin">SEQUENCE</code>, <code class="lang-kotlin">SET</code> or <code class="lang-kotlin">CHOICE</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2030252687%2FFunctions%2F487544024" anchor-label="inTypeAssignment" id="2030252687%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="in-type-assignment.html"><span>in</span><wbr><span>Type</span><wbr><span><span>Assignment</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2030252687%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="in-type-assignment.html"><span class="token function">inTypeAssignment</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter ">type<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang.parser/GeneratedParserUtilBase.Parser///PointingToDeclaration/">GeneratedParserUtilBase.Parser</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Parses the <a href="in-type-assignment.html">type</a> of a type assignment (X.680 clause 16.1) and remembers that the builder is inside one, so <a href="is-type-word-allowed.html">isTypeWordAllowed</a> can end the type in front of the next assignment. The state is restored whatever the result is, so it never leaks into the assignment behind.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-80625285%2FFunctions%2F487544024" anchor-label="isAssignmentAhead" id="-80625285%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-assignment-ahead.html"><span>is</span><wbr><span>Assignment</span><wbr><span><span>Ahead</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-80625285%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-assignment-ahead.html"><span class="token function">isAssignmentAhead</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token is the start of the next assignment (<code class="lang-kotlin">name ::=</code> or <code class="lang-kotlin">name Class ::=</code>). The body of an object or of an object set ends in front of it, so a missing <code class="lang-kotlin">}</code> does not swallow the rest of the module. A zero width guard.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1938939749%2FFunctions%2F487544024" anchor-label="isBehindValueAssignmentType" id="1938939749%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-behind-value-assignment-type.html"><span>is</span><wbr><span>Behind</span><wbr><span>Value</span><wbr><span>Assignment</span><wbr><span><span>Type</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1938939749%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-behind-value-assignment-type.html"><span class="token function">isBehindValueAssignmentType</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the name and type just parsed belong to a value assignment: <code class="lang-kotlin">::=</code> follows, or it is evidently missing, because the module ends here or a value or the next assignment follows. A <code class="lang-kotlin">,</code> or <code class="lang-kotlin">}</code> for example shows that they are something else, such as a stray component.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1015778606%2FFunctions%2F487544024" anchor-label="isBuiltinTypeWord" id="1015778606%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-builtin-type-word.html"><span>is</span><wbr><span>Builtin</span><wbr><span>Type</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1015778606%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-builtin-type-word.html"><span class="token function">isBuiltinTypeWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token is a word of a builtin type phrase (e.g. <code class="lang-kotlin">OBJECT</code>, <code class="lang-kotlin">IDENTIFIER</code>, <code class="lang-kotlin">UTF8String</code>), as opposed to the name of a type assignment. A zero width guard in front of the word.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="813813068%2FFunctions%2F487544024" anchor-label="isClassAssignmentStart" id="813813068%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-class-assignment-start.html"><span>is</span><wbr><span>Class</span><wbr><span>Assignment</span><wbr><span><span>Start</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="813813068%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-class-assignment-start.html"><span class="token function">isClassAssignmentStart</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token starts an information object class assignment (X.681 clause 9): a name, <code class="lang-kotlin">::=</code> and the keyword <code class="lang-kotlin">CLASS</code>. Used as a zero width guard (<code class="lang-kotlin">&amp;&lt;&lt;isClassAssignmentStart&gt;&gt;</code>) in front of <code class="lang-kotlin">classAssignment</code>, so it never consumes anything. The spelling of the name is irrelevant here, see <a href="type-name-word.html">typeNameWord</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1418787598%2FFunctions%2F487544024" anchor-label="isCollectionKeyword" id="-1418787598%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-collection-keyword.html"><span>is</span><wbr><span>Collection</span><wbr><span><span>Keyword</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1418787598%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-collection-keyword.html"><span class="token function">isCollectionKeyword</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token starts <code class="lang-kotlin">SEQUENCE OF</code> or <code class="lang-kotlin">SET OF</code> (X.680 clauses 25, 27), possibly with a constraint of the collection in front of <code class="lang-kotlin">OF</code> (clause 49.5). Used as a zero width guard in front of <code class="lang-kotlin">typeNotation</code>'s <code class="lang-kotlin">collectionTypeNotation</code> branch. <code class="lang-kotlin">SIZE</code> behind <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code> only exists in this form, so it decides on its own, which reports a missing <code class="lang-kotlin">OF</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="918989520%2FFunctions%2F487544024" anchor-label="isEnumeratedKeyword" id="918989520%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-enumerated-keyword.html"><span>is</span><wbr><span>Enumerated</span><wbr><span><span>Keyword</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="918989520%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-enumerated-keyword.html"><span class="token function">isEnumeratedKeyword</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token is the literal word <code class="lang-kotlin">ENUMERATED</code> (X.680 clause 20). Used as a zero width guard (<code class="lang-kotlin">&amp;&lt;&lt;isEnumeratedKeyword&gt;&gt;</code>) in front of <code class="lang-kotlin">typeNotation</code>'s <code class="lang-kotlin">enumeratedTypeNotation</code> branch, so it never consumes anything itself: a <code class="lang-kotlin">false</code> result leaves the builder exactly where it found it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2059779270%2FFunctions%2F487544024" anchor-label="isNameBeforeBuiltinType" id="-2059779270%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-name-before-builtin-type.html"><span>is</span><wbr><span>Name</span><wbr><span>Before</span><wbr><span>Builtin</span><wbr><span><span>Type</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2059779270%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-name-before-builtin-type.html"><span class="token function">isNameBeforeBuiltinType</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token is an <code class="lang-kotlin">IDENTIFIER</code> directly followed by a word of a builtin type (<code class="lang-kotlin">name INTEGER</code>) or the start of the next assignment (<a href="is-next-assignment-start.html">isNextAssignmentStart</a>). No value is ever written like that, so it is the name of the next assignment: an unclosed value list ends in front of it instead of swallowing the rest of the module. A zero width guard (<code class="lang-kotlin">!&lt;&lt;isNameBeforeBuiltinType&gt;&gt;</code>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1497759130%2FFunctions%2F487544024" anchor-label="isNamedType" id="1497759130%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-named-type.html"><span>is</span><wbr><span>Named</span><wbr><span><span>Type</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1497759130%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-named-type.html"><span class="token function">isNamedType</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Zero width guard in front of <code class="lang-kotlin">namedType</code> (<code class="lang-kotlin">SEQUENCE OF port INTEGER</code>): refused for a word that is the name of a declared type and has no type behind it, which is the element type itself (<code class="lang-kotlin">SEQUENCE OF person</code>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1315421203%2FFunctions%2F487544024" anchor-label="isNamedValueListStart" id="1315421203%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-named-value-list-start.html"><span>is</span><wbr><span>Named</span><wbr><span>Value</span><wbr><span>List</span><wbr><span><span>Start</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1315421203%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-named-value-list-start.html"><span class="token function">isNamedValueListStart</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current <code class="lang-kotlin">{</code> opens a SEQUENCE/SET value's named value list (<code class="lang-kotlin">{ name1 value1, name2 value2 }</code>, X.680 clauses 25.8/26.6) rather than an <code class="lang-kotlin">OBJECT IDENTIFIER</code> value (<code class="lang-kotlin">{ iso(1) 3 6 }</code>, clause 32), which shares the exact same brace syntax. Used as a zero width guard (<code class="lang-kotlin">&amp;&lt;&lt;isNamedValueListStart&gt;&gt;</code>) in front of <code class="lang-kotlin">valueNotation</code>'s <code class="lang-kotlin">namedValueList</code> branch.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="476813993%2FFunctions%2F487544024" anchor-label="isNextAssignmentStart" id="476813993%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-next-assignment-start.html"><span>is</span><wbr><span>Next</span><wbr><span>Assignment</span><wbr><span><span>Start</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="476813993%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-next-assignment-start.html"><span class="token function">isNextAssignmentStart</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token starts the next assignment of the module body, see <a href="../../../language/org.pcsoft.intellij.plugin.asn1.language.parser/-asn-parser-util/is-assignment-start.html">isAssignmentStart</a>. Everything that is still open in front of it (a list, a value, a constraint) ends there, so one missing bracket or value does not swallow the assignment behind. A zero width guard.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="810695133%2FFunctions%2F487544024" anchor-label="isObjectAssignmentStart" id="810695133%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-object-assignment-start.html"><span>is</span><wbr><span>Object</span><wbr><span>Assignment</span><wbr><span><span>Start</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="810695133%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-object-assignment-start.html"><span class="token function">isObjectAssignmentStart</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token starts an information object assignment (X.681 clause 11): a name, the name of a declared class, <code class="lang-kotlin">::=</code> and <code class="lang-kotlin">{</code>. Used as a zero width guard (<code class="lang-kotlin">&amp;&lt;&lt;isObjectAssignmentStart&gt;&gt;</code>) in front of <code class="lang-kotlin">objectAssignment</code>, so it never consumes anything. Any other word in front of <code class="lang-kotlin">::= {</code> stays a value assignment.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2142937919%2FFunctions%2F487544024" anchor-label="isObjectSetAssignmentStart" id="-2142937919%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-object-set-assignment-start.html"><span>is</span><wbr><span>Object</span><wbr><span>Set</span><wbr><span>Assignment</span><wbr><span><span>Start</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2142937919%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-object-set-assignment-start.html"><span class="token function">isObjectSetAssignmentStart</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token starts an information object set assignment (X.681 clause 12): a name that starts with an uppercase letter, the name of a declared class, <code class="lang-kotlin">::=</code> and <code class="lang-kotlin">{</code>, e.g. <code class="lang-kotlin">Operations OPERATION ::= { read | write }</code>. Used as a zero width guard (<code class="lang-kotlin">&amp;&lt;&lt;isObjectSetAssignmentStart&gt;&gt;</code>) in front of <code class="lang-kotlin">objectSetAssignment</code>, behind the guard of the object assignment: both are written the same way and only the first letter of the name tells them apart (X.681 clauses 7.3 and 7.4), so this is the one place where the grammar looks at the spelling of a name.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1158124833%2FFunctions%2F487544024" anchor-label="isStructuredKeyword" id="-1158124833%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-structured-keyword.html"><span>is</span><wbr><span>Structured</span><wbr><span><span>Keyword</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1158124833%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-structured-keyword.html"><span class="token function">isStructuredKeyword</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token is the literal word <code class="lang-kotlin">SEQUENCE</code>, <code class="lang-kotlin">SET</code> or <code class="lang-kotlin">CHOICE</code> (X.680 clauses 25, 26, 29). Used as a zero width guard (<code class="lang-kotlin">&amp;&lt;&lt;isStructuredKeyword&gt;&gt;</code>) in front of <code class="lang-kotlin">typeNotation</code>'s <code class="lang-kotlin">structuredTypeNotation</code> branch, for the same reason <a href="is-enumerated-keyword.html">isEnumeratedKeyword</a> guards <code class="lang-kotlin">enumeratedTypeNotation</code>: a <code class="lang-kotlin">componentTypeList</code> shares brace syntax with <code class="lang-kotlin">namedBitList</code>/<code class="lang-kotlin">enumerationItemList</code> that token types alone cannot always tell apart, so the type's own leading word decides instead.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2057982421%2FFunctions%2F487544024" anchor-label="isTypeWordAllowed" id="-2057982421%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-type-word-allowed.html"><span>is</span><wbr><span>Type</span><wbr><span>Word</span><wbr><span><span>Allowed</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2057982421%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-type-word-allowed.html"><span class="token function">isTypeWordAllowed</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current token may be a word of a type phrase. In a type assignment <code class="lang-kotlin">Name ::=</code> is the start of the next type assignment ("A ::= INTEGER B ::= A") and ends the type; everywhere else, e.g. in front of the <code class="lang-kotlin">::=</code> of a value assignment ("x OCTET STRING ::= ..."), every word belongs to the type. A zero width guard.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1626757310%2FFunctions%2F487544024" anchor-label="isValueListStart" id="-1626757310%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-value-list-start.html"><span>is</span><wbr><span>Value</span><wbr><span>List</span><wbr><span><span>Start</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1626757310%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="is-value-list-start.html"><span class="token function">isValueListStart</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the current <code class="lang-kotlin">{</code> opens the value of a <code class="lang-kotlin">SEQUENCE OF</code>/<code class="lang-kotlin">SET OF</code>. Its braces can look like every other braced value (<code class="lang-kotlin">{ a, b }</code> like named bits, <code class="lang-kotlin">{ 80 }</code> like an <code class="lang-kotlin">OBJECT IDENTIFIER</code>), so only the declared type decides (<a href="../-asn-expected-type-scanner/index.html">AsnExpectedTypeScanner</a>). If that is unknown, e.g. because its declaration is just being edited, a list that no other value can be (<code class="lang-kotlin">{ 1, 2 }</code>) is still recognised by its shape.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1150163731%2FFunctions%2F487544024" anchor-label="itemNameWord" id="-1150163731%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="item-name-word.html"><span>item</span><wbr><span>Name</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1150163731%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="item-name-word.html"><span class="token function">itemNameWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph"><a href="value-name-word.html">valueNameWord</a> for the name of an enumeration item, which <code class="lang-kotlin">,</code>, <code class="lang-kotlin">}</code> or <code class="lang-kotlin">(</code> follows.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="432912376%2FFunctions%2F487544024" anchor-label="listSeparator" id="432912376%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="list-separator.html"><span>list</span><wbr><span><span>Separator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="432912376%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="list-separator.html"><span class="token function">listSeparator</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">The separator between two entries of a comma separated list inside braces (<code class="lang-kotlin">componentTypeList</code>, <code class="lang-kotlin">namedValueList</code>, <code class="lang-kotlin">namedBitList</code>, <code class="lang-kotlin">enumerationItemList</code>, <code class="lang-kotlin">namedBitValueList</code>): every entry of each of these lists starts with <code class="lang-kotlin">IDENTIFIER</code>, so a missing <code class="lang-kotlin">,</code> directly in front of one is unambiguous. Used as an external rule (<code class="lang-kotlin">&lt;&lt;listSeparator&gt;&gt;</code>) in place of a literal <code class="lang-kotlin">COMMA</code> token reference in each list's <code class="lang-kotlin">(COMMA entry)*</code> tail; an external rule's token consumption is exactly as reversible by the surrounding <code class="lang-kotlin">*</code> loop's own backtracking as a literal token match would be, so this changes nothing for well formed input.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="957284166%2FFunctions%2F487544024" anchor-label="lowercaseTypeWord" id="957284166%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="lowercase-type-word.html"><span>lowercase</span><wbr><span>Type</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="957284166%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="lowercase-type-word.html"><span class="token function">lowercaseTypeWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Zero width guard in front of the first word of a type: a word that starts with a lowercase letter is a reference to a type if a type assignment of that spelling is declared in the text; it is turned into an <code class="lang-kotlin">UPPER_REFERENCE</code> then, see <a href="type-name-word.html">typeNameWord</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="369910377%2FFunctions%2F487544024" anchor-label="noTrailingComma" id="369910377%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="no-trailing-comma.html"><span>no</span><wbr><span>Trailing</span><wbr><span><span>Comma</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="369910377%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="no-trailing-comma.html"><span class="token function">noTrailingComma</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Every <code class="lang-kotlin">,</code> directly in front of the closing <code class="lang-kotlin">}</code> of the same five lists <a href="list-separator.html">listSeparator</a> applies to: none of them allows a trailing separator (each is a plain comma separated list, with no optional trailing <code class="lang-kotlin">,</code> of its own in the grammar), so every one found here is consumed and reported, the same way <a href="list-separator.html">listSeparator</a> reports every stray <code class="lang-kotlin">,</code> beyond the first between two entries. Used as an external rule (<code class="lang-kotlin">&lt;&lt;noTrailingComma&gt;&gt;</code>) right before the <code class="lang-kotlin">RBRACE</code> of each of the five rules. Always returns <code class="lang-kotlin">true</code>, including when there is no <code class="lang-kotlin">,</code> at all (the common case): it runs unconditionally as part of the owning rule's already pinned top level sequence, not inside a <code class="lang-kotlin">*</code>/<code class="lang-kotlin">?</code> sub-rule of its own, so it must never itself fail.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2136156692%2FFunctions%2F487544024" anchor-label="typeNameWord" id="2136156692%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="type-name-word.html"><span>type</span><wbr><span>Name</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2136156692%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="type-name-word.html"><span class="token function">typeNameWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Zero width guard in front of the name of a type assignment: any word followed by <code class="lang-kotlin">::=</code> is accepted; a word that starts with a lowercase letter is turned into an <code class="lang-kotlin">UPPER_REFERENCE</code>, so the tree is the same for every spelling and the spelling is only checked by the annotator (skill <code class="lang-kotlin">parser</code>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-162762834%2FFunctions%2F487544024" anchor-label="valueNameSeparator" id="-162762834%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="value-name-separator.html"><span>value</span><wbr><span>Name</span><wbr><span><span>Separator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-162762834%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="value-name-separator.html"><span class="token function">valueNameSeparator</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph"><a href="list-separator.html">listSeparator</a> for the lists of named values and of named bits of a value (<code class="lang-kotlin">namedValueList</code>, <code class="lang-kotlin">namedBitValueList</code>): no value is ever written as a name directly followed by a builtin type, so such a name is the one of the next assignment and ends the list instead of being taken as one more entry.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1127839529%2FFunctions%2F487544024" anchor-label="valueNameWord" id="-1127839529%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="value-name-word.html"><span>value</span><wbr><span>Name</span><wbr><span><span>Word</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1127839529%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="value-name-word.html"><span class="token function">valueNameWord</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Zero width guard in front of the name of a value assignment: a word followed by the start of a type is accepted; one that starts with an uppercase letter is turned into an <code class="lang-kotlin">IDENTIFIER</code>, see <a href="type-name-word.html">typeNameWord</a>. In front of a type assignment (<code class="lang-kotlin">Level Levels ::= SEQUENCE OF Level</code>) such a word is a leftover, not a name.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1962679687%2FFunctions%2F487544024" anchor-label="valueSeparator" id="-1962679687%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="value-separator.html"><span>value</span><wbr><span><span>Separator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1962679687%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-static/index.html"><span class="token annotation builtin">JvmStatic</span></a></div></div><span class="token keyword">fun </span><a href="value-separator.html"><span class="token function">valueSeparator</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builder<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/PsiBuilder///PointingToDeclaration/">PsiBuilder</span><span class="token punctuation">, </span></span><span class="parameter ">level<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph"><a href="list-separator.html">listSeparator</a> for a <code class="lang-kotlin">valueList</code>, whose elements are values of any kind, so a missing <code class="lang-kotlin">,</code> is recognised in front of every token that can start a value.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

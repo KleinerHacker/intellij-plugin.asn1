@@ -1,0 +1,321 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>AsnComponentTypeSupport</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":language/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":language/main" data-filter=":language/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="language::org.pcsoft.intellij.plugin.asn1.language.parser.psi/AsnComponentTypeSupport///PointingToDeclaration//487544024">
+  <div class="breadcrumbs"><a href="../../index.html">language</a><span class="delimiter">/</span><a href="../index.html">org.pcsoft.intellij.plugin.asn1.language.parser.psi</a><span class="delimiter">/</span><span class="current">AsnComponentTypeSupport</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Asn</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span><span>Support</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">AsnComponentTypeSupport</a></div><p class="paragraph">Null-safe PSI queries around structured type components (X.680 clauses 25, 26, 29, e.g. <code class="lang-kotlin">SEQUENCE { name UTF8String, age INTEGER OPTIONAL }</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="-129717328%2FFunctions%2F487544024" anchor-label="componentTypeByName" id="-129717328%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component-type-by-name.html"><span>component</span><wbr><span>Type</span><wbr><span>By</span><wbr><span><span>Name</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-129717328%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="component-type-by-name.html"><span class="token function">componentTypeByName</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">componentTypeList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token punctuation">, </span></span><span class="parameter ">name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">componentType</code> declared inside <a href="component-type-by-name.html">componentTypeList</a> whose name equals <a href="component-type-by-name.html">name</a>, or <code class="lang-kotlin">null</code> if there is none.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1212112507%2FFunctions%2F487544024" anchor-label="componentTypesOf" id="1212112507%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="component-types-of.html"><span>component</span><wbr><span>Types</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1212112507%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="component-types-of.html"><span class="token function">componentTypesOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">componentTypeList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Every <code class="lang-kotlin">componentType</code> declared directly inside <a href="component-types-of.html">componentTypeList</a>, in order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1005704323%2FFunctions%2F487544024" anchor-label="governingTypeNotation" id="-1005704323%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="governing-type-notation.html"><span>governing</span><wbr><span>Type</span><wbr><span><span>Notation</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1005704323%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="governing-type-notation.html"><span class="token function">governingTypeNotation</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">valueNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">typeNotation</code> that a <code class="lang-kotlin">valueNotation</code> <a href="governing-type-notation.html">valueNotation</a> is itself a value of, found by its exact grammatical position rather than a search for the nearest enclosing <code class="lang-kotlin">valueAssignment</code>, since a <code class="lang-kotlin">namedValue</code>/<code class="lang-kotlin">choiceValue</code> may recurse arbitrarily deep into a nested <code class="lang-kotlin">namedValueList</code>/<code class="lang-kotlin">choiceValue</code> of its own: a top level value's type sits right next to it in its <code class="lang-kotlin">valueAssignment</code>, a <code class="lang-kotlin">DEFAULT</code> value's type is its own <code class="lang-kotlin">componentType</code>'s type, a <code class="lang-kotlin">namedValue</code>/<code class="lang-kotlin">choiceValue</code>'s own value is typed by whichever <code class="lang-kotlin">componentType</code> its <code class="lang-kotlin">namedValueRef</code>/<code class="lang-kotlin">choiceValueRef</code> resolves to - so resolving that reference is itself part of finding the answer - and an element of a <code class="lang-kotlin">valueList</code>, named or not, has the element type of the list's <code class="lang-kotlin">SEQUENCE OF</code>/<code class="lang-kotlin">SET OF</code> type. A value written in a constraint belongs to the constrained type (<a href="../-asn-constraint-support/governor-of-value.html">AsnConstraintSupport.governorOfValue</a>). Returns <code class="lang-kotlin">null</code> if <a href="governing-type-notation.html">valueNotation</a> is not in one of these positions, the reference it would need to resolve does not resolve, or the type is only implied.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2117945169%2FFunctions%2F487544024" anchor-label="governingTypeNotationOfReference" id="2117945169%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="governing-type-notation-of-reference.html"><span>governing</span><wbr><span>Type</span><wbr><span>Notation</span><wbr><span>Of</span><wbr><span><span>Reference</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2117945169%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="governing-type-notation-of-reference.html"><span class="token function">governingTypeNotationOfReference</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">reference<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">typeNotation</code> governing a reference <a href="governing-type-notation-of-reference.html">reference</a> written somewhere inside a value (an enumeration item, a named bit or a value reference): the <a href="governing-type-notation.html">governingTypeNotation</a> of the innermost <code class="lang-kotlin">valueNotation</code> around it, so a reference in a <code class="lang-kotlin">DEFAULT</code> or in a nested value is typed by its component, not by the value assignment. <code class="lang-kotlin">null</code> if there is no such <code class="lang-kotlin">valueNotation</code> or its type cannot be determined.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-358634591%2FFunctions%2F487544024" anchor-label="isMandatory" id="-358634591%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-mandatory.html"><span>is</span><wbr><span><span>Mandatory</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-358634591%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="is-mandatory.html"><span class="token function">isMandatory</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">componentType<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether <a href="is-mandatory.html">componentType</a> is mandatory, i.e. carries neither <code class="lang-kotlin">OPTIONAL</code> nor a <code class="lang-kotlin">DEFAULT</code> value (X.680 clauses 25.1/26.1: only a <code class="lang-kotlin">componentType</code> without a <code class="lang-kotlin">componentOptionality</code> must be present in every value).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-861760068%2FFunctions%2F487544024" anchor-label="isOwnerChoice" id="-861760068%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-owner-choice.html"><span>is</span><wbr><span>Owner</span><wbr><span><span>Choice</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-861760068%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="is-owner-choice.html"><span class="token function">isOwnerChoice</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">componentTypeList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the <code class="lang-kotlin">typeNotation</code> that owns <a href="is-owner-choice.html">componentTypeList</a> is written as the builtin type <code class="lang-kotlin">CHOICE</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1414234781%2FFunctions%2F487544024" anchor-label="isOwnerSequenceOrSet" id="1414234781%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="is-owner-sequence-or-set.html"><span>is</span><wbr><span>Owner</span><wbr><span>Sequence</span><wbr><span>Or</span><wbr><span><span>Set</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1414234781%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="is-owner-sequence-or-set.html"><span class="token function">isOwnerSequenceOrSet</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">componentTypeList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div><div class="brief "><p class="paragraph">Whether the <code class="lang-kotlin">typeNotation</code> that owns <a href="is-owner-sequence-or-set.html">componentTypeList</a> is written as the builtin type <code class="lang-kotlin">SEQUENCE</code> or <code class="lang-kotlin">SET</code> (X.680 clauses 25.8/26.6 give both the same named value list syntax).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1557500932%2FFunctions%2F487544024" anchor-label="namedValuesOf" id="1557500932%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="named-values-of.html"><span>named</span><wbr><span>Values</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1557500932%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="named-values-of.html"><span class="token function">namedValuesOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">namedValueList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Every <code class="lang-kotlin">namedValue</code> declared directly inside <a href="named-values-of.html">namedValueList</a>, in order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1452048374%2FFunctions%2F487544024" anchor-label="nameOf" id="-1452048374%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="name-of.html"><span>name</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1452048374%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="name-of.html"><span class="token function">nameOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">componentType<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The declared name of <a href="name-of.html">componentType</a> (its leading <code class="lang-kotlin">IDENTIFIER</code>), or <code class="lang-kotlin">null</code> if it is missing (incomplete input).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-859986460%2FFunctions%2F487544024" anchor-label="ownerComponentTypeListOfChoiceValueRef" id="-859986460%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="owner-component-type-list-of-choice-value-ref.html"><span>owner</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span>List</span><wbr><span>Of</span><wbr><span>Choice</span><wbr><span>Value</span><wbr><span><span>Ref</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-859986460%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="owner-component-type-list-of-choice-value-ref.html"><span class="token function">ownerComponentTypeListOfChoiceValueRef</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">choiceValueRef<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">componentTypeList</code> that a <code class="lang-kotlin">choiceValueRef</code> <a href="owner-component-type-list-of-choice-value-ref.html">choiceValueRef</a> (<code class="lang-kotlin">telephone: "..."</code>'s "telephone") must resolve its name against: the one belonging to the governing type notation of the <code class="lang-kotlin">choiceValue</code> it is declared in, found via <a href="governing-type-notation.html">governingTypeNotation</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1827742391%2FFunctions%2F487544024" anchor-label="ownerComponentTypeListOfNamedValueList" id="1827742391%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="owner-component-type-list-of-named-value-list.html"><span>owner</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span>List</span><wbr><span>Of</span><wbr><span>Named</span><wbr><span>Value</span><wbr><span><span>List</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1827742391%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="owner-component-type-list-of-named-value-list.html"><span class="token function">ownerComponentTypeListOfNamedValueList</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">namedValueList<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">componentTypeList</code> that a <code class="lang-kotlin">namedValueList</code> <a href="owner-component-type-list-of-named-value-list.html">namedValueList</a> (<code class="lang-kotlin">{ name "Max", age 42 }</code>) must resolve its names against: the one belonging to the governing type notation of the <code class="lang-kotlin">valueNotation</code> it is written in, found via <a href="governing-type-notation.html">governingTypeNotation</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="777430580%2FFunctions%2F487544024" anchor-label="ownerComponentTypeListOfNamedValueRef" id="777430580%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="owner-component-type-list-of-named-value-ref.html"><span>owner</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span>List</span><wbr><span>Of</span><wbr><span>Named</span><wbr><span>Value</span><wbr><span><span>Ref</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="777430580%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="owner-component-type-list-of-named-value-ref.html"><span class="token function">ownerComponentTypeListOfNamedValueRef</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">namedValueRef<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">componentTypeList</code> that a <code class="lang-kotlin">namedValueRef</code> <a href="owner-component-type-list-of-named-value-ref.html">namedValueRef</a> (<code class="lang-kotlin">{ name "Max", age 42 }</code>'s "name"/"age") must resolve its name against, found via <a href="owner-component-type-list-of-named-value-list.html">ownerComponentTypeListOfNamedValueList</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1477362148%2FFunctions%2F487544024" anchor-label="writtenGoverningTypeNotation" id="-1477362148%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="written-governing-type-notation.html"><span>written</span><wbr><span>Governing</span><wbr><span>Type</span><wbr><span><span>Notation</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1477362148%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="written-governing-type-notation.html"><span class="token function">writtenGoverningTypeNotation</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">valueNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span></div><div class="brief "><p class="paragraph">The <code class="lang-kotlin">typeNotation</code> of <a href="governing-type-notation.html">governingTypeNotation</a> exactly as it is written, without following its references.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

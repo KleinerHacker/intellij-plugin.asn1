@@ -1,0 +1,1010 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>org.pcsoft.intellij.plugin.asn1.language.parser.psi</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":language/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":language/main" data-filter=":language/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="language::org.pcsoft.intellij.plugin.asn1.language.parser.psi////PointingToDeclaration//487544024">
+  <div class="breadcrumbs"><a href="../index.html">language</a><span class="delimiter">/</span><span class="current">org.pcsoft.intellij.plugin.asn1.language.parser.psi</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="-774586395%2FClasslikes%2F487544024" anchor-label="AsnAtComponentRefMixin" id="-774586395%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-at-component-ref-mixin/index.html"><span>Asn</span><wbr><span>At</span><wbr><span>Component</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-774586395%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-at-component-ref-mixin/index.html">AsnAtComponentRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">atComponentRef</code> PSI element: the sibling component a relational ("at") reference of a table constraint names (X.682 clause 12.1, e.g. the <code class="lang-kotlin">operationCode</code> of <code class="lang-kotlin">{@operationCode}</code>). The resolve target lookup is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-at-component-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnAtComponentReference</a>, contributed via the <code class="lang-kotlin">AsnReferenceContributor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="183141014%2FClasslikes%2F487544024" anchor-label="AsnAutomaticTag" id="183141014%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-automatic-tag/index.html"><span>Asn</span><wbr><span>Automatic</span><wbr><span><span>Tag</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="183141014%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-asn-automatic-tag/index.html">AsnAutomaticTag</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>number<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>typeNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>mode<span class="token operator">: </span><a href="../org.pcsoft.intellij.plugin.asn1.language.types/-asn-tag-mode/index.html">AsnTagMode</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The context-specific tag automatic tagging (ITU-T X.680 (07/2002) clauses 24.2 and 28.2) gives a component, which is not written in the text.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1883159135%2FClasslikes%2F487544024" anchor-label="AsnChoiceValueRefMixin" id="1883159135%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-choice-value-ref-mixin/index.html"><span>Asn</span><wbr><span>Choice</span><wbr><span>Value</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1883159135%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-choice-value-ref-mixin/index.html">AsnChoiceValueRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">choiceValueRef</code> PSI element: a usage site reference to a <code class="lang-kotlin">componentType</code> declared in the componentTypeList of the value's own (CHOICE) type notation (X.680 clause 29.6, e.g. the "telephone" in <code class="lang-kotlin">telephone: "0123456789"</code>). The resolve target lookup itself is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-choice-value-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference</a>, contributed via <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-reference-contributor/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor</a>. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-choice-value-ref-mixin/get-references.html">getReferences</a> actually delegates to that contributed reference instead of the default empty result every plain <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span> falls back to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-437583991%2FClasslikes%2F487544024" anchor-label="AsnClassAssignmentMixin" id="-437583991%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-class-assignment-mixin/index.html"><span>Asn</span><wbr><span>Class</span><wbr><span>Assignment</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-437583991%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-class-assignment-mixin/index.html">AsnClassAssignmentMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-class-assignment-name-owner/index.html">AsnClassAssignmentNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">classAssignment</code> PSI element (<a href="-asn-class-assignment-name-owner/index.html">AsnClassAssignmentNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">UPPER_REFERENCE</code> token (also if the name is spelled with a lowercase first letter, which the annotator reports), renameable like the name of a type assignment.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1640026754%2FClasslikes%2F487544024" anchor-label="AsnClassAssignmentNameOwner" id="1640026754%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-class-assignment-name-owner/index.html"><span>Asn</span><wbr><span>Class</span><wbr><span>Assignment</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1640026754%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-class-assignment-name-owner/index.html">AsnClassAssignmentNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">A <code class="lang-kotlin">classAssignment</code> (X.681 clause 9): a named information object class declaration, renameable like a type assignment.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1437228126%2FClasslikes%2F487544024" anchor-label="AsnClassFieldMixin" id="1437228126%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-class-field-mixin/index.html"><span>Asn</span><wbr><span>Class</span><wbr><span>Field</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1437228126%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-class-field-mixin/index.html">AsnClassFieldMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-class-field-name-owner/index.html">AsnClassFieldNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">classField</code> PSI element (<a href="-asn-class-field-name-owner/index.html">AsnClassFieldNameOwner</a>): the declaration's name is the word behind the optional ampersand, without the ampersand. The ampersand stays in place when the field is renamed, a field written without one keeps being written that way (the annotator reports it).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-164905769%2FClasslikes%2F487544024" anchor-label="AsnClassFieldNameOwner" id="-164905769%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-class-field-name-owner/index.html"><span>Asn</span><wbr><span>Class</span><wbr><span>Field</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-164905769%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-class-field-name-owner/index.html">AsnClassFieldNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">A <code class="lang-kotlin">classField</code> (X.681 clause 9.4): a named field of an information object class, e.g. the <code class="lang-kotlin">&amp;code</code> of <code class="lang-kotlin">OPERATION ::= CLASS { &amp;code INTEGER UNIQUE }</code>. Renameable and resolvable to from a <code class="lang-kotlin">syntaxFieldRef</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1845239246%2FClasslikes%2F487544024" anchor-label="AsnClassSupport" id="1845239246%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-class-support/index.html"><span>Asn</span><wbr><span>Class</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1845239246%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-class-support/index.html">AsnClassSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around information object class assignments (X.681 clauses 9 and 10, e.g. <code class="lang-kotlin">OPERATION ::= CLASS { &amp;code INTEGER UNIQUE } WITH SYNTAX { CODE &amp;code }</code>), their fields and their <code class="lang-kotlin">WITH SYNTAX</code> list. Works on incomplete trees: every query answers <code class="lang-kotlin">null</code>, <code class="lang-kotlin">false</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2044660762%2FClasslikes%2F487544024" anchor-label="AsnCollectionTypeSupport" id="-2044660762%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-collection-type-support/index.html"><span>Asn</span><wbr><span>Collection</span><wbr><span>Type</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2044660762%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-collection-type-support/index.html">AsnCollectionTypeSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around <code class="lang-kotlin">SEQUENCE OF</code>/<code class="lang-kotlin">SET OF</code> types and their values (X.680 clauses 25, 27). The element type is an ordinary <code class="lang-kotlin">typeNotation</code>, either directly below the collection's <code class="lang-kotlin">typeNotation</code> or inside a <code class="lang-kotlin">namedType</code> (<code class="lang-kotlin">SET OF port INTEGER</code>). A collection type that is named by a type assignment is followed to the end of its reference chain first (<a href="-asn-type-resolver/effective.html">AsnTypeResolver.effective</a>); the element type is returned as it is written. Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2044910715%2FClasslikes%2F487544024" anchor-label="AsnComponentTypeMixin" id="2044910715%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-component-type-mixin/index.html"><span>Asn</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2044910715%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-component-type-mixin/index.html">AsnComponentTypeMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-component-type-name-owner/index.html">AsnComponentTypeNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">componentType</code> PSI element (<a href="-asn-component-type-name-owner/index.html">AsnComponentTypeNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">IDENTIFIER</code> token, renameable like any other named element.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1270670964%2FClasslikes%2F487544024" anchor-label="AsnComponentTypeNameOwner" id="1270670964%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-component-type-name-owner/index.html"><span>Asn</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1270670964%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-component-type-name-owner/index.html">AsnComponentTypeNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">A <code class="lang-kotlin">componentType</code> declaration (X.680 clauses 25, 26, 29): a named component of a <code class="lang-kotlin">SEQUENCE</code>, <code class="lang-kotlin">SET</code> or <code class="lang-kotlin">CHOICE</code> type's component list, renameable like any other named element.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-216834515%2FClasslikes%2F487544024" anchor-label="AsnComponentTypeSupport" id="-216834515%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-component-type-support/index.html"><span>Asn</span><wbr><span>Component</span><wbr><span>Type</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-216834515%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-component-type-support/index.html">AsnComponentTypeSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around structured type components (X.680 clauses 25, 26, 29, e.g. <code class="lang-kotlin">SEQUENCE { name UTF8String, age INTEGER OPTIONAL }</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1287730929%2FClasslikes%2F487544024" anchor-label="AsnConstraintComponentRefMixin" id="-1287730929%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-constraint-component-ref-mixin/index.html"><span>Asn</span><wbr><span>Constraint</span><wbr><span>Component</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1287730929%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-constraint-component-ref-mixin/index.html">AsnConstraintComponentRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">constraintComponentRef</code> PSI element: the name of a component inside <code class="lang-kotlin">WITH COMPONENTS</code> (X.680 clause 51.8.5). The reference itself is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-constraint-component-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnConstraintComponentReference</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1324658219%2FClasslikes%2F487544024" anchor-label="AsnConstraintEvaluator" id="1324658219%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-constraint-evaluator/index.html"><span>Asn</span><wbr><span>Constraint</span><wbr><span><span>Evaluator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1324658219%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-constraint-evaluator/index.html">AsnConstraintEvaluator</a></div><div class="brief "><p class="paragraph">Checks values against constraints. Not decidable, and therefore <a href="../org.pcsoft.intellij.plugin.asn1.language.types/-asn-constraint-result/-u-n-k-n-o-w-n/index.html">AsnConstraintResult.UNKNOWN</a>, are incomplete constraints, time ranges and <code class="lang-kotlin">SETTINGS</code>, <code class="lang-kotlin">CONSTRAINED BY</code>, <code class="lang-kotlin">CONTAINING</code>/<code class="lang-kotlin">ENCODED BY</code> and references to user defined types.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="548382923%2FClasslikes%2F487544024" anchor-label="AsnConstraintSupport" id="548382923%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-constraint-support/index.html"><span>Asn</span><wbr><span>Constraint</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="548382923%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-constraint-support/index.html">AsnConstraintSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around constraints (X.680 clauses 49 to 53). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="230416286%2FClasslikes%2F487544024" anchor-label="AsnDefaultValueSupport" id="230416286%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-default-value-support/index.html"><span>Asn</span><wbr><span>Default</span><wbr><span>Value</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="230416286%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-default-value-support/index.html">AsnDefaultValueSupport</a></div><div class="brief "><p class="paragraph">Generates a syntactically valid placeholder value notation text for a <code class="lang-kotlin">typeNotation</code>, used by <code class="lang-kotlin">AsnAddMissingMandatoryComponentsFix</code> to fill in a missing mandatory <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code> component. Recurses into a nested <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code>/<code class="lang-kotlin">CHOICE</code> so its own mandatory components are filled in too. Works on incomplete trees: a type for which no valid placeholder can be formed (e.g. an <code class="lang-kotlin">ENUMERATED</code> with no declared item) answers <code class="lang-kotlin">null</code> instead of producing invalid text.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="579255083%2FClasslikes%2F487544024" anchor-label="AsnDefinedClassMixin" id="579255083%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-defined-class-mixin/index.html"><span>Asn</span><wbr><span>Defined</span><wbr><span>Class</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="579255083%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-defined-class-mixin/index.html">AsnDefinedClassMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">definedClass</code> PSI element: the class an information object is an instance of, written behind its name (X.681 clause 11, e.g. the <code class="lang-kotlin">OPERATION</code> of <code class="lang-kotlin">read OPERATION ::= { ... }</code>). The resolve target lookup is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-defined-class-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedClassReference</a>, contributed via the <code class="lang-kotlin">AsnReferenceContributor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2001880967%2FClasslikes%2F487544024" anchor-label="AsnDefinedTypeMixin" id="2001880967%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-defined-type-mixin/index.html"><span>Asn</span><wbr><span>Defined</span><wbr><span>Type</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2001880967%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-defined-type-mixin/index.html">AsnDefinedTypeMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">definedType</code> PSI element: a usage site reference to a <code class="lang-kotlin">typeAssignment</code> declared elsewhere in the same module (X.680 clause 16.1, e.g. the "Color" in "x Color ::= red"). The resolve target lookup itself is implemented by <code class="lang-kotlin">AsnDefinedTypeReference</code>, contributed via <code class="lang-kotlin">AsnReferenceContributor</code>. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-defined-type-mixin/get-references.html">getReferences</a> actually delegates to that contributed reference instead of the default empty result every plain <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span> falls back to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2016029028%2FClasslikes%2F487544024" anchor-label="AsnDefinedValueMixin" id="2016029028%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-defined-value-mixin/index.html"><span>Asn</span><wbr><span>Defined</span><wbr><span>Value</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2016029028%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-defined-value-mixin/index.html">AsnDefinedValueMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">definedValue</code> PSI element: a usage site reference to a <code class="lang-kotlin">valueAssignment</code> declared elsewhere in the same module (X.680 clause 13.9, e.g. the "x" in "name(x)"). The resolve target lookup itself is implemented by <code class="lang-kotlin">AsnDefinedValueReference</code>, contributed via <code class="lang-kotlin">AsnReferenceContributor</code>. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-defined-value-mixin/get-references.html">getReferences</a> actually delegates to that contributed reference instead of the default empty result every plain <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span> falls back to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="2092635350%2FClasslikes%2F487544024" anchor-label="AsnDefinedValueSupport" id="2092635350%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-defined-value-support/index.html"><span>Asn</span><wbr><span>Defined</span><wbr><span>Value</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2092635350%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-defined-value-support/index.html">AsnDefinedValueSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around value assignments and references to them (X.680 clause 13.9, <code class="lang-kotlin">DefinedValue</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="772795687%2FClasslikes%2F487544024" anchor-label="AsnElementType" id="772795687%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-element-type/index.html"><span>Asn</span><wbr><span>Element</span><wbr><span><span>Type</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="772795687%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-element-type/index.html">AsnElementType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">debugName<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.psi.tree/IElementType///PointingToDeclaration/">IElementType</span></div><div class="brief "><p class="paragraph">Type of a composite PSI element of the ASN.1 language (a grammar rule). The constants are generated into <a href="../../language/org.pcsoft.intellij.plugin.asn1.language.parser.psi/-asn-types/index.html">AsnTypes</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1760399874%2FClasslikes%2F487544024" anchor-label="AsnEnumeratedValueRefMixin" id="-1760399874%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-enumerated-value-ref-mixin/index.html"><span>Asn</span><wbr><span>Enumerated</span><wbr><span>Value</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1760399874%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-enumerated-value-ref-mixin/index.html">AsnEnumeratedValueRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">enumeratedValueRef</code> PSI element: a usage site reference to an <code class="lang-kotlin">enumerationItem</code> declared in the enumeration item list of the value's own type notation (X.680 clause 20, e.g. the <code class="lang-kotlin">no</code> in <code class="lang-kotlin">x ENUMERATED { yes, no } ::= no</code>). The resolve target lookup itself is implemented by AsnEnumeratedValueReference, contributed via AsnReferenceContributor. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-enumerated-value-ref-mixin/get-references.html">getReferences</a> actually delegates to that contributed reference instead of the default empty result every plain <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span> falls back to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1508690850%2FClasslikes%2F487544024" anchor-label="AsnEnumerationItemMixin" id="-1508690850%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-enumeration-item-mixin/index.html"><span>Asn</span><wbr><span>Enumeration</span><wbr><span>Item</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1508690850%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-enumeration-item-mixin/index.html">AsnEnumerationItemMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-enumeration-item-name-owner/index.html">AsnEnumerationItemNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">enumerationItem</code> PSI element (<a href="-asn-enumeration-item-name-owner/index.html">AsnEnumerationItemNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">IDENTIFIER</code> token, renameable like any other named element.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1234660137%2FClasslikes%2F487544024" anchor-label="AsnEnumerationItemNameOwner" id="-1234660137%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-enumeration-item-name-owner/index.html"><span>Asn</span><wbr><span>Enumeration</span><wbr><span>Item</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1234660137%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-enumeration-item-name-owner/index.html">AsnEnumerationItemNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">enumerationItem</code> declaration (X.680 clause 20): an item of an <code class="lang-kotlin">ENUMERATED</code> type's enumeration, renameable and resolvable to from an <code class="lang-kotlin">enumeratedValueRef</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="50428829%2FClasslikes%2F487544024" anchor-label="AsnEnumerationSupport" id="50428829%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-enumeration-support/index.html"><span>Asn</span><wbr><span>Enumeration</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="50428829%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-enumeration-support/index.html">AsnEnumerationSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around enumeration items (X.680 clause 20, <code class="lang-kotlin">ENUMERATED { yes, no }</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1866719407%2FClasslikes%2F487544024" anchor-label="AsnGovernor" id="1866719407%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-governor/index.html"><span>Asn</span><wbr><span><span>Governor</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1866719407%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-governor/index.html">AsnGovernor</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>builtinType<span class="token operator">: </span><a href="../org.pcsoft.intellij.plugin.asn1.language.types/-asn-builtin-type/index.html">AsnBuiltinType</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>typeNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>declaredTypeNotation<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span><span class="token operator"> = </span>typeNotation</span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The type the values of a constraint belong to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1928998768%2FClasslikes%2F487544024" anchor-label="AsnNamedBitMixin" id="-1928998768%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-named-bit-mixin/index.html"><span>Asn</span><wbr><span>Named</span><wbr><span>Bit</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1928998768%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-named-bit-mixin/index.html">AsnNamedBitMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-named-bit-name-owner/index.html">AsnNamedBitNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">namedBit</code> PSI element (<a href="-asn-named-bit-name-owner/index.html">AsnNamedBitNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">IDENTIFIER</code> token, renameable like any other named element.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1835911177%2FClasslikes%2F487544024" anchor-label="AsnNamedBitNameOwner" id="1835911177%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-named-bit-name-owner/index.html"><span>Asn</span><wbr><span>Named</span><wbr><span>Bit</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1835911177%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-named-bit-name-owner/index.html">AsnNamedBitNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">A <code class="lang-kotlin">namedBit</code> declaration (X.680 clause 22.1): a named bit of a <code class="lang-kotlin">BIT STRING</code> type's named bit list, renameable and resolvable to from a <code class="lang-kotlin">namedBitValueRef</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-917921534%2FClasslikes%2F487544024" anchor-label="AsnNamedBitSupport" id="-917921534%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-named-bit-support/index.html"><span>Asn</span><wbr><span>Named</span><wbr><span>Bit</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-917921534%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-named-bit-support/index.html">AsnNamedBitSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around named bits (X.680 clause 22.1/22.4, <code class="lang-kotlin">BIT STRING { urgent(0), active(1) }</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1606225262%2FClasslikes%2F487544024" anchor-label="AsnNamedBitValueRefMixin" id="-1606225262%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-named-bit-value-ref-mixin/index.html"><span>Asn</span><wbr><span>Named</span><wbr><span>Bit</span><wbr><span>Value</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1606225262%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-named-bit-value-ref-mixin/index.html">AsnNamedBitValueRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">namedBitValueRef</code> PSI element: a usage site reference to a <code class="lang-kotlin">namedBit</code> declared in the named bit list of the value's own type notation (X.680 clause 22.4, <code class="lang-kotlin">{ urgent, active }</code>). The resolve target lookup itself is implemented by AsnNamedBitValueReference, contributed via AsnReferenceContributor. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-named-bit-value-ref-mixin/get-references.html">getReferences</a> actually delegates to that contributed reference instead of the default empty result every plain <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span> falls back to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1192854689%2FClasslikes%2F487544024" anchor-label="AsnNamedValueRefMixin" id="-1192854689%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-named-value-ref-mixin/index.html"><span>Asn</span><wbr><span>Named</span><wbr><span>Value</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1192854689%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-named-value-ref-mixin/index.html">AsnNamedValueRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">namedValueRef</code> PSI element: a usage site reference to a <code class="lang-kotlin">componentType</code> declared in the componentTypeList of the value's own (SEQUENCE/SET) type notation (X.680 clauses 25.8/26.6, e.g. the "name" in <code class="lang-kotlin">{ name "Max", age 42 }</code>). The resolve target lookup itself is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-named-value-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference</a>, contributed via <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-reference-contributor/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor</a>. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-named-value-ref-mixin/get-references.html">getReferences</a> actually delegates to that contributed reference instead of the default empty result every plain <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span> falls back to.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1923737320%2FClasslikes%2F487544024" anchor-label="AsnObjectAssignmentMixin" id="1923737320%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-assignment-mixin/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Assignment</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1923737320%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-object-assignment-mixin/index.html">AsnObjectAssignmentMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-object-assignment-name-owner/index.html">AsnObjectAssignmentNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">objectAssignment</code> PSI element (<a href="-asn-object-assignment-name-owner/index.html">AsnObjectAssignmentNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">IDENTIFIER</code> token, renameable like the name of a value assignment.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="468644449%2FClasslikes%2F487544024" anchor-label="AsnObjectAssignmentNameOwner" id="468644449%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-assignment-name-owner/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Assignment</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="468644449%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-object-assignment-name-owner/index.html">AsnObjectAssignmentNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">objectAssignment</code> (X.681 clause 11): a named information object, an instance of an information object class, renameable like a value assignment.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1806485450%2FClasslikes%2F487544024" anchor-label="AsnObjectClassFieldRefMixin" id="-1806485450%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-class-field-ref-mixin/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Class</span><wbr><span>Field</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1806485450%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-object-class-field-ref-mixin/index.html">AsnObjectClassFieldRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">objectClassFieldRef</code> PSI element: the field written behind the "." of an ObjectClassFieldType (X.681 clause 14, e.g. the <code class="lang-kotlin">ArgumentType</code> of <code class="lang-kotlin">OPERATION.&amp;ArgumentType</code>). The resolve target lookup is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-object-class-field-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectClassFieldReference</a>, contributed via the <code class="lang-kotlin">AsnReferenceContributor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="461871343%2FClasslikes%2F487544024" anchor-label="AsnObjectClassFieldSupport" id="461871343%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-class-field-support/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Class</span><wbr><span>Field</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="461871343%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-object-class-field-support/index.html">AsnObjectClassFieldSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around an <code class="lang-kotlin">objectClassFieldType</code> (X.681 clause 14, e.g. <code class="lang-kotlin">OPERATION.&amp;ArgumentType</code>) and the table constraint that may restrict it (X.682 clauses 10 to 12, e.g. <code class="lang-kotlin">({Operations}{@operationCode})</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="586850068%2FClasslikes%2F487544024" anchor-label="AsnObjectFieldRefMixin" id="586850068%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-field-ref-mixin/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Field</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="586850068%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-object-field-ref-mixin/index.html">AsnObjectFieldRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">objectFieldRef</code> PSI element: the name of a field of the class written in the raw notation of an object (X.681 clause 11.4, e.g. the <code class="lang-kotlin">code</code> of <code class="lang-kotlin">&amp;code 1</code>). The resolve target lookup is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-object-field-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectFieldReference</a>, contributed via the <code class="lang-kotlin">AsnReferenceContributor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1576229300%2FClasslikes%2F487544024" anchor-label="AsnObjectSetAssignmentMixin" id="1576229300%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-set-assignment-mixin/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Set</span><wbr><span>Assignment</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1576229300%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-object-set-assignment-mixin/index.html">AsnObjectSetAssignmentMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-object-set-assignment-name-owner/index.html">AsnObjectSetAssignmentNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">objectSetAssignment</code> PSI element (<a href="-asn-object-set-assignment-name-owner/index.html">AsnObjectSetAssignmentNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">UPPER_REFERENCE</code> token, renameable like the name of a type assignment. The class behind it is a <code class="lang-kotlin">definedClass</code> of its own, so the first token of the node is always the name.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1939202259%2FClasslikes%2F487544024" anchor-label="AsnObjectSetAssignmentNameOwner" id="-1939202259%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-set-assignment-name-owner/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Set</span><wbr><span>Assignment</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1939202259%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-object-set-assignment-name-owner/index.html">AsnObjectSetAssignmentNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">An <code class="lang-kotlin">objectSetAssignment</code> (X.681 clause 12): a named set of information objects of one class, e.g. <code class="lang-kotlin">Operations OPERATION ::= { read | write }</code>, renameable like a type assignment.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1251025570%2FClasslikes%2F487544024" anchor-label="AsnObjectSetElementRefMixin" id="-1251025570%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-set-element-ref-mixin/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Set</span><wbr><span>Element</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1251025570%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-object-set-element-ref-mixin/index.html">AsnObjectSetElementRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">objectSetElementRef</code> PSI element: the name of an information object or of another information object set in the body of an object set (X.681 clause 12, e.g. the <code class="lang-kotlin">read</code> and <code class="lang-kotlin">Other</code> of <code class="lang-kotlin">Operations OPERATION ::= { read | Other }</code>). The lookup is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-object-set-element-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectSetElementReference</a>, contributed via the <code class="lang-kotlin">AsnReferenceContributor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1979002119%2FClasslikes%2F487544024" anchor-label="AsnObjectSetSupport" id="-1979002119%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-set-support/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Set</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1979002119%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-object-set-support/index.html">AsnObjectSetSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around information object set assignments (X.681 clause 12, e.g. <code class="lang-kotlin">Operations OPERATION ::= { read | write }</code>). The parser reads the body of a set as a flat, tolerant sequence of items (skill <code class="lang-kotlin">parser</code>); this is where it is told which of them are the elements, the operators and the extension markers. Works on incomplete trees: every query answers <code class="lang-kotlin">null</code>, <code class="lang-kotlin">false</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="762041389%2FClasslikes%2F487544024" anchor-label="AsnObjectSupport" id="762041389%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-support/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="762041389%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-object-support/index.html">AsnObjectSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around information object assignments (X.681 clause 11, e.g. <code class="lang-kotlin">read OPERATION ::= { CODE 1 ARGUMENT INTEGER }</code>). The parser reads the body of an object as a flat, tolerant sequence of items; this is where it is told which item belongs to which field of the class, in the raw notation (<code class="lang-kotlin">&amp;code 1</code>) as well as in the notation of the <code class="lang-kotlin">WITH SYNTAX</code> list of the class. Works on incomplete trees: every query answers <code class="lang-kotlin">null</code>, <code class="lang-kotlin">false</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-267130203%2FClasslikes%2F487544024" anchor-label="AsnObjectWordMixin" id="-267130203%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-object-word-mixin/index.html"><span>Asn</span><wbr><span>Object</span><wbr><span>Word</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-267130203%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-object-word-mixin/index.html">AsnObjectWordMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">objectWord</code> PSI element: a word or a comma of the body of an object. A word that is a literal of the <code class="lang-kotlin">WITH SYNTAX</code> list of the class refers to the field it introduces; the lookup is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-object-word-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectWordReference</a>, contributed via the <code class="lang-kotlin">AsnReferenceContributor</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="103178440%2FClasslikes%2F487544024" anchor-label="AsnObjIdSupport" id="103178440%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-obj-id-support/index.html"><span>Asn</span><wbr><span>Obj</span><wbr><span>Id</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="103178440%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-obj-id-support/index.html">AsnObjIdSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around object identifiers. Works on incomplete trees: every query answers <code class="lang-kotlin">false</code> or <code class="lang-kotlin">null</code> instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-726785747%2FClasslikes%2F487544024" anchor-label="AsnPattern" id="-726785747%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-pattern/index.html"><span>Asn</span><wbr><span><span>Pattern</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-726785747%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">sealed </span><span class="token keyword">interface </span><a href="-asn-pattern/index.html">AsnPattern</a></div><div class="brief "><p class="paragraph">The translation of an ASN.1 regular expression.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-835971789%2FClasslikes%2F487544024" anchor-label="AsnPatternTranslator" id="-835971789%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-pattern-translator/index.html"><span>Asn</span><wbr><span>Pattern</span><wbr><span><span>Translator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-835971789%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-pattern-translator/index.html">AsnPatternTranslator</a></div><div class="brief "><p class="paragraph">Translates ASN.1 regular expressions (ITU-T X.680 annex A) into Kotlin regular expressions.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-638405101%2FClasslikes%2F487544024" anchor-label="AsnResolvedType" id="-638405101%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-resolved-type/index.html"><span>Asn</span><wbr><span>Resolved</span><wbr><span><span>Type</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-638405101%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-resolved-type/index.html">AsnResolvedType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>status<span class="token operator">: </span><a href="-asn-type-status/index.html">AsnTypeStatus</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>target<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>chain<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The result of following the references of a type notation.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1907832577%2FClasslikes%2F487544024" anchor-label="AsnStringSupport" id="-1907832577%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-string-support/index.html"><span>Asn</span><wbr><span>String</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1907832577%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-string-support/index.html">AsnStringSupport</a></div><div class="brief "><p class="paragraph">Support for character strings (<code class="lang-kotlin">"..."</code>) that span more than one line. X.680 clause 11.14.1: a line break in a <code class="lang-kotlin">cstring</code> and the spacing characters directly in front of and behind it are no part of the string, so <code class="lang-kotlin">"first line&lt;newline&gt;    second line"</code> is the string <code class="lang-kotlin">first linesecond line</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1739813704%2FClasslikes%2F487544024" anchor-label="AsnSyntaxFieldRefMixin" id="-1739813704%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-syntax-field-ref-mixin/index.html"><span>Asn</span><wbr><span>Syntax</span><wbr><span>Field</span><wbr><span>Ref</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1739813704%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-syntax-field-ref-mixin/index.html">AsnSyntaxFieldRefMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">syntaxFieldRef</code> PSI element: a reference, written in the <code class="lang-kotlin">WITH SYNTAX</code> list of an information object class, to a field of that class (X.681 clause 10.5, e.g. the <code class="lang-kotlin">&amp;code</code> of <code class="lang-kotlin">CODE &amp;code</code>). The resolve target lookup itself is implemented by <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-class-field-reference/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnClassFieldReference</a>, contributed via <a href="../org.pcsoft.intellij.plugin.asn1.language.feature.reference/-asn-reference-contributor/index.html">org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor</a>. Implements <span data-unresolved-link="com.intellij.psi/ContributedReferenceHost///PointingToDeclaration/">ContributedReferenceHost</span> so <a href="-asn-syntax-field-ref-mixin/get-references.html">getReferences</a> delegates to that contributed reference.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1623939312%2FClasslikes%2F487544024" anchor-label="AsnTagSupport" id="1623939312%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-tag-support/index.html"><span>Asn</span><wbr><span>Tag</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1623939312%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-tag-support/index.html">AsnTagSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around tagged types (ITU-T X.680 (07/2002) clause 30, e.g. <code class="lang-kotlin">[APPLICATION 5] IMPLICIT INTEGER</code>) and the tag default of a module (clause 12). The tags of a type are direct <code class="lang-kotlin">tag</code> children of its <code class="lang-kotlin">typeNotation</code>, the first one is the outermost. Works on incomplete trees: every query answers <code class="lang-kotlin">null</code>, an empty list or <code class="lang-kotlin">false</code> instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1539465802%2FClasslikes%2F487544024" anchor-label="AsnTokenType" id="1539465802%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-token-type/index.html"><span>Asn</span><wbr><span>Token</span><wbr><span><span>Type</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1539465802%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-token-type/index.html">AsnTokenType</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">debugName<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.psi.tree/IElementType///PointingToDeclaration/">IElementType</span></div><div class="brief "><p class="paragraph">Type of a single lexer token of the ASN.1 language. The constants are generated into <a href="../../language/org.pcsoft.intellij.plugin.asn1.language.parser.psi/-asn-types/index.html">AsnTypes</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1725862173%2FClasslikes%2F487544024" anchor-label="AsnTypeAssignmentMixin" id="-1725862173%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-type-assignment-mixin/index.html"><span>Asn</span><wbr><span>Type</span><wbr><span>Assignment</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1725862173%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-type-assignment-mixin/index.html">AsnTypeAssignmentMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-type-assignment-name-owner/index.html">AsnTypeAssignmentNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">typeAssignment</code> PSI element (<a href="-asn-type-assignment-name-owner/index.html">AsnTypeAssignmentNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">UPPER_REFERENCE</code> token (also if the name is spelled with a lowercase first letter, which the annotator reports; the words of its type are wrapped in the <code class="lang-kotlin">typeNotation</code>), renameable like any other named element.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1424227108%2FClasslikes%2F487544024" anchor-label="AsnTypeAssignmentNameOwner" id="-1424227108%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-type-assignment-name-owner/index.html"><span>Asn</span><wbr><span>Type</span><wbr><span>Assignment</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1424227108%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-type-assignment-name-owner/index.html">AsnTypeAssignmentNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">A <code class="lang-kotlin">typeAssignment</code> (X.680 clause 16.1): a named type declaration, renameable and resolvable to from a <code class="lang-kotlin">definedType</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1022817941%2FClasslikes%2F487544024" anchor-label="AsnTypeAssignmentSupport" id="1022817941%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-type-assignment-support/index.html"><span>Asn</span><wbr><span>Type</span><wbr><span>Assignment</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1022817941%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-type-assignment-support/index.html">AsnTypeAssignmentSupport</a></div><div class="brief "><p class="paragraph">Null-safe PSI queries around type assignments and references to them (X.680 clause 16.1, <code class="lang-kotlin">TypeAssignment</code>). Works on incomplete trees: every query answers <code class="lang-kotlin">null</code> or an empty list instead of failing when the expected structure is not there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2046054459%2FClasslikes%2F487544024" anchor-label="AsnTypeResolver" id="-2046054459%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-type-resolver/index.html"><span>Asn</span><wbr><span>Type</span><wbr><span><span>Resolver</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2046054459%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-type-resolver/index.html">AsnTypeResolver</a></div><div class="brief "><p class="paragraph">Follows the references of type notations (X.680 clause 16.1): the type notation <code class="lang-kotlin">Alias</code> of <code class="lang-kotlin">Alias ::= Color</code> is a <code class="lang-kotlin">definedType</code> naming <code class="lang-kotlin">Color</code>, whose own type notation may be a reference again, and so on. A type notation that names a value field of an information object class instead (X.681 clause 9.4, e.g. <code class="lang-kotlin">Operation.&amp;id</code> for <code class="lang-kotlin">&amp;id INTEGER</code>) is followed to that field's own type notation the same way, so a value typed through such a field is checked like any other; a type field (an open type with no type of its own, e.g. <code class="lang-kotlin">Operation.&amp;Argument</code>) ends the chain where it stands, same as a type that is written out. The chain is followed in a loop, so no depth limit exists and no recursion can overflow the stack, and a cycle is recognised instead of followed. Works on incomplete trees: anything missing ends the chain as <a href="-asn-type-status/-u-n-r-e-s-o-l-v-e-d/index.html">AsnTypeStatus.UNRESOLVED</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1242074073%2FClasslikes%2F487544024" anchor-label="AsnTypeStatus" id="1242074073%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-type-status/index.html"><span>Asn</span><wbr><span>Type</span><wbr><span><span>Status</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1242074073%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-asn-type-status/index.html">AsnTypeStatus</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-asn-type-status/index.html">AsnTypeStatus</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">How far the reference chain of a type notation could be followed.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="931707522%2FClasslikes%2F487544024" anchor-label="AsnValueAssignmentMixin" id="931707522%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-value-assignment-mixin/index.html"><span>Asn</span><wbr><span>Value</span><wbr><span>Assignment</span><wbr><span><span>Mixin</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="931707522%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="-asn-value-assignment-mixin/index.html">AsnValueAssignmentMixin</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">node<span class="token operator">: </span><span data-unresolved-link="com.intellij.lang/ASTNode///PointingToDeclaration/">ASTNode</span></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.extapi.psi/ASTWrapperPsiElement///PointingToDeclaration/">ASTWrapperPsiElement</span>, <a href="-asn-value-assignment-name-owner/index.html">AsnValueAssignmentNameOwner</a></div><div class="brief "><p class="paragraph">Base class of the generated <code class="lang-kotlin">valueAssignment</code> PSI element (<a href="-asn-value-assignment-name-owner/index.html">AsnValueAssignmentNameOwner</a>): the declaration's name is its leading <code class="lang-kotlin">IDENTIFIER</code> token, renameable like any other named element.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-408524549%2FClasslikes%2F487544024" anchor-label="AsnValueAssignmentNameOwner" id="-408524549%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-value-assignment-name-owner/index.html"><span>Asn</span><wbr><span>Value</span><wbr><span>Assignment</span><wbr><span>Name</span><wbr><span><span>Owner</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-408524549%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-asn-value-assignment-name-owner/index.html">AsnValueAssignmentNameOwner</a> : <span data-unresolved-link="com.intellij.psi/PsiNameIdentifierOwner///PointingToDeclaration/">PsiNameIdentifierOwner</span></div><div class="brief "><p class="paragraph">A <code class="lang-kotlin">valueAssignment</code> (X.680 clause 16.2): a named value declaration, renameable and resolvable to from a <code class="lang-kotlin">definedValue</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1482135591%2FClasslikes%2F487544024" anchor-label="AsnValueEvaluator" id="1482135591%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-value-evaluator/index.html"><span>Asn</span><wbr><span>Value</span><wbr><span><span>Evaluator</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1482135591%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-value-evaluator/index.html">AsnValueEvaluator</a></div><div class="brief "><p class="paragraph">Reads the value a value notation denotes, following value references. Answers <code class="lang-kotlin">null</code> for everything that cannot be determined: incomplete text, a value not matching its type, an unresolved or cyclic reference.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-691518815%2FClasslikes%2F487544024" anchor-label="AsnValueTypeSupport" id="-691518815%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-value-type-support/index.html"><span>Asn</span><wbr><span>Value</span><wbr><span>Type</span><wbr><span><span>Support</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-691518815%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-asn-value-type-support/index.html">AsnValueTypeSupport</a></div><div class="brief "><p class="paragraph">Whether a value notation has the form a builtin type requires (<a href="../org.pcsoft.intellij.plugin.asn1.language.types/-asn-builtin-type/value-category.html">AsnBuiltinType.valueCategory</a>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>org.pcsoft.intellij.plugin.asn1.structure</title>
+<link href="../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../styles/style.css" rel="Stylesheet">
+<link href="../../styles/main.css" rel="Stylesheet">
+<link href="../../styles/prism.css" rel="Stylesheet">
+<link href="../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":plugin/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":plugin/main" data-filter=":plugin/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="package" id="content" pageids="plugin::org.pcsoft.intellij.plugin.asn1.structure////PointingToDeclaration//-862521613">
+  <div class="breadcrumbs"><a href="../index.html">plugin</a><span class="delimiter">/</span><span class="current">org.pcsoft.intellij.plugin.asn1.structure</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Package-level</span></span> <span><span>declarations</span></span></h1>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="TYPE">Types</button><button class="section-tab" data-togglable="FUNCTION,EXTENSION_FUNCTION">Functions</button><button class="section-tab" data-togglable="PROPERTY,EXTENSION_PROPERTY">Properties</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="114479138%2FClasslikes%2F-862521613" anchor-label="AsnBreadcrumbsProvider" id="114479138%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-breadcrumbs-provider/index.html"><span>Asn</span><wbr><span>Breadcrumbs</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="114479138%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-breadcrumbs-provider/index.html">AsnBreadcrumbsProvider</a> : <span data-unresolved-link="com.intellij.ui.breadcrumbs/BreadcrumbsProvider///PointingToDeclaration/">BreadcrumbsProvider</span></div><div class="brief "><p class="paragraph">The breadcrumbs and sticky lines of ASN.1 files.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2103425124%2FClasslikes%2F-862521613" anchor-label="AsnStructureKind" id="-2103425124%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-kind/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span><span>Kind</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2103425124%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-asn-structure-kind/index.html">AsnStructureKind</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-asn-structure-kind/index.html">AsnStructureKind</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The kind of a node, which decides its icon. <a href="-asn-structure-kind/-t-y-p-e/index.html">TYPE</a> is the one of every type assignment, whatever type it assigns; <a href="-asn-structure-kind/-c-l-a-s-s/index.html">CLASS</a> is the one of an information object class assignment and <a href="-asn-structure-kind/-t-y-p-e_-f-i-e-l-d/index.html">TYPE_FIELD</a> the one of a type field of a class (<code class="lang-kotlin">&amp;Argument</code>), <a href="-asn-structure-kind/-o-b-j-e-c-t/index.html">OBJECT</a> is the one of an information object assignment and <a href="-asn-structure-kind/-o-b-j-e-c-t_-s-e-t/index.html">OBJECT_SET</a> the one of an information object set assignment (and of an element of a set that names a set), a value field of a class has the kind <a href="-asn-structure-kind/-c-o-m-p-o-n-e-n-t/index.html">COMPONENT</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1747242222%2FClasslikes%2F-862521613" anchor-label="AsnStructureNode" id="1747242222%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-node/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span><span>Node</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1747242222%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-structure-node/index.html">AsnStructureNode</a></div><div class="brief "><p class="paragraph">A node of the structure of an ASN.1 file. Everything a node shows is read from the PSI when it is asked for, so a node which the platform keeps across an edit never shows outdated text. Incomplete input yields fewer parts and children, never an exception.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-56288652%2FClasslikes%2F-862521613" anchor-label="AsnStructureOptions" id="-56288652%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-options/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span><span>Options</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-56288652%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-asn-structure-options/index.html">AsnStructureOptions</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>attributes<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>constraints<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>values<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>compact<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">What the user wants to see in the structure view.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-847185891%2FClasslikes%2F-862521613" anchor-label="AsnStructurePart" id="-847185891%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-part/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span><span>Part</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-847185891%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">data </span><span class="token keyword">class </span><a href="-asn-structure-part/index.html">AsnStructurePart</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>kind<span class="token operator">: </span><a href="-asn-structure-part-kind/index.html">AsnStructurePartKind</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>text<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">A part of a node's label. The <a href="-asn-structure-part/text.html">text</a> carries its own leading spacing, so the label is the plain concatenation of all parts.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="908313833%2FClasslikes%2F-862521613" anchor-label="AsnStructurePartKind" id="908313833%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-part-kind/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span>Part</span><wbr><span><span>Kind</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="908313833%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-asn-structure-part-kind/index.html">AsnStructurePartKind</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-asn-structure-part-kind/index.html">AsnStructurePartKind</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The kind of a part of a node's label, which decides its text attributes. <a href="-asn-structure-part-kind/-s-y-n-t-a-x/index.html">SYNTAX</a> is the phrase of the <code class="lang-kotlin">WITH SYNTAX</code> list of a class that belongs to a field, shown in gray behind it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1760345596%2FClasslikes%2F-862521613" anchor-label="AsnStructureProblems" id="1760345596%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-problems/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span><span>Problems</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1760345596%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-structure-problems/index.html">AsnStructureProblems</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">file<span class="token operator">: </span><span data-unresolved-link="com.intellij.psi/PsiFile///PointingToDeclaration/">PsiFile</span></span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">The errors and warnings the editor currently shows for <a href="../../plugin/org.pcsoft.intellij.plugin.asn1.structure/-asn-structure-problems/file.html">file</a>. Weak warnings, e.g. unused declarations, are left out: they would mark almost every node.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-472444717%2FClasslikes%2F-862521613" anchor-label="AsnStructureSeverity" id="-472444717%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-severity/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span><span>Severity</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-472444717%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-asn-structure-severity/index.html">AsnStructureSeverity</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-asn-structure-severity/index.html">AsnStructureSeverity</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">How severe the problems of a node are, in ascending order.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="229505563%2FClasslikes%2F-862521613" anchor-label="AsnStructureViewElement" id="229505563%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-view-element/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span>View</span><wbr><span><span>Element</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="229505563%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-structure-view-element/index.html">AsnStructureViewElement</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>node<span class="token operator">: </span><a href="-asn-structure-node/index.html">AsnStructureNode</a><span class="token punctuation">, </span></span><span class="parameter ">options<span class="token operator">: </span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><a href="-asn-structure-options/index.html">AsnStructureOptions</a><span class="token punctuation">, </span></span><span class="parameter ">problems<span class="token operator">: </span><a href="-asn-structure-problems/index.html">AsnStructureProblems</a></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.ide.structureView/StructureViewTreeElement///PointingToDeclaration/">StructureViewTreeElement</span>, <span data-unresolved-link="com.intellij.ide.util.treeView.smartTree/SortableTreeElement///PointingToDeclaration/">SortableTreeElement</span></div><div class="brief "><p class="paragraph">Shows <a href="-asn-structure-view-element/node.html">node</a> in the structure view.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="643871693%2FClasslikes%2F-862521613" anchor-label="AsnStructureViewFactory" id="643871693%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-view-factory/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span>View</span><wbr><span><span>Factory</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="643871693%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-structure-view-factory/index.html">AsnStructureViewFactory</a> : <span data-unresolved-link="com.intellij.lang/PsiStructureViewFactory///PointingToDeclaration/">PsiStructureViewFactory</span></div><div class="brief "><p class="paragraph">Provides the structure view of ASN.1 files. Its top level nodes are the modules of the file.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1440296339%2FClasslikes%2F-862521613" anchor-label="AsnStructureViewFilter" id="1440296339%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-view-filter/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span>View</span><wbr><span><span>Filter</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1440296339%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-structure-view-filter/index.html">AsnStructureViewFilter</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>option<span class="token operator">: </span><a href="-asn-structure-view-option/index.html">AsnStructureViewOption</a></span></span><span class="token punctuation">)</span> : <span data-unresolved-link="com.intellij.ide.util.treeView.smartTree/Filter///PointingToDeclaration/">Filter</span></div><div class="brief "><p class="paragraph">Presents <a href="-asn-structure-view-filter/option.html">option</a> as a switch of the structure view. It is a filter only to get that switch: it never hides a node, the nodes read the state themselves.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-122627058%2FClasslikes%2F-862521613" anchor-label="AsnStructureViewModel" id="-122627058%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-view-model/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span>View</span><wbr><span><span>Model</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-122627058%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="-asn-structure-view-model/index.html">AsnStructureViewModel</a> : <span data-unresolved-link="com.intellij.ide.structureView/StructureViewModelBase///PointingToDeclaration/">StructureViewModelBase</span>, <span data-unresolved-link="com.intellij.ide.structureView/StructureViewModel.ElementInfoProvider///PointingToDeclaration/">StructureViewModel.ElementInfoProvider</span></div><div class="brief "><p class="paragraph">The model of the structure view of an ASN.1 file. It rebuilds the view whenever the code analysis has changed the errors and warnings of the file.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1040848694%2FClasslikes%2F-862521613" anchor-label="AsnStructureViewOption" id="1040848694%2FClasslikes%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-structure-view-option/index.html"><span>Asn</span><wbr><span>Structure</span><wbr><span>View</span><wbr><span><span>Option</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1040848694%2FClasslikes%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">enum class </span><a href="-asn-structure-view-option/index.html">AsnStructureViewOption</a> : <a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-enum/index.html">Enum</a><span class="token operator">&lt;</span><a href="-asn-structure-view-option/index.html">AsnStructureViewOption</a><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">The switches of the structure view's view options.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="EXTENSION_PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="-119631213%2FProperties%2F-862521613" anchor-label="icon" id="-119631213%2FProperties%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="icon.html"><span><span>icon</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-119631213%2FProperties%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">val </span><a href="-asn-structure-kind/index.html">AsnStructureKind</a><span class="token punctuation">.</span><a href="icon.html">icon</a><span class="token operator">: </span><a href="https://docs.oracle.com/en/java/javase/25/docs/api/java.desktop/javax/swing/Icon.html">Icon</a></div><div class="brief "><p class="paragraph">The icon of a node of this kind, shared by the structure view and the breadcrumbs.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="1562361992%2FFunctions%2F-862521613" anchor-label="structureKindOf" id="1562361992%2FFunctions%2F-862521613" data-filterable-set=":plugin/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":plugin/main" data-filterable-set=":plugin/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="structure-kind-of.html"><span>structure</span><wbr><span>Kind</span><wbr><span><span>Of</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1562361992%2FFunctions%2F-862521613"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":plugin/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="structure-kind-of.html"><span class="token function">structureKindOf</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">builtinType<span class="token operator">: </span><a href="../../language/org.pcsoft.intellij.plugin.asn1.language.types/-asn-builtin-type/index.html">AsnBuiltinType</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">fallback<span class="token operator">: </span><a href="-asn-structure-kind/index.html">AsnStructureKind</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="-asn-structure-kind/index.html">AsnStructureKind</a></div><div class="brief "><p class="paragraph">The kind of a node of the type <a href="structure-kind-of.html">builtinType</a>, or <a href="structure-kind-of.html">fallback</a> if the type has no kind of its own.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

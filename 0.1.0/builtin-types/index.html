@@ -1,0 +1,1645 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="JetBrains plugin providing language support for ASN.1 (ITU-T X.680) in all IntelliJ-platform IDEs — code and documentation largely created with AI assistance (transparency notice pursuant to the EU AI Act)">
+      
+      
+        <meta name="author" content="PCSoft">
+      
+      
+      
+        <link rel="prev" href="../module-definition/">
+      
+      
+        <link rel="next" href="../type-assignment/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/logo-header.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Builtin Types - ASN.1 – JetBrains Plugin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#builtin-types" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-header__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ASN.1 – JetBrains Plugin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Builtin Types
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-nav__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    ASN.1 – JetBrains Plugin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editor Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../highlighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Highlighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formatting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code Formatting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inlay-hints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inlay Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../general/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ASN.1 Notation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ASN.1 Notation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builtin Types
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builtin Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bit-string-named-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BIT STRING Named Bits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enumerated-enumeration-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ENUMERATED Enumeration Items
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sequence-set-and-choice-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SEQUENCE, SET and CHOICE Components
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SEQUENCE, SET and CHOICE Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sequencesetchoice-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SEQUENCE/SET/CHOICE Values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sequence-of-and-set-of" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SEQUENCE OF and SET OF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#value-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Value References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defined-value-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defined Value References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Type Assignments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../class-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-set-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Sets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../information-from-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information From Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constraints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tagging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tagging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dokka/html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licences
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Licences
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bit-string-named-bits" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BIT STRING Named Bits
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#enumerated-enumeration-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ENUMERATED Enumeration Items
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sequence-set-and-choice-components" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SEQUENCE, SET and CHOICE Components
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SEQUENCE, SET and CHOICE Components">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sequencesetchoice-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SEQUENCE/SET/CHOICE Values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sequence-of-and-set-of" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SEQUENCE OF and SET OF
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#value-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Value References
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#defined-value-references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Defined Value References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="builtin-types">Builtin Types</h1>
+<p>This page lists the builtin types of ASN.1 (ITU-T X.680, clauses 17 to 36) that the plugin recognises in a value
+assignment (<code>name type ::= value</code>), with the exact syntax of each as keyword highlighted by the editor and an
+example value.</p>
+<p>It documents the plugin's behaviour, not the ASN.1 standard itself: see
+<a href="https://www.itu.int/rec/T-REC-X.680">ITU-T X.680</a> for the precise semantics of every type. <code>OBJECT IDENTIFIER</code>,
+the number types (<code>INTEGER</code>, <code>REAL</code>), the character string types, <code>BOOLEAN</code>, <code>NULL</code>, <code>BIT STRING</code>/<code>OCTET STRING</code>,
+either as the simple literal form (<code>'...'B</code>/<code>'...'H</code>) or, for <code>BIT STRING</code>, as the list of its set named bits
+(<code>{ urgent, active }</code>, see below), <code>ENUMERATED</code>, as the name of one of its enumeration items (<code>no</code>, see below), and
+<code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code>, as a named value list resp. a chosen alternative, and <code>SEQUENCE OF</code>/<code>SET OF</code>, as a list
+of element values (see below), have a real, checked value notation; a value that does not match is reported as an
+error. The value of every other type (e.g. <code>EXTERNAL</code> or <code>DATE</code>) is accepted as written, without any check. A type that is not in this list (a user
+defined type or a class reference) is accepted the same way syntactically, but is not highlighted as a keyword
+and its value is never checked.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+<th style="text-align: center;">Value checked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BOOLEAN</code></td>
+<td><code>flag BOOLEAN ::= TRUE</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>INTEGER</code></td>
+<td><code>count INTEGER ::= 42</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>ENUMERATED</code></td>
+<td><code>color ENUMERATED { red, green, blue } ::= red</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>REAL</code></td>
+<td><code>pi REAL ::= 3.14</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>BIT STRING</code></td>
+<td><code>flags BIT STRING ::= '1011'B</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>OCTET STRING</code></td>
+<td><code>raw OCTET STRING ::= 'FF01'H</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>NULL</code></td>
+<td><code>nothing NULL ::= NULL</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>OBJECT IDENTIFIER</code></td>
+<td><code>myOid OBJECT IDENTIFIER ::= { iso(1) member-body(2) 276 }</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>RELATIVE-OID</code></td>
+<td><code>relOid RELATIVE-OID ::= { 2 276 }</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>SEQUENCE</code></td>
+<td><code>person SEQUENCE ::= { name "Max", age 42 }</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>SEQUENCE OF</code></td>
+<td><code>numbers SEQUENCE OF INTEGER ::= { 1, 2, 3 }</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>SET</code></td>
+<td><code>person SET ::= { name "Max", age 42 }</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>SET OF</code></td>
+<td><code>names SET OF UTF8String ::= { "a", "b" }</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>CHOICE</code></td>
+<td><code>option CHOICE ::= choiceName: 42</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>EXTERNAL</code></td>
+<td><code>ext EXTERNAL ::= { identification oid:{1 2 3}, data-value '00'H }</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>EMBEDDED PDV</code></td>
+<td><code>pdv EMBEDDED PDV ::= { identification fixed, data-value '00'H }</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>CHARACTER STRING</code></td>
+<td><code>cs CHARACTER STRING ::= { identification fixed, string-value "abc" }</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>UTF8String</code></td>
+<td><code>text UTF8String ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>NumericString</code></td>
+<td><code>digits NumericString ::= "12345"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>PrintableString</code></td>
+<td><code>text PrintableString ::= "Hello World"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>TeletexString</code></td>
+<td><code>text TeletexString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>VideotexString</code></td>
+<td><code>text VideotexString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>IA5String</code></td>
+<td><code>mail IA5String ::= "info@example.com"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>GraphicString</code></td>
+<td><code>text GraphicString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>VisibleString</code></td>
+<td><code>text VisibleString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>GeneralString</code></td>
+<td><code>text GeneralString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>UniversalString</code></td>
+<td><code>text UniversalString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>BMPString</code></td>
+<td><code>text BMPString ::= "Hello"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>ObjectDescriptor</code></td>
+<td><code>descr ObjectDescriptor ::= "A description"</code></td>
+<td style="text-align: center;">Yes</td>
+</tr>
+<tr>
+<td><code>GeneralizedTime</code></td>
+<td><code>moment GeneralizedTime ::= "20261204120000Z"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>UTCTime</code></td>
+<td><code>moment UTCTime ::= "261204120000Z"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>TIME</code></td>
+<td><code>moment TIME ::= "2026-12-04T12:00:00"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>DATE</code></td>
+<td><code>day DATE ::= "2026-12-04"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>TIME-OF-DAY</code></td>
+<td><code>time TIME-OF-DAY ::= "12:00:00"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>DATE-TIME</code></td>
+<td><code>moment DATE-TIME ::= "2026-12-04T12:00:00"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>DURATION</code></td>
+<td><code>span DURATION ::= "P1Y2M10D"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>OID-IRI</code></td>
+<td><code>iri OID-IRI ::= "/ISO/Member-Body/276"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+<tr>
+<td><code>RELATIVE-OID-IRI</code></td>
+<td><code>iri RELATIVE-OID-IRI ::= "/Member-Body/276"</code></td>
+<td style="text-align: center;">No</td>
+</tr>
+</tbody>
+</table>
+<p>Every type in this list is offered by completion directly behind the name of a value assignment, and while a
+multi word type (e.g. <code>OBJECT IDENTIFIER</code>) is still being typed. <code>TRUE</code>/<code>FALSE</code> are additionally offered behind
+the <code>::=</code> of a <code>BOOLEAN</code> value assignment, and <code>NULL</code> behind the <code>::=</code> of a <code>NULL</code> value assignment.</p>
+<h2 id="bit-string-named-bits"><code>BIT STRING</code> Named Bits</h2>
+<p>A <code>BIT STRING</code> type may declare a named bit list directly after the type (ITU-T X.680, clause 22.1):</p>
+<pre><code class="language-asn1">Flags ::= BIT STRING { urgent(0), active(1), locked(7) }
+</code></pre>
+<p>The bit position in the parentheses is either a literal number or a reference to an already defined value; it must not
+be negative (clause 22.1 allows a plain number only, a minus sign is reported). Its
+value may then be given as the list of its set named bits (clause 22.4), instead of the simple literal form:</p>
+<pre><code class="language-asn1">flags BIT STRING { urgent(0), active(1), locked(7) } ::= { urgent, active }
+</code></pre>
+<p>Each name in such a value list resolves to its declaration in the named bit list of the value's own type notation:</p>
+<ul>
+<li><strong>Navigate to declaration / find usages</strong> work on the declared names.</li>
+<li><strong>Rename refactoring</strong> on a declared name renames every usage along with it.</li>
+<li><strong>Completion</strong> inside the braces offers exactly the names declared for that value's own type. A named bit that is
+  written already stays in the list, in red letters and behind the others.</li>
+<li>A name that is not declared is shown in red letters, like an unresolved symbol.</li>
+<li>A named bit value list written on a type other than <code>BIT STRING</code> is reported as an error.</li>
+<li>A literal empty brace pair (<code>{ }</code>, clause 22.9's own empty form, meaning no named bit is set) is accepted too.
+  It is syntactically identical to a <code>SEQUENCE</code>/<code>SET</code>'s empty named value list (see below); which of the two an
+  empty <code>{ }</code> actually means is decided by the declared type it is checked against, not by the braces themselves.</li>
+<li>A missing <code>,</code> between two entries of the named bit list (the declaration) is reported as a single, local
+  error instead of ending the list early. A superfluous <code>,</code>, whether between two entries or directly in front
+  of the closing <code>}</code>, is reported the same way in both the named bit list and a named bit value list, and
+  every one of several such commas in a row gets its own diagnostic. A <em>missing</em> <code>,</code> between two entries of a
+  named bit value list is the one case this does not cover: unlike the declaration, its entries are bare names
+  with no value of their own, indistinguishable by token shape alone from <code>OBJECT IDENTIFIER</code>'s own bare name
+  form, so it stays ambiguous and is parsed as <code>OBJECT IDENTIFIER</code> instead.</li>
+<li>A named bit that no named bit value in the same value assignment's own value ever uses is reported too, with a
+  quickfix that removes it, together with whichever neighboring comma separated it from the rest of the list.</li>
+</ul>
+<h2 id="enumerated-enumeration-items"><code>ENUMERATED</code> Enumeration Items</h2>
+<p>An <code>ENUMERATED</code> type may declare its enumeration item list directly after the type (ITU-T X.680, clause 20),
+written inline on a value assignment:</p>
+<pre><code class="language-asn1">flag ENUMERATED { yes, no } ::= no
+</code></pre>
+<p>Each item's value is optional and, if given, either a literal number or a reference to an already defined value. The
+number is a signed number (clause 19.1), so it may be negative:</p>
+<pre><code class="language-asn1">flag ENUMERATED { yes(1), no(2) } ::= no
+level ENUMERATED { low(-1), zero(0), high(1) } ::= low
+</code></pre>
+<p>Each name used as the value resolves to its declaration in the enumeration item list of the value's own type
+notation:</p>
+<ul>
+<li><strong>Navigate to declaration / find usages</strong> work on the declared names.</li>
+<li><strong>Rename refactoring</strong> on a declared name renames every usage along with it.</li>
+<li><strong>Completion</strong> directly behind <code>::=</code> offers exactly the names declared for that value's own type.</li>
+<li>A name that is not declared is shown in red letters, like an unresolved symbol.</li>
+<li>On a type other than <code>ENUMERATED</code>, a bare name is read as a <a href="#value-references">value reference</a>.</li>
+<li>A duplicate item name, or the same explicit value assigned twice, is reported as an error.</li>
+<li>Unlike <code>BIT STRING</code>'s named bit list, the enumeration item list is not optional: ITU-T X.680 clause 20.1
+  requires <code>ENUMERATED</code> to always carry a braced <code>Enumerations</code> list with at least one item, so a plain
+  <code>ENUMERATED</code> without one, and an empty <code>{ }</code>, are both reported as an error.</li>
+<li>A missing or superfluous <code>,</code> between two enumeration items, or a superfluous one directly in front of the
+  closing <code>}</code>, is reported the same way as for the named bit list above, instead of ending the list early.</li>
+<li>An enumeration item that no enumerated value in the same value assignment's own value ever uses is reported
+  too, with a quickfix that removes it, together with whichever neighboring comma separated it from the rest of
+  the list.</li>
+</ul>
+<h2 id="sequence-set-and-choice-components"><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> Components</h2>
+<p><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> may declare their component list directly after the type (ITU-T X.680, clauses
+25, 26, 29), written inline on a value assignment:</p>
+<pre><code class="language-asn1">person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, status UTF8String DEFAULT &quot;active&quot; } ::= { name &quot;Max&quot;, age 42 }
+option CHOICE { telephone NumericString, email IA5String } ::= telephone: &quot;0123456789&quot;
+</code></pre>
+<p>A component's own type is a full type notation of its own, so it may be any builtin type, including a nested
+<code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>:</p>
+<pre><code class="language-asn1">contact CHOICE {
+    telephone NumericString,
+    address SEQUENCE { street UTF8String, zip NumericString }
+} ::= address: { street &quot;Main St&quot;, zip &quot;12345&quot; }
+</code></pre>
+<ul>
+<li>A component may be marked <code>OPTIONAL</code> or given a <code>DEFAULT</code> value (clause 25.1); both are only valid for
+  <code>SEQUENCE</code>/<code>SET</code> components, never for <code>CHOICE</code> (clause 29.1), reported as an error otherwise.</li>
+<li>A <code>DEFAULT</code> value is checked against its own component's declared type, the same check described below for
+  <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> values - e.g. <code>status UTF8String DEFAULT 42</code> is reported as an error.</li>
+<li>A duplicate component name is reported as an error.</li>
+<li>Unlike <code>SEQUENCE</code>/<code>SET</code>, whose component list may be absent or empty (<code>{ }</code>), <code>CHOICE</code> requires at least one
+  component unconditionally (clause 29.1); a <code>CHOICE</code> without one, or with an empty <code>{ }</code>, is reported as an
+  error.</li>
+<li>A missing or superfluous <code>,</code> between two components, or a superfluous one directly in front of the closing
+  <code>}</code>, is reported the same way as for the other braced lists above, instead of ending the component list
+  early and scattering everything behind it into unrelated errors.</li>
+<li>A component that no <code>namedValue</code>/<code>choiceValue</code> anywhere in the same value assignment ever uses - including
+  inside a nested component's own <code>DEFAULT</code> value - is reported too, with a quickfix that removes it, together
+  with whichever neighboring comma separated it from the rest of the list.</li>
+<li>A type can be named by a type assignment (<code>Name ::= Type</code>) and used wherever the type is written, see
+  <a href="../type-assignment/">Type Assignments</a>.</li>
+</ul>
+<h3 id="sequencesetchoice-values"><code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> Values</h3>
+<p>The value of a <code>SEQUENCE</code>/<code>SET</code> is a named value list (clauses 25.8/26.6), one named value per present component;
+the value of a <code>CHOICE</code> is its chosen alternative's name, a colon, and that alternative's own value (clause
+29.6), as shown in the examples above. Each name resolves to its declaration in the component list of the
+value's own type notation, the same reference pattern as a named bit or enumerated value:</p>
+<ul>
+<li><strong>Navigate to declaration / find usages</strong> work on the declared names.</li>
+<li><strong>Rename refactoring</strong> on a declared name renames every usage along with it.</li>
+<li><strong>Completion</strong> inside the named value list's braces, resp. directly behind <code>::=</code> for a <code>CHOICE</code>, offers exactly
+  the names declared for that value's own type. A component of a <code>SEQUENCE</code> or <code>SET</code> that is written already stays in
+  the list, in red letters and behind the others. The elements of a <code>SEQUENCE OF</code> and a <code>SET OF</code> may repeat, so none is
+  marked.</li>
+<li>A name that is not declared is shown in red letters, like an unresolved symbol; a named value list or a chosen
+  alternative written on a type other than the one it requires is reported as an error.</li>
+<li>A resolved name's own value is in turn checked against that component's declared type, recursively - e.g.
+  <code>{ age "not a number" }</code> is reported as an error if <code>age</code> is declared <code>INTEGER</code>.</li>
+<li>Since the value notation lists only the components actually present (clauses 25.8/26.6), a <code>SEQUENCE</code>/<code>SET</code>
+  whose components are all <code>OPTIONAL</code>/<code>DEFAULT</code> and omitted - including one with no components at all - is a
+  literal empty brace pair, <code>{ }</code>; this is accepted, not reported as a mismatch.</li>
+<li>A <code>SEQUENCE</code>/<code>SET</code> value missing a mandatory component (no value, and neither <code>OPTIONAL</code> nor <code>DEFAULT</code> declared
+  for it) is reported by name on the <code>namedValueList</code>, with a quickfix that inserts a placeholder value for every
+  missing component. A missing component that is itself a <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> is filled in recursively -
+  its own missing mandatory components get a placeholder too, in the same quickfix application. A component for
+  which no valid placeholder can be formed (an <code>ENUMERATED</code> with no declared item) is skipped; it stays reported
+  for a follow-up fix.</li>
+<li>A missing or superfluous <code>,</code> between two named values, or a superfluous one directly in front of the closing
+  <code>}</code>, is reported the same way as for the component list above, instead of ending the named value list early.</li>
+</ul>
+<p>Braces with a single entry whose value is a bare number or name (<code>{ age 42 }</code>, <code>{ state busy }</code>) look exactly like
+an <code>OBJECT IDENTIFIER</code> value. The declared type decides: for a <code>SEQUENCE</code>/<code>SET</code> they are a named value list.</p>
+<h2 id="sequence-of-and-set-of"><code>SEQUENCE OF</code> and <code>SET OF</code></h2>
+<p>Both are followed by their element type (ITU-T X.680, clauses 25 and 27), which is any type notation: a simple type, a
+type with its own list (<code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code>, <code>ENUMERATED</code>, <code>BIT STRING</code>) or a further collection. The element
+may have a name, which is then written in front of the element values:</p>
+<pre><code class="language-asn1">matrix SEQUENCE OF SEQUENCE OF INTEGER ::= { { 1, 2 }, { 3 }, { } }
+people SET OF SEQUENCE { name UTF8String, age INTEGER OPTIONAL } ::= { { name &quot;Max&quot; }, { name &quot;Eve&quot;, age 42 } }
+ports SET OF port INTEGER ::= { port 80, port 443 }
+</code></pre>
+<ul>
+<li>Every element is checked against the element type, with everything that applies to a value of that type: type
+  mismatches, missing mandatory components, references, navigation, rename and completion.</li>
+<li>The declared type decides what the braces mean: for a collection of <code>INTEGER</code>, <code>{ low, high }</code> are two value
+  references rather than named bits, and <code>{ 80 }</code> is a list with one element rather than an object identifier.</li>
+<li>A name in front of an element whose type has no name is reported as an error, a name other than the declared one is
+  shown in red letters.</li>
+<li>A missing or superfluous <code>,</code> is reported as for the other lists.</li>
+<li>A referenced list has to have a compatible element type.</li>
+<li>The list and its elements can be restricted, e.g. <code>SEQUENCE SIZE (1..10) OF INTEGER (0..9)</code>, see
+  <a href="../constraints/">Constraints</a>.</li>
+</ul>
+<h2 id="value-references">Value References</h2>
+<p>Wherever a value is expected, including a <code>DEFAULT</code> and the entries of a nested value, the name of another value
+assignment of the same module may be written instead:</p>
+<pre><code class="language-asn1">maxAge INTEGER ::= 99
+person SEQUENCE { age INTEGER DEFAULT maxAge, limit INTEGER } ::= { age maxAge, limit 1 }
+</code></pre>
+<p>Completion offers the values of a fitting type, and likewise enumeration items, named bits, <code>CHOICE</code> alternatives
+and <code>TRUE</code>/<code>FALSE</code>/<code>NULL</code> in <code>DEFAULT</code> and nested positions.</p>
+<p>Enumeration items and named bits are resolved against the type of their own component. An enumeration item takes
+precedence over a value of the same name. A name declared nowhere is shown in red, a referenced value of another
+type is reported as an error, and navigation and rename work as for other names.</p>
+<h2 id="defined-value-references">Defined Value References</h2>
+<p>The bit position in a named bit's parentheses, and likewise an object identifier's arc number, may be given by
+name instead of as a literal number (ITU-T X.680 clause 13.9, <code>DefinedValue</code>): a reference to an <code>INTEGER</code>
+value assignment declared anywhere else in the same module.</p>
+<pre><code class="language-asn1">maxBit INTEGER ::= 3
+flags BIT STRING { urgent(0), special(maxBit) } ::= '0'B
+
+myOid OBJECT IDENTIFIER ::= { iso(1) arc(maxBit) }
+</code></pre>
+<ul>
+<li><strong>Completion</strong> directly behind the opening <code>(</code> offers the names of every <code>INTEGER</code> value assignment in the
+  module.</li>
+<li><strong>Rename refactoring</strong> on the value assignment's name (<code>maxBit</code>) renames every such reference along with it.</li>
+<li>A name that is not declared anywhere in the module is shown in red letters, like an unresolved symbol.</li>
+<li>A name that resolves to a value assignment of a type other than <code>INTEGER</code> (e.g. <code>REAL</code> or a string type) is
+  reported as an error, per clauses 19.5/22.3/32.3. A reference that is merely unresolved never also gets this
+  error's underline, even if the surrounding value as a whole does not match its declared type either.</li>
+</ul>
+<p>The named bit list and the enumeration item list are resolved against the type notation of the value, also if it is
+only the name of a <code>BIT STRING</code> or <code>ENUMERATED</code> type assignment (see <a href="../type-assignment/">Type Assignments</a>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

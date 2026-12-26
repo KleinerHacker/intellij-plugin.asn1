@@ -1,0 +1,456 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>Companion</title>
+<link href="../../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../../styles/style.css" rel="Stylesheet">
+<link href="../../../../styles/main.css" rel="Stylesheet">
+<link href="../../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":language/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":language/main" data-filter=":language/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="language::org.pcsoft.intellij.plugin.asn1.language.parser/AsnSyntaxHighlighter.Companion///PointingToDeclaration//487544024">
+  <div class="breadcrumbs"><a href="../../../index.html">language</a><span class="delimiter">/</span><a href="../../index.html">org.pcsoft.intellij.plugin.asn1.language.parser</a><span class="delimiter">/</span><a href="../index.html">AsnSyntaxHighlighter</a><span class="delimiter">/</span><span class="current">Companion</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span><span>Companion</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="index.html">Companion</a></div><p class="paragraph">The text attribute keys of the ASN.1 language.</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="781742741%2FProperties%2F487544024" anchor-label="BAD_CHARACTER" id="781742741%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-b-a-d_-c-h-a-r-a-c-t-e-r.html"><span>BAD_</span><wbr><span>CHARACTER</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="781742741%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-b-a-d_-c-h-a-r-a-c-t-e-r.html">BAD_CHARACTER</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">Characters the lexer cannot assign to any token.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1599794967%2FProperties%2F487544024" anchor-label="BLOCK_COMMENT" id="1599794967%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-b-l-o-c-k_-c-o-m-m-e-n-t.html"><span>BLOCK_</span><wbr><span>COMMENT</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1599794967%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-b-l-o-c-k_-c-o-m-m-e-n-t.html">BLOCK_COMMENT</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">Block comments <code class="lang-kotlin">/* ... */</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1453769258%2FProperties%2F487544024" anchor-label="BRACES" id="-1453769258%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-b-r-a-c-e-s.html"><span><span>BRACES</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1453769258%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-b-r-a-c-e-s.html">BRACES</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">All braces: curly braces <code class="lang-kotlin">{ }</code>, parentheses <code class="lang-kotlin">( )</code> and the brackets <code class="lang-kotlin">[ ]</code> of a tag.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1666343644%2FProperties%2F487544024" anchor-label="CLASS_NAME" id="-1666343644%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-c-l-a-s-s_-n-a-m-e.html"><span>CLASS_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1666343644%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-c-l-a-s-s_-n-a-m-e.html">CLASS_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of an information object class (<code class="lang-kotlin">Operation ::= CLASS { ... }</code>) and every reference to it, also the one in front of an object (set by the <a href="../../-asn-annotator/index.html">AsnAnnotator</a> and the <a href="../../-asn-name-highlighting-annotator/index.html">AsnNameHighlightingAnnotator</a>). A class is no type, so it has its own key and its own color setting; it starts like <a href="-t-y-p-e_-n-a-m-e.html">TYPE_NAME</a> (the class name of the language defaults) and can be changed on its own.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1807981775%2FProperties%2F487544024" anchor-label="COMMA" id="1807981775%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-c-o-m-m-a.html"><span><span>COMMA</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1807981775%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-c-o-m-m-a.html">COMMA</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The comma <code class="lang-kotlin">,</code> separating the entries of a list, e.g. a named bit list, the colon <code class="lang-kotlin">:</code> of a CHOICE value and the "." that separates an information object class from one of its fields (X.681 clause 14, e.g. the "." of <code class="lang-kotlin">OPERATION.&amp;ArgumentType</code>). Neither a brace nor an operator.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1148635298%2FProperties%2F487544024" anchor-label="CONSTANT_NAME" id="-1148635298%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-c-o-n-s-t-a-n-t_-n-a-m-e.html"><span>CONSTANT_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1148635298%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-c-o-n-s-t-a-n-t_-n-a-m-e.html">CONSTANT_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of an enumeration item or of a named bit / named number, and every reference to it (set by the <a href="../../-asn-name-highlighting-annotator/index.html">AsnNameHighlightingAnnotator</a>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="507643174%2FProperties%2F487544024" anchor-label="FIELD_NAME" id="507643174%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-f-i-e-l-d_-n-a-m-e.html"><span>FIELD_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="507643174%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-f-i-e-l-d_-n-a-m-e.html">FIELD_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of a component of a <code class="lang-kotlin">SEQUENCE</code>, <code class="lang-kotlin">SET</code> or <code class="lang-kotlin">CHOICE</code> type or of the element of a <code class="lang-kotlin">SEQUENCE OF</code>/ <code class="lang-kotlin">SET OF</code> type, and every reference to it (set by the <a href="../../-asn-name-highlighting-annotator/index.html">AsnNameHighlightingAnnotator</a>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1150640517%2FProperties%2F487544024" anchor-label="KEYWORD" id="-1150640517%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-k-e-y-w-o-r-d.html"><span><span>KEYWORD</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1150640517%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-k-e-y-w-o-r-d.html">KEYWORD</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">Keywords such as <code class="lang-kotlin">DEFINITIONS</code>, <code class="lang-kotlin">BEGIN</code>, <code class="lang-kotlin">AUTOMATIC</code> or the tag classes <code class="lang-kotlin">UNIVERSAL</code>, <code class="lang-kotlin">APPLICATION</code> and <code class="lang-kotlin">PRIVATE</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1537494718%2FProperties%2F487544024" anchor-label="LINE_COMMENT" id="-1537494718%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-l-i-n-e_-c-o-m-m-e-n-t.html"><span>LINE_</span><wbr><span>COMMENT</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1537494718%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-l-i-n-e_-c-o-m-m-e-n-t.html">LINE_COMMENT</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">Line comments <code class="lang-kotlin">-- ...</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1068600806%2FProperties%2F487544024" anchor-label="MODULE_NAME" id="1068600806%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-m-o-d-u-l-e_-n-a-m-e.html"><span>MODULE_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1068600806%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-m-o-d-u-l-e_-n-a-m-e.html">MODULE_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of a module in its definition (set by the annotator).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1554186419%2FProperties%2F487544024" anchor-label="NUMBER" id="-1554186419%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-n-u-m-b-e-r.html"><span><span>NUMBER</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1554186419%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-n-u-m-b-e-r.html">NUMBER</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">Numbers.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-261974151%2FProperties%2F487544024" anchor-label="OBJECT_NAME" id="-261974151%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-o-b-j-e-c-t_-n-a-m-e.html"><span>OBJECT_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-261974151%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-o-b-j-e-c-t_-n-a-m-e.html">OBJECT_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of an information object (<code class="lang-kotlin">read OPERATION ::= { ... }</code>) and every reference to it (set by the <a href="../../-asn-name-highlighting-annotator/index.html">AsnNameHighlightingAnnotator</a>). An object is no value but a concrete form of its class (a type level description that is never encoded), so it looks like the name of a Java class, in italics: the foreground comes from the fallback <span data-unresolved-link="com.intellij.openapi.editor/DefaultLanguageHighlighterColors/CLASS_NAME/#/companion/PointingToDeclaration/">DefaultLanguageHighlighterColors.CLASS_NAME</span>, the italic font is bundled in <code class="lang-kotlin">colorSchemes/ASN1.xml</code> / <code class="lang-kotlin">ASN1Darcula.xml</code> (Java's own "abstract class" key belongs to the Java plugin, which <code class="lang-kotlin">language</code> must not depend on). Its own key, so the color can be changed on its own.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1203184452%2FProperties%2F487544024" anchor-label="OBJECT_SET_NAME" id="-1203184452%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-o-b-j-e-c-t_-s-e-t_-n-a-m-e.html"><span>OBJECT_</span><wbr><span>SET_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1203184452%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-o-b-j-e-c-t_-s-e-t_-n-a-m-e.html">OBJECT_SET_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of an information object set (<code class="lang-kotlin">Operations OPERATION ::= { read | write }</code>) and every reference to it (set by the <a href="../../-asn-name-highlighting-annotator/index.html">AsnNameHighlightingAnnotator</a>). A set looks like an object, the same color in italics, and is additionally bold: the foreground comes from the fallback <a href="-o-b-j-e-c-t_-n-a-m-e.html">OBJECT_NAME</a>, the font is bundled in <code class="lang-kotlin">colorSchemes/ASN1.xml</code> / <code class="lang-kotlin">ASN1Darcula.xml</code>. Its own key, so the color can be changed on its own.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1843057897%2FProperties%2F487544024" anchor-label="OID_ARC_NAME" id="1843057897%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-o-i-d_-a-r-c_-n-a-m-e.html"><span>OID_</span><wbr><span>ARC_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1843057897%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-o-i-d_-a-r-c_-n-a-m-e.html">OID_ARC_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">Name of an arc of an object identifier, e.g. <code class="lang-kotlin">iso</code>, <code class="lang-kotlin">dod</code> (set by the annotator).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="333617170%2FProperties%2F487544024" anchor-label="OPERATOR" id="333617170%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-o-p-e-r-a-t-o-r.html"><span><span>OPERATOR</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="333617170%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-o-p-e-r-a-t-o-r.html">OPERATOR</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">All operators: the assignment operator <code class="lang-kotlin">::=</code>, the operators of constraints (<code class="lang-kotlin">..</code>, <code class="lang-kotlin">...</code>, <code class="lang-kotlin">|</code>, <code class="lang-kotlin">^</code>, <code class="lang-kotlin">&lt;</code> and <code class="lang-kotlin">!</code>), the "@" of a table constraint's relational reference and the minus sign in front of a number. Neither the colon nor the "." carry this key, see <a href="-c-o-m-m-a.html">COMMA</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1594223493%2FProperties%2F487544024" anchor-label="STRING" id="1594223493%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-s-t-r-i-n-g.html"><span><span>STRING</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1594223493%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-s-t-r-i-n-g.html">STRING</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">String, bit string and octet string literals, e.g. <code class="lang-kotlin">"Hello"</code>, <code class="lang-kotlin">'101'B</code> or <code class="lang-kotlin">'A0'H</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="573716943%2FProperties%2F487544024" anchor-label="TYPE_FIELD_NAME" id="573716943%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-t-y-p-e_-f-i-e-l-d_-n-a-m-e.html"><span>TYPE_</span><wbr><span>FIELD_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="573716943%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-t-y-p-e_-f-i-e-l-d_-n-a-m-e.html">TYPE_FIELD_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of a type field of an information object class, e.g. <code class="lang-kotlin">&amp;Argument</code> (the ampersand included), and every reference to it in the <code class="lang-kotlin">WITH SYNTAX</code> list (set by the <a href="../../-asn-name-highlighting-annotator/index.html">AsnNameHighlightingAnnotator</a>). Looks like a generic type parameter in Java: the platform has no such key to fall back to, so the default color is bundled in <code class="lang-kotlin">colorSchemes/ASN1.xml</code> / <code class="lang-kotlin">ASN1Darcula.xml</code>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1416844300%2FProperties%2F487544024" anchor-label="TYPE_NAME" id="-1416844300%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-t-y-p-e_-n-a-m-e.html"><span>TYPE_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1416844300%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-t-y-p-e_-n-a-m-e.html">TYPE_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of a type assignment, e.g. <code class="lang-kotlin">Color</code> in <code class="lang-kotlin">Color ::= ENUMERATED { red, green }</code>, and every reference to it (set by the annotators). Looks like the name of a Java class.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="279966553%2FProperties%2F487544024" anchor-label="UNRESOLVED_REFERENCE" id="279966553%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-u-n-r-e-s-o-l-v-e-d_-r-e-f-e-r-e-n-c-e.html"><span>UNRESOLVED_</span><wbr><span>REFERENCE</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="279966553%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-u-n-r-e-s-o-l-v-e-d_-r-e-f-e-r-e-n-c-e.html">UNRESOLVED_REFERENCE</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">An unresolved reference, e.g. a <code class="lang-kotlin">namedBitValueRef</code> or <code class="lang-kotlin">definedValue</code> whose name cannot be resolved (set by the annotator). Its own default (plain red letters, no underline, the same way Java shows an unresolved symbol) is bundled in <code class="lang-kotlin">colorSchemes/ASN1.xml</code> / <code class="lang-kotlin">ASN1Darcula.xml</code>, not inherited from another key's fallback chain, so it can never end up looking like an unrelated key (e.g. a keyword) depending on what the active scheme does or does not define for that other key.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1508855205%2FProperties%2F487544024" anchor-label="UNUSED_DECLARATION" id="1508855205%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-u-n-u-s-e-d_-d-e-c-l-a-r-a-t-i-o-n.html"><span>UNUSED_</span><wbr><span><span>DECLARATION</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1508855205%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-u-n-u-s-e-d_-d-e-c-l-a-r-a-t-i-o-n.html">UNUSED_DECLARATION</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">An unused declaration, e.g. a <code class="lang-kotlin">namedBit</code>, <code class="lang-kotlin">enumerationItem</code>, <code class="lang-kotlin">componentType</code> or <code class="lang-kotlin">valueAssignment</code> with no usage site referencing it (set by the annotator). Its own default (grey, struck through, the same way Java shows an unused symbol) is bundled in <code class="lang-kotlin">colorSchemes/ASN1.xml</code> / <code class="lang-kotlin">ASN1Darcula.xml</code>, not inherited from another key's fallback chain, for the same reason as <a href="-u-n-r-e-s-o-l-v-e-d_-r-e-f-e-r-e-n-c-e.html">UNRESOLVED_REFERENCE</a>.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="453131736%2FProperties%2F487544024" anchor-label="VALID_STRING_ESCAPE" id="453131736%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-v-a-l-i-d_-s-t-r-i-n-g_-e-s-c-a-p-e.html"><span>VALID_</span><wbr><span>STRING_</span><wbr><span>ESCAPE</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="453131736%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-v-a-l-i-d_-s-t-r-i-n-g_-e-s-c-a-p-e.html">VALID_STRING_ESCAPE</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The doubled quote (<code class="lang-kotlin">""</code>) inside a string, the only escape sequence of an X.680 cstring.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-229569699%2FProperties%2F487544024" anchor-label="VALUE_NAME" id="-229569699%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-v-a-l-u-e_-n-a-m-e.html"><span>VALUE_</span><wbr><span>NAME</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-229569699%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-field/index.html"><span class="token annotation builtin">JvmField</span></a></div></div><span class="token keyword">val </span><a href="-v-a-l-u-e_-n-a-m-e.html">VALUE_NAME</a><span class="token operator">: </span><span data-unresolved-link="com.intellij.openapi.editor.colors/TextAttributesKey///PointingToDeclaration/">TextAttributesKey</span></div><div class="brief "><p class="paragraph">The name of a value assignment, e.g. <code class="lang-kotlin">myOid</code> in <code class="lang-kotlin">myOid OBJECT IDENTIFIER ::= { ... }</code>, and every reference to it (set by the annotators).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

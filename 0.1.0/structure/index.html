@@ -1,0 +1,1838 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="JetBrains plugin providing language support for ASN.1 (ITU-T X.680) in all IntelliJ-platform IDEs — code and documentation largely created with AI assistance (transparency notice pursuant to the EU AI Act)">
+      
+      
+        <meta name="author" content="PCSoft">
+      
+      
+      
+        <link rel="prev" href="../references/">
+      
+      
+        <link rel="next" href="../formatting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/logo-header.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Structure - ASN.1 – JetBrains Plugin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#structure" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-header__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ASN.1 – JetBrains Plugin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Structure
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-nav__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    ASN.1 – JetBrains Plugin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editor Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../highlighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Highlighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structure
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#supported-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structure-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure View
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structure View">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#view-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        View Options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errors-and-warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors and Warnings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#breadcrumbs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Breadcrumbs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sticky-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sticky Lines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-folding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Folding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code Folding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lists-with-a-short-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists with a short content
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#body-of-an-information-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Body of an information object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constraints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-supported-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not supported yet
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formatting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code Formatting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inlay-hints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inlay Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../general/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ASN.1 Notation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ASN.1 Notation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-definition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../builtin-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builtin Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Type Assignments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../class-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-set-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Sets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../information-from-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information From Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constraints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tagging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tagging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dokka/html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licences
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Licences
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#supported-notation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Supported Notation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#structure-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Structure View
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Structure View">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#view-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        View Options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#errors-and-warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors and Warnings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#breadcrumbs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Breadcrumbs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sticky-lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sticky Lines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-folding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Folding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code Folding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#lists-with-a-short-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Lists with a short content
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#body-of-an-information-object" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Body of an information object
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#constraints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Constraints
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#not-supported-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not supported yet
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="structure">Structure</h1>
+<p>Four features show and handle the structure of an ASN.1 file: the <strong>structure view</strong>, the <strong>breadcrumbs</strong>, the
+<strong>sticky lines</strong> and <strong>code folding</strong>. They all work on the same elements and use the same icons.</p>
+<h2 id="supported-notation">Supported Notation</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th style="text-align: center;">Structure view</th>
+<th style="text-align: center;">Breadcrumbs</th>
+<th style="text-align: center;">Sticky lines</th>
+<th>Folding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module (X.680 clause 13)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td><code>BEGIN</code> ... <code>END</code></td>
+</tr>
+<tr>
+<td>Value assignment (clause 16)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Structures</td>
+<td>Value in braces</td>
+</tr>
+<tr>
+<td>Type assignment (clause 16.1), own icon</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Structures</td>
+<td>Structure in braces</td>
+</tr>
+<tr>
+<td>Components of <code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code> (25, 27, 29)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Nested ones</td>
+<td>Between the braces</td>
+</tr>
+<tr>
+<td><code>SEQUENCE OF</code>, <code>SET OF</code> (26, 28)</td>
+<td style="text-align: center;">Element type</td>
+<td style="text-align: center;">Element name</td>
+<td style="text-align: center;">No</td>
+<td>Value list</td>
+</tr>
+<tr>
+<td>Enumeration items, named bits (20, 22)</td>
+<td style="text-align: center;">Planned</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">No</td>
+<td>Between the braces</td>
+</tr>
+<tr>
+<td>Object identifier value (32)</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">No</td>
+<td>Between the braces</td>
+</tr>
+<tr>
+<td>Constraints (49 to 53)</td>
+<td style="text-align: center;">Switchable</td>
+<td style="text-align: center;">No</td>
+<td style="text-align: center;">No</td>
+<td>Collapsed by default</td>
+</tr>
+<tr>
+<td>Information object class, fields (X.681 clause 9)</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">Yes</td>
+<td>Fields, <code>WITH SYNTAX</code></td>
+</tr>
+<tr>
+<td>Information object (X.681 clause 11)</td>
+<td style="text-align: center;"><code>name : Class</code></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">No</td>
+<td>Body</td>
+</tr>
+<tr>
+<td>Information object set (X.681 clause 12)</td>
+<td style="text-align: center;"><code>Name : Class</code></td>
+<td style="text-align: center;">Yes</td>
+<td style="text-align: center;">No</td>
+<td>Body</td>
+</tr>
+</tbody>
+</table>
+<h2 id="structure-view">Structure View</h2>
+<p>The structure view (<em>View → Tool Windows → Structure</em>) gives an overview of an ASN.1 file. A click on a node jumps to
+its place in the editor.</p>
+<h3 id="nodes">Nodes</h3>
+<ul>
+<li>The top level nodes are the <strong>modules</strong> of the file, below them their <strong>value assignments</strong> and <strong>type assignments</strong>
+  in the order of the file. A type assignment always has its own icon, whatever type it assigns. The components of a
+  structure are shown only where the structure is written out; below a node whose type merely names a type assignment
+  (<code>Alias ::= Person</code>, <code>x Person ::= ...</code>, <code>a Person</code>) nothing is shown, the name of the type is its label.</li>
+<li><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code> list all declared <strong>components</strong>, nested to any depth.</li>
+<li>An <strong>information object class</strong> has its own icon and lists its <strong>fields</strong>: a value field (<code>&amp;code</code>) with the icon of a
+  component, a type field (<code>&amp;Argument</code>) with an icon of its own. Behind a field the phrase of the <code>WITH SYNTAX</code> list
+  that belongs to it is shown in gray (<code>&amp;name : UTF8String  [NAME &amp;name]</code>); the <code>WITH SYNTAX</code> list itself has no node. With
+  the caret inside of it, the field it belongs to is selected. See <a href="../class-assignment/">Information Object Classes</a>.</li>
+<li>An <strong>information object</strong> has its own icon and is shown as <code>name : Class</code>; its settings are not listed. See
+  <a href="../object-assignment/">Information Objects</a>.</li>
+<li>An <strong>information object set</strong> has its own icon and is shown as <code>Name : Class</code>; its elements (objects and other sets) are its
+  children. See <a href="../object-set-assignment/">Information Object Sets</a>.</li>
+<li><code>SEQUENCE OF</code> and <code>SET OF</code> show their <strong>element type</strong> first. With <em>Show Values</em> switched on, one node per element
+  follows.</li>
+</ul>
+<pre><code class="language-text">p : SEQUENCE
+  name : UTF8String
+  age : INTEGER  OPTIONAL
+ports : SEQUENCE OF
+  port : INTEGER
+  [0] : INTEGER  = 80
+  [1] : INTEGER  = 443
+</code></pre>
+<p>Every kind of node has its own icon. The nodes can be sorted alphabetically.</p>
+<h3 id="view-options">View Options</h3>
+<p>Name and type are always shown. Everything else is switched in the <em>View Options</em> menu of the tool window:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Show Attributes (OPTIONAL / DEFAULT)</td>
+<td>on</td>
+<td><code>OPTIONAL</code> and <code>DEFAULT</code> values, in grey italics</td>
+</tr>
+<tr>
+<td>Show Constraints</td>
+<td>off</td>
+<td>Constraints at the level they belong to, in violet</td>
+</tr>
+<tr>
+<td>Show Values</td>
+<td>off</td>
+<td>Assigned values in grey, and the element nodes of lists</td>
+</tr>
+<tr>
+<td>Compact Nested Lists</td>
+<td>off</td>
+<td>A chain of lists in one line instead of one node per level</td>
+</tr>
+</tbody>
+</table>
+<p>With compact lists a nested list reads like its ASN.1 notation:</p>
+<pre><code class="language-text">matrix : SEQUENCE SIZE(1..3) OF row SET SIZE(1..5) OF INTEGER (0..9)  OPTIONAL
+</code></pre>
+<p>The <em>File Structure</em> popup (<code>Ctrl+F12</code>) follows the same options.</p>
+<h3 id="errors-and-warnings">Errors and Warnings</h3>
+<p>The name of a node with an error is underlined in red, with a warning in yellow. Parent nodes are marked as well, so
+a problem is visible even if its node is collapsed or not shown. The marks appear as soon as the code analysis of the
+editor has finished. Weak warnings, e.g. unused declarations, are not marked.</p>
+<h2 id="breadcrumbs">Breadcrumbs</h2>
+<p>The breadcrumbs bar of the editor shows where the caret is inside an ASN.1 file. A click on a crumb jumps to its
+element. The bar is shown by default; it is moved or switched off in <em>Settings → Editor → General → Breadcrumbs</em>.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Crumb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>Module name</td>
+</tr>
+<tr>
+<td>Value assignment, type assignment</td>
+<td>Name</td>
+</tr>
+<tr>
+<td>Information object class, object, object set</td>
+<td>Name</td>
+</tr>
+<tr>
+<td>Field of a class</td>
+<td><code>&amp;</code> and the name</td>
+</tr>
+<tr>
+<td>Component of <code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code></td>
+<td>Component name</td>
+</tr>
+<tr>
+<td>Named element type of <code>SEQUENCE OF</code>, <code>SET OF</code></td>
+<td>Element name</td>
+</tr>
+<tr>
+<td>Enumeration item, named bit</td>
+<td>Name</td>
+</tr>
+<tr>
+<td>Value of a component, chosen <code>CHOICE</code> alternative</td>
+<td>Component name</td>
+</tr>
+<tr>
+<td>Element of a value list</td>
+<td>Position, e.g. <code>[0]</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">Test DEFINITIONS ::= BEGIN
+  p SEQUENCE { phone CHOICE { mobile UTF8String } } ::= { phone mobile: &quot;123&quot; }
+END
+</code></pre>
+<p>With the caret inside <code>"123"</code> the bar reads <em>Test › p › phone › mobile</em>.</p>
+<ul>
+<li>The tooltip of a value assignment, type assignment, component or element type shows its declared type, e.g.
+  <code>p : SEQUENCE</code>; for a type that names a type assignment this is its name.</li>
+<li>Inside the <code>WITH SYNTAX</code> list of a class the path leads to the field the caret belongs to (module, class, field);
+  the list and its <code>[ ]</code> groups have no crumb of their own.</li>
+<li>The crumbs have the icons of the structure view. The crumb of a part of a value shows the icon of the type the value
+  belongs to. Enumeration items and named bits have no icon.</li>
+</ul>
+<h2 id="sticky-lines">Sticky Lines</h2>
+<p>While scrolling, the editor keeps the first line of every block around the visible text at its top. A click on such a
+line jumps to it.</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>Pinned line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>Line with the module name</td>
+</tr>
+<tr>
+<td>Declaration of a <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code></td>
+<td>Line with the name</td>
+</tr>
+<tr>
+<td>Declaration of a list of such structures</td>
+<td>Line with the name</td>
+</tr>
+<tr>
+<td>Type assignment of such a structure or list</td>
+<td>Line with the name</td>
+</tr>
+<tr>
+<td>Information object class</td>
+<td>Line with the name</td>
+</tr>
+<tr>
+<td>Named value of a <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code></td>
+<td>Line with the name</td>
+</tr>
+</tbody>
+</table>
+<p>Every level of nested structures gets its own line.</p>
+<pre><code class="language-text">Test DEFINITIONS ::= BEGIN
+  p SEQUENCE {
+    name UTF8String,
+    address SET {
+      kind CHOICE {
+        home NULL,
+        work NULL
+      }
+    }
+  } ::= {}
+END
+</code></pre>
+<p>Scrolled to <code>work NULL</code>, the lines of <code>Test</code>, <code>p</code>, <code>address</code> and <code>kind</code> are pinned.</p>
+<ul>
+<li>The fields of a class and its <code>WITH SYNTAX</code> list, objects and object sets are not pinned. Values without a name, i.e.
+  a bare <code>{ ... }</code> such as the value behind <code>::=</code> or an element of a value list, are not pinned. Other declarations,
+  e.g. of an <code>ENUMERATED</code> or <code>SEQUENCE OF INTEGER</code>, are not pinned either.</li>
+<li>The IDE pins a block only if it is at least five lines long, several blocks starting on the same line share one
+  pinned line, and the number of pinned lines is limited. The limit and the feature itself can be changed in
+  <em>Settings → Editor → General → Sticky Lines</em>; for deeply nested structures a higher limit may be needed.</li>
+</ul>
+<h2 id="code-folding">Code Folding</h2>
+<p>Parts of an ASN.1 file can be folded in the editor, with the fold marks in the gutter or the actions <em>Fold Code Block</em>
+and <em>Expand Code Block</em>. A folded region is shown as <code>...</code>. Modules and structures are expanded when a file is
+opened; lists with a short content and all constraints are collapsed.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Folded text</th>
+<th>Shown as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module</td>
+<td>From <code>BEGIN</code> to <code>END</code>, both included</td>
+<td><code>...</code> instead of both</td>
+</tr>
+<tr>
+<td><code>SEQUENCE</code>, <code>SET</code> and <code>CHOICE</code></td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{...}</code>, braces visible</td>
+</tr>
+<tr>
+<td>Value of <code>SEQUENCE</code>, <code>SET</code></td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{...}</code>, braces visible</td>
+</tr>
+<tr>
+<td>Value of <code>SEQUENCE OF</code>, <code>SET OF</code></td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{...}</code>, braces visible</td>
+</tr>
+<tr>
+<td>Object identifier value</td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{ iso(1) 3 }</code>, content kept</td>
+</tr>
+<tr>
+<td>Named bit value</td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{ urgent, active }</code>, content kept</td>
+</tr>
+<tr>
+<td>Named bit list of <code>BIT STRING</code></td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{ urgent(0), active(1) }</code>, content kept</td>
+</tr>
+<tr>
+<td>Enumeration list of <code>ENUMERATED</code></td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{ red, green(2) }</code>, content kept</td>
+</tr>
+<tr>
+<td>Field list of a <code>CLASS</code></td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{...}</code>, braces visible</td>
+</tr>
+<tr>
+<td><code>WITH SYNTAX</code> list</td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{...}</code>, braces visible</td>
+</tr>
+<tr>
+<td>Body of an information object</td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{ CODE 1 ARGUMENT BOOLEAN }</code>, content in one line, expanded by default</td>
+</tr>
+<tr>
+<td>Body of an information object set</td>
+<td>Between <code>{</code> and <code>}</code>, spanning lines only</td>
+<td><code>{ read \| write }</code>, content in one line, expanded by default</td>
+</tr>
+<tr>
+<td>Optional group of <code>WITH SYNTAX</code></td>
+<td>Between <code>[</code> and <code>]</code>, spanning lines only</td>
+<td><code>[...]</code>, brackets visible</td>
+</tr>
+<tr>
+<td>Constraint</td>
+<td>Between <code>(</code> and <code>)</code>, also in one line</td>
+<td><code>(...)</code>, parentheses visible, collapsed</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">Test DEFINITIONS ::= BEGIN
+  p SEQUENCE {
+    name UTF8String,
+    address SET {
+      kind CHOICE {
+        home NULL,
+        work NULL
+      }
+    }
+  } ::= {
+    name &quot;Max&quot;,
+    address {
+      kind work: NULL
+    }
+  }
+END
+</code></pre>
+<p>Folding the module shows <code>Test DEFINITIONS ::= ...</code>. Folding the declaration of <code>p</code> shows <code>p SEQUENCE {...} ::= {</code>,
+folding its value <code>p SEQUENCE { ... } ::= {...}</code>. Every nested structure, in the declaration as well as in the value,
+can be folded on its own.</p>
+<h3 id="lists-with-a-short-content">Lists with a short content</h3>
+<p>Object identifier values, named bit values, the named bit list of a <code>BIT STRING</code> and the enumeration list of an
+<code>ENUMERATED</code> are short, so their content stays visible when they are folded, like a one-line method in Java. The
+content is shown in one line, whitespace is reduced to a single blank and comments are left out.</p>
+<pre><code class="language-text">oid OBJECT IDENTIFIER ::= {
+  iso(1)          -- root
+  member-body(2)
+  113549
+}
+</code></pre>
+<p>Folded, this is shown as <code>oid OBJECT IDENTIFIER ::= { iso(1) member-body(2) 113549 }</code>. Such a list is <strong>collapsed by
+default</strong>, unless the folded line would be longer than the right margin of the code style
+(<em>Settings → Editor → Code Style → Hard wrap at</em>, default 120). Then it is expanded, as every other region is.</p>
+<h3 id="body-of-an-information-object">Body of an information object</h3>
+<p>A folded body written in the raw notation (<code>{ &amp;Argument BOOLEAN, &amp;code 1 }</code>) is shown as if it was written in the
+notation of <code>WITH SYNTAX</code> of its class, in the order of the list: <code>{ CODE 1 ARGUMENT BOOLEAN }</code>; it is cut at the right
+margin like every body of an object. If the class has no <code>WITH SYNTAX</code> list, only <code>{...}</code> is shown. A body in the
+notation of <code>WITH SYNTAX</code> is shown as it is written. The body of an object set is shown the same way
+(<code>{ read | write }</code>).</p>
+<h3 id="constraints">Constraints</h3>
+<p>Constraints can be very complex (<code>(INCLUDES INTEGER (0..5) | INTEGER (10..15))</code>, <code>((0..100) ^ (0..50) EXCEPT 7)</code>), so
+they are hidden by default, to keep the declaration readable: every constraint is <strong>always collapsed</strong> when a file is
+opened and shown as <code>(...)</code>, no matter if it stands in one line or spans several lines. Expand it with the fold mark
+in the gutter or the action <em>Expand Code Block</em> to read it.</p>
+<pre><code class="language-text">code IA5String (SIZE (1..limit) ^ FROM (&quot;A&quot;..&quot;Z&quot; | &quot;-_&quot;)) ::= &quot;AB-C&quot;
+</code></pre>
+<p>is shown as <code>code IA5String (...) ::= "AB-C"</code>.</p>
+<ul>
+<li>Only the <strong>outermost</strong> constraint folds. The constraints inside of it belong to its region and are not folded on
+  their own.</li>
+<li>Several constraints in a row (<code>INTEGER (0..100) (10..20)</code>) fold one by one, as do the constraint in front of <code>OF</code> and
+  the one of the element type of a <code>SEQUENCE OF</code> (<code>SEQUENCE SIZE (2) OF INTEGER (0..9)</code>).</li>
+<li>A constraint which is not complete yet (closing parenthesis missing) or empty (<code>()</code>) has no region.</li>
+</ul>
+<h3 id="notes">Notes</h3>
+<ul>
+<li>A structure or value written in a single line, e.g. <code>SEQUENCE { a INTEGER }</code> or <code>{ a 1 }</code>, cannot be folded.</li>
+<li>A module without <code>BEGIN</code> or <code>END</code> (while it is typed) has no region.</li>
+<li>A <code>CHOICE</code> value (<code>kind: value</code>) has no braces of its own; a braced value inside of it folds.</li>
+<li>The object identifier of the module header is not folded.</li>
+<li>The regions of a class are expanded by default; nested <code>[ ]</code> groups fold on their own.</li>
+</ul>
+<h2 id="not-supported-yet">Not supported yet</h2>
+<ul>
+<li>Enumeration items and named bits as nodes of the structure view</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

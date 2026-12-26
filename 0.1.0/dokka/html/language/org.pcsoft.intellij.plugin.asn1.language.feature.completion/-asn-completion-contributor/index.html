@@ -1,0 +1,513 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>AsnCompletionContributor</title>
+<link href="../../../images/logo-icon.svg" rel="icon" type="image/svg"><script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer></script></head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+<a class="library-name--link" href="../../../index.html" tabindex="1">
+                    asn-1
+            </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">0.1.0
+        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true" data-filter=":language/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox" data-role="dropdown-toggle" aria-controls="platform-tags-listbox" aria-haspopup="listbox" aria-expanded="false" aria-label="Toggle source sets"></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":language/main" data-filter=":language/main">
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button" type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config="{&quot;defaultSize&quot;: 280, &quot;minSize&quot;: 200, &quot;maxSize&quot;: 400}">
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list" data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    asn-1
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageids="language::org.pcsoft.intellij.plugin.asn1.language.feature.completion/AsnCompletionContributor///PointingToDeclaration//487544024">
+  <div class="breadcrumbs"><a href="../../index.html">language</a><span class="delimiter">/</span><a href="../index.html">org.pcsoft.intellij.plugin.asn1.language.feature.completion</a><span class="delimiter">/</span><span class="current">AsnCompletionContributor</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Asn</span><wbr><span>Completion</span><wbr><span><span>Contributor</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">AsnCompletionContributor</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionContributor///PointingToDeclaration/">CompletionContributor</span></div><p class="paragraph">Completion of the ASN.1 language. Offers the tag default of a module header (<code class="lang-kotlin">EXPLICIT TAGS</code>, <code class="lang-kotlin">IMPLICIT TAGS</code>, <code class="lang-kotlin">AUTOMATIC TAGS</code>), the structural keywords of a module definition (<code class="lang-kotlin">DEFINITIONS</code>, <code class="lang-kotlin">BEGIN</code>, <code class="lang-kotlin">END</code>) as long as the module does not contain them yet, the known arcs inside an object identifier, the builtin types and the type assignments of the module wherever a type is written (the type notation of a value assignment, of a type assignment and of a component), <code class="lang-kotlin">OPTIONAL</code>/<code class="lang-kotlin">DEFAULT</code> behind a <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code> component's type, the keywords of constraints (<a href="-constraint-provider/index.html">ConstraintProvider</a>), the classes and modes of a tag (<a href="-tag-provider/index.html">TagProvider</a>) and everything that may be written at a value position (<a href="-value-provider/index.html">ValueProvider</a>) and the parts of an information object class assignment (<a href="-class-provider/index.html">ClassProvider</a>): <code class="lang-kotlin">CLASS</code>, the types and keywords of its fields, <code class="lang-kotlin">WITH SYNTAX</code> and the fields inside its <code class="lang-kotlin">WITH SYNTAX</code> list, and of an information object assignment (<a href="-object-provider/index.html">ObjectProvider</a>): its class and the fields and words of its body, in the raw notation as well as in the notation of <code class="lang-kotlin">WITH SYNTAX</code>, and of an information object set assignment (<a href="-object-set-provider/index.html">ObjectSetProvider</a>): its class and the objects, sets and operators of its body.</p><p class="paragraph">Where a name may be written only once in a list (the fields of an object and of a <code class="lang-kotlin">WITH SYNTAX</code> list, the components of a <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code> value and of <code class="lang-kotlin">WITH COMPONENTS</code>, the named bits of a <code class="lang-kotlin">BIT STRING</code> value) the names that are written already stay in the list, shown in red letters and behind the others (<a href="-used-items/index.html">UsedItems</a>).</p></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="CONSTRUCTOR">
+        <h2 class="tableheader">Constructors</h2>
+        <div class="table"><a data-name="1640848513%2FConstructors%2F487544024" anchor-label="AsnCompletionContributor" id="1640848513%2FConstructors%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-togglable="CONSTRUCTOR" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-asn-completion-contributor.html"><span>Asn</span><wbr><span>Completion</span><wbr><span><span>Contributor</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1640848513%2FConstructors%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="2053356123%2FClasslikes%2F487544024" anchor-label="BuiltinTypeProvider" id="2053356123%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-builtin-type-provider/index.html"><span>Builtin</span><wbr><span>Type</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2053356123%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-builtin-type-provider/index.html">BuiltinTypeProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers every builtin type (<a href="../../org.pcsoft.intellij.plugin.asn1.language.types/-asn-builtin-type/index.html">AsnBuiltinType</a>) and the name of every type assignment of the module at the position where a type notation starts or continues: directly behind the name of a value assignment (<code class="lang-kotlin">myOid &lt;caret&gt;</code>) or behind <code class="lang-kotlin">::=</code> of a type assignment (<code class="lang-kotlin">Name ::= &lt;caret&gt;</code>), while a multi-word type is still being typed (<code class="lang-kotlin">myOid OBJECT &lt;caret&gt;</code>), where the element type of a collection is due (<code class="lang-kotlin">SEQUENCE OF &lt;caret&gt;</code>) or behind a tag (<code class="lang-kotlin">myId [0] IMPLICIT &lt;caret&gt;</code>).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-753333184%2FClasslikes%2F487544024" anchor-label="ClassProvider" id="-753333184%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-class-provider/index.html"><span>Class</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-753333184%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-class-provider/index.html">ClassProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the parts of an information object class assignment (X.681 clauses 9 and 10, e.g. <code class="lang-kotlin">OPERATION ::= CLASS { &amp;code INTEGER UNIQUE, &amp;Argument OPTIONAL } WITH SYNTAX { CODE &amp;code }</code>): <code class="lang-kotlin">CLASS</code> behind the <code class="lang-kotlin">::=</code> of a type assignment, <code class="lang-kotlin">UNIQUE</code>, <code class="lang-kotlin">OPTIONAL</code> and <code class="lang-kotlin">DEFAULT</code> behind the type of a value field (behind a type field only <code class="lang-kotlin">OPTIONAL</code> and <code class="lang-kotlin">DEFAULT</code>, it has no type), <code class="lang-kotlin">WITH SYNTAX</code> behind the field list, and inside the <code class="lang-kotlin">WITH SYNTAX</code> list the fields of the class, those the list uses already in red letters behind the others (<a href="-used-items/index.html">UsedItems</a>). The types of a value field are offered by the <a href="-builtin-type-provider/index.html">BuiltinTypeProvider</a>. A field is always inserted with its ampersand, also if it is typed without one.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1281222953%2FClasslikes%2F487544024" anchor-label="ComponentOptionalityProvider" id="-1281222953%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-component-optionality-provider/index.html"><span>Component</span><wbr><span>Optionality</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1281222953%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-component-optionality-provider/index.html">ComponentOptionalityProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers <code class="lang-kotlin">OPTIONAL</code> and <code class="lang-kotlin">DEFAULT</code> directly behind the complete type notation of a <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code> component (<code class="lang-kotlin">age INTEGER &lt;caret&gt;</code>, ITU-T X.680 clause 25.1). Not offered for a <code class="lang-kotlin">CHOICE</code> component, which clause 29.1 forbids entirely (reported as an error by the annotator if written anyway).</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1258536821%2FClasslikes%2F487544024" anchor-label="ConstraintProvider" id="-1258536821%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-constraint-provider/index.html"><span>Constraint</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1258536821%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-constraint-provider/index.html">ConstraintProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the keywords of constraints (X.680 clauses 49 to 51, X.682): at the start of a constraint element those that fit the constrained type, behind an element the set operators, behind <code class="lang-kotlin">..</code> the open end <code class="lang-kotlin">MAX</code>, behind <code class="lang-kotlin">SEQUENCE</code>/<code class="lang-kotlin">SET</code> the <code class="lang-kotlin">SIZE</code> of the collection and inside <code class="lang-kotlin">WITH COMPONENTS</code> the component names and presence constraints. Works on tokens, so it also serves an unfinished constraint.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1638809824%2FClasslikes%2F487544024" anchor-label="DefinedValueProvider" id="1638809824%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-defined-value-provider/index.html"><span>Defined</span><wbr><span>Value</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1638809824%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-defined-value-provider/index.html">DefinedValueProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the names of every <code class="lang-kotlin">INTEGER</code> value assignment declared in the module at a <code class="lang-kotlin">definedValue</code> position (X.680 clause 13.9, e.g. the "x" in <code class="lang-kotlin">urgent(&lt;caret&gt;)</code> or <code class="lang-kotlin">arc(&lt;caret&gt;)</code>): directly behind the opening <code class="lang-kotlin">(</code> of a named bit's bit position or an object identifier's name-and-number form.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1465802875%2FClasslikes%2F487544024" anchor-label="ModuleKeywordProvider" id="1465802875%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-module-keyword-provider/index.html"><span>Module</span><wbr><span>Keyword</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1465802875%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-module-keyword-provider/index.html">ModuleKeywordProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the structural keywords <code class="lang-kotlin">DEFINITIONS</code>, <code class="lang-kotlin">BEGIN</code> and <code class="lang-kotlin">END</code> of a module definition at the position where the keyword is missing: <code class="lang-kotlin">DEFINITIONS</code> behind the module name or its object identifier, <code class="lang-kotlin">BEGIN</code> behind <code class="lang-kotlin">::=</code> and <code class="lang-kotlin">END</code> behind <code class="lang-kotlin">BEGIN</code> or inside the module body. A keyword the module contains already is not offered again.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-959064601%2FClasslikes%2F487544024" anchor-label="ObjectClassFieldProvider" id="-959064601%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-object-class-field-provider/index.html"><span>Object</span><wbr><span>Class</span><wbr><span>Field</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-959064601%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-object-class-field-provider/index.html">ObjectClassFieldProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the fields of a class behind the "." of an ObjectClassFieldType (X.681 clause 14, e.g. <code class="lang-kotlin">OPERATION.&lt;caret&gt;</code>): every field as <code class="lang-kotlin">&amp;name</code>/<code class="lang-kotlin">&amp;Name</code>, inserting the ampersand if it is typed without one. Calls <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionResultSet/stopHere/#/PointingToDeclaration/">CompletionResultSet.stopHere</span>, so no other provider adds names that do not fit there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-176592023%2FClasslikes%2F487544024" anchor-label="ObjectProvider" id="-176592023%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-object-provider/index.html"><span>Object</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-176592023%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-object-provider/index.html">ObjectProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the parts of an information object assignment (X.681 clause 11, e.g. <code class="lang-kotlin">read OPERATION ::= { CODE 1 ARGUMENT INTEGER }</code> or <code class="lang-kotlin">read OPERATION ::= { &amp;code 1, &amp;Argument INTEGER }</code>): the classes of the module behind the name of an object, and inside its body</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="163194485%2FClasslikes%2F487544024" anchor-label="ObjectSetProvider" id="163194485%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-object-set-provider/index.html"><span>Object</span><wbr><span>Set</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="163194485%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-object-set-provider/index.html">ObjectSetProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the parts of an information object set assignment (X.681 clause 12, e.g. <code class="lang-kotlin">Doors OPERATION ::= { openDoor | closeDoor, ... }</code>) inside its body, behind the name and the class the classes of the module are offered by the <a href="-object-provider/index.html">ObjectProvider</a>:</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1119340472%2FClasslikes%2F487544024" anchor-label="ObjIdArcProvider" id="-1119340472%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-obj-id-arc-provider/index.html"><span>Obj</span><wbr><span>Id</span><wbr><span>Arc</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1119340472%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-obj-id-arc-provider/index.html">ObjIdArcProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the known arcs (name form with number form, e.g. <code class="lang-kotlin">internet(1)</code>) inside the braces of a definitive identifier or an object identifier value. The arcs already written in front of the caret select the node of the registry whose children are offered; at the start of the braces the root arcs are offered. Nothing is offered for an unknown path.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1765088819%2FClasslikes%2F487544024" anchor-label="TableConstraintProvider" id="-1765088819%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-table-constraint-provider/index.html"><span>Table</span><wbr><span>Constraint</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1765088819%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-table-constraint-provider/index.html">TableConstraintProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the parts of a table constraint (X.682 clauses 10 to 12, e.g. <code class="lang-kotlin">({Operations}{@operationCode})</code>): the objects and sets of the module that belong to the class of the constrained field inside its first <code class="lang-kotlin">{ }</code>, and the sibling components of the surrounding structure behind <code class="lang-kotlin">@</code>. Calls <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionResultSet/stopHere/#/PointingToDeclaration/">CompletionResultSet.stopHere</span> in both places, so no other provider adds names that do not fit there.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-29188511%2FClasslikes%2F487544024" anchor-label="TagDefaultProvider" id="-29188511%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-tag-default-provider/index.html"><span>Tag</span><wbr><span>Default</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-29188511%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-tag-default-provider/index.html">TagDefaultProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the three tag defaults directly behind <code class="lang-kotlin">DEFINITIONS</code> or <code class="lang-kotlin">INSTRUCTIONS</code> of a module header.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="205439070%2FClasslikes%2F487544024" anchor-label="TagProvider" id="205439070%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-tag-provider/index.html"><span>Tag</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="205439070%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-tag-provider/index.html">TagProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers the parts of a tag (X.680 (07/2002) clause 30.1): the classes <code class="lang-kotlin">APPLICATION</code>, <code class="lang-kotlin">PRIVATE</code> and <code class="lang-kotlin">UNIVERSAL</code> directly behind its <code class="lang-kotlin">[</code>, the modes <code class="lang-kotlin">IMPLICIT</code> and <code class="lang-kotlin">EXPLICIT</code> directly behind its <code class="lang-kotlin">]</code>. Works on tokens, so it also serves a tag that is not finished yet.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1931355910%2FClasslikes%2F487544024" anchor-label="UsedItems" id="1931355910%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-used-items/index.html"><span>Used</span><wbr><span><span>Items</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1931355910%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-used-items/index.html">UsedItems</a></div><div class="brief "><p class="paragraph">Marks the entries of a completion list whose name is written already, in a place where a name may be written only once: they stay in the list (everything that is available is offered), in red letters and behind the free ones. A name counts as written wherever it stands in the list, in front of the caret, behind it, at the caret (a name that starts at the caret) and in the caret (the word the caret stands in or touches), in every place alike.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1464809625%2FClasslikes%2F487544024" anchor-label="ValueProvider" id="-1464809625%2FClasslikes%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-value-provider/index.html"><span>Value</span><wbr><span><span>Provider</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1464809625%2FClasslikes%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">object </span><a href="-value-provider/index.html">ValueProvider</a> : <span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">&gt; </span></div><div class="brief "><p class="paragraph">Offers what may be written at a value position, wherever it is: behind <code class="lang-kotlin">::=</code> and <code class="lang-kotlin">DEFAULT</code>, behind a component name or <code class="lang-kotlin">alternative:</code> inside another value, and for a new entry inside braces, including the elements of a <code class="lang-kotlin">SEQUENCE OF</code>/<code class="lang-kotlin">SET OF</code>. The expected type comes from <a href="../../org.pcsoft.intellij.plugin.asn1.language.parser/-asn-expected-type-scanner/index.html">AsnExpectedTypeScanner</a>, which works on tokens and therefore also on the broken tree around the caret.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="1709095241%2FProperties%2F487544024" anchor-label="isDumbAware" id="1709095241%2FProperties%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../org.pcsoft.intellij.plugin.asn1.language.parser/-asn-tag-annotator/index.html#1709095241%2FProperties%2F487544024"><span>is</span><wbr><span>Dumb</span><wbr><span><span>Aware</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1709095241%2FProperties%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@get:</span><span data-unresolved-link="org.jetbrains.annotations/Contract///PointingToDeclaration/"><span class="token annotation builtin">Contract</span></span><span class="token punctuation">(</span><span>pure<span class="token operator"> = </span><span class="breakable-word"><span class="token boolean">true</span></span></span><wbr><span class="token punctuation">)</span></div></div><span class="token keyword">open </span><span class="token keyword">val </span><a href="../../org.pcsoft.intellij.plugin.asn1.language.parser/-asn-tag-annotator/index.html#1709095241%2FProperties%2F487544024">isDumbAware</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="1900572769%2FFunctions%2F487544024" anchor-label="advertise" id="1900572769%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#1900572769%2FFunctions%2F487544024"><span><span>advertise</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1900572769%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#1900572769%2FFunctions%2F487544024"><span class="token function">advertise</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">parameters<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span>&nbsp;<span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/Nls///PointingToDeclaration/"><span class="token annotation builtin">Nls</span></span><span class="token punctuation">(</span><span>capitalization<span class="token operator"> = </span><span data-unresolved-link="org.jetbrains.annotations/Nls.Capitalization.Sentence///PointingToDeclaration/{&quot;org.jetbrains.dokka.links.EnumEntryDRIExtra&quot;:{&quot;key&quot;:&quot;org.jetbrains.dokka.links.EnumEntryDRIExtra&quot;}}">Nls.Capitalization.Sentence</span></span><wbr><span class="token punctuation">)</span>&nbsp;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1098128568%2FFunctions%2F487544024" anchor-label="beforeCompletion" id="-1098128568%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1098128568%2FFunctions%2F487544024"><span>before</span><wbr><span><span>Completion</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1098128568%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#-1098128568%2FFunctions%2F487544024"><span class="token function">beforeCompletion</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">context<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionInitializationContext///PointingToDeclaration/">CompletionInitializationContext</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="951597194%2FFunctions%2F487544024" anchor-label="duringCompletion" id="951597194%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#951597194%2FFunctions%2F487544024"><span>during</span><wbr><span><span>Completion</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="951597194%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#951597194%2FFunctions%2F487544024"><span class="token function">duringCompletion</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">context<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionInitializationContext///PointingToDeclaration/">CompletionInitializationContext</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-2097773155%2FFunctions%2F487544024" anchor-label="extend" id="-2097773155%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-2097773155%2FFunctions%2F487544024"><span><span>extend</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2097773155%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">fun </span><a href="index.html#-2097773155%2FFunctions%2F487544024"><span class="token function">extend</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionType///PointingToDeclaration/">CompletionType</span><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">place<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.patterns/ElementPattern///PointingToDeclaration/">ElementPattern</span><span class="token operator">&lt;</span><span class="token keyword">out </span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token operator">?</span><span class="token operator">&gt;</span><span class="token punctuation">, </span></span><span class="parameter ">provider<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionProvider///PointingToDeclaration/">CompletionProvider</span><span class="token operator">&lt;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token operator">?</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-78626066%2FFunctions%2F487544024" anchor-label="fillCompletionVariants" id="-78626066%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-78626066%2FFunctions%2F487544024"><span>fill</span><wbr><span>Completion</span><wbr><span><span>Variants</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-78626066%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#-78626066%2FFunctions%2F487544024"><span class="token function">fillCompletionVariants</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">parameters<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token punctuation">, </span></span><span class="parameter ">result<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionResultSet///PointingToDeclaration/">CompletionResultSet</span></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1454316368%2FFunctions%2F487544024" anchor-label="handleAutoCompletionPossibility" id="-1454316368%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1454316368%2FFunctions%2F487544024"><span>handle</span><wbr><span>Auto</span><wbr><span>Completion</span><wbr><span><span>Possibility</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1454316368%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#-1454316368%2FFunctions%2F487544024"><span class="token function">handleAutoCompletionPossibility</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">context<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/AutoCompletionContext///PointingToDeclaration/">AutoCompletionContext</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/AutoCompletionDecision///PointingToDeclaration/">AutoCompletionDecision</span><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="849736528%2FFunctions%2F487544024" anchor-label="handleEmptyLookup" id="849736528%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#849736528%2FFunctions%2F487544024"><span>handle</span><wbr><span>Empty</span><wbr><span><span>Lookup</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="849736528%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#849736528%2FFunctions%2F487544024"><span class="token function">handleEmptyLookup</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">parameters<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.codeInsight.completion/CompletionParameters///PointingToDeclaration/">CompletionParameters</span><span class="token punctuation">, </span></span><span class="parameter ">editor<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.openapi.editor/Editor///PointingToDeclaration/">Editor</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span>&nbsp;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">?</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-568828660%2FFunctions%2F487544024" anchor-label="invokeAutoPopup" id="-568828660%2FFunctions%2F487544024" data-filterable-set=":language/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":language/main" data-filterable-set=":language/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-568828660%2FFunctions%2F487544024"><span>invoke</span><wbr><span>Auto</span><wbr><span><span>Popup</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-568828660%2FFunctions%2F487544024"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":language/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="index.html#-568828660%2FFunctions%2F487544024"><span class="token function">invokeAutoPopup</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">position<span class="token operator">: </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jetbrains.annotations/NotNull///PointingToDeclaration/"><span class="token annotation builtin">NotNull</span></span>&nbsp;</span><span data-unresolved-link="com.intellij.psi/PsiElement///PointingToDeclaration/">PsiElement</span><span class="token punctuation">, </span></span><span class="parameter ">typeChar<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>© 2026 Copyright</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

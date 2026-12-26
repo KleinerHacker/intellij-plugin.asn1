@@ -1,0 +1,1691 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="JetBrains plugin providing language support for ASN.1 (ITU-T X.680) in all IntelliJ-platform IDEs — code and documentation largely created with AI assistance (transparency notice pursuant to the EU AI Act)">
+      
+      
+        <meta name="author" content="PCSoft">
+      
+      
+      
+        <link rel="prev" href="../general/">
+      
+      
+        <link rel="next" href="../builtin-types/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/logo-header.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Module Definition - ASN.1 – JetBrains Plugin</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#module-definition" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-header__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ASN.1 – JetBrains Plugin
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Module Definition
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="ASN.1 – JetBrains Plugin" class="md-nav__button md-logo" aria-label="ASN.1 – JetBrains Plugin" data-md-component="logo">
+      
+  <img src="../assets/images/logo-header.png" alt="logo">
+
+    </a>
+    ASN.1 – JetBrains Plugin
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Editor Features
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Editor Features
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../highlighting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Highlighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formatting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code Formatting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../inlay-hints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inlay Hints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../general/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ASN.1 Notation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ASN.1 Notation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Definition
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module Definition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Syntax
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Body
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-identifier-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modules-and-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modules and Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-identifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#highlighting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlighting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Completion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Completion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-arcs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Arcs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Editor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-inlay-hints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Inlay Hints
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commenting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commenting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#incomplete-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Incomplete Text
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../builtin-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Builtin Types
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../type-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Type Assignments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../class-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Classes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../object-set-assignment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information Object Sets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../information-from-objects/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Information From Objects
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../constraints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Constraints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tagging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tagging
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dokka/html/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Docs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Licences
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Licences
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licensing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../licences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#syntax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Syntax
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#module-body" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Body
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-identifier-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#modules-and-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modules and Files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#object-identifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#highlighting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlighting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#completion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Completion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Completion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-arcs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Arcs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Editor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#object-identifier-inlay-hints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Object Identifier Inlay Hints
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#commenting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commenting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#incomplete-text" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Incomplete Text
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="module-definition">Module Definition</h1>
+<p>The first part of every ASN.1 module (ITU-T X.680, clause 13) is the module header:</p>
+<pre><code class="language-asn1">MyModule { iso(1) identified-organization(3) dod(6) internet(1) private(4) 1 }
+DEFINITIONS XER INSTRUCTIONS AUTOMATIC TAGS EXTENSIBILITY IMPLIED ::= BEGIN
+    -- module body
+END
+</code></pre>
+<h2 id="syntax">Syntax</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Variants</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module name</td>
+<td>Starts with an upper case letter; single hyphens allowed, none at the end</td>
+</tr>
+<tr>
+<td>Module name (wrong case)</td>
+<td>A name starting with a lower case letter is still parsed as the module name, but reported as an error</td>
+</tr>
+<tr>
+<td>Object identifier</td>
+<td>Optional, in braces; at least one component</td>
+</tr>
+<tr>
+<td>Encoding reference</td>
+<td>Optional, e.g. <code>XER INSTRUCTIONS</code></td>
+</tr>
+<tr>
+<td>Tag default</td>
+<td>Optional: <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code> or <code>AUTOMATIC TAGS</code>, see <a href="../tagging/">Tagging</a></td>
+</tr>
+<tr>
+<td>Extension default</td>
+<td>Optional: <code>EXTENSIBILITY IMPLIED</code></td>
+</tr>
+</tbody>
+</table>
+<p>The order of the defaults is: encoding reference, tag default, extension default. A wrong order or a repeated
+default is reported as error. Comments (<code>-- ...</code> and nested <code>/* ... */</code>) and line breaks are allowed between all
+parts. How the header is laid out by the code formatter is described in <a href="../formatting/">Code Formatting</a>. A new
+module with such a header is created by the dialog described in <a href="../general/#new-asn1-file">General</a>.</p>
+<h2 id="module-body">Module Body</h2>
+<p>The module body (ITU-T X.680, clause 16) is a sequence of value assignments and type assignments:</p>
+<pre><code class="language-asn1">name  type  ::=  value
+Name  ::=  type
+</code></pre>
+<p><code>type</code> is a generic type reference, not a fixed set of keywords: a builtin type (see
+<a href="../builtin-types/">Builtin Types</a>) and the name of a type assignment (see <a href="../type-assignment/">Type Assignments</a>)
+use the same syntax. The value of
+<code>OBJECT IDENTIFIER</code>, the number and string types, <code>BOOLEAN</code>, <code>NULL</code> and the simple literal form of <code>BIT STRING</code>/
+<code>OCTET STRING</code> is checked and structured by the parser; a value that does not match the declared type is
+reported as an error. The value of every other type is accepted without checks, see
+<a href="../builtin-types/">Builtin Types</a> for the current state. Two value assignments with the same name in one module
+are reported as an error, on every declaration after the first one. A value assignment that no reference in the
+module ever uses (see <a href="../builtin-types/">Builtin Types</a> for the equivalent check on a named bit, enumeration item
+or <code>SEQUENCE</code>/<code>SET</code>/<code>CHOICE</code> component) is reported too, with a quickfix that removes it. Type assignments
+(<code>Name ::= Type</code>) are described in <a href="../type-assignment/">Type Assignments</a>. Exports and imports are not parsed yet;
+unrelated text in the body is accepted without an error.</p>
+<h2 id="object-identifier-checks">Object Identifier Checks</h2>
+<p>The object identifier of the module header and the value of an <code>OBJECT IDENTIFIER</code> are checked against the rules of
+ITU-T X.660 and X.680 clause 32. An error is marked right at the name or the number that is wrong:</p>
+<table>
+<thead>
+<tr>
+<th>Error</th>
+<th>Marked</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The first arc is not <code>itu-t(0)</code>, <code>iso(1)</code> or <code>joint-iso-itu-t(2)</code></td>
+<td>Name or number</td>
+<td><code>{ itu(0) 5 }</code></td>
+</tr>
+<tr>
+<td>The second arc below <code>itu-t(0)</code> and <code>iso(1)</code> is above 39</td>
+<td>Number</td>
+<td><code>{ iso(1) 40 }</code></td>
+</tr>
+<tr>
+<td>A name without number that is not known at this position</td>
+<td>Name</td>
+<td><code>{ iso foo }</code></td>
+</tr>
+<tr>
+<td>A name and a number that contradict the known arcs</td>
+<td>Number</td>
+<td><code>{ iso(2) }</code></td>
+</tr>
+</tbody>
+</table>
+<p>An arc that follows these rules but that the object identifier registry does not know at its position, although it
+knows other arcs there (e.g. <code>{ 1 30 }</code>), is marked as weak warning, because it may be a mistake or an arc the
+registry does not list yet.</p>
+<p>The same rules apply in the object identifier editor. Not checked are <code>RELATIVE-OID</code> values, an object identifier
+that is still incomplete, and an arc that refers to a value assignment of the module (<code>{ base 5 }</code>) together with
+every arc behind it.</p>
+<h2 id="modules-and-files">Modules and Files</h2>
+<p>ITU-T X.680 knows no files: a file may hold any number of modules, and the name of a file has no meaning for the
+modules in it. Common tools and module collections follow the convention of one module per file, named like the
+module. Two inspections (<em>Settings → Editor → Inspections → ASN.1</em>, weak warning by default) point to a deviation:</p>
+<table>
+<thead>
+<tr>
+<th>Inspection</th>
+<th>Marked</th>
+<th>Quickfixes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Module name differs from the file name</td>
+<td>Name of the first module of the file only</td>
+<td>Rename the module to the file name; rename the file to the module name</td>
+</tr>
+<tr>
+<td>More than one module in a file</td>
+<td>Name of every module behind the first one</td>
+<td>Move the module into a file of its own, named like the module</td>
+</tr>
+</tbody>
+</table>
+<p>The comparison of module and file name is case sensitive and ignores the extension. Renaming the file keeps its
+extension (<code>.asn</code> or <code>.asn1</code>), a moved module gets the extension of the file it comes from. A quickfix is only
+offered if it can succeed: a file name that is no valid module name is adapted for the module (the first letter
+becomes upper case, every run of other characters than letters and digits becomes one hyphen, so <code>my_module.asn</code>
+offers <code>My-module</code>; nothing is offered for a file name starting with a digit). In that case the file is renamed to
+the adapted name as well, so <code>test.asn</code> becomes <code>Test.asn</code> together with its module <code>Test</code>. No file is renamed or
+created if a file of that name already exists in the same directory.</p>
+<h2 id="object-identifier">Object Identifier</h2>
+<p>The object identifier of a module is a path in the worldwide tree of identifiers. Every component is one of:</p>
+<table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Example</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Number form</td>
+<td><code>1</code></td>
+<td>The number of the arc. Only the number identifies the arc</td>
+</tr>
+<tr>
+<td>Name and number</td>
+<td><code>iso(1)</code></td>
+<td>Number with a readable name; the name is a label for humans</td>
+</tr>
+<tr>
+<td>Name form</td>
+<td><code>iso</code></td>
+<td>Name only; allowed for arcs whose number is fixed by ITU-T X.660</td>
+</tr>
+</tbody>
+</table>
+<p>The three root arcs are <code>itu-t(0)</code>, <code>iso(1)</code> and <code>joint-iso-itu-t(2)</code>. Below them the names are assigned by the
+owner of the respective arc, for example <code>identified-organization(3)</code>, <code>dod(6)</code> and <code>internet(1)</code>.</p>
+<p>The object identifier value is described as a separate rule, so it can be reused wherever an object identifier
+value is needed.</p>
+<h2 id="highlighting">Highlighting</h2>
+<p>The colors are taken from the standard color scheme (the Java / Kotlin look) and can be changed in
+<em>Settings → Editor → Color Scheme → ASN.1</em>.</p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Color of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keywords (<code>DEFINITIONS</code>, <code>BEGIN</code>, ...), tag classes (<code>APPLICATION</code>, ...)</td>
+<td>Keyword</td>
+</tr>
+<tr>
+<td><code>::=</code></td>
+<td>Operator</td>
+</tr>
+<tr>
+<td>Numbers</td>
+<td>Number</td>
+</tr>
+<tr>
+<td>Strings, bit strings and octet strings</td>
+<td>String</td>
+</tr>
+<tr>
+<td>Escaped quote (<code>""</code>) inside a string</td>
+<td>Valid string escape</td>
+</tr>
+<tr>
+<td>Module name</td>
+<td>Class name</td>
+</tr>
+<tr>
+<td>Arc names of an object identifier</td>
+<td>Instance field</td>
+</tr>
+<tr>
+<td>Name of a value assignment, references</td>
+<td>Static field</td>
+</tr>
+<tr>
+<td>Component names (<code>SEQUENCE</code>, <code>SET</code>, <code>CHOICE</code>, element of <code>SEQUENCE OF</code> / <code>SET OF</code>), references</td>
+<td>Instance field</td>
+</tr>
+<tr>
+<td>Enumeration items, named bits, references</td>
+<td>Constant</td>
+</tr>
+<tr>
+<td>Builtin type of a value assignment</td>
+<td>Keyword</td>
+</tr>
+<tr>
+<td>Comments</td>
+<td>Line / block comment</td>
+</tr>
+<tr>
+<td><code>{</code> <code>}</code>, <code>(</code> <code>)</code> and <code>[</code> <code>]</code></td>
+<td>Braces</td>
+</tr>
+</tbody>
+</table>
+<p>Curly braces, parentheses and the square brackets of a tag are treated alike: they share one color and the matching
+partner is highlighted.</p>
+<h2 id="completion">Completion</h2>
+<p>Behind <code>DEFINITIONS</code> (and behind <code>INSTRUCTIONS</code>) the three tag defaults <code>EXPLICIT TAGS</code>, <code>IMPLICIT TAGS</code> and
+<code>AUTOMATIC TAGS</code> are offered. Typing the start of one of them completes the whole phrase. Nothing is offered if the
+module header already has a tag default.</p>
+<p>The structural keywords are offered where they are missing: <code>DEFINITIONS</code> behind the module name or its object
+identifier, <code>BEGIN</code> behind <code>::=</code> and <code>END</code> behind <code>BEGIN</code> or inside the module body. A keyword that the module
+contains already is not offered again, and nothing is offered inside comments.</p>
+<p>Behind the name of a value assignment, and while a multi word type is still being typed, every builtin type (see
+<a href="../builtin-types/">Builtin Types</a>) is offered. Behind the <code>::=</code> of a <code>BOOLEAN</code> value assignment <code>TRUE</code> and
+<code>FALSE</code> are offered, behind the <code>::=</code> of a <code>NULL</code> value assignment <code>NULL</code> is offered.</p>
+<h3 id="object-identifier-arcs">Object Identifier Arcs</h3>
+<p>Inside the braces of the module's object identifier the known arcs are offered, for example <code>iso(1)</code> at the start
+and <code>member-body(2)</code> or <code>identified-organization(3)</code> behind <code>iso</code>. The arcs already written select the position in
+the tree, no matter whether they are written as name (<code>iso</code>), as number (<code>1</code>) or as name with number (<code>iso(1)</code>).
+Each entry shows the name, the number and a short description. Typing a part of the name or the number narrows the
+list. If the caret stands in front of an existing <code>(</code>, only the name is inserted.</p>
+<p>The quick documentation (hover or <code>Ctrl+Q</code>) of an arc shows its description, name, number and the dotted notation
+of its path, e.g. <code>1.3.6</code> for <code>dod</code>. It works on the name and on the number of an arc. Arcs that are not in the
+registry have no documentation.</p>
+<h3 id="object-identifier-editor">Object Identifier Editor</h3>
+<p>A gutter icon appears in front of every object identifier, in the module header and in the value of an
+<code>OBJECT IDENTIFIER</code> value assignment, including such values nested in a structured value. It appears only if the
+object identifier can be read completely and without any error: no syntax error, no comment between the arcs, no
+reference to another value, and arcs that satisfy the rules of ITU-T X.660 (see below). A click opens the object
+identifier editor, filled with the arcs of the code. It is the same editor as the one of the <em>New ASN.1 File</em> dialog:
+every row is one arc, the known arcs of the registry are suggested and unknown arcs stay open. With <em>OK</em> the text
+between the braces is replaced by the result; this is one step that <em>Undo</em> reverts. <em>Cancel</em> changes nothing, and so
+does a result without any arc.</p>
+<p>The arcs come from the registry file <code>oid/oid-registry.yaml</code> inside the plugin (described by the JSON Schema
+<code>oid-registry.schema.json</code>). It lists the three root arcs and the arcs below them that are fixed by a standard; it
+is NOT complete, since most arcs are assigned by their owners. Nothing is offered below an arc that the registry does
+not know.</p>
+<h3 id="object-identifier-inlay-hints">Object Identifier Inlay Hints</h3>
+<p>Inlay hints complete the arcs of an object identifier that are written in short form, in the module header and in
+every <code>OBJECT IDENTIFIER</code> value. Both kinds are switched on and off together with one option under
+<em>Settings | Editor | Inlay Hints | Other | ASN.1 | Object identifier arcs</em>; it is on by default.</p>
+<table>
+<thead>
+<tr>
+<th>Arc written as</th>
+<th>Hint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name only</td>
+<td>Behind the name, its number: <code>iso</code>‹<code>(1)</code>›</td>
+</tr>
+<tr>
+<td>Number only</td>
+<td>Around the number, its name: ‹<code>iso(</code>›<code>1</code>‹<code>)</code>›</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-asn1">Example { iso‹(1)› ‹identified-organization(›3‹)› dod(6) } DEFINITIONS ::= BEGIN
+    id OBJECT IDENTIFIER ::= { ‹iso(›1‹)› ‹identified-organization(›3‹)› dod‹(6)› internet‹(1)› }
+END
+</code></pre>
+<ul>
+<li>Only arcs the registry knows at their position get a hint; an unknown name, an unknown number and every arc behind
+  them stay without one. An arc written as <code>name(number)</code> needs none.</li>
+<li>No hints for <code>RELATIVE-OID</code> values, values of an unknown type, arcs that refer to a value assignment of the module
+  (and the arcs behind them) and object identifiers that are incomplete or contain a syntax error.</li>
+<li>The hints are no text of the file: they are not copied.</li>
+</ul>
+<h2 id="commenting">Commenting</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>Comment with Line Comment</em> (<code>Ctrl+/</code>)</td>
+<td>Comments or uncomments the marked lines</td>
+</tr>
+<tr>
+<td><em>Comment with Block Comment</em> (<code>Ctrl+Shift+/</code>)</td>
+<td>Wraps the selection in <code>/* */</code> or unwraps it</td>
+</tr>
+</tbody>
+</table>
+<p>A line gets the prefix <code>--</code>. An ASN.1 line comment ends at the next <code>--</code> (ITU-T X.680, clause 12.6), so a line which
+contains <code>--</code> already, for example a trailing comment, is wrapped in <code>/* */</code> instead. Uncommenting removes either
+form, including the closing marker of a <code>-- text --</code> comment.</p>
+<h2 id="incomplete-text">Incomplete Text</h2>
+<p>The editor copes with incomplete text at any time while typing: what is missing is reported as error, the rest of
+the file keeps its highlighting and structure.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
