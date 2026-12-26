@@ -412,20 +412,23 @@ jobs:
           echo "$NOTES" >> $GITHUB_ENV
           echo "EOF" >> $GITHUB_ENV
 
-      - name: Create GitHub Release
+      # The release may already exist: publishing a release in the GitHub UI is also how a tag is created
+      # without a local clone, and that tag push starts this pipeline. In that case the existing release is
+      # completed with the assets and the changelog instead of being created a second time.
+      - name: Create or complete GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.ref_name }}"
           if [[ "$TAG" =~ ^(0|[a-zA-Z]) ]]; then
-            gh release create "$TAG" build/distributions/*.zip build/reports/cyclonedx/bom.xml \
-              --title "$TAG" \
-              --notes "$RELEASE_NOTES" \
-              --prerelease \
-              --latest=false
+            FLAGS=(--prerelease --latest=false)
           else
-            gh release create "$TAG" build/distributions/*.zip build/reports/cyclonedx/bom.xml \
-              --title "$TAG" \
-              --notes "$RELEASE_NOTES" \
-              --latest
+            FLAGS=(--prerelease=false --latest)
+          fi
+          ASSETS=(build/distributions/*.zip build/reports/cyclonedx/bom.xml)
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$TAG" --title "$TAG" --notes "$RELEASE_NOTES" --draft=false "${FLAGS[@]}"
+          else
+            gh release create "$TAG" "${ASSETS[@]}" --title "$TAG" --notes "$RELEASE_NOTES" "${FLAGS[@]}"
           fi

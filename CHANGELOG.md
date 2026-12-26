@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.1.0]
+
 ### Added
 
 #### ASN.1 notation
