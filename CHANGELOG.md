@@ -11,6 +11,15 @@
 - **Documentation comments.** A block comment opened the JavaDoc way (`/** ... */`) is shown in the Javadoc color of the
   color scheme instead of the block comment color. It has its own entry *Comments → Documentation comment* in the color
   settings.
+- **Documentation tags.** The tags of a documentation comment (`@field`, `@ref`, `@category`, `@note`, `@revision`,
+  `@class`, `@param`, `@see`, `@brief`, `@details`) and the names behind `@ref` and `@field` have colors of their own.
+
+#### Documentation comments
+
+- **Completion of tags and names.** Behind `@` the tags, behind `@ref` the definitions of the module and behind `@field`
+  the components, items, named bits or class fields which are not described yet.
+- **Checked names.** A name behind `@ref` or `@field` which resolves to nothing is reported as error; the others lead to
+  their declaration and follow its rename. A tag the plugin does not know is reported as weak warning.
 
 ## [0.1.0]
 

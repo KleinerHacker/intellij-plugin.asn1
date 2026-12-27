@@ -37,24 +37,8 @@ A reference is colored like what it refers to, so a name reads the same at its d
 
 ## Documentation Comments
 
-A block comment opened the JavaDoc way, with a second asterisk, is a documentation comment and gets the Javadoc color
-of the color scheme. The empty comment `/**/` is none.
-
-```asn1
-/**
- * The speed of a vehicle.
- *
- * @field value: the measured speed
- * @field confidence: the confidence of the measurement
- */
-Speed ::= SEQUENCE {
-    value      INTEGER (0..16383),
-    confidence INTEGER (1..127)
-}
-```
-
-This is a convention of the plugin: ITU-T X.680 knows only comments without any meaning (clause 12.6), so every other
-tool reads such a comment as an ordinary block comment. Tags such as `@field` are not evaluated or colored yet.
+A block comment opened with `/**` gets the Javadoc color of the color scheme, its tags and the names behind `@ref` and
+`@field` have colors of their own. See [Documentation Comments](documentation-comments.md).
 
 ## Errors and Hints
 

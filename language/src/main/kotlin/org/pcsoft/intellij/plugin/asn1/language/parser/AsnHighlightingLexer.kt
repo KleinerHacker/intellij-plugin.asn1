@@ -15,27 +15,21 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 import com.intellij.lexer.DelegateLexer
 import com.intellij.psi.tree.IElementType
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
-
-private const val DOC_COMMENT_PREFIX = "/**"
-private const val EMPTY_BLOCK_COMMENT = "/**/"
 
 /**
  * The lexer of the editor highlighting: [AsnLexerAdapter], which additionally reports a documentation comment as
- * [DOC_COMMENT]. A documentation comment is a block comment opened the JavaDoc way, with a second asterisk; the empty
- * comment `/**/` is none. X.680 knows no such comment (clause 12.6), so for the parser it stays an ordinary block
- * comment.
+ * [DOC_COMMENT] (see [AsnDocCommentSupport.isDocComment]). X.680 knows no such comment (clause 12.6), so for the
+ * parser it stays an ordinary block comment.
  */
 class AsnHighlightingLexer : DelegateLexer(AsnLexerAdapter()) {
     /** The token type of the delegate, [DOC_COMMENT] instead of a block comment which documents. */
     override fun getTokenType(): IElementType? {
         val type = super.getTokenType()
-        return if (type == AsnTypes.BLOCK_COMMENT && isDocComment()) DOC_COMMENT else type
-    }
-
-    private fun isDocComment(): Boolean {
-        val text = bufferSequence.subSequence(tokenStart, tokenEnd)
-        return text.startsWith(DOC_COMMENT_PREFIX) && !text.startsWith(EMPTY_BLOCK_COMMENT)
+        val documents = type == AsnTypes.BLOCK_COMMENT &&
+                AsnDocCommentSupport.isDocComment(bufferSequence.subSequence(tokenStart, tokenEnd))
+        return if (documents) DOC_COMMENT else type
     }
 
     /** The token types only the highlighting knows. */

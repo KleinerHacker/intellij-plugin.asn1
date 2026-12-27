@@ -49,6 +49,7 @@ nav:
   - Home: index.md
   - Editor Features:
       - Highlighting: highlighting.md
+      - Documentation Comments: documentation-comments.md
       - References: references.md
       - Structure: structure.md
       - Code Formatting: formatting.md

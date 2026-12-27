@@ -392,6 +392,10 @@ Doc-Comment-Errors DEFINITIONS ::= BEGIN
      * Documents a component that does not exist.
      * @field missing: nobody declares it
      * @nonsense
+     * @unit: metres, not a tag the plugin knows
+     * @ref Nowhere is not defined in this module
+     * @field
+     * @ref
      * /* nested */
      */
     docCommented SEQUENCE { /** -- not a line comment */ a INTEGER /***/ } ::= { a /**/ 1 }

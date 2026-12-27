@@ -1,0 +1,73 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser
+
+import com.intellij.lang.annotation.AnnotationHolder
+import com.intellij.lang.annotation.Annotator
+import com.intellij.lang.annotation.HighlightSeverity
+import com.intellij.openapi.editor.colors.TextAttributesKey
+import com.intellij.openapi.project.DumbAware
+import com.intellij.openapi.util.TextRange
+import com.intellij.psi.PsiElement
+import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDocCommentReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
+
+/**
+ * Colors the tags of a documentation comment and the names behind `@ref` and `@field`, warns about unknown tags and
+ * reports names that resolve to nothing.
+ */
+class AsnDocCommentAnnotator : Annotator, DumbAware {
+    /** Checks every tag of a block comment; a comment which documents nothing has none. */
+    override fun annotate(element: PsiElement, holder: AnnotationHolder) {
+        if (element !is AsnBlockComment) return
+        val tags = AsnDocCommentSupport.tagsOf(element.text)
+        if (tags.isEmpty()) return
+
+        val start = element.textRange.startOffset
+        val references = element.references.filterIsInstance<AsnDocCommentReference>()
+        for (tag in tags) {
+            val tagRange = tag.tagRange.shiftRight(start)
+            color(holder, tagRange, AsnSyntaxHighlighter.DOC_COMMENT_TAG)
+            if (tag.tag == null) {
+                holder.newAnnotation(
+                    HighlightSeverity.WEAK_WARNING,
+                    AsnBundle.message("annotator.doc.tag-unknown", tag.word),
+                ).range(tagRange).create()
+                continue
+            }
+
+            val valueRange = tag.valueRange ?: continue
+            val reference = references.firstOrNull { it.rangeInElement == valueRange } ?: continue
+            val range = valueRange.shiftRight(start)
+            if (reference.resolve() != null) {
+                color(holder, range, AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE)
+            } else {
+                val key = if (tag.tag == AsnDocTag.REF) "annotator.doc.ref-unresolved" else "annotator.doc.field-unresolved"
+                holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message(key, tag.value.orEmpty()))
+                    .range(range)
+                    .textAttributes(AsnSyntaxHighlighter.UNRESOLVED_REFERENCE)
+                    .create()
+            }
+        }
+    }
+
+    private fun color(holder: AnnotationHolder, range: TextRange, key: TextAttributesKey) {
+        holder.newSilentAnnotation(HighlightSeverity.INFORMATION)
+            .range(range)
+            .textAttributes(key)
+            .create()
+    }
+}

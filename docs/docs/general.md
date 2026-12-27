@@ -16,6 +16,7 @@ newer.
 | Completion of object identifier arcs, quick documentation        | X.680 clause 32     | Partial (registry is incomplete) |
 | Completion of classes, fields, `WITH SYNTAX` words, objects      | X.681               | Implemented |
 | Object identifier editor in the gutter                           | X.680 clause 32     | Implemented |
+| Tags of [documentation comments](documentation-comments.md)      | -                   | Implemented |
 | Checks (errors, warnings) and quickfixes                         | X.680, X.681, X.682 | Implemented |
 | Intentions for tags, extract type                                | X.680 clauses 16.1, 30 | Implemented |
 | Rename of every declaration                                      | see [References](references.md) | Implemented |

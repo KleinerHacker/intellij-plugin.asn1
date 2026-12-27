@@ -49,6 +49,13 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectSetAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectClassFieldTypeAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnDocCommentAnnotator"/>
+        <lang.ast.factory language="ASN.1"
+                          implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnAstFactory"/>
+        <lang.elementManipulator
+                forClass="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment"
+                implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnBlockCommentManipulator"/>
         <localInspection language="ASN.1"
                          shortName="AsnModuleFileName"
                          bundle="messages.AsnBundle"
@@ -203,6 +210,12 @@
                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnCompletionContributor"/>
 
         <typedHandler implementation="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDotTypedHandler"/>
+
+        <completion.contributor language="ASN.1" order="first"
+                                implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDocCommentCompletionContributor"/>
+        <completion.confidence language="ASN.1" order="first"
+                               implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDocCommentCompletionConfidence"/>
+        <typedHandler implementation="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDocCommentTypedHandler"/>
 
         <psi.referenceContributor language="ASN.1"
                                   implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>

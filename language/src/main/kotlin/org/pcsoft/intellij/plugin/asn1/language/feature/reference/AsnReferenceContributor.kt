@@ -20,11 +20,13 @@ import com.intellij.psi.PsiReferenceProvider
 import com.intellij.psi.PsiReferenceRegistrar
 import com.intellij.util.ProcessingContext
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnAtComponentRef
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnChoiceValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintComponentRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedClass
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedType
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValue
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumeratedValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitValueRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedValueRef
@@ -34,6 +36,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectSetElementRe
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjectWord
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnSyntaxFieldRef
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 
 /**
  * Contributes [AsnNamedBitValueReference] to every `namedBitValueRef`, [AsnEnumeratedValueReference] to every
@@ -44,7 +47,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * every `definedClass`, [AsnObjectFieldReference] to every `objectFieldRef` and [AsnObjectWordReference] to every
  * literal word of an object, [AsnObjectSetElementReference] to every `objectSetElementRef` of an object set or a
  * table constraint, [AsnObjectClassFieldReference] to every `objectClassFieldRef` of an ObjectClassFieldType and
- * [AsnAtComponentReference] to every `atComponentRef` of a table constraint's relational reference.
+ * [AsnAtComponentReference] to every `atComponentRef` of a table constraint's relational reference. A documentation
+ * comment gets an [AsnDocRefReference] per `@ref` name and an [AsnDocFieldReference] per `@field` name.
  */
 class AsnReferenceContributor : PsiReferenceContributor() {
     override fun registerReferenceProviders(registrar: PsiReferenceRegistrar) {
@@ -65,6 +69,22 @@ class AsnReferenceContributor : PsiReferenceContributor() {
         registrar.registerReferenceProvider(psiElement(AsnObjectSetElementRef::class.java), ObjectSetElementRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnObjectClassFieldRef::class.java), ObjectClassFieldRefProvider)
         registrar.registerReferenceProvider(psiElement(AsnAtComponentRef::class.java), AtComponentRefProvider)
+        registrar.registerReferenceProvider(psiElement(AsnBlockComment::class.java), DocCommentProvider)
+    }
+
+    private object DocCommentProvider : PsiReferenceProvider() {
+        override fun getReferencesByElement(element: PsiElement, context: ProcessingContext): Array<PsiReference> {
+            val comment = element as? AsnBlockComment ?: return PsiReference.EMPTY_ARRAY
+            return AsnDocCommentSupport.tagsOf(comment.text).mapNotNull<_, PsiReference> { tag ->
+                val name = tag.value ?: return@mapNotNull null
+                val range = tag.valueRange ?: return@mapNotNull null
+                if (tag.tag == AsnDocTag.REF) {
+                    AsnDocRefReference(comment, name, tag, range)
+                } else {
+                    AsnDocFieldReference(comment, name, tag, range)
+                }
+            }.toTypedArray()
+        }
     }
 
     private object ObjectSetElementRefProvider : PsiReferenceProvider() {

@@ -175,6 +175,21 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: the colors of a tag of a documentation comment and of the name behind it.
+     * Expected: both fall back to the colors the IDE uses for documentation tags.
+     */
+    fun testDocCommentTagKeys() {
+        assertSame(
+            DefaultLanguageHighlighterColors.DOC_COMMENT_TAG,
+            AsnSyntaxHighlighter.DOC_COMMENT_TAG.fallbackAttributeKey,
+        )
+        assertSame(
+            DefaultLanguageHighlighterColors.DOC_COMMENT_TAG_VALUE,
+            AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE.fallbackAttributeKey,
+        )
+    }
+
+    /**
      * Use case: the platform asks for the highlighter of an ASN.1 file.
      * Expected: the factory is registered and delivers an [AsnSyntaxHighlighter] with the highlighting lexer.
      */

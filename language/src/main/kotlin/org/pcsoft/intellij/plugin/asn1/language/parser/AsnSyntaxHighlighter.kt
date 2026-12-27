@@ -78,6 +78,22 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         private val DOC_COMMENT_KEYS = arrayOf(DOC_COMMENT)
 
         /**
+         * A tag of a documentation comment such as `@field` (set by the [AsnDocCommentAnnotator]).
+         */
+        @JvmField
+        val DOC_COMMENT_TAG: TextAttributesKey =
+            createTextAttributesKey("ASN1_DOC_COMMENT_TAG", DefaultLanguageHighlighterColors.DOC_COMMENT_TAG)
+
+        /**
+         * The name behind `@ref` or `@field` in a documentation comment (set by the [AsnDocCommentAnnotator]).
+         */
+        @JvmField
+        val DOC_COMMENT_TAG_VALUE: TextAttributesKey = createTextAttributesKey(
+            "ASN1_DOC_COMMENT_TAG_VALUE",
+            DefaultLanguageHighlighterColors.DOC_COMMENT_TAG_VALUE,
+        )
+
+        /**
          * Keywords such as `DEFINITIONS`, `BEGIN`, `AUTOMATIC` or the tag classes `UNIVERSAL`, `APPLICATION` and
          * `PRIVATE`.
          */

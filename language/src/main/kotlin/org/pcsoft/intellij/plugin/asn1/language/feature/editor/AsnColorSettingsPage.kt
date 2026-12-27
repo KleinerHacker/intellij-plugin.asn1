@@ -48,6 +48,11 @@ class AsnColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(AsnBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
         AttributesDescriptor(AsnBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
         AttributesDescriptor(AsnBundle.message("color-settings.doc-comment"), AsnSyntaxHighlighter.DOC_COMMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.doc-tag"), AsnSyntaxHighlighter.DOC_COMMENT_TAG),
+        AttributesDescriptor(
+            AsnBundle.message("color-settings.doc-tag-value"),
+            AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE,
+        ),
         AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
         AttributesDescriptor(AsnBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
@@ -82,8 +87,9 @@ class AsnColorSettingsPage : ColorSettingsPage {
             -- A line comment
             /* A block comment */
             /**
-             * A documentation comment.
-             * @field admin: whether the person is an administrator
+             * A documentation comment, see <doctag>@ref</doctag> <doctagvalue>Level</doctagvalue>.
+             * <doctag>@field</doctag> <doctagvalue>admin</doctagvalue>: whether the person is an administrator
+             * <doctag>@category</doctag>: Persons
              */
 
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
@@ -107,6 +113,8 @@ class AsnColorSettingsPage : ColorSettingsPage {
         """.trimIndent()
 
         val TAGS: Map<String, TextAttributesKey> = mapOf(
+            "doctag" to AsnSyntaxHighlighter.DOC_COMMENT_TAG,
+            "doctagvalue" to AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE,
             "module" to AsnSyntaxHighlighter.MODULE_NAME,
             "arc" to AsnSyntaxHighlighter.OID_ARC_NAME,
             "value" to AsnSyntaxHighlighter.VALUE_NAME,

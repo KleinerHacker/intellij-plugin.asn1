@@ -58,9 +58,20 @@ DEFINITIONS
     activeBit INTEGER ::= 1
     status BIT STRING { urgent(0), active(activeBit) } ::= { urgent, active }
     noStatus BIT STRING { hidden(0) } ::= { }
+    /**
+     * A named bit described in its documentation, the number of the other one comes from @ref activeBit.
+     * @field urgent: has to be handled first
+     * @field active
+     */
+    documentedStatus BIT STRING { urgent(0), active(activeBit) } ::= { urgent }
 
     -- Enumerations, with automatic, literal and referenced values
     blueValue INTEGER ::= 5
+    /**
+     * The colours.
+     * @field red: the warm one
+     * @field blue the value of @ref blueValue
+     */
     colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
     signedLevel ENUMERATED { low(-1), zero(0), high(1) } ::= low
 
@@ -71,6 +82,18 @@ DEFINITIONS
     nameOid OBJECT IDENTIFIER ::= { iso standard 8571 }
 
     -- SEQUENCE with every optionality, every kind of DEFAULT value and nested structured types
+    /**
+     * @brief A person.
+     * @details Every optionality and every kind of DEFAULT value, see {@ref defaultLevel}.
+     * @class PersonRecord
+     * @category: Persons
+     * @param name the full name
+     * @see ITU-T X.680, contact <jane@example.org>
+     * @note: the level defaults to 1
+     * @revision: 2
+     * @field name: the full name
+     * @field age in years
+     */
     person SEQUENCE {
         name UTF8String,
         age INTEGER OPTIONAL,
@@ -346,6 +369,11 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     typedNames Names ::= { name "a" }
 
     -- Information object classes: value fields, type fields, UNIQUE, OPTIONAL, DEFAULT and WITH SYNTAX with optional groups
+    /**
+     * An operation.
+     * @field &code: the unique code
+     * @field Argument: the type of the argument
+     */
     OPERATION ::= CLASS {
         &code INTEGER UNIQUE,
         &name UTF8String OPTIONAL,

@@ -22,11 +22,15 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnChoiceValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedTypeReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDefinedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDocCommentReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnEnumeratedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitValueReference
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 
 /**
  * Integration test over one valid ASN.1 file (`parsing/AsnCompleteSyntax.asn`) that contains every supported
@@ -107,6 +111,22 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
             reference != null && reference.resolve() == null
         }.map { it.text }
         assertEquals(emptyList<String>(), unresolved)
+    }
+
+    /**
+     * Use case: the documentation comments of the sample use every known tag.
+     * Expected: no tag is unknown, and every `@ref` and `@field` names something that exists.
+     */
+    fun testCompleteFileResolvesAllDocumentationTags() {
+        val file = configureSample()
+        val comments = PsiTreeUtil.findChildrenOfType(file, AsnBlockComment::class.java)
+
+        val tags = comments.flatMap { AsnDocCommentSupport.tagsOf(it.text) }
+        assertEquals(AsnDocTag.entries.toSet(), tags.map { it.tag }.toSet())
+
+        val references = comments.flatMap { it.references.filterIsInstance<AsnDocCommentReference>() }
+        assertEquals(tags.count { it.value != null }, references.size)
+        assertEquals(emptyList<String>(), references.filter { it.resolve() == null }.map { it.canonicalText })
     }
 
     /**

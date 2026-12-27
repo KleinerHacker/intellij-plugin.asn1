@@ -68,7 +68,10 @@
                 items and named bits like constants and value assignments like static fields, in declarations and
                 references.</li>
             <li><b>Documentation comments</b> &mdash; a comment opened with <code>/**</code> is shown in the Javadoc
-                color of the color scheme.</li>
+                color of the color scheme. Its tags (<code>@field</code>, <code>@ref</code>, <code>@category</code>,
+                <code>@note</code> and others) are colored and completed, unknown ones are a weak warning; the names
+                behind <code>@ref</code> and <code>@field</code> are checked, completed, navigable and renamed with
+                their declaration.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code>, <code>( )</code> and <code>[ ]</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
                 multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>, their multi-line values, the field list

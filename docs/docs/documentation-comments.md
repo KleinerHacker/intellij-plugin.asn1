@@ -1,0 +1,79 @@
+# Documentation Comments
+
+A block comment opened the JavaDoc way, with a second asterisk, is a documentation comment and gets the Javadoc color
+of the color scheme. The empty comment `/**/` is none.
+
+```asn1
+/**
+ * The speed of a vehicle, see @ref SpeedValue.
+ *
+ * @category: Kinematics
+ * @field value: the measured speed
+ * @field confidence: the confidence of the measurement
+ */
+Speed ::= SEQUENCE {
+    value      SpeedValue,
+    confidence INTEGER (1..127)
+}
+
+SpeedValue ::= INTEGER (0..16383)
+```
+
+This is a convention of the plugin: ITU-T X.680 knows only comments without any meaning (clause 12.6), so every other
+tool reads such a comment as an ordinary block comment.
+
+## Tags
+
+A tag stands at the start of a line of the comment, behind the asterisk if there is one. Only `@ref` may also stand in
+the middle of a text, also as `{@ref Name}`; every other `@` in a running text is ignored. The colon behind a tag or a
+name is optional.
+
+| Tag         | Meaning                                           | Checked name |
+|-------------|---------------------------------------------------|--------------|
+| `@field`    | A component, enumeration item, named bit or class field of the documented definition | Yes |
+| `@ref`      | A type, value, class, object or object set of the same module | Yes |
+| `@category` | The subject area                                  | No           |
+| `@note`     | A remark                                          | No           |
+| `@revision` | The history                                       | No           |
+| `@class`    | The name of the described class of values         | No           |
+| `@param`    | A parameter                                       | No           |
+| `@see`      | A related definition or document                  | No           |
+| `@brief`    | The short description                             | No           |
+| `@details`  | The long description                              | No           |
+
+Every other tag, `@unit` for example, is reported as a weak warning: it can only be shown natively, without a specific
+arrangement in the documentation.
+
+## Checked Names
+
+The documented definition is the one written directly behind the comment. A comment in front of a module documents the
+module; `@ref` in it names the definitions of this module.
+
+The names behind `@ref` and `@field`
+
+* are reported as errors if nothing of that name exists,
+* lead to the declaration (*Go to Declaration*),
+* follow a rename of the declaration.
+
+A name in a documentation comment is no use: a definition which is only named there is still reported as unused. A
+`@field` follows the chain of type references, so it also finds the components of `A ::= B`.
+
+## Completion
+
+Inside a documentation comment the completion list offers
+
+* the tags behind `@`,
+* the definitions of the module behind `@ref`,
+* the names which are not described yet behind `@field`.
+
+It opens by itself behind `@` and behind the blank that follows `@ref` or `@field`.
+
+## Colors
+
+*Settings → Editor → Color Scheme → ASN.1 → Comments* has the entries *Documentation comment*, *Documentation tag* and
+*Documentation tag value*.
+
+## Not supported yet
+
+* The tags are not shown in the quick documentation
+* `@ref` to definitions of other modules or files

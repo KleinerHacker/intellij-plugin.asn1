@@ -1,0 +1,101 @@
+/*
+ * Copyright (c) KleinerHacker alias Pfeiffer C Soft 2026.
+ * This work is licensed under the Apache License, Version 2.0.
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at:
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, this software is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and limitations.
+ */
+
+package org.pcsoft.intellij.plugin.asn1.language.parser.psi
+
+import com.intellij.psi.PsiComment
+import com.intellij.psi.PsiElement
+import com.intellij.psi.PsiFile
+import com.intellij.psi.PsiWhiteSpace
+import com.intellij.psi.tree.TokenSet
+import com.intellij.psi.util.PsiTreeUtil
+
+/**
+ * Finds what the tags of a documentation comment may refer to. Works on incomplete trees: what is not there simply
+ * yields nothing.
+ */
+object AsnDocCommentTargetSupport {
+    private val ASSIGNMENTS = TokenSet.create(
+        AsnTypes.TYPE_ASSIGNMENT,
+        AsnTypes.VALUE_ASSIGNMENT,
+        AsnTypes.CLASS_ASSIGNMENT,
+        AsnTypes.OBJECT_ASSIGNMENT,
+        AsnTypes.OBJECT_SET_ASSIGNMENT,
+    )
+
+    private val DOCUMENTABLE = TokenSet.orSet(
+        ASSIGNMENTS,
+        TokenSet.create(AsnTypes.COMPONENT_TYPE, AsnTypes.ENUMERATION_ITEM, AsnTypes.NAMED_BIT, AsnTypes.CLASS_FIELD),
+    )
+
+    private val NAME_TOKENS = TokenSet.create(AsnTypes.IDENTIFIER, AsnTypes.UPPER_REFERENCE)
+
+    /**
+     * The definition, component, item, named bit or class field that [comment] documents: the one written directly
+     * behind it, only whitespace and further comments may stand between. `null` if there is none.
+     */
+    fun documentedElementOf(comment: PsiElement): PsiElement? {
+        var leaf = PsiTreeUtil.nextLeaf(comment)
+        while (leaf != null && (leaf is PsiWhiteSpace || leaf is PsiComment || leaf.textLength == 0)) {
+            leaf = PsiTreeUtil.nextLeaf(leaf)
+        }
+        val start = leaf?.textRange?.startOffset ?: return null
+        return generateSequence(leaf) { it.parent }
+            .takeWhile { it !is PsiFile && it.textRange.startOffset == start }
+            .firstOrNull { element -> element.node?.elementType?.let(DOCUMENTABLE::contains) == true }
+    }
+
+    /**
+     * The definitions `@ref` may name in [comment], by name: every assignment of the module the comment is written in,
+     * or of the module behind it for a comment in front of a module.
+     */
+    fun definitionsOf(comment: PsiElement): List<Pair<String, PsiElement>> {
+        val moduleBody = moduleBodyOf(comment) ?: return emptyList()
+        return moduleBody.children
+            .filter { child -> child.node?.elementType?.let(ASSIGNMENTS::contains) == true }
+            .mapNotNull(::named)
+    }
+
+    /**
+     * The names `@field` may describe in [comment], by name: the components, enumeration items, named bits or class
+     * fields of the documented element.
+     */
+    fun fieldsOf(comment: PsiElement): List<Pair<String, PsiElement>> {
+        val documented = documentedElementOf(comment) ?: return emptyList()
+        if (documented.node?.elementType == AsnTypes.CLASS_ASSIGNMENT) {
+            return AsnClassSupport.fieldsOf(documented).mapNotNull { field ->
+                AsnClassSupport.nameOf(field)?.let { it to field }
+            }
+        }
+        val notation = documented.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return emptyList()
+        val type = AsnTypeResolver.effective(notation).node ?: return emptyList()
+
+        val components = type.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
+            ?.let(AsnComponentTypeSupport::componentTypesOf).orEmpty()
+        val items = type.findChildByType(AsnTypes.ENUMERATION_ITEM_LIST)?.psi
+            ?.let(AsnEnumerationSupport::enumerationItemsOf).orEmpty()
+        val bits = type.findChildByType(AsnTypes.NAMED_BIT_LIST)?.psi
+            ?.let(AsnNamedBitSupport::namedBitsOf).orEmpty()
+        return (components + items + bits).mapNotNull(::named)
+    }
+
+    private fun named(element: PsiElement): Pair<String, PsiElement>? =
+        element.node?.getChildren(NAME_TOKENS)?.firstOrNull()?.text?.let { it to element }
+
+    private fun moduleBodyOf(comment: PsiElement): PsiElement? {
+        AsnDefinedValueSupport.ownerModuleBody(comment)?.let { return it }
+        val next = generateSequence(comment.nextSibling) { it.nextSibling }
+            .firstOrNull { it !is PsiWhiteSpace && it !is PsiComment }
+        return next?.takeIf { it.node?.elementType == AsnTypes.MODULE_DEFINITION }
+            ?.node?.findChildByType(AsnTypes.MODULE_BODY)?.psi
+    }
+}
