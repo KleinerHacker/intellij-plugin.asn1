@@ -413,9 +413,11 @@ jobs:
           echo "EOF" >> $GITHUB_ENV
 
       # The release may already exist: publishing a release in the GitHub UI is also how a tag is created
-      # without a local clone, and that tag push starts this pipeline. In that case the existing release is
-      # completed with the assets and the changelog instead of being created a second time.
-      - name: Create or complete GitHub Release
+      # without a local clone, and that tag push starts this pipeline. In that case its whole content is
+      # replaced: EVERY asset is removed first (also one the pipeline would not overwrite, e.g. the archive of
+      # an earlier version or a file uploaded by hand), then the new assets, title, notes and flags are set.
+      # The release itself is kept, so a failed run never leaves the tag without its release.
+      - name: Create or replace GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -427,7 +429,10 @@ jobs:
           fi
           ASSETS=(build/distributions/*.zip build/reports/cyclonedx/bom.xml)
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release view "$TAG" --json assets --jq '.assets[].name' | while IFS= read -r ASSET; do
+              gh release delete-asset "$TAG" "$ASSET" --yes
+            done
+            gh release upload "$TAG" "${ASSETS[@]}"
             gh release edit "$TAG" --title "$TAG" --notes "$RELEASE_NOTES" --draft=false "${FLAGS[@]}"
           else
             gh release create "$TAG" "${ASSETS[@]}" --title "$TAG" --notes "$RELEASE_NOTES" "${FLAGS[@]}"
