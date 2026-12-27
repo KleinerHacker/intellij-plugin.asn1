@@ -4,7 +4,11 @@
  * /* Block comments may be nested. */
  */
 
--- Module with object identifier and all header defaults
+/**
+ * Module with object identifier and all header defaults.
+ *
+ * Documentation comments are block comments opened the JavaDoc way, with a second asterisk.
+ */
 Complete-Module { iso(1) identified-organization(3) dod 6 }
 DEFINITIONS
     XER INSTRUCTIONS
@@ -13,9 +17,15 @@ DEFINITIONS
 ::= BEGIN
 
     -- Integer, real, boolean and null values --
+    /**
+     * The smallest number of the sample.
+     *
+     * @category: Basic values
+     * /* Block comments may be nested in documentation comments, too. */
+     */
     zero INTEGER ::= 0
-    positive INTEGER ::= 42
-    negative INTEGER ::= -42
+    positive INTEGER ::= 42 /** A documentation comment behind an assignment. */
+    negative INTEGER ::= /**/ -42
     ratio REAL ::= 3.14
     tiny REAL ::= -1.5e-3
     huge REAL ::= 6.02E+23

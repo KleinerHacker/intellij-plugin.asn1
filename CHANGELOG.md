@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Added
+
+#### Highlighting
+
+- **Documentation comments.** A block comment opened the JavaDoc way (`/** ... */`) is shown in the Javadoc color of the
+  color scheme instead of the block comment color. It has its own entry *Comments → Documentation comment* in the color
+  settings.
+
 ## [0.1.0]
 
 ### Added

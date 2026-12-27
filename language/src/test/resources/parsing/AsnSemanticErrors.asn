@@ -385,3 +385,16 @@ ObjectClassField-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     relationalUnknown SEQUENCE { a Op.&code, b Op.&Argument ({Operations}{@missing}) } ::= { a 1, b INTEGER }
     noStructure Op.&code ({Operations}{@a}) ::= 1
 END
+
+-- Documentation comments carry no meaning (X.680 clause 12.6): whatever they say must never disturb the parser
+Doc-Comment-Errors DEFINITIONS ::= BEGIN
+    /**
+     * Documents a component that does not exist.
+     * @field missing: nobody declares it
+     * @nonsense
+     * /* nested */
+     */
+    docCommented SEQUENCE { /** -- not a line comment */ a INTEGER /***/ } ::= { a /**/ 1 }
+
+    /** A documentation comment with nothing behind it */
+END

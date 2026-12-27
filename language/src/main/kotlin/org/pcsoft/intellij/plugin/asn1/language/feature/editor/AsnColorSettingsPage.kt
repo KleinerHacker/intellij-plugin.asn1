@@ -47,6 +47,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
         ),
         AttributesDescriptor(AsnBundle.message("color-settings.line-comment"), AsnSyntaxHighlighter.LINE_COMMENT),
         AttributesDescriptor(AsnBundle.message("color-settings.block-comment"), AsnSyntaxHighlighter.BLOCK_COMMENT),
+        AttributesDescriptor(AsnBundle.message("color-settings.doc-comment"), AsnSyntaxHighlighter.DOC_COMMENT),
         AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
         AttributesDescriptor(AsnBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
@@ -80,6 +81,10 @@ class AsnColorSettingsPage : ColorSettingsPage {
 
             -- A line comment
             /* A block comment */
+            /**
+             * A documentation comment.
+             * @field admin: whether the person is an administrator
+             */
 
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
             <value>greeting</value> <builtin>UTF8String</builtin> ::= <string>"Hello, </string><escape>""</escape><string>Quoted</string><escape>""</escape><string> World"</string>

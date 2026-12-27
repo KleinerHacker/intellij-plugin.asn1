@@ -17,6 +17,7 @@ theme, and are changed in *Settings → Editor → Color Scheme → ASN.1*. The 
 | Character strings (`"text"`), bit strings (`'101'B`) and hex strings (`'A0'H`)          | String                      | Implemented |
 | The doubled quote `""` inside a character string                                         | Valid string escape         | Implemented |
 | Line comments `-- ...` and nested block comments `/* ... */`                             | Line / block comment        | Implemented |
+| Documentation comments `/** ... */`                                                       | Documentation comment (like Javadoc) | Implemented |
 | `::=`, `..`, `...`, `\|`, `^`, `!`                                                        | Operator                    | Implemented |
 | `{ }`, `( )`, `[ ]` (also the brackets of a tag and of a `WITH SYNTAX` group)             | Braces                      | Implemented |
 | Comma, colon, dot                                                                         | Comma, colon and dot        | Implemented |
@@ -33,6 +34,27 @@ theme, and are changed in *Settings → Editor → Color Scheme → ASN.1*. The 
 | Character that is no part of the notation                                                 | Bad character               | Implemented |
 
 A reference is colored like what it refers to, so a name reads the same at its declaration and at every use.
+
+## Documentation Comments
+
+A block comment opened the JavaDoc way, with a second asterisk, is a documentation comment and gets the Javadoc color
+of the color scheme. The empty comment `/**/` is none.
+
+```asn1
+/**
+ * The speed of a vehicle.
+ *
+ * @field value: the measured speed
+ * @field confidence: the confidence of the measurement
+ */
+Speed ::= SEQUENCE {
+    value      INTEGER (0..16383),
+    confidence INTEGER (1..127)
+}
+```
+
+This is a convention of the plugin: ITU-T X.680 knows only comments without any meaning (clause 12.6), so every other
+tool reads such a comment as an ordinary block comment. Tags such as `@field` are not evaluated or colored yet.
 
 ## Errors and Hints
 

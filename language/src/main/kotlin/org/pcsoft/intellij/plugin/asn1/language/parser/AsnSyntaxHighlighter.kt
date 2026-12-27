@@ -28,7 +28,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
  * name, object identifier arcs) are colored by the [AsnAnnotator].
  */
 class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
-    override fun getHighlightingLexer(): Lexer = AsnLexerAdapter()
+    override fun getHighlightingLexer(): Lexer = AsnHighlightingLexer()
 
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         AsnTypes.DEFINITIONS, AsnTypes.BEGIN, AsnTypes.END, AsnTypes.EXPLICIT, AsnTypes.IMPLICIT,
@@ -56,6 +56,7 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
         AsnTypes.STRING_ESCAPE -> VALID_STRING_ESCAPE_KEYS
         AsnTypes.LINE_COMMENT -> LINE_COMMENT_KEYS
         AsnTypes.BLOCK_COMMENT -> BLOCK_COMMENT_KEYS
+        AsnHighlightingLexer.DOC_COMMENT -> DOC_COMMENT_KEYS
         AsnTypes.LBRACE, AsnTypes.RBRACE, AsnTypes.LPAREN, AsnTypes.RPAREN, AsnTypes.LBRACKET, AsnTypes.RBRACKET ->
             BRACES_KEYS
         AsnTypes.COMMA, AsnTypes.COLON, AsnTypes.DOT -> COMMA_KEYS
@@ -67,6 +68,15 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
      * The text attribute keys of the ASN.1 language.
      */
     companion object {
+        /**
+         * Documentation comments `/** ... */`, colored like a Javadoc comment of the active scheme.
+         */
+        @JvmField
+        val DOC_COMMENT: TextAttributesKey =
+            createTextAttributesKey("ASN1_DOC_COMMENT", DefaultLanguageHighlighterColors.DOC_COMMENT)
+
+        private val DOC_COMMENT_KEYS = arrayOf(DOC_COMMENT)
+
         /**
          * Keywords such as `DEFINITIONS`, `BEGIN`, `AUTOMATIC` or the tag classes `UNIVERSAL`, `APPLICATION` and
          * `PRIVATE`.

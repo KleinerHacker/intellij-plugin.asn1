@@ -163,13 +163,25 @@ class AsnSyntaxHighlighterTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a documentation comment, opened the JavaDoc way.
+     * Expected: it gets its own key, which falls back to the Javadoc color of the standard scheme.
+     */
+    fun testDocComment() {
+        assertEquals(
+            listOf(AsnSyntaxHighlighter.DOC_COMMENT),
+            highlighter.getTokenHighlights(AsnHighlightingLexer.DOC_COMMENT).toList(),
+        )
+        assertSame(DefaultLanguageHighlighterColors.DOC_COMMENT, AsnSyntaxHighlighter.DOC_COMMENT.fallbackAttributeKey)
+    }
+
+    /**
      * Use case: the platform asks for the highlighter of an ASN.1 file.
-     * Expected: the factory is registered and delivers an [AsnSyntaxHighlighter] with the ASN.1 lexer.
+     * Expected: the factory is registered and delivers an [AsnSyntaxHighlighter] with the highlighting lexer.
      */
     fun testFactoryIsRegistered() {
         val created = SyntaxHighlighterFactory.getSyntaxHighlighter(AsnFileType, project, null)
         assertTrue(created is AsnSyntaxHighlighter)
-        assertTrue(created!!.highlightingLexer is AsnLexerAdapter)
+        assertTrue(created!!.highlightingLexer is AsnHighlightingLexer)
         assertTrue(AsnSyntaxHighlighterFactory().getSyntaxHighlighter(project, null) is AsnSyntaxHighlighter)
     }
 }

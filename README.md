@@ -39,6 +39,7 @@ IDEs.
 **Highlighting**
 
 * Keywords, literals, comments, operators and braces, with a color settings page
+* Documentation comments `/** ... */` in the Javadoc color of the color scheme
 * Every kind of name in its own color, like what it stands for: modules and types like Java classes, values like static
   fields, components like fields, enumeration items and named bits like constants, class fields, objects and object sets
 * Unresolved references in red letters, unused declarations struck through
@@ -82,7 +83,7 @@ IDEs.
 ## Implementation Status
 
 Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) and
-[ITU-T X.682](https://www.itu.int/rec/T-REC-X.682) — last checked: 2026-12-25
+[ITU-T X.682](https://www.itu.int/rec/T-REC-X.682) — last checked: 2026-12-27
 
 ### Supported ASN.1 Notation
 
@@ -120,6 +121,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Category      | Feature                                                                                   | Status      |
 |---------------|--------------------------------------------------------------------------------------------|-------------|
 | Highlighting  | Keywords, literals, comments, operators, braces, color settings page                       | Implemented |
+| Highlighting  | Documentation comments `/** ... */` (color only, tags are not evaluated)                   | Implemented |
 | Highlighting  | Names by kind (module, type, value, component, constant, class, field, object, object set)  | Implemented |
 | Highlighting  | Unresolved reference (red letters), unused declaration (struck through)                    | Implemented |
 | References    | Navigation and rename of every declaration listed above, from both sides                   | Implemented |
