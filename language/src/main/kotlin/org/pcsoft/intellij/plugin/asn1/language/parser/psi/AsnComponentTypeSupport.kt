@@ -103,6 +103,9 @@ object AsnComponentTypeSupport {
 
             AsnTypes.VALUE_LIST -> AsnCollectionTypeSupport.elementTypeNotationOfValueList(parent)
 
+            // The type written in front of the value of an open type (X.681 clause 14.6).
+            AsnTypes.OPEN_TYPE_VALUE -> parent.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi
+
             AsnTypes.NAMED_VALUE -> {
                 val list = parent.parent
                 if (list?.node?.elementType == AsnTypes.VALUE_LIST) {

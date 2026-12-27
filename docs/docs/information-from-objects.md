@@ -21,6 +21,22 @@ Invoke ::= SEQUENCE {
 Such a type is accepted at every type position, including inline component types, the element type of
 `SEQUENCE OF`/`SET OF` and a tagged type.
 
+## Open Types
+
+A type field (`OPERATION.&Argument`) stands for an *open type*: which type it is, is only said by each value. Such a
+value names its type in front of it, separated by a colon (X.681 clause 14.6):
+
+```asn1
+number    ArgumentType ::= INTEGER : 5
+numbers   ArgumentType ::= SEQUENCE OF INTEGER : { 1, 2 }
+```
+
+The value is checked against the type written in front of it. A type written in front of the value of a type that is no
+open type is reported as a mismatch.
+
+An open type has no tag of its own, so a tag in front of it is always explicit, whatever the tag default says;
+`IMPLICIT` there is an error (see [Tagging](tagging.md)).
+
 ## Table Constraints
 
 A field used this way may carry a table constraint (ITU-T X.682, clauses 10 to 12): a parenthesized reference to an

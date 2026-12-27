@@ -26,6 +26,10 @@ assignment starts at the next `Name ::=`.
   `Level ::= INTEGER (0..9)` make `best Grade ::= 10` an error, because all constraints of the chain have to hold.
 * A chain that leads back to itself (`A ::= B`, `B ::= A`) is marked as error at every reference of it. A
   `SEQUENCE OF` that contains its own type (`Tree ::= SEQUENCE OF Tree`) is allowed.
+* A type that has no finite value is marked with a warning on its name (X.680 clause 3.6.55): its recursion has no way
+  out, e.g. `Loop ::= SEQUENCE { next Loop }` or `Loop ::= CHOICE { again Loop }`. An `OPTIONAL` or `DEFAULT`
+  component, a list that may be empty and a `CHOICE` alternative without recursion are ways out. A warning only, since
+  the specification leaves this to the author of the module.
 * A type assignment named like a word of a builtin type (`INTEGER ::= BOOLEAN`) and two type assignments with
   the same name in one module are marked as error.
 * A type name must start with an uppercase letter (X.680 clause 12.2). A name that starts with a lowercase letter

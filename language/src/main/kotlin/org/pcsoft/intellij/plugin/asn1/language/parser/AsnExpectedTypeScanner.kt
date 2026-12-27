@@ -215,7 +215,9 @@ object AsnExpectedTypeScanner {
                 AsnTypes.EXCLAMATION -> return resolve(ScannedType(tokens, AsnBuiltinType.INTEGER, null), path)
 
                 AsnTypes.COLON -> {
-                    val name = tokens[before + 1]?.takeIf { it.type == AsnTypes.IDENTIFIER } ?: return null
+                    // No alternative in front of the ":" but a type: the value of an open type (X.681 clause 14.6).
+                    val name = tokens[before + 1]?.takeIf { it.type == AsnTypes.IDENTIFIER }
+                        ?: return resolve(typeEndingBefore(tokens, before), path)
                     path.add(name.text)
                     start = before + 1
                 }

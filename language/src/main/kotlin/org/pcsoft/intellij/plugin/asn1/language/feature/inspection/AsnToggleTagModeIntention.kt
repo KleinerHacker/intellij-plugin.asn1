@@ -40,7 +40,7 @@ class AsnToggleTagModeIntention : PsiElementBaseIntentionAction() {
         val tag = AsnTagEditing.tagAt(element) ?: return false
         if (AsnTagEditing.closingBracketOf(tag) == null) return false
         val target = targetModeOf(tag)
-        if (target == AsnTagMode.IMPLICIT && AsnTagSupport.isUntaggedChoiceBehind(tag)) return false
+        if (target == AsnTagMode.IMPLICIT && AsnTagSupport.requiresExplicitTag(tag)) return false
         text = AsnBundle.message("intention.tag.toggle-mode", target.keyword)
         return true
     }

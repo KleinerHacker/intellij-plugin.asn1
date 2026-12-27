@@ -34,8 +34,11 @@ The tag default of the [module header](module-definition.md) decides the mode of
 | Tag default                     | Mode of a tag without mode                                  |
 |---------------------------------|-------------------------------------------------------------|
 | none or `EXPLICIT TAGS`         | explicit                                                    |
-| `IMPLICIT TAGS`                 | implicit, explicit in front of an untagged `CHOICE`         |
-| `AUTOMATIC TAGS`                | implicit, explicit in front of an untagged `CHOICE`         |
+| `IMPLICIT TAGS`                 | implicit, explicit in front of an untagged `CHOICE` or open type |
+| `AUTOMATIC TAGS`                | implicit, explicit in front of an untagged `CHOICE` or open type |
+
+An *open type* is a type field of an information object class, e.g. `OPERATION.&Argument`
+(see [Information From Objects](information-from-objects.md)).
 
 With `AUTOMATIC TAGS` the components of a `SEQUENCE`, `SET` or `CHOICE` without any written tag are tagged
 automatically with `[0]`, `[1]`, ... (X.680, clauses 24.2, 26.2 and 28.2). As soon as one component is tagged, the
@@ -46,6 +49,7 @@ components keep the tags they are written with.
 | Check                                                                 | Severity | X.680       |
 |-----------------------------------------------------------------------|----------|-------------|
 | `IMPLICIT` in front of an untagged `CHOICE` (quickfix: remove it)     | Error    | 30.8        |
+| `IMPLICIT` in front of an untagged open type (quickfix: remove it)    | Error    | X.681 14.2  |
 | Negative tag number, also as a referenced value                       | Error    | 30.2        |
 | Two alternatives of a `CHOICE` or two components of a `SET` with the same tag | Error | 26.3, 28.3 |
 | An optional component of a `SEQUENCE` with the same tag as a following component up to the next mandatory one | Error | 24.5.1 |
@@ -59,7 +63,7 @@ a type, are not compared.
 
 A mode that the tag has anyway is greyed out, with a quickfix to remove it:
 
-* `EXPLICIT` in a module without tag default or with `EXPLICIT TAGS`, and in front of an untagged `CHOICE`
+* `EXPLICIT` in a module without tag default or with `EXPLICIT TAGS`, and in front of an untagged `CHOICE` or open type
 * `IMPLICIT` in a module with `IMPLICIT TAGS` or `AUTOMATIC TAGS`
 * The tag default `EXPLICIT TAGS` itself, which applies to a module without tag default anyway
 

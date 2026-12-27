@@ -170,7 +170,31 @@ object AsnTagSupport {
      * it (X.680 (07/2002) clause 30.6 b and c).
      */
     fun impliedModeOf(tag: PsiElement): AsnTagMode =
-        effectiveTagDefaultOf(tag).impliedMode(isUntaggedChoiceBehind(tag))
+        effectiveTagDefaultOf(tag).impliedMode(requiresExplicitTag(tag))
+
+    /**
+     * Whether the type behind [tag] can only be tagged explicitly: an untagged `CHOICE` ([isUntaggedChoiceBehind]) or
+     * an untagged open type ([isUntaggedOpenTypeBehind]).
+     */
+    fun requiresExplicitTag(tag: PsiElement): Boolean =
+        isUntaggedChoiceBehind(tag) || isUntaggedOpenTypeBehind(tag)
+
+    /**
+     * Whether the type behind [tag] is an untagged open type (X.681 clause 14.2): no further tag follows it and the
+     * type, written out or named by type assignments, is a type field of a class.
+     */
+    fun isUntaggedOpenTypeBehind(tag: PsiElement): Boolean {
+        val typeNotation = typeNotationOf(tag) ?: return false
+        if (tagsOf(typeNotation).lastOrNull() != tag) return false
+        return isOpenTypeWithoutFurtherTags(typeNotation)
+    }
+
+    private fun isOpenTypeWithoutFurtherTags(typeNotation: PsiElement): Boolean {
+        val resolved = AsnTypeResolver.resolve(typeNotation)
+        return resolved.status == AsnTypeStatus.RESOLVED &&
+                AsnObjectClassFieldSupport.isOpenType(resolved.target) &&
+                resolved.chain.drop(1).all { tagsOf(it).isEmpty() }
+    }
 
     /**
      * The mode [tag] actually has: the written one, otherwise the implied one ([impliedModeOf]).
@@ -241,10 +265,10 @@ object AsnTagSupport {
 
     /**
      * The mode of the tag automatic tagging gives a component of the type [typeNotation] (X.680 (07/2002) clauses
-     * 24.7 and 28.4 via 30.6): `EXPLICIT` in front of an untagged `CHOICE`, `IMPLICIT` otherwise.
+     * 24.7 and 28.4 via 30.6): `EXPLICIT` in front of an untagged `CHOICE` or open type, `IMPLICIT` otherwise.
      */
     fun automaticModeOf(typeNotation: PsiElement): AsnTagMode =
-        if (isChoiceWithoutFurtherTags(typeNotation)) {
+        if (isChoiceWithoutFurtherTags(typeNotation) || isOpenTypeWithoutFurtherTags(typeNotation)) {
             AsnTagMode.EXPLICIT
         } else {
             AsnTagMode.IMPLICIT

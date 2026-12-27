@@ -44,6 +44,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeSuppo
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraintSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDefinedValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnFiniteValueSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnObjIdSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypeAssignmentSupport
@@ -112,8 +113,11 @@ class AsnAnnotator : Annotator, DumbAware {
                 checkValueAssignmentType(element, holder)
                 checkInlineStructure(element, holder)
             }
-            AsnTypes.TYPE_ASSIGNMENT, AsnTypes.CLASS_ASSIGNMENT, AsnTypes.OBJECT_SET_ASSIGNMENT ->
+            AsnTypes.TYPE_ASSIGNMENT -> {
                 checkTypeAssignmentName(element, holder)
+                checkFiniteValue(element, holder)
+            }
+            AsnTypes.CLASS_ASSIGNMENT, AsnTypes.OBJECT_SET_ASSIGNMENT -> checkTypeAssignmentName(element, holder)
             AsnTypes.DEFINED_TYPE -> checkDefinedType(element, holder)
             AsnTypes.NAMED_BIT_LIST -> {
                 checkNamedBitList(element, holder)
@@ -142,6 +146,7 @@ class AsnAnnotator : Annotator, DumbAware {
             }
             AsnTypes.NAMED_VALUE -> checkNamedValue(element, holder)
             AsnTypes.VALUE_LIST -> checkValueList(element, holder)
+            AsnTypes.OPEN_TYPE_VALUE -> checkOpenTypeValue(element, holder)
             AsnTypes.NAMED_VALUE_REF -> checkNamedValueRef(element, holder)
             AsnTypes.CHOICE_VALUE -> checkChoiceValue(element, holder)
             AsnTypes.CHOICE_VALUE_REF -> checkChoiceValueRef(element, holder)
@@ -283,6 +288,27 @@ class AsnAnnotator : Annotator, DumbAware {
         holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.defined-type.cyclic"))
             .range(definedType)
             .create()
+    }
+
+    /**
+     * Warns about a type assignment that has no finite value (X.680 clause 3.6.55): its recursion has no way out. A
+     * warning only, since the specification states this in a note and leaves it to the author of the module.
+     */
+    private fun checkFiniteValue(typeAssignment: PsiElement, holder: AnnotationHolder) {
+        if (AsnFiniteValueSupport.hasFiniteValue(typeAssignment)) return
+        val name = AsnTypeAssignmentSupport.nameElementOf(typeAssignment) ?: return
+        holder.newAnnotation(HighlightSeverity.WARNING, AsnBundle.message("annotator.type-assignment.no-finite-value"))
+            .range(name)
+            .create()
+    }
+
+    /**
+     * Checks that the value of an open type matches the type written in front of it (X.681 clause 14.6).
+     */
+    private fun checkOpenTypeValue(openTypeValue: PsiElement, holder: AnnotationHolder) {
+        val typeNotation = openTypeValue.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return
+        val valueNotation = openTypeValue.node?.findChildByType(AsnTypes.VALUE_NOTATION)?.psi ?: return
+        checkValueMatchesType(typeNotation, valueNotation, holder)
     }
 
     /**

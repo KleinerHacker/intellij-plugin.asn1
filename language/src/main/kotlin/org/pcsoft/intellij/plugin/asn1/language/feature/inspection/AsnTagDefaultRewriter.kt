@@ -142,7 +142,7 @@ object AsnTagDefaultRewriter {
         PsiTreeUtil.collectElements(root) { it.node?.elementType == type }.toList()
 
     private fun impliedModeOf(tag: PsiElement, tagDefault: AsnTagDefault): AsnTagMode =
-        tagDefault.impliedMode(AsnTagSupport.isUntaggedChoiceBehind(tag))
+        tagDefault.impliedMode(AsnTagSupport.requiresExplicitTag(tag))
 
     private fun typesOf(list: PsiElement): List<PsiElement?> =
         AsnComponentTypeSupport.componentTypesOf(list).map { AsnTagSupport.typeNotationOfComponent(it) }
@@ -154,12 +154,12 @@ object AsnTagDefaultRewriter {
 
     /**
      * `[n] ` in front of the type of the n-th component of [list], with the mode automatic tagging gives it (implicit,
-     * explicit for an untagged `CHOICE`) where [tagDefault] does not imply it.
+     * explicit for an untagged `CHOICE` or open type) where [tagDefault] does not imply it.
      */
     private fun automaticTagEditsOf(list: PsiElement, tagDefault: AsnTagDefault): List<AsnTextEdit> =
         AsnTagSupport.automaticTagsOf(list).map { tag ->
-            val untaggedChoice = tag.mode == AsnTagMode.EXPLICIT
-            val mode = if (tag.mode == tagDefault.impliedMode(untaggedChoice)) "" else " ${tag.mode.keyword}"
+            val explicitOnly = tag.mode == AsnTagMode.EXPLICIT
+            val mode = if (tag.mode == tagDefault.impliedMode(explicitOnly)) "" else " ${tag.mode.keyword}"
             AsnTextEdit(TextRange.from(tag.typeNotation.textRange.startOffset, 0), "[${tag.number}]$mode ")
         }
 }

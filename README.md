@@ -96,6 +96,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Values of other types (`EXTERNAL`, `EMBEDDED PDV`, time types, `RELATIVE-OID`, ...)      | Partial (accepted without checks) |
 | Value references (`DEFAULT maxAge`), defined value references (`urgent(x)`)                | Implemented |
 | Type assignment `Name ::= Type` (16.1), references, chains of any depth, unused check     | Implemented |
+| Warning for a type without a finite value (3.6.55)                                         | Implemented |
 | Parameterized type assignments, `Module.Type` references                                   | Planned     |
 | `BIT STRING` named bits, `ENUMERATED` items, `SEQUENCE`/`SET`/`CHOICE` components, `OPTIONAL`/`DEFAULT` (20 to 29) | Implemented |
 | Missing mandatory components (check and quickfix)                                          | Implemented |
@@ -113,6 +114,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Information object sets: elements, operators, extension marker, groups (X.681 12)          | Implemented |
 | Parameterized object sets                                                                   | Planned     |
 | Information from objects `Class.&field` as a type (X.681 14)                               | Implemented |
+| Open types: values `Type : value`, explicit tags only (X.681 14)                           | Implemented |
 | Table constraints, simple and relational `@` (X.682 10 to 12)                              | Implemented |
 
 ### Editor Features

@@ -31,10 +31,10 @@ enum class AsnTagDefault(val phrase: String) {
 
     /**
      * The mode a tag without `IMPLICIT`/`EXPLICIT` has under this default (X.680 (07/2002) clause 30.6), in front
-     * of a type that is an untagged `CHOICE` ([untaggedChoice]) or not.
+     * of a type that can only be tagged explicitly ([explicitOnly]: an untagged `CHOICE` or open type) or not.
      */
-    fun impliedMode(untaggedChoice: Boolean): AsnTagMode =
-        if (this == EXPLICIT || untaggedChoice) AsnTagMode.EXPLICIT else AsnTagMode.IMPLICIT
+    fun impliedMode(explicitOnly: Boolean): AsnTagMode =
+        if (this == EXPLICIT || explicitOnly) AsnTagMode.EXPLICIT else AsnTagMode.IMPLICIT
 
     companion object {
         /**

@@ -425,11 +425,17 @@ enumerationValue ::= anyNumber | definedValue
 // name of that assignment is left alone.
 valueNotation ::= !<<isNextAssignmentStart>> anyValue
 
-private anyValue ::= (&<<isValueListStart>> valueList) | (&namedBitValueListGuard namedBitValueList)
+private anyValue ::= (&<<isOpenTypeValueStart>> openTypeValue)
+                 | (&<<isValueListStart>> valueList) | (&namedBitValueListGuard namedBitValueList)
                  | (&<<isNamedValueListStart>> namedValueList)
                  | (&LBRACE objectIdentifierValue) | numberValue | (&STRING_START stringValue) | booleanValue
                  | nullValue | (&BINARY_START binaryValue) | (&choiceValueGuard choiceValue) | enumeratedValueRef
                  | valuePlaceholder
+
+// X.681 clause 14.6: the value of an open type names its type in front of the value, e.g. INTEGER : 5. Tried first,
+// since a type may start like a value (NULL : NULL). Whether the declared type takes such a value is checked by the
+// annotator.
+openTypeValue ::= typeNotation COLON valueNotation { pin=2 }
 
 // X.680 clauses 25/27: the value of a SEQUENCE OF/SET OF, e.g. { 1, 2 } or, for a named element type,
 // { port 80, port 443 }. Every element is an ordinary valueNotation again, so lists nest to any depth. Separator and

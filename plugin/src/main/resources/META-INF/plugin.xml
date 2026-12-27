@@ -92,7 +92,7 @@
             <li><b>Tagging</b> &mdash; tagged types (<code>[APPLICATION 5] IMPLICIT INTEGER</code>, also several tags
                 in a row) in front of every type, component and collection element, with highlighting, bracket
                 matching, completion of classes and modes and formatting in one line. <code>IMPLICIT</code> in front
-                of an untagged <code>CHOICE</code>, negative tag numbers and duplicate tags in <code>SET</code>,
+                of an untagged <code>CHOICE</code> or open type, negative tag numbers and duplicate tags in <code>SET</code>,
                 <code>CHOICE</code> and optional <code>SEQUENCE</code> components are reported, the class <code>UNIVERSAL</code> is warned with a quickfix removing it; redundant modes and a
                 redundant <code>EXPLICIT TAGS</code> are greyed out with a quickfix. Intentions switch the mode,
                 change the class, set or remove the tag default (asking whether the tags keep their meaning) and number
@@ -122,7 +122,9 @@
                 navigation, rename and completion wherever a builtin type is offered; types resolved through any
                 number of levels for the checks of values, components, tags and constraints; unresolved names in red
                 letters, cycles, duplicates and names of builtin types as errors; type assignments that are not
-                referenced are reported as unused.</li>
+                referenced are reported as unused and types without a finite value are warned.</li>
+            <li><b>Open types</b> &mdash; values of a type field name their type in front of them
+                (<code>INTEGER : 5</code>, X.681) and are checked against it.</li>
             <li><b>Information object class</b> &mdash; <code>Name ::= CLASS { &amp;code INTEGER UNIQUE, &amp;Argument OPTIONAL }
                 WITH SYNTAX { CODE &amp;code [ARGUMENT &amp;Argument] }</code> (X.681) with value fields (<code>&amp;lower</code>,
                 shown like Java fields) and type fields (<code>&amp;Upper</code>, shown like Java generic types), keywords

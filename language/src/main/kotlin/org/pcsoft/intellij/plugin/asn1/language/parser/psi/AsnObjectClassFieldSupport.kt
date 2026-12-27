@@ -76,4 +76,15 @@ object AsnObjectClassFieldSupport {
         if (AsnClassSupport.kindOf(field) != AsnClassSupport.FieldKind.VALUE) return null
         return AsnClassSupport.typeNotationOf(field)
     }
+
+    /**
+     * Whether [typeNotation] is written as an open type (X.681 clause 14.2): it names a type field of a known class,
+     * e.g. `OPERATION.&Argument`. `false` for an unknown class or field and for incomplete input.
+     */
+    fun isOpenType(typeNotation: PsiElement): Boolean {
+        val fieldType = typeNotation.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_TYPE)?.psi ?: return false
+        val ref = fieldType.node?.findChildByType(AsnTypes.OBJECT_CLASS_FIELD_REF)?.psi ?: return false
+        val field = resolveFieldRef(ref) ?: return false
+        return AsnClassSupport.kindOf(field) == AsnClassSupport.FieldKind.TYPE
+    }
 }
