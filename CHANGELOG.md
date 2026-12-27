@@ -8,6 +8,8 @@
 
 - **Values of open types** (ITU-T X.681 clause 14.6), which name their type in front of the value (`INTEGER : 5`). The
   value is checked against the type written there.
+- **Inlay hint for resolved types.** Behind a type reference of a type assignment the type it stands for is shown,
+  e.g. `(INTEGER)` or, for an open type, `(OPERATION.&Argument)`. It is switched under *Inlay Hints* as *Resolved types*.
 - A warning for a type assignment without a finite value, e.g. `A ::= SEQUENCE { next A }` (ITU-T X.680 clause 3.6.55).
 
 ### Fixed

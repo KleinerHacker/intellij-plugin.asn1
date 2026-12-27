@@ -1,0 +1,10 @@
+Example DEFINITIONS ::= BEGIN
+    OPERATION ::= CLASS { &Argument, &code INTEGER }
+    Level ::= INTEGER (0..9)
+    Argument ::= OPERATION.&Argument
+    Grade ::= Level/*<# (INTEGER) #>*/
+    Call ::= SEQUENCE {
+        code OPERATION.&code/*<# (INTEGER) #>*/,
+        argument Argument/*<# (OPERATION.&Argument) #>*/
+    }
+END

@@ -64,6 +64,7 @@ IDEs.
 
 * The mode of tags without `IMPLICIT`/`EXPLICIT`, the automatic tags of component lists and the tag default of a module
   header; the number behind a name and the name around a number of an object identifier arc
+* The type a reference of a type assignment stands for, e.g. `(INTEGER)` or the class field of an open type
 
 **General**
 
@@ -141,6 +142,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Formatting    | Alignment of comments, blank lines between value assignments                                | Planned     |
 | Inlay Hints   | Tag modes, automatic tags, tag default of the module (switchable, Ctrl+Click for intentions) | Implemented |
 | Inlay Hints   | Object identifier arcs: number behind a name, name around a number                          | Implemented |
+| Inlay Hints   | Resolved type behind a type reference of a type assignment, also open types                 | Implemented |
 | General       | `.asn` / `.asn1` file types, error tolerant parsing                                         | Implemented |
 | General       | New ASN.1 File dialog, paste module text as new files, object identifier editor in the gutter | Implemented |
 | General       | Brace matching, quote handling, commenting                                                  | Implemented |
