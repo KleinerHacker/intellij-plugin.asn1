@@ -63,6 +63,7 @@ IDEs.
 
 * *Reformat Code* for the module header and the module body, with a code style page: layout of the header, spaces,
   blank lines, layout of the lists between braces, alignment in columns, objects and object sets in phrases
+* *Reformat Code* for documentation comments: the text on top, the tags below it as a table
 * Warning and quickfix for a character string over several lines
 
 **Inlay Hints**
@@ -148,6 +149,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Formatting    | Layout of lists between braces (one line, wrapped, above a number, always), alignment in columns | Implemented |
 | Formatting    | Objects and object sets in phrases, tags in one line, constraint operators                  | Implemented |
 | Formatting    | Warning and quickfix for a string over several lines                                        | Implemented |
+| Formatting    | Layout of documentation comments: the text on top, the tags as a table                      | Implemented |
 | Formatting    | Alignment of comments, blank lines between value assignments                                | Planned     |
 | Inlay Hints   | Tag modes, automatic tags, tag default of the module (switchable, Ctrl+Click for intentions) | Implemented |
 | Inlay Hints   | Object identifier arcs: number behind a name, name around a number                          | Implemented |

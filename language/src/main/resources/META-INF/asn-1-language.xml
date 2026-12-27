@@ -195,6 +195,8 @@
 
         <lang.formatter language="ASN.1"
                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFormattingModelBuilder"/>
+        <postFormatProcessor
+                implementation="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnDocCommentPostFormatProcessor"/>
         <codeStyleSettingsProvider
                 implementation="org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettingsProvider"/>
         <langCodeStyleSettingsProvider

@@ -22,8 +22,9 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 /**
  * Tells the code style settings of the IDE which options exist for ASN.1 and shows them in the standard tabs: the indent
  * options (indent, continuation indent, tabs) in "Tabs and Indents", the right margin (hard wrap, the global value by
- * default) and the five switches that align the elements of a wrapped list in columns (structures, classes, the
- * raw notation and the notation of `WITH SYNTAX` of the information objects, `WITH COMPONENTS`) in "Wrapping and Braces"
+ * default), the five switches that align the elements of a wrapped list in columns (structures, classes, the
+ * raw notation and the notation of `WITH SYNTAX` of the information objects, `WITH COMPONENTS`) and the switch for the
+ * layout of the documentation comments in "Wrapping and Braces"
  * and the spaces in "Spacing": around `::=`, within braces and within
  * parentheses (the standard options of the IDE, the braces renamed because `{ }` are no code braces in ASN.1), in front
  * of the opening braces and parentheses (separately for constraints and named numbers), within empty braces and empty
@@ -69,6 +70,11 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 consumer.showCustomOption(
                     AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_ALIGN_WITH_COMPONENTS,
                     AsnBundle.message("codestyle.option.align-with-components"), alignGroup,
+                )
+                consumer.showCustomOption(
+                    AsnCodeStyleSettings::class.java, AsnCodeStyleSettings.FIELD_FORMAT_DOC_COMMENTS,
+                    AsnBundle.message("codestyle.option.format-doc-comments"),
+                    AsnBundle.message("codestyle.group.doc-comments"),
                 )
             }
 
@@ -225,7 +231,12 @@ class AsnLanguageCodeStyleSettingsProvider : LanguageCodeStyleSettingsProvider()
                 person SEQUENCE { name UTF8String, age INTEGER OPTIONAL, active BOOLEAN DEFAULT TRUE } ::= { name "Max", age 42 }
                 limited SEQUENCE { a INTEGER, bbb INTEGER } (WITH COMPONENTS { a PRESENT, bbb ABSENT }) ::= { a 1 }
 
-                -- a class assignment
+                /**
+                 * An operation of the interface.
+                 * @field code: how the operation is called
+                 * @field Argument: what it is called with
+                 * @note a class assignment
+                 */
                 Operation ::= CLASS { &code INTEGER UNIQUE, &Argument OPTIONAL }
                     WITH SYNTAX { CODE &code [ARGUMENT &Argument] }
 

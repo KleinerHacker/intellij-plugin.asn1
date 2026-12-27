@@ -109,6 +109,46 @@ typed by hand.
 The leading asterisks, the tags and the ends of the comment are never changed. Each use is one step to undo. *Escape*
 hides the toolbar until the caret leaves the comment.
 
+## Reformat Code
+
+*Code > Reformat Code* gives a documentation comment over several lines one layout: the text on top, then an empty line
+and the tags as a table. Every text of the table starts in the same column, two blanks behind the longest tag with its
+name. This
+
+```asn1
+/**
+ * The speed of a vehicle.
+ * @field value: the measured speed
+ *
+ * @field confidence how reliable it is,
+ * in percent
+ *   @note:   rounded
+ */
+```
+
+becomes
+
+```asn1
+/**
+ * The speed of a vehicle.
+ *
+ * @field value       the measured speed
+ * @field confidence  how reliable it is,
+ *                    in percent
+ * @note              rounded
+ */
+```
+
+* `@brief` and `@details` are running text and stand on top
+* The other tags keep their order; colons and empty lines between them go away
+* The following lines of a tag move into the column and keep their own indent, for example in a nested list
+* Every line starts with ` * `, at the indent of the declaration
+* The Markdown of the text stays as written, so does what the quick documentation shows
+* A comment in one line, behind other text of its line or not closed stays as it is, and long lines are not wrapped
+
+The layout works for a selection, too. It is turned off with *Format tags as a table below the text* under
+*Settings > Editor > Code Style > ASN.1 > Wrapping and Braces*.
+
 ## Quick Documentation
 
 The *quick documentation* (hover or `Ctrl+Q`) of a definition, component, enumeration item, named bit, class field or
@@ -178,4 +218,5 @@ follows `@ref`, `@field` or `@param`.
 * Documentation comments are not rendered in place of their text in the editor
 * The editor does not highlight headings, tables, quotes and code blocks, and the toolbar does not write them
 * Underlined text: Markdown has no way to write it
+* Neither typing nor *Enter* lays out a comment or writes its asterisks, only *Reformat Code* does
 * `@ref` to definitions of other modules or files
