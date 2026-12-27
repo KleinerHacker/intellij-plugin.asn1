@@ -15,7 +15,7 @@ package org.pcsoft.intellij.plugin.asn1.language.parser
 import com.intellij.lang.annotation.HighlightSeverity
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
-import org.pcsoft.intellij.plugin.asn1.language.types.AsnFileType
+import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 
 /**
  * Tests for the warning on type assignments that have no finite value (X.680 clause 3.6.55).

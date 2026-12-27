@@ -17,7 +17,7 @@ import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
-import org.pcsoft.intellij.plugin.asn1.language.types.AsnFileType
+import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 
 /**
  * Tests for the value of an open type, which names its type in front of the value (`INTEGER : 5`, X.681 clause 14.6).
