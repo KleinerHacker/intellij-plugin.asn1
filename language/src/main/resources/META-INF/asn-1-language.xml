@@ -222,6 +222,9 @@
 
         <lang.documentationProvider language="ASN.1"
                                     implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocumentationProvider"/>
+        <!-- Declarations with their documentation comment; behind the one above, which keeps the arcs. -->
+        <lang.documentationProvider language="ASN.1"
+                                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocCommentDocumentationProvider"/>
 
         <!-- The formatting toolbar of documentation comments. -->
         <editorFactoryListener

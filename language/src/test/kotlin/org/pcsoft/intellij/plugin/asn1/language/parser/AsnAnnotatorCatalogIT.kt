@@ -230,6 +230,10 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
             "annotator.doc.field-unresolved", "/** @field ${OPEN}b$CLOSE */ A ::= SEQUENCE { a INTEGER }",
             args = listOf("b"),
         ),
+        Case(
+            "annotator.doc.tag-inline", "/** see ${OPEN}@note$CLOSE */ A ::= INTEGER", args = listOf("note"),
+            severity = HighlightSeverity.WARNING,
+        ),
     )
 
     private val declarationCases = listOf(

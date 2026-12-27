@@ -32,8 +32,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTagPlace
 
 /**
  * Highlights the Markdown of a documentation comment, colors its tags and the names behind `@ref`, `@field` and
- * `@param`, warns about unknown tags and about tags at a place where they are of no use (see [AsnDocTagPlace]), and
- * reports names that resolve to nothing.
+ * `@param`, warns about unknown tags, about tags in the middle of a text and about tags in front of something where they
+ * are of no use (see [AsnDocTagPlace]), and reports names that resolve to nothing.
  */
 class AsnDocCommentAnnotator : Annotator, DumbAware {
     /** Highlights and checks a block comment; a comment which documents nothing has neither Markdown nor tags. */
@@ -41,6 +41,11 @@ class AsnDocCommentAnnotator : Annotator, DumbAware {
         if (element !is AsnBlockComment) return
         for (span in AsnDocMarkdownSupport.spansOf(element.text)) {
             color(holder, span.range.shiftRight(element.textRange.startOffset), keyOf(span.style))
+        }
+        for (tag in AsnDocCommentSupport.misplacedTagsOf(element.text)) {
+            holder.newAnnotation(HighlightSeverity.WARNING, AsnBundle.message("annotator.doc.tag-inline", tag.word))
+                .range(tag.tagRange.shiftRight(element.textRange.startOffset))
+                .create()
         }
         val tags = AsnDocCommentSupport.tagsOf(element.text)
         if (tags.isEmpty()) return

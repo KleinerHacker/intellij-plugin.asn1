@@ -46,6 +46,10 @@ object AsnDocCommentTargetSupport {
         AsnTypes.NAMED_BIT_LIST,
     )
 
+    /** Whether a documentation comment in front of [element] documents it: a definition or a member of one. */
+    fun isDocumentable(element: PsiElement): Boolean =
+        element.node?.elementType?.let(DOCUMENTABLE::contains) == true
+
     /**
      * The definition, component, item, named bit or class field that [comment] documents: the one written directly
      * behind it, only whitespace and further comments may stand between. `null` if there is none.
@@ -58,7 +62,7 @@ object AsnDocCommentTargetSupport {
         val start = leaf?.textRange?.startOffset ?: return null
         return generateSequence(leaf) { it.parent }
             .takeWhile { it !is PsiFile && it.textRange.startOffset == start }
-            .firstOrNull { element -> element.node?.elementType?.let(DOCUMENTABLE::contains) == true }
+            .firstOrNull(::isDocumentable)
     }
 
     /**
@@ -104,11 +108,11 @@ object AsnDocCommentTargetSupport {
     }
 
     /**
-     * The definitions `@ref` may name in [comment], by name: every assignment of the module the comment is written in,
-     * or of the module behind it for a comment in front of a module.
+     * The definitions `@ref` may name at [element], a comment or a declaration, by name: every assignment of the module
+     * it is written in or is, or of the module behind it for a comment in front of a module.
      */
-    fun definitionsOf(comment: PsiElement): List<Pair<String, PsiElement>> {
-        val moduleBody = moduleBodyOf(comment) ?: return emptyList()
+    fun definitionsOf(element: PsiElement): List<Pair<String, PsiElement>> {
+        val moduleBody = moduleBodyOf(element) ?: return emptyList()
         return moduleBody.children
             .filter { child -> child.node?.elementType?.let(ASSIGNMENTS::contains) == true }
             .mapNotNull(::named)
@@ -140,9 +144,9 @@ object AsnDocCommentTargetSupport {
     private fun named(element: PsiElement): Pair<String, PsiElement>? =
         element.node?.getChildren(NAME_TOKENS)?.firstOrNull()?.text?.let { it to element }
 
-    private fun moduleBodyOf(comment: PsiElement): PsiElement? {
-        AsnDefinedValueSupport.ownerModuleBody(comment)?.let { return it }
-        return moduleBehind(comment)?.node?.findChildByType(AsnTypes.MODULE_BODY)?.psi
+    private fun moduleBodyOf(element: PsiElement): PsiElement? {
+        AsnDefinedValueSupport.ownerModuleBody(element)?.let { return it }
+        return moduleBehind(element)?.node?.findChildByType(AsnTypes.MODULE_BODY)?.psi
     }
 
     /** The module [comment] stands in front of, or `null` if it stands somewhere else. */

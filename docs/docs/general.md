@@ -17,6 +17,7 @@ newer.
 | Completion of classes, fields, `WITH SYNTAX` words, objects      | X.681               | Implemented |
 | Object identifier editor in the gutter                           | X.680 clause 32     | Implemented |
 | Tags of [documentation comments](documentation-comments.md)      | -                   | Implemented |
+| Quick documentation of definitions, members and modules          | -                   | Implemented |
 | Checks (errors, warnings) and quickfixes                         | X.680, X.681, X.682 | Implemented |
 | Intentions for tags, extract type                                | X.680 clauses 16.1, 30 | Implemented |
 | Rename of every declaration                                      | see [References](references.md) | Implemented |
@@ -107,6 +108,8 @@ The same editor opens from the gutter icon in front of every object identifier o
 
 The *quick documentation* (hover or `Ctrl+Q`) of an object identifier arc shows its description, name, number and the
 dotted notation of its path, e.g. `1.3.6` for `dod`. Only arcs of the registry are documented.
+
+Declarations show their [documentation comment](documentation-comments.md#quick-documentation).
 
 ## Inspections
 

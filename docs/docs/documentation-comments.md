@@ -25,8 +25,8 @@ tool reads such a comment as an ordinary block comment.
 ## Tags
 
 A tag stands at the start of a line of the comment, behind the asterisk if there is one. Only `@ref` may also stand in
-the middle of a text, also as `{@ref Name}`; every other `@` in a running text is ignored. The colon behind a tag or a
-name is optional.
+the middle of a text, also as `{@ref Name}`. Every other tag of this table which stands in a running text is not read
+and reported as a warning. Nothing inside of code is a tag. The colon behind a tag or a name is optional.
 
 | Tag         | Meaning                                           | Checked name |
 |-------------|---------------------------------------------------|--------------|
@@ -74,7 +74,7 @@ A name in a documentation comment is no use: a definition which is only named th
 ## Formatting
 
 The text of a documentation comment is Markdown. X.680 says nothing about it; the form follows the comments of published
-modules. The plugin highlights these formats and keeps their characters visible:
+modules. The editor highlights these formats and keeps their characters visible:
 
 | Written            | Shown as      |
 |--------------------|---------------|
@@ -100,6 +100,28 @@ typed by hand.
 The leading asterisks, the tags and the ends of the comment are never changed. Each use is one step to undo. *Escape*
 hides the toolbar until the caret leaves the comment.
 
+## Quick Documentation
+
+The *quick documentation* (hover or `Ctrl+Q`) of a definition, component, enumeration item, named bit, class field or
+module name shows the declaration, its module and its documentation comment. It works at every place where the name is
+used, too, also behind `@ref` and `@field`. The comment is shown formatted; all of Markdown is understood, also headings,
+tables, quotes and code blocks.
+
+| Written                                    | Shown                                                |
+|--------------------------------------------|------------------------------------------------------|
+| `@brief`                                   | first; it ends at the first empty line               |
+| text                                       | below                                                |
+| `@details`                                 | below the text                                       |
+| `@field`, `@param`                         | section *Fields*                                     |
+| `@category`, `@class`, `@note`, `@revision` | sections *Category*, *Class*, *Note*, *Revision*    |
+| `@see`, `@ref` at the start of a line      | section *See also*                                   |
+| `@ref` in a running text                   | a link                                               |
+| any other tag, `@unit` for example         | a section of its own with the tag as heading         |
+
+The names of the fields and behind `@ref` are links to their declarations. A component, item or named bit without a
+comment of its own shows what `@field` of the enclosing definition says about it. A tag which is of no use in front of
+the declaration is not shown; a tag in a running text stays there as text.
+
 ## Completion
 
 Inside a documentation comment the completion list offers
@@ -118,6 +140,7 @@ follows `@ref`, `@field` or `@param`.
 
 ## Not supported yet
 
-* The tags and the Markdown are not shown in the quick documentation
+* Documentation comments are not rendered in place of their text in the editor
+* The editor does not highlight headings, tables, quotes and code blocks, and the toolbar does not write them
 * Underlined text: Markdown has no way to write it
 * `@ref` to definitions of other modules or files

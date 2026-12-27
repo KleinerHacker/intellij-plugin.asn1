@@ -218,6 +218,38 @@ class AsnDocCommentAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: known tags stand in the middle of a text, also behind another tag; `@ref` does so, too.
+     * Expected: each of them is warned as misplaced, `@ref` is not.
+     */
+    fun testTagsInARunningText() {
+        val infos = highlight(
+            "/** Text @field a and {@note b}, see {@ref A}.\n * @note fine, but @see x */\nA ::= SEQUENCE { a INTEGER }",
+        )
+
+        assertEquals(
+            listOf("field", "note", "see").map { AsnBundle.message("annotator.doc.tag-inline", it) },
+            infos.filter { it.severity == HighlightSeverity.WARNING && it.description?.contains("@") == true }
+                .sortedBy { it.startOffset }
+                .map { it.description },
+        )
+    }
+
+    /**
+     * Use case: tag words inside of code, in a fenced block of code, in an e-mail address and an unknown word behind "@"
+     * in a running text.
+     * Expected: nothing is warned or colored as a tag.
+     */
+    fun testAtSignsWhichAreNoTags() {
+        val infos = highlight(
+            "/**\n * `@note` and mail@see.org, @unit too\n * ```\n * @category in code\n * and @class too\n" +
+                " * ```\n */\nA ::= INTEGER",
+        )
+
+        assertEquals(emptyList<String>(), messages(infos))
+        assertEquals(emptyList<String>(), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_TAG))
+    }
+
+    /**
      * Use case: the quick fix of a misplaced tag is applied.
      * Expected: the tag disappears with its description, the other tags of the comment stay.
      */

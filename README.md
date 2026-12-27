@@ -75,6 +75,7 @@ IDEs.
 * ASN.1 file type for `.asn` and `.asn1`, error tolerant parsing while typing
 * *New → ASN.1 File* dialog and paste of ASN.1 text as one file per module in the project view
 * Completion of keywords, builtin types, declared names, values and object identifier arcs; quick documentation of arcs
+* Quick documentation of definitions, members and modules from their documentation comments, with Markdown and tags
 * Object identifier editor in the gutter
 * Inspections, intentions and quickfixes: module and file name, one module per file, tags, unused and missing
   declarations, wrong case of names, extract a type into a type assignment
@@ -127,10 +128,10 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Highlighting  | Keywords, literals, comments, operators, braces, color settings page                       | Implemented |
 | Highlighting  | Documentation comments `/** ... */` with tags                                             | Implemented |
 | General       | Tags of documentation comments: checks, completion, navigation, rename                    | Implemented |
-| General       | Tags of documentation comments in the quick documentation                                 | Planned     |
+| General       | Tags of documentation comments in the quick documentation                                 | Implemented |
 | Highlighting  | Markdown in documentation comments                                                        | Implemented |
 | General       | Formatting toolbar of documentation comments                                              | Implemented |
-| General       | Markdown of documentation comments in the quick documentation                             | Planned     |
+| General       | Markdown of documentation comments in the quick documentation                             | Implemented |
 | Highlighting  | Names by kind (module, type, value, component, constant, class, field, object, object set)  | Implemented |
 | Highlighting  | Unresolved reference (red letters), unused declaration (struck through)                    | Implemented |
 | References    | Navigation and rename of every declaration listed above, from both sides                   | Implemented |

@@ -398,6 +398,7 @@ Doc-Comment-Errors DEFINITIONS ::= BEGIN
      * @ref
      * /* nested */
      * **unclosed `markdown [and](
+     * a @category in the middle of a text is not read there
      */
     docCommented SEQUENCE { /** -- not a line comment */ a INTEGER /***/ } ::= { a /**/ 1 }
 

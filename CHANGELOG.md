@@ -19,6 +19,9 @@
 
 #### Documentation comments
 
+- **Quick documentation.** *Ctrl+Q* or hovering shows definitions, components, items, named bits, class fields and
+  modules with their documentation comment, also where they are used. The comment is Markdown and is shown formatted;
+  its tags get sections of their own, and names lead to their declaration.
 - **Formatting toolbar.** As soon as the caret stands in a documentation comment, a toolbar above its line or above the
   selection writes bold, italic, code, strikethrough, bullet and numbered lists and links, and removes them again.
 
@@ -29,7 +32,8 @@
   others lead to their declaration and follow its rename. A tag the plugin does not know is reported as weak warning.
 - **Checked places.** A tag at a place where it is of no use is reported as warning, with a quick fix which removes it:
   `@field` and `@param` in front of something without members, `@class` anywhere but in front of a type or class
-  definition, `@category` and `@revision` in front of a single member or of nothing.
+  definition, `@category` and `@revision` in front of a single member or of nothing. A tag in the middle of a text is
+  reported as warning, too; only `@ref` is read there.
 
 ## [0.1.0]
 

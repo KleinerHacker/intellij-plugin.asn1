@@ -28,7 +28,12 @@ private const val LINE_PREFIX = """[ \t]*(?:/\*\*+|\*+)?[ \t]*"""
 object AsnDocCommentSupport {
     private val BLOCK_TAG = Regex("""(?m)^$LINE_PREFIX(@([A-Za-z][A-Za-z0-9-]*))""")
     private val INLINE_REF = Regex("""(?<![A-Za-z0-9_.])@ref(?![A-Za-z0-9_-])""", RegexOption.IGNORE_CASE)
+    private val RUNNING_TAG = Regex("""(?<![A-Za-z0-9_./])@([A-Za-z][A-Za-z0-9-]*)""")
     private val VALUE = Regex("""[ \t]*(?::[ \t]*)?&?([A-Za-z](?:-?[A-Za-z0-9])*)""")
+
+    /** The first line of a fenced block of code; behind backticks no further one may follow in the line. */
+    private val FENCE = Regex("""^$LINE_PREFIX(```(?=[^`]*$)|~~~)""")
+    private val INLINE_CODE = Regex("""`[^`]+`""")
 
     private val REF_CONTEXT = Regex(
         """(?<![A-Za-z0-9_.])@ref(?:[ \t]*:[ \t]*|[ \t]+)&?([A-Za-z0-9-]*)$""",
@@ -73,19 +78,41 @@ object AsnDocCommentSupport {
 
     /**
      * The tags of the documentation comment [text] in the order they are written, empty if [text] is no documentation
-     * comment. A tag stands at the start of a line, only `@ref` is also read in the middle of a text.
+     * comment. A tag stands at the start of a line, only `@ref` is also read in the middle of a text. Nothing in code is
+     * a tag.
      */
     fun tagsOf(text: CharSequence): List<AsnDocCommentTag> {
         if (!isDocComment(text)) return emptyList()
+        val code = codeRangesOf(text)
         val blockTags = BLOCK_TAG.findAll(text).mapNotNull { match ->
             val range = match.groups[1]?.range ?: return@mapNotNull null
+            if (code.any { range.first in it }) return@mapNotNull null
             tagAt(text, range, match.groupValues[2], inline = false)
         }.toList()
         val starts = blockTags.map { it.tagRange.startOffset }.toSet()
         val inlineTags = INLINE_REF.findAll(text)
-            .filter { it.range.first !in starts }
+            .filter { match -> match.range.first !in starts && code.none { match.range.first in it } }
             .map { tagAt(text, it.range, it.value.drop(1), inline = true) }
         return (blockTags + inlineTags).sortedBy { it.tagRange.startOffset }
+    }
+
+    /**
+     * The known tags of the documentation comment [text] which are written in the middle of a text, where they are not
+     * read: all of them but `@ref`. Nothing in code is a tag.
+     */
+    fun misplacedTagsOf(text: CharSequence): List<AsnDocCommentTag> {
+        if (!isDocComment(text)) return emptyList()
+        val read = tagsOf(text).map { it.tagRange.startOffset }.toSet()
+        val code = codeRangesOf(text)
+        return RUNNING_TAG.findAll(text)
+            .filter { match -> match.range.first !in read && code.none { match.range.first in it } }
+            .mapNotNull { match ->
+                val word = match.groupValues[1]
+                val tag = AsnDocTag.ofWord(word)?.takeIf { it != AsnDocTag.REF } ?: return@mapNotNull null
+                val range = TextRange(match.range.first, match.range.last + 1)
+                AsnDocCommentTag(tag, word, range, inline = true, value = null, valueRange = null)
+            }
+            .toList()
     }
 
     /**
@@ -124,6 +151,37 @@ object AsnDocCommentSupport {
             ?: matchOf(FIELD_CONTEXT, line, CompletionKind.FIELD)
             ?: matchOf(TAG_CONTEXT, line, CompletionKind.TAG)
             ?: matchOf(INLINE_CONTEXT, line, CompletionKind.INLINE_TAG)
+    }
+
+    /** The parts of [text] which are code: fenced blocks, up to the end if unclosed, and code within a line. */
+    private fun codeRangesOf(text: CharSequence): List<IntRange> {
+        val ranges = ArrayList<IntRange>()
+        var fenceStart = -1
+        var fence = ""
+        var lineStart = 0
+        while (lineStart <= text.length) {
+            val lineEnd = text.indexOf('\n', lineStart).let { if (it < 0) text.length else it }
+            val line = text.substring(lineStart, lineEnd)
+            val marker = FENCE.find(line)?.groupValues?.get(1)
+            when {
+                fenceStart < 0 && marker != null -> {
+                    fenceStart = lineStart
+                    fence = marker
+                }
+
+                fenceStart < 0 -> INLINE_CODE.findAll(line).forEach {
+                    ranges += lineStart + it.range.first..lineStart + it.range.last
+                }
+
+                marker == fence -> {
+                    ranges += fenceStart until lineEnd
+                    fenceStart = -1
+                }
+            }
+            lineStart = lineEnd + 1
+        }
+        if (fenceStart >= 0) ranges += fenceStart until text.length
+        return ranges
     }
 
     private fun matchOf(pattern: Regex, line: String, kind: CompletionKind): CompletionContext? =
