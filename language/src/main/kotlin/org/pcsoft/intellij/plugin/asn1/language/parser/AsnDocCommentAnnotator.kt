@@ -20,14 +20,18 @@ import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import org.pcsoft.intellij.plugin.asn1.AsnBundle
+import org.pcsoft.intellij.plugin.asn1.language.feature.inspection.AsnRemoveDocTagFix
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDocCommentReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentTargetSupport
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTagPlace
 
 /**
- * Colors the tags of a documentation comment and the names behind `@ref` and `@field`, warns about unknown tags and
- * reports names that resolve to nothing.
+ * Colors the tags of a documentation comment and the names behind `@ref`, `@field` and `@param`, warns about unknown
+ * tags and about tags at a place where they are of no use (see [AsnDocTagPlace]), and reports names that resolve to
+ * nothing.
  */
 class AsnDocCommentAnnotator : Annotator, DumbAware {
     /** Checks every tag of a block comment; a comment which documents nothing has none. */
@@ -46,6 +50,23 @@ class AsnDocCommentAnnotator : Annotator, DumbAware {
                     HighlightSeverity.WEAK_WARNING,
                     AsnBundle.message("annotator.doc.tag-unknown", tag.word),
                 ).range(tagRange).create()
+                continue
+            }
+            val place = tag.tag.place
+            if (!AsnDocCommentTargetSupport.fitsAt(element, place)) {
+                val key = when (place) {
+                    AsnDocTagPlace.TYPE_DEFINITION -> "annotator.doc.tag-misplaced-type"
+                    AsnDocTagPlace.DEFINITION -> "annotator.doc.tag-misplaced-definition"
+                    else -> "annotator.doc.tag-misplaced"
+                }
+                val end = tag.valueRange?.endOffset ?: tag.tagRange.endOffset
+                holder.newAnnotation(
+                    HighlightSeverity.WARNING,
+                    AsnBundle.message(key, tag.word),
+                )
+                    .range(TextRange(tag.tagRange.startOffset, end).shiftRight(start))
+                    .withFix(AsnRemoveDocTagFix(element, tag.tagRange.startOffset, tag.word))
+                    .create()
                 continue
             }
 

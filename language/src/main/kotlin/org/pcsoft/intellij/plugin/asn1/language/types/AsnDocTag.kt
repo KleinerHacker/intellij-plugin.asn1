@@ -13,32 +13,50 @@
 package org.pcsoft.intellij.plugin.asn1.language.types
 
 /**
+ * Where a tag of a documentation comment is of use.
+ */
+enum class AsnDocTagPlace {
+    /** In every documentation comment. */
+    ANY,
+
+    /** In front of a definition with components, enumeration items, named bits or class fields. */
+    MEMBERS,
+
+    /** In front of a type assignment or an information object class. */
+    TYPE_DEFINITION,
+
+    /** In front of any definition or in front of a module, not in front of a single member. */
+    DEFINITION,
+}
+
+/**
  * The tags of a documentation comment the plugin knows. X.680 defines none; these are the ones ASN.1 modules use in
  * practice. Every other tag is kept as it is and reported as unknown.
  *
  * @property word the tag as it is written, without the leading "@"
+ * @property place where the tag is of use
  */
-enum class AsnDocTag(val word: String) {
+enum class AsnDocTag(val word: String, val place: AsnDocTagPlace = AsnDocTagPlace.ANY) {
     /** Describes one component, item, named bit or class field of the documented definition. */
-    FIELD("field"),
+    FIELD("field", AsnDocTagPlace.MEMBERS),
 
     /** Refers to a definition of the same module, also in the middle of a text. */
     REF("ref"),
 
     /** The subject area of a definition. */
-    CATEGORY("category"),
+    CATEGORY("category", AsnDocTagPlace.DEFINITION),
 
     /** A remark. */
     NOTE("note"),
 
     /** The history of a definition. */
-    REVISION("revision"),
+    REVISION("revision", AsnDocTagPlace.DEFINITION),
 
     /** The name of the described class of values. */
-    CLASS("class"),
+    CLASS("class", AsnDocTagPlace.TYPE_DEFINITION),
 
-    /** A parameter. */
-    PARAM("param"),
+    /** The same as [FIELD]. */
+    PARAM("param", AsnDocTagPlace.MEMBERS),
 
     /** A related definition or document, as free text. */
     SEE("see"),
@@ -48,6 +66,9 @@ enum class AsnDocTag(val word: String) {
 
     /** The long description. */
     DETAILS("details");
+
+    /** Whether a name of a member of the documented definition stands behind the tag. */
+    val describesMember: Boolean get() = place == AsnDocTagPlace.MEMBERS
 
     /** Lookup of the tags. */
     companion object {

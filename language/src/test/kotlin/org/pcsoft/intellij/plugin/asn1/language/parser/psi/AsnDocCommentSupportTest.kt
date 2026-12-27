@@ -78,7 +78,7 @@ class AsnDocCommentSupportTest : BasePlatformTestCase() {
         val text = "/**\n * @field &code: the code\n * @field: name\n * @ref Type-Name-\n * @param value\n */"
         val found = tags(text)
 
-        assertEquals(listOf("code", "name", "Type-Name", null), found.map { it.value })
+        assertEquals(listOf("code", "name", "Type-Name", "value"), found.map { it.value })
         for (tag in found) {
             assertEquals("@${tag.word}", tag.tagRange.substring(text))
             assertEquals(tag.value, tag.valueRange?.substring(text))
@@ -117,6 +117,24 @@ class AsnDocCommentSupportTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a tag is removed: on the opening line, in the middle, at the end, with a description over two lines.
+     * Expected: the tag and its whole description are gone, the rest and the closing of the comment stay.
+     */
+    fun testWithoutTag() {
+        fun removed(text: String) = AsnDocCommentSupport.withoutTag(text, tags(text).first { it.word == "field" })
+
+        assertEquals("/** */", removed("/** @field a */"))
+        assertEquals("/** */", removed("/**\n * @field a */"))
+        assertEquals("/**\n */", removed("/**\n * @field a: x\n */"))
+        assertEquals("/**\n * @note n\n */", removed("/** @field a\n * @note n\n */"))
+        assertEquals(
+            "/**\n * Text\n * @note y\n */",
+            removed("/**\n * Text\n * @field a: x\n *   more\n * @note y\n */"),
+        )
+        assertEquals("/** Text */", removed("/** Text\n * @field a: x **/").replace("**/", "*/"))
+    }
+
+    /**
      * Use case: the caret stands where a tag or the name of a tag is written.
      * Expected: the kind of what is written there and the part typed already.
      */
@@ -129,6 +147,7 @@ class AsnDocCommentSupportTest : BasePlatformTestCase() {
         assertEquals(CompletionContext(CompletionKind.REF, "Ty"), contextOf("/** {@ref Ty"))
         assertEquals(CompletionContext(CompletionKind.FIELD, "na"), contextOf("/**\n * @field: na"))
         assertEquals(CompletionContext(CompletionKind.FIELD, "co"), contextOf("/**\n * @field &co"))
+        assertEquals(CompletionContext(CompletionKind.FIELD, ""), contextOf("/**\n * @param "))
     }
 
     /**
@@ -139,7 +158,7 @@ class AsnDocCommentSupportTest : BasePlatformTestCase() {
         assertNull(contextOf("/** text"))
         assertNull(contextOf("/** jane@"))
         assertNull(contextOf("/** @ref A "))
-        assertNull(contextOf("/** @param "))
+        assertNull(contextOf("/** @see "))
         assertNull(contextOf("/* @"))
     }
 }

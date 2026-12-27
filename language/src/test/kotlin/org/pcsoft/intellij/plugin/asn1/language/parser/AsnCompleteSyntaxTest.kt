@@ -28,6 +28,7 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedBitVal
 import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnNamedValueReference
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentTargetSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
@@ -115,7 +116,7 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
 
     /**
      * Use case: the documentation comments of the sample use every known tag.
-     * Expected: no tag is unknown, and every `@ref` and `@field` names something that exists.
+     * Expected: no tag is unknown or at a wrong place, and every `@ref` and `@field` names something that exists.
      */
     fun testCompleteFileResolvesAllDocumentationTags() {
         val file = configureSample()
@@ -123,6 +124,12 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
 
         val tags = comments.flatMap { AsnDocCommentSupport.tagsOf(it.text) }
         assertEquals(AsnDocTag.entries.toSet(), tags.map { it.tag }.toSet())
+        val misplaced = comments.flatMap { comment ->
+            AsnDocCommentSupport.tagsOf(comment.text)
+                .filter { tag -> tag.tag?.let { AsnDocCommentTargetSupport.fitsAt(comment, it.place) } != true }
+                .map { it.word }
+        }
+        assertEquals(emptyList<String>(), misplaced)
 
         val references = comments.flatMap { it.references.filterIsInstance<AsnDocCommentReference>() }
         assertEquals(tags.count { it.value != null }, references.size)

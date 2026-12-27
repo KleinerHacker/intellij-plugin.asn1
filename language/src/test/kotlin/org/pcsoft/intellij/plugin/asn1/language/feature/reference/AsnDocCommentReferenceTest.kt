@@ -82,6 +82,18 @@ class AsnDocCommentReferenceTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a component described with `@field` and with `@param` is renamed.
+     * Expected: both names follow.
+     */
+    fun testRenameChangesFieldAndParam() {
+        myFixture.configureByText("M.asn", module("/** @field a\n * @param a */\nP ::= SEQUENCE { <caret>a INTEGER }"))
+
+        myFixture.renameElementAtCaret("b")
+
+        myFixture.checkResult(module("/** @field b\n * @param b */\nP ::= SEQUENCE { b INTEGER }"))
+    }
+
+    /**
      * Use case: the rename starts on the name inside the comment.
      * Expected: declaration and comment are renamed together.
      */

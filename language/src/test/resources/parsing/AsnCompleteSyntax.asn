@@ -85,7 +85,6 @@ DEFINITIONS
     /**
      * @brief A person.
      * @details Every optionality and every kind of DEFAULT value, see {@ref defaultLevel}.
-     * @class PersonRecord
      * @category: Persons
      * @param name the full name
      * @see ITU-T X.680, contact <jane@example.org>
@@ -371,6 +370,7 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     -- Information object classes: value fields, type fields, UNIQUE, OPTIONAL, DEFAULT and WITH SYNTAX with optional groups
     /**
      * An operation.
+     * @class Operation
      * @field &code: the unique code
      * @field Argument: the type of the argument
      */

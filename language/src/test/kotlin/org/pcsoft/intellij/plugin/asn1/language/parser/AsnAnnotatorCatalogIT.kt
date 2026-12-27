@@ -204,6 +204,21 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
 
     private val docCommentCases = listOf(
         Case(
+            "annotator.doc.tag-misplaced-type", "/** ${OPEN}@class$CLOSE A */ a INTEGER ::= 1", args = listOf("class"),
+            severity = HighlightSeverity.WARNING, fixes = listOf(fix("quickfix.doc.tag.remove", "class")),
+            after = "/** */ a INTEGER ::= 1",
+        ),
+        Case(
+            "annotator.doc.tag-misplaced-definition", "A ::= SEQUENCE { /** ${OPEN}@revision$CLOSE 2 */ a INTEGER }",
+            args = listOf("revision"), severity = HighlightSeverity.WARNING,
+            fixes = listOf(fix("quickfix.doc.tag.remove", "revision")), after = "A ::= SEQUENCE { /** */ a INTEGER }",
+        ),
+        Case(
+            "annotator.doc.tag-misplaced", "/** ${OPEN}@field a$CLOSE */ A ::= INTEGER", args = listOf("field"),
+            severity = HighlightSeverity.WARNING, fixes = listOf(fix("quickfix.doc.tag.remove", "field")),
+            after = "/** */ A ::= INTEGER",
+        ),
+        Case(
             "annotator.doc.tag-unknown", "/** ${OPEN}@unit$CLOSE */ A ::= INTEGER", args = listOf("unit"),
             severity = HighlightSeverity.WEAK_WARNING,
         ),
@@ -616,8 +631,9 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testConstraintMessages() = check(constraintCases)
 
     /**
-     * Use case: a documentation comment has an unknown tag, or a `@ref` or `@field` which names nothing.
-     * Expected: the message stands on the tag or on the name, without a quick fix.
+     * Use case: a documentation comment has an unknown tag, a tag at a wrong place, or a `@ref` or `@field` which names
+     * nothing.
+     * Expected: the message stands on the tag or on the name; only a misplaced tag can be removed by a quick fix.
      */
     fun testDocCommentMessages() = check(docCommentCases)
 

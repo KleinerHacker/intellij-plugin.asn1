@@ -20,9 +20,10 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentTargetSupport
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocCommentTag
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 
 /**
- * The name behind a `@ref` or `@field` tag of a documentation comment. Such a reference documents only, it does not
+ * The name behind a `@ref`, `@field` or `@param` tag of a documentation comment. Such a reference documents only, it does not
  * count as a use of its target.
  */
 sealed class AsnDocCommentReference(
@@ -34,15 +35,16 @@ sealed class AsnDocCommentReference(
     override fun getVariants(): Array<Any> = emptyArray()
 
     /**
-     * Writes [newElementName] at every tag of this comment with the same kind and name in one step: the comment is one
-     * single leaf which is replaced as a whole, so the further references of the old leaf have nothing left to do.
+     * Writes [newElementName] at every tag of this comment which names the same in one step (`@field` and `@param` name
+     * the same things): the comment is one single leaf which is replaced as a whole, so the further references of the old
+     * leaf have nothing left to do.
      */
     override fun handleElementRename(newElementName: String): PsiElement {
         val comment = element
         if (!comment.isValid) return comment
         var text = comment.text
         AsnDocCommentSupport.tagsOf(text)
-            .filter { it.tag == tag.tag && it.value == tag.value }
+            .filter { (it.tag == AsnDocTag.REF) == (tag.tag == AsnDocTag.REF) && it.value == tag.value }
             .mapNotNull { it.valueRange }
             .asReversed()
             .forEach { text = it.replace(text, newElementName) }
@@ -59,7 +61,7 @@ class AsnDocRefReference(comment: AsnBlockComment, private val name: String, tag
         AsnDocCommentTargetSupport.definitionsOf(element).firstOrNull { it.first == name }?.second
 }
 
-/** `@field name`: a component, enumeration item, named bit or class field of the documented definition. */
+/** `@field name` or `@param name`: a component, enumeration item, named bit or class field of the documented definition. */
 class AsnDocFieldReference(comment: AsnBlockComment, private val name: String, tag: AsnDocCommentTag, range: TextRange) :
     AsnDocCommentReference(comment, tag, range) {
     /** The declaration of that name in the documented definition, or `null` if there is none. */

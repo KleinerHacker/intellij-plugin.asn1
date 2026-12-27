@@ -40,7 +40,8 @@ IDEs.
 
 * Keywords, literals, comments, operators and braces, with a color settings page
 * Documentation comments `/** ... */` in the Javadoc color, with colored, checked and completed tags (`@field`, `@ref`
-  and others), navigation and rename for the names behind `@field` and `@ref`
+  and others), navigation and rename for the names behind `@field`, `@param` and `@ref`, and a quick fix which removes
+  a tag where it does not fit
 * Every kind of name in its own color, like what it stands for: modules and types like Java classes, values like static
   fields, components like fields, enumeration items and named bits like constants, class fields, objects and object sets
 * Unresolved references in red letters, unused declarations struck through

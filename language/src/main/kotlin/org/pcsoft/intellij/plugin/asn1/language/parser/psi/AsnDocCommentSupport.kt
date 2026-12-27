@@ -35,7 +35,7 @@ object AsnDocCommentSupport {
         RegexOption.IGNORE_CASE,
     )
     private val FIELD_CONTEXT = Regex(
-        """^$LINE_PREFIX@field(?:[ \t]*:[ \t]*|[ \t]+)&?([A-Za-z0-9-]*)$""",
+        """^$LINE_PREFIX@(?:field|param)(?:[ \t]*:[ \t]*|[ \t]+)&?([A-Za-z0-9-]*)$""",
         RegexOption.IGNORE_CASE,
     )
     private val TAG_CONTEXT = Regex("""^$LINE_PREFIX@([A-Za-z-]*)$""")
@@ -52,7 +52,7 @@ object AsnDocCommentSupport {
         /** The name behind `@ref`. */
         REF,
 
-        /** The name behind `@field`. */
+        /** The name behind `@field` or `@param`. */
         FIELD,
     }
 
@@ -89,6 +89,31 @@ object AsnDocCommentSupport {
     }
 
     /**
+     * The documentation comment [text] without [tag]: the tag, its name and its description, which reaches up to the
+     * next tag at the start of a line or to the end of the comment.
+     */
+    fun withoutTag(text: CharSequence, tag: AsnDocCommentTag): String {
+        val source = text.toString()
+        val start = tag.tagRange.startOffset
+        val lineStart = source.lastIndexOf('\n', start) + 1
+        var closing = if (source.endsWith("*/")) source.length - 2 else source.length
+        while (closing < source.length && closing > start && source[closing - 1] == '*') closing--
+
+        val next = tagsOf(source).firstOrNull { !it.inline && it.tagRange.startOffset > start }
+        val closingLine = source.lastIndexOf('\n', closing) + 1
+        val onOwnLine = next != null || (closingLine > lineStart && source.substring(closingLine, closing).isBlank())
+        val rest = when {
+            next != null -> source.substring(source.lastIndexOf('\n', next.tagRange.startOffset) + 1)
+            onOwnLine -> source.substring(closingLine)
+            else -> source.substring(closing)
+        }
+        // A tag on the opening line leaves the opening behind, every other one goes with its whole line.
+        val kept = source.substring(0, if (lineStart == 0) start else lineStart).trimEnd()
+        val separator = if (onOwnLine) "\n" else " "
+        return if (rest.isEmpty()) kept else kept + separator + rest
+    }
+
+    /**
      * What may be written at the end of [beforeCaret], the text of a comment from its start to the caret; `null` if it
      * is no documentation comment or nothing is offered there.
      */
@@ -106,7 +131,7 @@ object AsnDocCommentSupport {
 
     private fun tagAt(text: CharSequence, range: IntRange, word: String, inline: Boolean): AsnDocCommentTag {
         val tag = AsnDocTag.ofWord(word)
-        val value = if (tag == AsnDocTag.REF || tag == AsnDocTag.FIELD) {
+        val value = if (tag == AsnDocTag.REF || tag?.describesMember == true) {
             VALUE.matchAt(text, range.last + 1)?.groups?.get(1)
         } else {
             null

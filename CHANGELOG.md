@@ -12,14 +12,18 @@
   color scheme instead of the block comment color. It has its own entry *Comments → Documentation comment* in the color
   settings.
 - **Documentation tags.** The tags of a documentation comment (`@field`, `@ref`, `@category`, `@note`, `@revision`,
-  `@class`, `@param`, `@see`, `@brief`, `@details`) and the names behind `@ref` and `@field` have colors of their own.
+  `@class`, `@param`, `@see`, `@brief`, `@details`) and the names behind `@ref`, `@field` and `@param` have colors of
+  their own.
 
 #### Documentation comments
 
 - **Completion of tags and names.** Behind `@` the tags, behind `@ref` the definitions of the module and behind `@field`
-  the components, items, named bits or class fields which are not described yet.
-- **Checked names.** A name behind `@ref` or `@field` which resolves to nothing is reported as error; the others lead to
-  their declaration and follow its rename. A tag the plugin does not know is reported as weak warning.
+  or `@param` the components, items, named bits or class fields which are not described yet.
+- **Checked names.** A name behind `@ref`, `@field` or `@param` which resolves to nothing is reported as error; the
+  others lead to their declaration and follow its rename. A tag the plugin does not know is reported as weak warning.
+- **Checked places.** A tag at a place where it is of no use is reported as warning, with a quick fix which removes it:
+  `@field` and `@param` in front of something without members, `@class` anywhere but in front of a type or class
+  definition, `@category` and `@revision` in front of a single member or of nothing.
 
 ## [0.1.0]
 

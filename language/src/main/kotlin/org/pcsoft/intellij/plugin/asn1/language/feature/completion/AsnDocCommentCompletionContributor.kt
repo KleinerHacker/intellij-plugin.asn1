@@ -28,7 +28,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 
 /**
  * Completion inside a documentation comment: the known tags behind "@", the definitions of the module behind `@ref`
- * and the names not described yet behind `@field`. Nothing else is offered there.
+ * and the names not described yet behind `@field` and `@param`. Nothing else is offered there, and a tag only where it
+ * is of use.
  */
 class AsnDocCommentCompletionContributor : CompletionContributor(), DumbAware {
     /** Offers what may be written at the caret of a documentation comment. */
@@ -41,7 +42,9 @@ class AsnDocCommentCompletionContributor : CompletionContributor(), DumbAware {
 
         val matching = result.withPrefixMatcher(context.prefix)
         when (context.kind) {
-            CompletionKind.TAG -> AsnDocTag.entries.forEach { matching.addElement(tagElement(it)) }
+            CompletionKind.TAG -> AsnDocTag.entries
+                .filter { AsnDocCommentTargetSupport.fitsAt(comment, it.place) }
+                .forEach { matching.addElement(tagElement(it)) }
             CompletionKind.INLINE_TAG -> matching.addElement(tagElement(AsnDocTag.REF))
             CompletionKind.REF -> AsnDocCommentTargetSupport.definitionsOf(comment)
                 .map { it.first }
@@ -51,7 +54,7 @@ class AsnDocCommentCompletionContributor : CompletionContributor(), DumbAware {
             CompletionKind.FIELD -> {
                 // The tag being typed does not describe its name yet.
                 val described = AsnDocCommentSupport.tagsOf(text)
-                    .filter { it.tag == AsnDocTag.FIELD && it.valueRange?.containsOffset(caret) != true }
+                    .filter { it.tag?.describesMember == true && it.valueRange?.containsOffset(caret) != true }
                     .mapNotNull { it.value }
                     .toSet()
                 AsnDocCommentTargetSupport.fieldsOf(comment)
@@ -66,11 +69,11 @@ class AsnDocCommentCompletionContributor : CompletionContributor(), DumbAware {
 
     private fun tagElement(tag: AsnDocTag): LookupElement {
         val element = LookupElementBuilder.create(tag.word).withPresentableText("@${tag.word}")
-        if (tag != AsnDocTag.REF && tag != AsnDocTag.FIELD) return element
+        if (tag != AsnDocTag.REF && !tag.describesMember) return element
         return element.withInsertHandler { context, _ -> continueWithName(context) }
     }
 
-    /** Writes the blank behind `@ref` or `@field` and offers the names right away. */
+    /** Writes the blank behind `@ref`, `@field` or `@param` and offers the names right away. */
     private fun continueWithName(context: InsertionContext) {
         if (context.completionChar == ' ') context.setAddCompletionChar(false)
         val editor = context.editor

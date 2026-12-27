@@ -70,8 +70,10 @@
             <li><b>Documentation comments</b> &mdash; a comment opened with <code>/**</code> is shown in the Javadoc
                 color of the color scheme. Its tags (<code>@field</code>, <code>@ref</code>, <code>@category</code>,
                 <code>@note</code> and others) are colored and completed, unknown ones are a weak warning; the names
-                behind <code>@ref</code> and <code>@field</code> are checked, completed, navigable and renamed with
-                their declaration.</li>
+                behind <code>@ref</code>, <code>@field</code> and <code>@param</code> are checked, completed, navigable
+                and renamed with their declaration. A tag at a place where it is of no use
+                (<code>@field</code>, <code>@param</code>, <code>@class</code>, <code>@category</code>,
+                <code>@revision</code>) is a warning with a quickfix which removes it.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code>, <code>( )</code> and <code>[ ]</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
                 multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>, their multi-line values, the field list

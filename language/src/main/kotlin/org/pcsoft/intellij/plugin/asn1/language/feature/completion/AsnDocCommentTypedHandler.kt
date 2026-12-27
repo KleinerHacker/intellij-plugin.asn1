@@ -22,11 +22,11 @@ import com.intellij.psi.PsiFile
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
 import org.pcsoft.intellij.plugin.asn1.language.parser.AsnHighlightingLexer
 
-private val TAG_WITH_NAME = Regex("""@(ref|field):?$""", RegexOption.IGNORE_CASE)
+private val TAG_WITH_NAME = Regex("""@(ref|field|param):?$""", RegexOption.IGNORE_CASE)
 
 /**
  * Pops the completion list up automatically inside a documentation comment: behind "@" and behind the blank that
- * follows `@ref` or `@field`, as far as the global "autopopup" setting of the IDE allows it.
+ * follows `@ref`, `@field` or `@param`, as far as the global "autopopup" setting of the IDE allows it.
  */
 class AsnDocCommentTypedHandler : TypedHandlerDelegate() {
     override fun checkAutoPopup(charTyped: Char, project: Project, editor: Editor, file: PsiFile): Result {

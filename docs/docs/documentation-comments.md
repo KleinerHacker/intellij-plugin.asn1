@@ -31,12 +31,12 @@ name is optional.
 | Tag         | Meaning                                           | Checked name |
 |-------------|---------------------------------------------------|--------------|
 | `@field`    | A component, enumeration item, named bit or class field of the documented definition | Yes |
+| `@param`    | The same as `@field`                              | Yes          |
 | `@ref`      | A type, value, class, object or object set of the same module | Yes |
 | `@category` | The subject area                                  | No           |
 | `@note`     | A remark                                          | No           |
 | `@revision` | The history                                       | No           |
 | `@class`    | The name of the described class of values         | No           |
-| `@param`    | A parameter                                       | No           |
 | `@see`      | A related definition or document                  | No           |
 | `@brief`    | The short description                             | No           |
 | `@details`  | The long description                              | No           |
@@ -44,12 +44,24 @@ name is optional.
 Every other tag, `@unit` for example, is reported as a weak warning: it can only be shown natively, without a specific
 arrangement in the documentation.
 
+## Where the Tags Fit
+
+| Tag                      | Of use in front of |
+|--------------------------|--------------------|
+| `@field`, `@param`       | an information object class or a type with components, enumeration items, named bits or named numbers, also through a chain of type references |
+| `@class`                 | a type assignment or an information object class |
+| `@category`, `@revision` | any definition or a module, not a single member |
+| all other known tags     | everything |
+
+At any other place a tag is reported as a warning, with a quick fix which removes it together with its name and
+description. A `SEQUENCE OF` or `SET OF` has no members of its own.
+
 ## Checked Names
 
 The documented definition is the one written directly behind the comment. A comment in front of a module documents the
 module; `@ref` in it names the definitions of this module.
 
-The names behind `@ref` and `@field`
+The names behind `@ref`, `@field` and `@param`
 
 * are reported as errors if nothing of that name exists,
 * lead to the declaration (*Go to Declaration*),
@@ -64,9 +76,10 @@ Inside a documentation comment the completion list offers
 
 * the tags behind `@`,
 * the definitions of the module behind `@ref`,
-* the names which are not described yet behind `@field`.
+* the names which are not described yet behind `@field` and `@param`.
 
-It opens by itself behind `@` and behind the blank that follows `@ref` or `@field`.
+A tag is only offered where it fits. The list opens by itself behind `@` and behind the blank that
+follows `@ref`, `@field` or `@param`.
 
 ## Colors
 

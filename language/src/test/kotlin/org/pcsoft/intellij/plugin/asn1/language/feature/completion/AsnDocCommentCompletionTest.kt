@@ -37,11 +37,41 @@ class AsnDocCommentCompletionTest : BasePlatformTestCase() {
     private val tags = AsnDocTag.entries.map { it.word }
 
     /**
-     * Use case: completion behind "@" at the start of a line.
+     * Use case: completion behind "@" at the start of a line in front of a type assignment with components.
      * Expected: every known tag, nothing else.
      */
     fun testTags() {
-        assertSameElements(complete("/**\n * @<caret>\n */\nA ::= INTEGER"), tags)
+        assertSameElements(complete("/**\n * @<caret>\n */\nA ::= SEQUENCE { a INTEGER }"), tags)
+    }
+
+    /**
+     * Use case: completion behind "@" in front of a type without members.
+     * Expected: `@field` and `@param` are not offered.
+     */
+    fun testNoMemberTagsWithoutMembers() {
+        assertSameElements(complete("/**\n * @<caret>\n */\nA ::= INTEGER"), tags - "field" - "param")
+    }
+
+    /**
+     * Use case: completion behind "@" in front of a component.
+     * Expected: the tags which only fit a definition are not offered.
+     */
+    fun testNoDefinitionTagsInFrontOfAComponent() {
+        val items = complete("A ::= SEQUENCE {\n/**\n * @<caret>\n */\na INTEGER }")
+
+        assertSameElements(items, tags - setOf("field", "param", "class", "category", "revision"))
+    }
+
+    /**
+     * Use case: completion behind `@param`.
+     * Expected: the components not described yet, also not by `@field`.
+     */
+    fun testNamesBehindParam() {
+        val items = complete(
+            "/**\n * @field a\n * @param <caret>\n */\nP ::= SEQUENCE { a INTEGER, b INTEGER, c INTEGER }",
+        )
+
+        assertSameElements(items, "b", "c")
     }
 
     /**

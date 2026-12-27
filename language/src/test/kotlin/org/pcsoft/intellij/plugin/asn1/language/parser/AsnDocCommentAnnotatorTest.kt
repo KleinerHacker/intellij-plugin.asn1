@@ -107,13 +107,80 @@ class AsnDocCommentAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
-     * Use case: `@field` in a comment with nothing behind it, or in front of a type without components.
-     * Expected: the name is reported as unresolved.
+     * Use case: `@field` and `@param` in front of a type without members, of an object, and with nothing behind them.
+     * Expected: each tag is a warning and no error about its name.
      */
-    fun testFieldWithoutDocumentedMembers() {
-        val infos = highlight("/** @field a */ A ::= INTEGER\n/** @field b */")
+    fun testMemberTagsAtAWrongPlace() {
+        val infos = highlight(
+            "/** @field a */ A ::= INTEGER\n/** @param b */ b INTEGER ::= 1\n" +
+                "C ::= CLASS { &c INTEGER }\n/** @field c */ o C ::= { &c 1 }\n/** @param d */",
+        )
 
-        assertEquals(2, errors(infos).size)
+        assertEquals(
+            listOf("field", "param", "field", "param").map { AsnBundle.message("annotator.doc.tag-misplaced", it) },
+            infos.filter { it.severity == HighlightSeverity.WARNING && it.description?.contains("@") == true }
+                .sortedBy { it.startOffset }
+                .map { it.description },
+        )
+        assertEquals(emptyList<String>(), errors(infos))
+    }
+
+    /**
+     * Use case: `@class`, `@category` and `@revision` in front of a type, a class, a value, a component and a module,
+     * and with nothing behind them.
+     * Expected: `@class` only fits a type or class, the other two every definition and a module.
+     */
+    fun testDefinitionTags() {
+        val tags = "/**\n * @class C\n * @category c\n * @revision 1\n */"
+        fun warnings(body: String) = highlight(body)
+            .filter { it.severity == HighlightSeverity.WARNING && it.description?.contains("@") == true }
+            .sortedBy { it.startOffset }
+            .map { it.description }
+
+        val wrongType = AsnBundle.message("annotator.doc.tag-misplaced-type", "class")
+        val wrongDefinitions = listOf("category", "revision")
+            .map { AsnBundle.message("annotator.doc.tag-misplaced-definition", it) }
+
+        assertEquals(emptyList<String>(), warnings("$tags\nA ::= INTEGER"))
+        assertEquals(emptyList<String>(), warnings("$tags\nC ::= CLASS { &c INTEGER }"))
+        assertEquals(listOf(wrongType), warnings("$tags\na INTEGER ::= 1"))
+        assertEquals(listOf(wrongType) + wrongDefinitions, warnings("A ::= SEQUENCE {\n$tags\na INTEGER }"))
+        assertEquals(listOf(wrongType) + wrongDefinitions, warnings(tags))
+
+        myFixture.configureByText("M.asn", "$tags\nM DEFINITIONS ::= BEGIN END")
+        val module = myFixture.doHighlighting(HighlightSeverity.INFORMATION)
+        assertEquals(
+            listOf(wrongType),
+            module.filter { it.severity == HighlightSeverity.WARNING && it.description?.contains("@") == true }
+                .map { it.description },
+        )
+    }
+
+    /**
+     * Use case: `@param` is used like `@field`, and the documented type cannot be followed.
+     * Expected: the name is checked like the one of `@field`; with an unknown type no tag is called misplaced.
+     */
+    fun testParamIsCheckedLikeField() {
+        val infos = highlight("/** @param a\n * @param b */\nA ::= SEQUENCE { a INTEGER }\n/** @field c */ B ::= Missing")
+
+        assertEquals(listOf("a"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE))
+        assertTrue(errors(infos).contains(AsnBundle.message("annotator.doc.field-unresolved", "b")))
+        assertFalse(infos.any { it.description == AsnBundle.message("annotator.doc.tag-misplaced", "field") })
+    }
+
+    /**
+     * Use case: the quick fix of a misplaced tag is applied.
+     * Expected: the tag disappears with its description, the other tags of the comment stay.
+     */
+    fun testQuickFixRemovesTheTag() {
+        myFixture.configureByText(
+            "M.asn",
+            "M DEFINITIONS ::= BEGIN\n/**\n * @param <caret>a: gone\n *   and gone\n * @note stays\n */\nA ::= INTEGER\nEND",
+        )
+
+        myFixture.launchAction(myFixture.findSingleIntention(AsnBundle.message("quickfix.doc.tag.remove", "param")))
+
+        myFixture.checkResult("M DEFINITIONS ::= BEGIN\n/**\n * @note stays\n */\nA ::= INTEGER\nEND")
     }
 
     /**

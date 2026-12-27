@@ -18,6 +18,7 @@ import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.TokenSet
 import com.intellij.psi.util.PsiTreeUtil
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTagPlace
 
 /**
  * Finds what the tags of a documentation comment may refer to. Works on incomplete trees: what is not there simply
@@ -39,6 +40,12 @@ object AsnDocCommentTargetSupport {
 
     private val NAME_TOKENS = TokenSet.create(AsnTypes.IDENTIFIER, AsnTypes.UPPER_REFERENCE)
 
+    private val MEMBER_LISTS = TokenSet.create(
+        AsnTypes.COMPONENT_TYPE_LIST,
+        AsnTypes.ENUMERATION_ITEM_LIST,
+        AsnTypes.NAMED_BIT_LIST,
+    )
+
     /**
      * The definition, component, item, named bit or class field that [comment] documents: the one written directly
      * behind it, only whitespace and further comments may stand between. `null` if there is none.
@@ -55,6 +62,33 @@ object AsnDocCommentTargetSupport {
     }
 
     /**
+     * Whether a tag of use at [place] makes sense in [comment], judged by what the comment documents.
+     */
+    fun fitsAt(comment: PsiElement, place: AsnDocTagPlace): Boolean {
+        if (place == AsnDocTagPlace.ANY) return true
+        if (place == AsnDocTagPlace.MEMBERS) return takesMemberTags(comment)
+        val documented = documentedElementOf(comment)?.node?.elementType
+        return if (place == AsnDocTagPlace.TYPE_DEFINITION) {
+            documented == AsnTypes.TYPE_ASSIGNMENT || documented == AsnTypes.CLASS_ASSIGNMENT
+        } else {
+            ASSIGNMENTS.contains(documented) || (documented == null && moduleBehind(comment) != null)
+        }
+    }
+
+    /**
+     * A class or a type with components, enumeration items, named bits or named numbers; a type which cannot be followed
+     * may have them, too.
+     */
+    private fun takesMemberTags(comment: PsiElement): Boolean {
+        val documented = documentedElementOf(comment) ?: return false
+        if (documented.node?.elementType == AsnTypes.CLASS_ASSIGNMENT) return true
+        val notation = documented.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return false
+        val resolved = AsnTypeResolver.resolve(notation)
+        if (resolved.status != AsnTypeStatus.RESOLVED) return true
+        return resolved.target.node?.getChildren(MEMBER_LISTS)?.isNotEmpty() == true
+    }
+
+    /**
      * The definitions `@ref` may name in [comment], by name: every assignment of the module the comment is written in,
      * or of the module behind it for a comment in front of a module.
      */
@@ -66,7 +100,7 @@ object AsnDocCommentTargetSupport {
     }
 
     /**
-     * The names `@field` may describe in [comment], by name: the components, enumeration items, named bits or class
+     * The names `@field` and `@param` may describe in [comment], by name: the components, enumeration items, named bits or class
      * fields of the documented element.
      */
     fun fieldsOf(comment: PsiElement): List<Pair<String, PsiElement>> {
@@ -93,9 +127,12 @@ object AsnDocCommentTargetSupport {
 
     private fun moduleBodyOf(comment: PsiElement): PsiElement? {
         AsnDefinedValueSupport.ownerModuleBody(comment)?.let { return it }
-        val next = generateSequence(comment.nextSibling) { it.nextSibling }
-            .firstOrNull { it !is PsiWhiteSpace && it !is PsiComment }
-        return next?.takeIf { it.node?.elementType == AsnTypes.MODULE_DEFINITION }
-            ?.node?.findChildByType(AsnTypes.MODULE_BODY)?.psi
+        return moduleBehind(comment)?.node?.findChildByType(AsnTypes.MODULE_BODY)?.psi
     }
+
+    /** The module [comment] stands in front of, or `null` if it stands somewhere else. */
+    private fun moduleBehind(comment: PsiElement): PsiElement? =
+        generateSequence(comment.nextSibling) { it.nextSibling }
+            .firstOrNull { it !is PsiWhiteSpace && it !is PsiComment }
+            ?.takeIf { it.node?.elementType == AsnTypes.MODULE_DEFINITION }
 }

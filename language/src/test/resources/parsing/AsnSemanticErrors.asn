@@ -400,5 +400,16 @@ Doc-Comment-Errors DEFINITIONS ::= BEGIN
      */
     docCommented SEQUENCE { /** -- not a line comment */ a INTEGER /***/ } ::= { a /**/ 1 }
 
+    /**
+     * @param nothing: there is no member here
+     * @class Memberless: a value is no type
+     */
+    memberless INTEGER ::= 1
+
+    MemberDocumented ::= SEQUENCE {
+        /** @revision: 2 */
+        a INTEGER
+    }
+
     /** A documentation comment with nothing behind it */
 END
