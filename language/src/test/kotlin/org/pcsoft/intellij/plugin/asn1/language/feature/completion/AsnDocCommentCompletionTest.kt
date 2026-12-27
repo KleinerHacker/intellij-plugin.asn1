@@ -51,9 +51,15 @@ class AsnDocCommentCompletionTest : BasePlatformTestCase() {
     fun testInlineTag() {
         configure("/** like @<caret> */\nA ::= INTEGER")
 
-        myFixture.completeBasic()
+        // The platform inserts a single item by itself or shows it in the list, both are fine.
+        if (myFixture.completeBasic() != null) {
+            assertEquals(listOf("ref"), myFixture.lookupElementStrings)
+            myFixture.type('\n')
+        }
 
-        myFixture.checkResult(module("/** like @ref <caret> */\nA ::= INTEGER"))
+        val expected = module("/** like @ref <caret> */\nA ::= INTEGER")
+        assertEquals(expected.replace("<caret>", ""), myFixture.file.text)
+        assertEquals(expected.indexOf("<caret>"), myFixture.caretOffset)
     }
 
     /**

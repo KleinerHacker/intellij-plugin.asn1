@@ -13,10 +13,12 @@
 package org.pcsoft.intellij.plugin.asn1.language.parser
 
 import com.intellij.openapi.actionSystem.IdeActions
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiErrorElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileFactory
+import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
@@ -129,19 +131,17 @@ class AsnEditingStabilityIT : BasePlatformTestCase() {
             myFixture.completeBasic()
 
             // A prefix ending in a line break and possibly some indentation has nothing real typed on the new line
-            // yet, so the line still being finished is the one holding the last non-blank character, not an empty
-            // or merely indented one after it.
-            // A trailing line comment is no content either: the error of a still open module is reported in front of
-            // it, at the end of the last real line.
-            var unfinished = prefix.trimEnd(' ', '\t', '\r', '\n')
-            while (unfinished.substring(unfinished.lastIndexOf('\n') + 1).trimStart().startsWith("--")) {
-                unfinished = unfinished.substring(0, unfinished.lastIndexOf('\n').coerceAtLeast(0)).trimEnd(' ', '\t', '\r', '\n')
-            }
-            val currentLineStart = unfinished.lastIndexOf('\n') + 1
+            // yet, so the line still being finished is the one holding the last content, not an empty or merely
+            // indented one after it. Comments are no content either, also an unfinished block comment over several
+            // lines: the error of a still open module is reported in front of them, at the end of the last real line.
+            val text = myFixture.file.text
+            val lastContent = PsiTreeUtil.collectElements(myFixture.file) {
+                it.firstChild == null && it.textLength > 0 && it !is PsiWhiteSpace && it !is PsiComment
+            }.lastOrNull()
+            val currentLineStart = lastContent?.let { text.lastIndexOf('\n', it.textRange.endOffset - 1) + 1 } ?: 0
             // An error element (an empty one for a missing or unexpected token) may start in the white space in front
             // of the token it is reported for, which can be the line break of the previous line, so the first
             // significant character at or behind its start decides.
-            val text = myFixture.file.text
             val leaked = errorsOf(myFixture.file).filter { error ->
                 var start = error.textRange.startOffset
                 while (start < text.length && text[start].isWhitespace()) start++
