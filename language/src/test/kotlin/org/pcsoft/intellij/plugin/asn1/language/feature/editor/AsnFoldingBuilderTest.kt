@@ -560,4 +560,36 @@ class AsnFoldingBuilderTest : BasePlatformTestCase() {
         assertEquals("...", builder.getPlaceholderText(node))
         assertFalse(builder.isCollapsedByDefault(node))
     }
+
+    /**
+     * Use case: a module with documentation comments over several lines, one in front of the module and one in front of
+     * a declaration.
+     * Expected: each comment folds as a whole, shown as the two ends of the comment with an ellipsis, and is expanded.
+     */
+    fun testDocumentationCommentsFold() {
+        val comment = "/**\n   * Doc.\n   * @note x\n   */"
+        val body = "BEGIN\n  $comment\n  a INTEGER ::= 1\nEND"
+
+        assertEquals(
+            listOf(
+                Region(comment, "/**...*/", true),
+                Region(body, "...", true),
+                Region(comment, "/**...*/", true),
+            ),
+            regions("$comment\nTest DEFINITIONS ::= $body"),
+        )
+    }
+
+    /**
+     * Use case: documentation comments in one line, block comments which are no documentation and a documentation
+     * comment which is still being typed.
+     * Expected: none of them has a region.
+     */
+    fun testOtherCommentsDoNotFold() {
+        assertEquals(
+            listOf(Region("BEGIN END", "...", true)),
+            regions("/** one line */\n/*\n plain\n */\nTest DEFINITIONS ::= BEGIN END"),
+        )
+        assertEquals(emptyList<Region>(), regions("/**\n * still typed"))
+    }
 }

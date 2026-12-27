@@ -21,6 +21,7 @@
 
 - **Comment layout.** *Reformat Code* puts the text of a documentation comment on top and its tags below it as a table
   whose texts start in the same column. *Format tags as a table below the text* in the code style turns it off.
+- **Folding.** A documentation comment over several lines can be folded to `/**...*/`; it is expanded by default.
 - **Quick documentation.** *Ctrl+Q* or hovering shows definitions, components, items, named bits, class fields and
   modules with their documentation comment, also where they are used. The comment is Markdown and is shown formatted;
   its tags get sections of their own, and names lead to their declaration.

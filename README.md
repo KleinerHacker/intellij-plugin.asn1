@@ -57,7 +57,8 @@ IDEs.
 
 * Structure view with own icons, view options and marked errors; breadcrumbs; sticky lines for modules, classes and
   nested structures
-* Code folding of modules, structures, values, lists, classes, objects and constraints (collapsed by default)
+* Code folding of documentation comments, modules, structures, values, lists, classes, objects and constraints
+  (collapsed by default)
 
 **Formatting**
 
@@ -145,6 +146,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Structure     | Sticky lines for modules, classes and nested structures                                     | Implemented |
 | Structure     | Folding of modules, structures, values, lists, classes, objects and object sets             | Implemented |
 | Structure     | Folding of constraints (collapsed by default)                                               | Implemented |
+| Structure     | Folding of documentation comments                                                           | Implemented |
 | Formatting    | Module header, module body, spaces, blank lines, indent options                             | Implemented |
 | Formatting    | Layout of lists between braces (one line, wrapped, above a number, always), alignment in columns | Implemented |
 | Formatting    | Objects and object sets in phrases, tags in one line, constraint operators                  | Implemented |

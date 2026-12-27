@@ -149,6 +149,11 @@ becomes
 The layout works for a selection, too. It is turned off with *Format tags as a table below the text* under
 *Settings > Editor > Code Style > ASN.1 > Wrapping and Braces*.
 
+## Folding
+
+A documentation comment over several lines folds as a whole and is then shown as `/**...*/`. It is expanded when a file
+is opened.
+
 ## Quick Documentation
 
 The *quick documentation* (hover or `Ctrl+Q`) of a definition, component, enumeration item, named bit, class field or
