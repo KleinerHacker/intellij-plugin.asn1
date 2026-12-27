@@ -17,8 +17,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocCommentLine
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocMarkdownSpan
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocMarkdownStyle
 
-/** What stands in front of the text of a line: blanks, the opening of the comment or the leading asterisk. */
-private val LINE_OPENING = Regex("""^[ \t]*(?:/\*\*+|\*(?=[ \t\r@]|$))?[ \t]*""")
+/** The sign in front of the text of a line, with the blanks before it: the opening or the leading asterisk. */
+private val LINE_OPENING = Regex("""^[ \t]*(?:/\*\*+|\*(?=[ \t\r@]|$))?""")
 
 /** Stands for a character which takes no further part in the search. */
 private const val MASK = '\u0001'
@@ -46,8 +46,11 @@ object AsnDocMarkdownSupport {
         while (lineStart <= text.length) {
             val lineEnd = text.indexOf('\n', lineStart).let { if (it < 0) text.length else it }
             val end = maxOf(lineStart, minOf(lineEnd, closing))
-            val opening = LINE_OPENING.find(text.subSequence(lineStart, end))?.value?.length ?: 0
-            var start = lineStart + opening
+            val sign = LINE_OPENING.find(text.subSequence(lineStart, end))?.value?.length ?: 0
+            var start = lineStart + sign
+            while (start < end && (text[start] == ' ' || text[start] == '\t')) start++
+            // A line without text keeps the blanks behind the first one, so a caret between two of them stays there.
+            if (start == end) start = minOf(end, lineStart + sign + 1)
             val tag = tags.firstOrNull { it.tagRange.startOffset == start }
             if (tag != null) {
                 start = tag.valueRange?.endOffset ?: tag.tagRange.endOffset

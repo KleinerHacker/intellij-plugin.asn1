@@ -64,6 +64,7 @@ class AsnDocMarkdownEditingTest : BasePlatformTestCase() {
      */
     fun testEmptyPairKeepsTheComment() {
         assertEquals("/** a **|** */", bold("/** a |*/"))
+        assertEquals("/** **|** */", bold("/** | */"))
         assertEquals("/** a/ **|** */", bold("/** a/| */"))
         assertEquals("/**\n * **|**text\n */", bold("/**\n |* text\n */"))
         assertEquals("/**\n * **|**\n */", bold("/**\n *|\n */"))
