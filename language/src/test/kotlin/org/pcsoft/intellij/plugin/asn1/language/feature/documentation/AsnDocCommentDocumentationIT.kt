@@ -12,8 +12,10 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.feature.documentation
 
+import com.intellij.psi.PsiElement
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 
 /**
  * Integration test of the quick documentation over the sample files of the parser.
@@ -21,10 +23,14 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 class AsnDocCommentDocumentationIT : BasePlatformTestCase() {
     private val provider = AsnDocCommentDocumentationProvider()
 
-    private fun documentEveryDeclaration(path: String) {
+    private fun declarationsOf(path: String): Array<PsiElement> {
         val text = checkNotNull(javaClass.getResource(path)) { "missing $path" }.readText().replace("\r\n", "\n")
         myFixture.configureByText("sample.asn", text)
-        val declarations = PsiTreeUtil.collectElements(myFixture.file) { AsnDocumentationSupport.isDocumentable(it) }
+        return PsiTreeUtil.collectElements(myFixture.file) { AsnDocumentationSupport.isDocumentable(it) }
+    }
+
+    private fun documentEveryDeclaration(path: String) {
+        val declarations = declarationsOf(path)
 
         assertTrue(declarations.size > 10)
         for (declaration in declarations) {
@@ -38,6 +44,29 @@ class AsnDocCommentDocumentationIT : BasePlatformTestCase() {
      * Expected: every declaration has one, nothing fails.
      */
     fun testCompleteSample() = documentEveryDeclaration("/parsing/AsnCompleteSyntax.asn")
+
+    /**
+     * Use case: the complete sample is opened to try the quick documentation.
+     * Expected: every kind of declaration has at least one with a comment of its own, and the comments use every
+     * Markdown block the window shows.
+     */
+    fun testCompleteSampleHasAnExampleOfEverything() {
+        val commented = declarationsOf("/parsing/AsnCompleteSyntax.asn")
+            .filter { AsnDocumentationSupport.commentOf(it) != null }
+
+        assertEquals(
+            setOf(
+                AsnTypes.MODULE_DEFINITION, AsnTypes.TYPE_ASSIGNMENT, AsnTypes.VALUE_ASSIGNMENT,
+                AsnTypes.CLASS_ASSIGNMENT, AsnTypes.OBJECT_ASSIGNMENT, AsnTypes.OBJECT_SET_ASSIGNMENT,
+                AsnTypes.COMPONENT_TYPE, AsnTypes.ENUMERATION_ITEM, AsnTypes.NAMED_BIT, AsnTypes.CLASS_FIELD,
+            ),
+            commented.map { it.node.elementType }.toSet(),
+        )
+        val shown = commented.joinToString("") { provider.generateDoc(it, null).orEmpty() }
+        for (markup in listOf("<h2", "<table", "<li", "href=\"psi_element://", "href=\"https://example.org\"")) {
+            assertTrue(markup, shown.contains(markup))
+        }
+    }
 
     /**
      * Use case: the documentation of every declaration of the sample with content mistakes, broken documentation

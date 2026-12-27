@@ -57,7 +57,7 @@ DEFINITIONS
     -- Named bits, with a literal and a referenced bit number
     activeBit INTEGER ::= 1
     status BIT STRING { urgent(0), active(activeBit) } ::= { urgent, active }
-    noStatus BIT STRING { hidden(0) } ::= { }
+    noStatus BIT STRING { /** Never *shown*. */ hidden(0) } ::= { }
     /**
      * A named bit described in its documentation, the number of the other one comes from @ref activeBit.
      * @field urgent: has to be handled first
@@ -73,7 +73,7 @@ DEFINITIONS
      * @field blue the value of @ref blueValue
      */
     colour ENUMERATED { red, green(2), blue(blueValue) } ::= blue
-    signedLevel ENUMERATED { low(-1), zero(0), high(1) } ::= low
+    signedLevel ENUMERATED { /** Below `zero`. */ low(-1), zero(0), high(1) } ::= low
 
     -- Object identifier values
     countryArc INTEGER ::= 840
@@ -83,6 +83,20 @@ DEFINITIONS
 
     -- SEQUENCE with every optionality, every kind of DEFAULT value and nested structured types
     /**
+     * ## Person record
+     *
+     * > Everything the application knows about one person.
+     *
+     * | Component | Unit   |
+     * |-----------|--------|
+     * | `age`     | years  |
+     * | `height`  | metres |
+     *
+     * ```
+     * person := { name "Alice", age 42 }
+     * @note: a line of code is not read as a tag
+     * ```
+     *
      * @brief A person.
      * @details Every optionality and every kind of DEFAULT value, see {@ref defaultLevel}.
      * @category: Persons
@@ -92,10 +106,12 @@ DEFINITIONS
      * @revision: 2
      * @field name: the full name
      * @field age in years
+     * @ref activeBit stands here to show a reference at the start of a line
      */
     person SEQUENCE {
         name UTF8String,
         age INTEGER OPTIONAL,
+        /** The height in **metres**, see {@ref defaultLevel}. */
         height REAL DEFAULT -1.0,
         level INTEGER DEFAULT 1,
         married BOOLEAN DEFAULT FALSE,
@@ -151,12 +167,13 @@ DEFINITIONS
     defaultScore INTEGER ::= 5
     /**
      * The teams.
-     * @field name: the **name** of one team, described for the element type behind OF
-     * @field members
      *
      * Markdown: *italic*, _italic too_, ~~struck~~, `code` and a [link](https://example.org).
      * - a bullet
      * 1. a number
+     *
+     * @field name: the **name** of one team, described for the element type behind OF
+     * @field members
      */
     teams SEQUENCE OF SEQUENCE {
         name UTF8String,
@@ -386,6 +403,7 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     OPERATION ::= CLASS {
         &code INTEGER UNIQUE,
         &name UTF8String OPTIONAL,
+        /** How often the operation is tried again, `3` by default. */
         &retries INTEGER DEFAULT 3,
         &Argument,
         &Result OPTIONAL,
@@ -400,6 +418,10 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     NOTHING ::= CLASS { }
 
     -- Information objects: the raw notation with ampersand fields and the notation of WITH SYNTAX
+    /**
+     * Reads a value.
+     * @note: written in the raw notation
+     */
     rawOperation OPERATION ::= {
         &code 1,
         &name "read",
@@ -428,6 +450,7 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     }
 
     -- Information object sets: objects and sets as elements, union, intersection, exclusion, extension, groups, inline objects
+    /** Every operation, {@ref rawOperation} among them. */
     AllOperations OPERATION ::= { rawOperation | syntaxOperation | minimalOperation }
     SomeOperations OPERATION ::= { rawOperation UNION syntaxOperation }
     SingleOperation OPERATION ::= { minimalOperation }
@@ -445,6 +468,11 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     -- a value assignment, a component type and a SEQUENCE OF element type
     ArgumentType ::= OPERATION.&Argument
     invokeOpcode OPERATION.&code ::= 1
+    /**
+     * A call of an operation of {@ref OPERATION}.
+     * @field opcode: which operation is called
+     * @field argument: what it is called with
+     */
     Invoke ::= SEQUENCE {
         opcode OPERATION.&code,
         argument OPERATION.&Argument

@@ -44,6 +44,15 @@ and reported as a warning. Nothing inside of code is a tag. The colon behind a t
 Every other tag, `@unit` for example, is reported as a weak warning: it can only be shown natively, without a specific
 arrangement in the documentation.
 
+```asn1
+/**
+ * @note the speed is rounded
+ * Not read and warned as misplaced: the @note above, and {@see this}.
+ * Read in a running text: {@ref SpeedValue}.
+ * Code is no tag: `@note`.
+ */
+```
+
 ## Where the Tags Fit
 
 | Tag                      | Of use in front of |
@@ -106,6 +115,32 @@ The *quick documentation* (hover or `Ctrl+Q`) of a definition, component, enumer
 module name shows the declaration, its module and its documentation comment. It works at every place where the name is
 used, too, also behind `@ref` and `@field`. The comment is shown formatted; all of Markdown is understood, also headings,
 tables, quotes and code blocks.
+
+```asn1
+/**
+ * @brief The speed of a vehicle.
+ *
+ * Measured at the **rear axle**, see {@ref SpeedValue}.
+ *
+ * | Value | Meaning    |
+ * |-------|------------|
+ * | 0     | standstill |
+ *
+ * @field value: the measured speed
+ * @note rounded to full units
+ * @see ITU-T X.680
+ */
+Speed ::= SEQUENCE {
+    value      SpeedValue,
+    /** Percentage, `100` is certain. */
+    confidence INTEGER (1..100)
+}
+
+SpeedValue ::= INTEGER (0..16383)
+```
+
+`Ctrl+Q` on `Speed` shows the brief description, the text with its table and link, and the sections *Fields*, *Note* and
+*See also*. On `value` it shows what `@field value` says, on `confidence` its own comment.
 
 | Written                                    | Shown                                                |
 |--------------------------------------------|------------------------------------------------------|

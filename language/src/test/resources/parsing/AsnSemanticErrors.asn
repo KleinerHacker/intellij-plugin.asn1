@@ -413,5 +413,11 @@ Doc-Comment-Errors DEFINITIONS ::= BEGIN
         a INTEGER
     }
 
+    /**
+     * Tags in a running text, like @note or {@see this}, are not read there.
+     * @note behind a tag a further one, @param x, is not read either
+     */
+    runningText INTEGER ::= 2
+
     /** A documentation comment with nothing behind it */
 END
