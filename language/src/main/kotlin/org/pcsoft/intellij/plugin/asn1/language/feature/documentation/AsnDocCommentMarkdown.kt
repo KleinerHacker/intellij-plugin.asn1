@@ -136,8 +136,9 @@ object AsnDocCommentMarkdown {
 
     private fun indentOf(line: String): Int = line.takeWhile { it == ' ' || it == '\t' }.length
 
+    /** The lines without empty ones around them and without the blank in front of the end of the comment. */
     private fun joined(lines: List<String>): String =
-        lines.dropWhile(String::isBlank).dropLastWhile(String::isBlank).joinToString("\n")
+        lines.dropWhile(String::isBlank).dropLastWhile(String::isBlank).joinToString("\n").trimEnd()
 
     private fun blocks(parts: List<String>): String = parts.filter(String::isNotBlank).joinToString("\n\n")
 }
