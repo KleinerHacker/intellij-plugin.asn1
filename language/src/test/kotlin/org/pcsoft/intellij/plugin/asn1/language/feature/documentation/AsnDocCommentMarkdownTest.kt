@@ -71,14 +71,14 @@ class AsnDocCommentMarkdownTest : BasePlatformTestCase() {
 
     /**
      * Use case: tags with a name, one of them over two lines, one without a description.
-     * Expected: the name is kept apart from the description.
+     * Expected: the name is kept apart from the description, the indentation of the second line is not part of it.
      */
     fun testNamesBehindTags() {
         val content = content("/** @field value: the speed\n *   in metres\n * @param confidence\n * @ref Speed for details */")
 
         assertEquals(
             listOf(
-                AsnDocTagText(AsnDocTag.FIELD, "field", "value", "the speed\n  in metres"),
+                AsnDocTagText(AsnDocTag.FIELD, "field", "value", "the speed\nin metres"),
                 AsnDocTagText(AsnDocTag.PARAM, "param", "confidence", ""),
                 AsnDocTagText(AsnDocTag.REF, "ref", "Speed", "for details"),
             ),

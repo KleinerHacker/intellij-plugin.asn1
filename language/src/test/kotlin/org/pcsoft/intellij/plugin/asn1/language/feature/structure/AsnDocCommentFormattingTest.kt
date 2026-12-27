@@ -163,6 +163,25 @@ class AsnDocCommentFormattingTest : BasePlatformTestCase() {
     )
 
     /**
+     * Use case: a list starts behind its tag, its sub item is indented by two blanks only.
+     * Expected: it stays a sub item and moves into the column of the texts.
+     */
+    fun testListStartingBehindATagKeepsItsSubItems() = assertLaidOut(
+        """
+        /**
+         * @note - a
+         *   - b
+         */
+        """.trimIndent(),
+        """
+        /**
+         * @note  - a
+         *          - b
+         */
+        """.trimIndent(),
+    )
+
+    /**
      * Use case: a tag has code which is indented behind an empty line.
      * Expected: it stays indented by four blanks within the column, so it stays code.
      */

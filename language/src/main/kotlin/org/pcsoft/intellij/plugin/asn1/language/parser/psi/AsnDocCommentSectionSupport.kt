@@ -24,6 +24,7 @@ object AsnDocCommentSectionSupport {
     private val OPENING = Regex("""^[ \t]*/\*\*+[ \t]?""")
     private val ASTERISK = Regex("""^[ \t]*\*(?=[ \t@]|$)[ \t]?""")
     private val CLOSING_ASTERISKS = Regex("""(?<=[ \t\n])\*+$""")
+    private val LIST_ITEM = Regex("""^([-+*]|\d{1,9}[.)])[ \t]""")
 
     /** How far a line behind an empty one is indented to be code in Markdown. */
     private const val CODE_INDENT = 4
@@ -96,8 +97,9 @@ object AsnDocCommentSectionSupport {
 
     /**
      * The blanks of the following lines of [draft] which are layout: up to the column of the text of the first line if
-     * all of them reach it, else what they have in common, but nothing if that would turn indented code into text. The
-     * text of `@brief` and `@details` has no column, the text in front of the tags is taken as it is.
+     * all of them reach it, else what they have in common, but nothing if that would turn indented code into text or the
+     * sub items of a list which starts behind the tag into items of their own. The text of `@brief` and `@details` has
+     * no column unless it is such a list, the text in front of the tags is taken as it is.
      */
     private fun layoutIndentOf(body: String, draft: Draft): Int {
         val tag = draft.tag ?: return 0
@@ -105,7 +107,9 @@ object AsnDocCommentSectionSupport {
         val common = lines.drop(1).filter(String::isNotBlank).minOfOrNull(::indentOf) ?: return 0
         val column = draft.column ?: return common
         val running = tag.tag == AsnDocTag.BRIEF || tag.tag == AsnDocTag.DETAILS
-        if (!running && common >= column) return column
+        val list = LIST_ITEM.containsMatchIn(lines.first())
+        if (common >= column && (!running || list)) return column
+        if (list) return 0
         val code = lines.zipWithNext().any { (previous, line) ->
             previous.isBlank() && line.isNotBlank() && indentOf(line) >= CODE_INDENT
         }
