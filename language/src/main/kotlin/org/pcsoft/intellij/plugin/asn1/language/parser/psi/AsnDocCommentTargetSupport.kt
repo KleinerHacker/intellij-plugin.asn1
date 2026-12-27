@@ -76,16 +76,31 @@ object AsnDocCommentTargetSupport {
     }
 
     /**
-     * A class or a type with components, enumeration items, named bits or named numbers; a type which cannot be followed
-     * may have them, too.
+     * A class or a type with components, enumeration items, named bits or named numbers, for a `SEQUENCE OF` or
+     * `SET OF` the element type; a type which cannot be followed may have them, too.
      */
     private fun takesMemberTags(comment: PsiElement): Boolean {
         val documented = documentedElementOf(comment) ?: return false
         if (documented.node?.elementType == AsnTypes.CLASS_ASSIGNMENT) return true
         val notation = documented.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return false
-        val resolved = AsnTypeResolver.resolve(notation)
-        if (resolved.status != AsnTypeStatus.RESOLVED) return true
-        return resolved.target.node?.getChildren(MEMBER_LISTS)?.isNotEmpty() == true
+        val type = memberTypeOf(notation) ?: return true
+        return type.node?.getChildren(MEMBER_LISTS)?.isNotEmpty() == true
+    }
+
+    /**
+     * The type notation whose members the type [notation] has: the end of its reference chain and, for a `SEQUENCE OF`
+     * or `SET OF`, the one of its element type, over any number of levels. `null` if it cannot be followed: a reference
+     * names nothing or the types refer to each other endlessly.
+     */
+    private fun memberTypeOf(notation: PsiElement): PsiElement? {
+        val visited = HashSet<PsiElement>()
+        var current = notation
+        while (visited.add(current)) {
+            val resolved = AsnTypeResolver.resolve(current)
+            if (resolved.status != AsnTypeStatus.RESOLVED) return null
+            current = AsnCollectionTypeSupport.elementTypeNotationOf(resolved.target) ?: return resolved.target
+        }
+        return null
     }
 
     /**
@@ -100,8 +115,8 @@ object AsnDocCommentTargetSupport {
     }
 
     /**
-     * The names `@field` and `@param` may describe in [comment], by name: the components, enumeration items, named bits or class
-     * fields of the documented element.
+     * The names `@field` and `@param` may describe in [comment], by name: the components, enumeration items, named bits
+     * or class fields of the documented element, for a `SEQUENCE OF` or `SET OF` those of its element type.
      */
     fun fieldsOf(comment: PsiElement): List<Pair<String, PsiElement>> {
         val documented = documentedElementOf(comment) ?: return emptyList()
@@ -111,7 +126,7 @@ object AsnDocCommentTargetSupport {
             }
         }
         val notation = documented.node?.findChildByType(AsnTypes.TYPE_NOTATION)?.psi ?: return emptyList()
-        val type = AsnTypeResolver.effective(notation).node ?: return emptyList()
+        val type = memberTypeOf(notation)?.node ?: return emptyList()
 
         val components = type.findChildByType(AsnTypes.COMPONENT_TYPE_LIST)?.psi
             ?.let(AsnComponentTypeSupport::componentTypesOf).orEmpty()

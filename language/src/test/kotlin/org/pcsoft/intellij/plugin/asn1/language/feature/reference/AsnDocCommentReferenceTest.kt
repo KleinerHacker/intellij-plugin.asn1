@@ -48,6 +48,21 @@ class AsnDocCommentReferenceTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a component of the element type of a `SEQUENCE OF` is renamed.
+     * Expected: the name behind `@field` in front of the collection follows.
+     */
+    fun testRenameComponentOfTheElementType() {
+        myFixture.configureByText(
+            "M.asn",
+            module("/** @field a */\nItems ::= SEQUENCE OF Item\nItem ::= SEQUENCE { <caret>a INTEGER }"),
+        )
+
+        myFixture.renameElementAtCaret("b")
+
+        myFixture.checkResult(module("/** @field b */\nItems ::= SEQUENCE OF Item\nItem ::= SEQUENCE { b INTEGER }"))
+    }
+
+    /**
      * Use case: a type named twice in one documentation comment is renamed.
      * Expected: the declaration, its use and both names in the comment are changed, other names stay.
      */

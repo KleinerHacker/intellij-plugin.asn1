@@ -54,7 +54,8 @@ arrangement in the documentation.
 | all other known tags     | everything |
 
 At any other place a tag is reported as a warning, with a quick fix which removes it together with its name and
-description. A `SEQUENCE OF` or `SET OF` has no members of its own.
+description. For a `SEQUENCE OF` or `SET OF` the type behind `OF` counts: `@field` describes the members of the element
+type, over any number of levels.
 
 ## Checked Names
 

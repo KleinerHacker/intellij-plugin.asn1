@@ -18,7 +18,8 @@
 #### Documentation comments
 
 - **Completion of tags and names.** Behind `@` the tags, behind `@ref` the definitions of the module and behind `@field`
-  or `@param` the components, items, named bits or class fields which are not described yet.
+  or `@param` the components, items, named bits or class fields which are not described yet. For a `SEQUENCE OF` or
+  `SET OF` these are the ones of the element type.
 - **Checked names.** A name behind `@ref`, `@field` or `@param` which resolves to nothing is reported as error; the
   others lead to their declaration and follow its rename. A tag the plugin does not know is reported as weak warning.
 - **Checked places.** A tag at a place where it is of no use is reported as warning, with a quick fix which removes it:

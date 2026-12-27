@@ -107,6 +107,40 @@ class AsnDocCommentAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: `@field` in front of a `SEQUENCE OF` or `SET OF`, nested, with a named element, with a referenced element
+     * type and behind a reference to the collection.
+     * Expected: the members of the element type behind `OF` are found.
+     */
+    fun testFieldsOfTheElementType() {
+        val infos = highlight(
+            "Item ::= SEQUENCE { a INTEGER }\n" +
+                "/** @field a */ Items ::= SEQUENCE OF Item\n" +
+                "/** @field b */ Nested ::= SEQUENCE SIZE (1..2) OF SET OF SEQUENCE { b INTEGER }\n" +
+                "/** @field c */ Named ::= SET OF entry CHOICE { c INTEGER }\n" +
+                "/** @field red */ Colours ::= SEQUENCE OF ENUMERATED { red }\n" +
+                "/** @field a */ Alias ::= Items",
+        )
+
+        assertEquals(emptyList<String>(), errors(infos))
+        assertEquals(listOf("a", "b", "c", "red", "a"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE))
+        assertFalse(infos.any { it.description == AsnBundle.message("annotator.doc.tag-misplaced", "field") })
+    }
+
+    /**
+     * Use case: a `SEQUENCE OF` with elements without members, and collections which refer to each other endlessly.
+     * Expected: the first is a misplaced tag; the others end without failure and are not called misplaced.
+     */
+    fun testCollectionsWithoutMembers() {
+        val misplaced = AsnBundle.message("annotator.doc.tag-misplaced", "field")
+
+        assertTrue(highlight("/** @field a */ A ::= SEQUENCE OF INTEGER").any { it.description == misplaced })
+        assertFalse(highlight("/** @field a */ A ::= SEQUENCE OF A").any { it.description == misplaced })
+        assertFalse(
+            highlight("/** @field a */ A ::= SEQUENCE OF B\nB ::= SET OF A").any { it.description == misplaced },
+        )
+    }
+
+    /**
      * Use case: `@field` and `@param` in front of a type without members, of an object, and with nothing behind them.
      * Expected: each tag is a warning and no error about its name.
      */
