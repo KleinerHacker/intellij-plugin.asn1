@@ -25,18 +25,23 @@ import org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnDocCommentR
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentTargetSupport
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocMarkdownSupport
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocMarkdownStyle
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTagPlace
 
 /**
- * Colors the tags of a documentation comment and the names behind `@ref`, `@field` and `@param`, warns about unknown
- * tags and about tags at a place where they are of no use (see [AsnDocTagPlace]), and reports names that resolve to
- * nothing.
+ * Highlights the Markdown of a documentation comment, colors its tags and the names behind `@ref`, `@field` and
+ * `@param`, warns about unknown tags and about tags at a place where they are of no use (see [AsnDocTagPlace]), and
+ * reports names that resolve to nothing.
  */
 class AsnDocCommentAnnotator : Annotator, DumbAware {
-    /** Checks every tag of a block comment; a comment which documents nothing has none. */
+    /** Highlights and checks a block comment; a comment which documents nothing has neither Markdown nor tags. */
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
         if (element !is AsnBlockComment) return
+        for (span in AsnDocMarkdownSupport.spansOf(element.text)) {
+            color(holder, span.range.shiftRight(element.textRange.startOffset), keyOf(span.style))
+        }
         val tags = AsnDocCommentSupport.tagsOf(element.text)
         if (tags.isEmpty()) return
 
@@ -83,6 +88,14 @@ class AsnDocCommentAnnotator : Annotator, DumbAware {
                     .create()
             }
         }
+    }
+
+    private fun keyOf(style: AsnDocMarkdownStyle): TextAttributesKey = when (style) {
+        AsnDocMarkdownStyle.BOLD -> AsnSyntaxHighlighter.DOC_COMMENT_BOLD
+        AsnDocMarkdownStyle.ITALIC -> AsnSyntaxHighlighter.DOC_COMMENT_ITALIC
+        AsnDocMarkdownStyle.STRIKETHROUGH -> AsnSyntaxHighlighter.DOC_COMMENT_STRIKETHROUGH
+        AsnDocMarkdownStyle.CODE -> AsnSyntaxHighlighter.DOC_COMMENT_CODE
+        AsnDocMarkdownStyle.LINK -> AsnSyntaxHighlighter.DOC_COMMENT_LINK
     }
 
     private fun color(holder: AnnotationHolder, range: TextRange, key: TextAttributesKey) {

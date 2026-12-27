@@ -151,8 +151,12 @@ DEFINITIONS
     defaultScore INTEGER ::= 5
     /**
      * The teams.
-     * @field name: the name of one team, described for the element type behind OF
+     * @field name: the **name** of one team, described for the element type behind OF
      * @field members
+     *
+     * Markdown: *italic*, _italic too_, ~~struck~~, `code` and a [link](https://example.org).
+     * - a bullet
+     * 1. a number
      */
     teams SEQUENCE OF SEQUENCE {
         name UTF8String,

@@ -41,4 +41,27 @@
             <option name="FONT_TYPE" value="3"/>
         </value>
     </option>
+    <!-- The Markdown of a documentation comment keeps the color of the comment and changes the font. -->
+    <option name="ASN1_DOC_COMMENT_BOLD">
+        <value>
+            <option name="FONT_TYPE" value="1"/>
+        </value>
+    </option>
+    <option name="ASN1_DOC_COMMENT_ITALIC">
+        <value>
+            <option name="FONT_TYPE" value="2"/>
+        </value>
+    </option>
+    <option name="ASN1_DOC_COMMENT_STRIKETHROUGH">
+        <value>
+            <option name="EFFECT_COLOR" value="6e6e6e"/>
+            <option name="EFFECT_TYPE" value="3"/>
+        </value>
+    </option>
+    <option name="ASN1_DOC_COMMENT_LINK">
+        <value>
+            <option name="EFFECT_COLOR" value="2e6da4"/>
+            <option name="EFFECT_TYPE" value="1"/>
+        </value>
+    </option>
 </attributes>

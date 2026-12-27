@@ -74,6 +74,9 @@
                 and renamed with their declaration. A tag at a place where it is of no use
                 (<code>@field</code>, <code>@param</code>, <code>@class</code>, <code>@category</code>,
                 <code>@revision</code>) is a warning with a quickfix which removes it.</li>
+            <li><b>Formatting toolbar</b> &mdash; the Markdown of a documentation comment (bold, italic, code,
+                strikethrough, lists and links) is highlighted. A toolbar above the line of the caret or the selection
+                writes and removes it.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code>, <code>( )</code> and <code>[ ]</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
                 multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>, their multi-line values, the field list

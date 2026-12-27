@@ -38,7 +38,8 @@ A reference is colored like what it refers to, so a name reads the same at its d
 ## Documentation Comments
 
 A block comment opened with `/**` gets the Javadoc color of the color scheme, its tags and the names behind `@ref` and
-`@field` have colors of their own. See [Documentation Comments](documentation-comments.md).
+`@field` have colors of their own. Its Markdown is highlighted and can be written with a formatting toolbar. See
+[Documentation Comments](documentation-comments.md).
 
 ## Errors and Hints
 

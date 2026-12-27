@@ -14,8 +14,13 @@
 - **Documentation tags.** The tags of a documentation comment (`@field`, `@ref`, `@category`, `@note`, `@revision`,
   `@class`, `@param`, `@see`, `@brief`, `@details`) and the names behind `@ref`, `@field` and `@param` have colors of
   their own.
+- **Markdown.** Bold, italic, struck through text, code and links of a documentation comment are highlighted, each with
+  its own entry in the color settings.
 
 #### Documentation comments
+
+- **Formatting toolbar.** As soon as the caret stands in a documentation comment, a toolbar above its line or above the
+  selection writes bold, italic, code, strikethrough, bullet and numbered lists and links, and removes them again.
 
 - **Completion of tags and names.** Behind `@` the tags, behind `@ref` the definitions of the module and behind `@field`
   or `@param` the components, items, named bits or class fields which are not described yet. For a `SEQUENCE OF` or

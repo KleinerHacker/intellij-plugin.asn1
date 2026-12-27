@@ -222,5 +222,30 @@
 
         <lang.documentationProvider language="ASN.1"
                                     implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocumentationProvider"/>
+
+        <!-- The formatting toolbar of documentation comments. -->
+        <editorFactoryListener
+                implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocCommentToolbarListener"/>
+        <editorActionHandler action="EditorEscape" order="first"
+                             implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocCommentToolbarEscapeHandler"/>
     </extensions>
+
+    <actions resource-bundle="messages.AsnBundle">
+        <group id="ASN1.DocComment.Formatting">
+            <action id="ASN1.DocComment.Bold"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocBoldAction"/>
+            <action id="ASN1.DocComment.Italic"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocItalicAction"/>
+            <action id="ASN1.DocComment.Code"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocCodeAction"/>
+            <action id="ASN1.DocComment.Strikethrough"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocStrikethroughAction"/>
+            <action id="ASN1.DocComment.BulletList"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocBulletListAction"/>
+            <action id="ASN1.DocComment.NumberedList"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocNumberedListAction"/>
+            <action id="ASN1.DocComment.Link"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocLinkAction"/>
+        </group>
+    </actions>
 </idea-plugin>

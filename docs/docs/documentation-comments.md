@@ -71,6 +71,35 @@ The names behind `@ref`, `@field` and `@param`
 A name in a documentation comment is no use: a definition which is only named there is still reported as unused. A
 `@field` follows the chain of type references, so it also finds the components of `A ::= B`.
 
+## Formatting
+
+The text of a documentation comment is Markdown. X.680 says nothing about it; the form follows the comments of published
+modules. The plugin highlights these formats and keeps their characters visible:
+
+| Written            | Shown as      |
+|--------------------|---------------|
+| `**text**`         | bold          |
+| `*text*`, `_text_` | italic        |
+| `~~text~~`         | struck through |
+| `` `text` ``       | code          |
+| `[text](address)`  | a link        |
+
+A format ends in the line it starts in, and nothing inside of code is formatted.
+
+### Formatting Toolbar
+
+As soon as the caret stands in a documentation comment, a toolbar appears above its line, above a selection if there
+is one. It has buttons for bold, italic, code, strikethrough, bullet list, numbered list and link. The same can always be
+typed by hand.
+
+* With a selection the text is enclosed in the characters, line by line. The same button removes them again.
+* Without a selection an empty pair is written with the caret in its middle; the button removes an empty pair, too.
+* The list buttons change the selected lines or the line of the caret; a line with a tag stays as it is.
+* A link turns the selection into `[selection](url)` with `url` selected; without a selection the caret stands in `[]`.
+
+The leading asterisks, the tags and the ends of the comment are never changed. Each use is one step to undo. *Escape*
+hides the toolbar until the caret leaves the comment.
+
 ## Completion
 
 Inside a documentation comment the completion list offers
@@ -84,10 +113,11 @@ follows `@ref`, `@field` or `@param`.
 
 ## Colors
 
-*Settings → Editor → Color Scheme → ASN.1 → Comments* has the entries *Documentation comment*, *Documentation tag* and
-*Documentation tag value*.
+*Settings → Editor → Color Scheme → ASN.1 → Comments* has the entries *Documentation comment*, *Documentation tag*,
+*Documentation tag value* and one for each format: bold text, italic text, struck through text, code and link.
 
 ## Not supported yet
 
-* The tags are not shown in the quick documentation
+* The tags and the Markdown are not shown in the quick documentation
+* Underlined text: Markdown has no way to write it
 * `@ref` to definitions of other modules or files

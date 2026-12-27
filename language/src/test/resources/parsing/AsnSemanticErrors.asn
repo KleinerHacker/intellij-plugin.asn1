@@ -397,6 +397,7 @@ Doc-Comment-Errors DEFINITIONS ::= BEGIN
      * @field
      * @ref
      * /* nested */
+     * **unclosed `markdown [and](
      */
     docCommented SEQUENCE { /** -- not a line comment */ a INTEGER /***/ } ::= { a /**/ 1 }
 

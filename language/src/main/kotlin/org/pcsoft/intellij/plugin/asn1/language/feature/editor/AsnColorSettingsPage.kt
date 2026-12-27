@@ -53,6 +53,26 @@ class AsnColorSettingsPage : ColorSettingsPage {
             AsnBundle.message("color-settings.doc-tag-value"),
             AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE,
         ),
+        AttributesDescriptor(
+            AsnBundle.message("color-settings.doc-bold"),
+            AsnSyntaxHighlighter.DOC_COMMENT_BOLD,
+        ),
+        AttributesDescriptor(
+            AsnBundle.message("color-settings.doc-italic"),
+            AsnSyntaxHighlighter.DOC_COMMENT_ITALIC,
+        ),
+        AttributesDescriptor(
+            AsnBundle.message("color-settings.doc-strikethrough"),
+            AsnSyntaxHighlighter.DOC_COMMENT_STRIKETHROUGH,
+        ),
+        AttributesDescriptor(
+            AsnBundle.message("color-settings.doc-code"),
+            AsnSyntaxHighlighter.DOC_COMMENT_CODE,
+        ),
+        AttributesDescriptor(
+            AsnBundle.message("color-settings.doc-link"),
+            AsnSyntaxHighlighter.DOC_COMMENT_LINK,
+        ),
         AttributesDescriptor(AsnBundle.message("color-settings.operator"), AsnSyntaxHighlighter.OPERATOR),
         AttributesDescriptor(AsnBundle.message("color-settings.braces"), AsnSyntaxHighlighter.BRACES),
         AttributesDescriptor(AsnBundle.message("color-settings.comma"), AsnSyntaxHighlighter.COMMA),
@@ -90,6 +110,7 @@ class AsnColorSettingsPage : ColorSettingsPage {
              * A documentation comment, see <doctag>@ref</doctag> <doctagvalue>Level</doctagvalue>.
              * <doctag>@field</doctag> <doctagvalue>admin</doctagvalue>: whether the person is an administrator
              * <doctag>@category</doctag>: Persons
+             * <docbold>**bold**</docbold>, <docitalic>*italic*</docitalic>, <docstrike>~~struck~~</docstrike>, <doccode>`code`</doccode>, <doclink>[link](https://example.org)</doclink>
              */
 
             <value>myOid</value> <builtin>OBJECT IDENTIFIER</builtin> ::= { <arc>iso</arc>(1) 3 6 }
@@ -113,6 +134,11 @@ class AsnColorSettingsPage : ColorSettingsPage {
         """.trimIndent()
 
         val TAGS: Map<String, TextAttributesKey> = mapOf(
+            "docbold" to AsnSyntaxHighlighter.DOC_COMMENT_BOLD,
+            "docitalic" to AsnSyntaxHighlighter.DOC_COMMENT_ITALIC,
+            "docstrike" to AsnSyntaxHighlighter.DOC_COMMENT_STRIKETHROUGH,
+            "doccode" to AsnSyntaxHighlighter.DOC_COMMENT_CODE,
+            "doclink" to AsnSyntaxHighlighter.DOC_COMMENT_LINK,
             "doctag" to AsnSyntaxHighlighter.DOC_COMMENT_TAG,
             "doctagvalue" to AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE,
             "module" to AsnSyntaxHighlighter.MODULE_NAME,

@@ -107,6 +107,21 @@ class AsnDocCommentAnnotatorTest : BasePlatformTestCase() {
     }
 
     /**
+     * Use case: a documentation comment and an ordinary block comment with Markdown.
+     * Expected: the formats of the documentation comment are highlighted, nothing is reported.
+     */
+    fun testMarkdownIsHighlighted() {
+        val infos = highlight("/** **b** *i* ~~s~~ `c` [l](u) */\n/* **no** */\nA ::= INTEGER")
+
+        assertEquals(emptyList<String>(), errors(infos))
+        assertEquals(listOf("**b**"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_BOLD))
+        assertEquals(listOf("*i*"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_ITALIC))
+        assertEquals(listOf("~~s~~"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_STRIKETHROUGH))
+        assertEquals(listOf("`c`"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_CODE))
+        assertEquals(listOf("[l](u)"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_LINK))
+    }
+
+    /**
      * Use case: `@field` in front of a `SEQUENCE OF` or `SET OF`, nested, with a named element, with a referenced element
      * type and behind a reference to the collection.
      * Expected: the members of the element type behind `OF` are found.

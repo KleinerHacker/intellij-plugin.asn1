@@ -93,6 +93,41 @@ class AsnSyntaxHighlighter : SyntaxHighlighterBase() {
             DefaultLanguageHighlighterColors.DOC_COMMENT_TAG_VALUE,
         )
 
+        /** Bold text of the Markdown of a documentation comment. */
+        @JvmField
+        val DOC_COMMENT_BOLD: TextAttributesKey = createTextAttributesKey(
+            "ASN1_DOC_COMMENT_BOLD",
+            DefaultLanguageHighlighterColors.DOC_COMMENT,
+        )
+
+        /** Italic text of the Markdown of a documentation comment. */
+        @JvmField
+        val DOC_COMMENT_ITALIC: TextAttributesKey = createTextAttributesKey(
+            "ASN1_DOC_COMMENT_ITALIC",
+            DefaultLanguageHighlighterColors.DOC_COMMENT,
+        )
+
+        /** Struck through text of the Markdown of a documentation comment. */
+        @JvmField
+        val DOC_COMMENT_STRIKETHROUGH: TextAttributesKey = createTextAttributesKey(
+            "ASN1_DOC_COMMENT_STRIKETHROUGH",
+            DefaultLanguageHighlighterColors.DOC_COMMENT,
+        )
+
+        /** Code of the Markdown of a documentation comment. */
+        @JvmField
+        val DOC_COMMENT_CODE: TextAttributesKey = createTextAttributesKey(
+            "ASN1_DOC_COMMENT_CODE",
+            DefaultLanguageHighlighterColors.DOC_COMMENT_MARKUP,
+        )
+
+        /** A link of the Markdown of a documentation comment. */
+        @JvmField
+        val DOC_COMMENT_LINK: TextAttributesKey = createTextAttributesKey(
+            "ASN1_DOC_COMMENT_LINK",
+            DefaultLanguageHighlighterColors.DOC_COMMENT,
+        )
+
         /**
          * Keywords such as `DEFINITIONS`, `BEGIN`, `AUTOMATIC` or the tag classes `UNIVERSAL`, `APPLICATION` and
          * `PRIVATE`.
