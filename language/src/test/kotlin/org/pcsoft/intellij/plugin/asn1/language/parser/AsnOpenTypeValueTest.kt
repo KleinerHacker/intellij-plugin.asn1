@@ -44,7 +44,7 @@ class AsnOpenTypeValueTest : BasePlatformTestCase() {
         for (value in listOf(
             "INTEGER : 5", "NULL : NULL", "BOOLEAN : TRUE", "Color : red", "OCTET STRING : '00'H",
             "[0] INTEGER : 5", "INTEGER (0..9) : 5", "SEQUENCE OF INTEGER : { 1, 2 }", "SEQUENCE OF INTEGER : { 1 }",
-            "SEQUENCE { a INTEGER } : { a 1 }",
+            "SEQUENCE { a INTEGER } : { a 1 }", "CHOICE { a INTEGER } : a : 1", "ENUMERATED { e } : e",
         )) {
             val body = "x Argument ::= $value y INTEGER ::= 4 t Argument ::= INTEGER : y"
             assertEquals(value, emptyList<String>(), parserErrors(body))
@@ -58,7 +58,8 @@ class AsnOpenTypeValueTest : BasePlatformTestCase() {
      */
     fun testNestedOpenTypeValues() {
         val body = "S ::= SEQUENCE { a Argument DEFAULT INTEGER : 1 } L ::= SEQUENCE OF Argument " +
-            "s S ::= { a BOOLEAN : TRUE } l L ::= { INTEGER : 1, BOOLEAN : FALSE }"
+            "s S ::= { a BOOLEAN : TRUE } l L ::= { INTEGER : 1, BOOLEAN : FALSE } " +
+            "F ::= SEQUENCE OF OPERATION.&Argument f F ::= { INTEGER : 1 }"
         assertEquals(emptyList<String>(), parserErrors(body))
         assertEquals(emptyList<String>(), errors(body))
     }

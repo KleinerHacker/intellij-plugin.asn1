@@ -377,7 +377,8 @@ namedBitList ::= LBRACE namedBit (<<listSeparator>> namedBit)* <<noTrailingComma
 // LBRACE is a stop token for the same reason: inside a value list, a "{" behind a closed list is the next element,
 // whose missing comma is reported by valueSeparator.
 private namedBitListRecover ::= !(RBRACE | LBRACE | DEFINITIONS | ASSIGN | BEGIN | END | IDENTIFIER | UPPER_REFERENCE
-                                 | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | constraintFollower)
+                                 | COMMA | OPTIONAL_KEYWORD | DEFAULT_KEYWORD | constraintFollower
+                                 | <<isColonBehindOpenType>>)
 
 // A single named bit: a name and its bit position. The mixin implements PsiNameIdentifierOwner so the name can be
 // renamed and resolved to from a NamedBitList value (namedBitValueRef).
@@ -435,7 +436,7 @@ private anyValue ::= (&<<isOpenTypeValueStart>> openTypeValue)
 // X.681 clause 14.6: the value of an open type names its type in front of the value, e.g. INTEGER : 5. Tried first,
 // since a type may start like a value (NULL : NULL). Whether the declared type takes such a value is checked by the
 // annotator.
-openTypeValue ::= typeNotation COLON valueNotation { pin=2 }
+openTypeValue ::= <<inOpenTypeValue typeNotation>> COLON valueNotation { pin=2 }
 
 // X.680 clauses 25/27: the value of a SEQUENCE OF/SET OF, e.g. { 1, 2 } or, for a named element type,
 // { port 80, port 443 }. Every element is an ordinary valueNotation again, so lists nest to any depth. Separator and

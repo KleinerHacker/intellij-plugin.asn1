@@ -99,6 +99,32 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     private val IN_TYPE_ASSIGNMENT = Key.create<Boolean>("asn.in.type.assignment")
 
     /**
+     * Parses the [type] in front of the value of an open type (X.681 clause 14.6) and remembers that the builder is
+     * inside one, so [isColonBehindOpenType] keeps the `:` behind a list of that type.
+     */
+    @JvmStatic
+    fun inOpenTypeValue(builder: PsiBuilder, level: Int, type: Parser): Boolean {
+        val outer = builder.getUserData(IN_OPEN_TYPE_VALUE)
+        builder.putUserData(IN_OPEN_TYPE_VALUE, true)
+        try {
+            return type.parse(builder, level)
+        } finally {
+            builder.putUserData(IN_OPEN_TYPE_VALUE, outer)
+        }
+    }
+
+    /**
+     * Whether the current token is the `:` of the value of an open type, at which the recovery behind a list of its
+     * type has to stop (`SEQUENCE { a INTEGER } : { a 1 }`). Everywhere else a `:` behind a list stays part of the
+     * recovery, e.g. the one of a broken `::=`.
+     */
+    @JvmStatic
+    fun isColonBehindOpenType(builder: PsiBuilder, level: Int): Boolean =
+        builder.tokenType == AsnTypes.COLON && builder.getUserData(IN_OPEN_TYPE_VALUE) == true
+
+    private val IN_OPEN_TYPE_VALUE = Key.create<Boolean>("asn.in.open.type.value")
+
+    /**
      * Whether the current token may be a word of a type phrase. In a type assignment `Name ::=` is the start of the
      * next type assignment ("A ::= INTEGER B ::= A") and ends the type; everywhere else, e.g. in front of the `::=` of
      * a value assignment ("x OCTET STRING ::= ..."), every word belongs to the type. A zero width guard.
@@ -576,6 +602,9 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     @JvmStatic
     fun isValueListStart(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType != AsnTypes.LBRACE) return false
+        // Only a list element starts with "Type :" inside braces, whatever is known about the declared type.
+        val tokens = TokensAhead(builder)
+        if (behindOpenTypeAt(1, tokens::type, tokens::text) >= 0) return true
         val expected = expectedBuiltinType(builder) ?: return hasValueListShape(builder)
         return expected.isCollection
     }

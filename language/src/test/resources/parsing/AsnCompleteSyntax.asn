@@ -414,8 +414,8 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     -- A tag of an open type is explicit by itself, also where the module or AUTOMATIC TAGS would tag implicitly
     TaggedArgument ::= [0] OPERATION.&Argument
     -- Recursion with a way out: an optional component, a list that may be empty and another alternative
-    Chain ::= SEQUENCE { next Chain OPTIONAL, children SEQUENCE OF Chain }
-    Node ::= CHOICE { leaf NULL, node Node }
+    Chain ::= SEQUENCE { children SEQUENCE OF Chain, next Chain OPTIONAL }
+    Node ::= CHOICE { leaf NULL, node [0] Node }
 
     -- Table constraints (X.682 clauses 10 to 12): a simple table constraint and a relational ("at") constraint
     InvokeConstrained ::= SEQUENCE {
