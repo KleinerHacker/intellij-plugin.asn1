@@ -102,6 +102,9 @@
             <li><b>Resolved type inlay hints</b> &mdash; behind a type reference of a type assignment the type it
                 stands for (<code>(INTEGER)</code>) or the class field of an open type
                 (<code>(OPERATION.&amp;Argument)</code>); switchable.</li>
+            <li><b>Usages</b> &mdash; the number of usages above every used declaration, as known from Java, and
+                <i>Find Usages</i> for types, values, classes, objects, object sets, fields, components, enumeration
+                items and named bits.</li>
             <li><b>Object identifier completion</b> &mdash; the known arcs (<code>iso(1)</code>,
                 <code>identified-organization(3)</code>, <code>dod(6)</code>, ...) inside the object identifier of a
                 module header.</li>

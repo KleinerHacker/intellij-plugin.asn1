@@ -47,6 +47,7 @@ IDEs.
 
 * Navigation and rename of types, values, named bits, enumeration items, components, classes, class fields, objects and
   object sets, from both sides; type chains of any depth
+* *Find Usages* and the number of usages above every used declaration, as known from Java
 
 **Structure**
 
@@ -127,6 +128,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Highlighting  | Unresolved reference (red letters), unused declaration (struck through)                    | Implemented |
 | References    | Navigation and rename of every declaration listed above, from both sides                   | Implemented |
 | References    | Forward references, chains of type references of any depth                                  | Implemented |
+| References    | *Find Usages* and the number of usages above a declaration                                  | Implemented |
 | References    | References into other modules (`IMPORTS`)                                                   | Planned     |
 | Structure     | Structure view: modules, assignments, components, elements, classes with fields, objects, object sets | Implemented |
 | Structure     | View options (attributes, constraints, values, compact lists), marked errors and warnings   | Implemented |

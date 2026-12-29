@@ -215,6 +215,12 @@
         <psi.referenceContributor language="ASN.1"
                                   implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>
 
+        <lang.findUsagesProvider language="ASN.1"
+                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnFindUsagesProvider"/>
+        <referencesSearch implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectWordReferencesSearcher"/>
+        <codeInsight.daemonBoundCodeVisionProvider
+                implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnUsagesCodeVisionProvider"/>
+
         <lang.documentationProvider language="ASN.1"
                                     implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocumentationProvider"/>
     </extensions>
