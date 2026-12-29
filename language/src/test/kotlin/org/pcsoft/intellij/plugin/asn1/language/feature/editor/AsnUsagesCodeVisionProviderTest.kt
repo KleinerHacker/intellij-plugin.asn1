@@ -12,9 +12,11 @@
 
 package org.pcsoft.intellij.plugin.asn1.language.feature.editor
 
+import com.intellij.codeInsight.codeVision.CodeVisionHost
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiNameIdentifierOwner
 import com.intellij.psi.SyntaxTraverser
+import com.intellij.testFramework.TestModeFlags
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 
@@ -81,9 +83,11 @@ class AsnUsagesCodeVisionProviderTest : BasePlatformTestCase() {
     }
 
     /**
-     * The lines computed for an editor stand above exactly the used declarations.
+     * The lines computed for an editor stand above exactly the used declarations. The platform computes code vision
+     * in a test only if the test asks for it.
      */
     fun testLinesOfAnEditor() {
+        TestModeFlags.set(CodeVisionHost.isCodeVisionTestKey, true, testRootDisposable)
         val file = myFixture.configureByText(AsnFileType, "M DEFINITIONS ::= BEGIN\nA ::= INTEGER\nB ::= A\nEND\n")
 
         val entries = provider.computeForEditor(myFixture.editor, file)
