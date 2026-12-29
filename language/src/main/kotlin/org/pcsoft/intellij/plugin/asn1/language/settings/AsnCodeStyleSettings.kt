@@ -407,6 +407,12 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
     var ALIGN_WITH_COMPONENTS: Boolean = false
 
     /**
+     * Whether *Reformat Code* lays out the documentation comments: the running text on top, the tags below it as a table.
+     */
+    @JvmField
+    var FORMAT_DOC_COMMENTS: Boolean = true
+
+    /**
      * The position of the object identifier in the module header.
      */
     val oidPosition: AsnOidPosition
@@ -777,6 +783,11 @@ class AsnCodeStyleSettings(container: CodeStyleSettings) : CustomCodeStyleSettin
          * The name of the field [ALIGN_WITH_COMPONENTS].
          */
         const val FIELD_ALIGN_WITH_COMPONENTS: String = "ALIGN_WITH_COMPONENTS"
+
+        /**
+         * The name of the field [FORMAT_DOC_COMMENTS].
+         */
+        const val FIELD_FORMAT_DOC_COMMENTS: String = "FORMAT_DOC_COMMENTS"
 
         /**
          * The name of the field that stores the [AsnListWrap] of [group], e.g. `STRUCTURE_TYPE_WRAP`.

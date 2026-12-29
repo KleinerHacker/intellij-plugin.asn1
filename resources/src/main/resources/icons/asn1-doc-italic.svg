@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Formatting toolbar icon of italic text: a slanted "I" on a navy tile -->
+  <defs>
+    <linearGradient id="asn1Border" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="14" height="14" rx="3.5" fill="#0F0A3C" stroke="url(#asn1Border)" stroke-width="1"/>
+  <path d="M7.6 4h3.2M5.2 12h3.2M9.2 4L6.8 12" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/>
+</svg>

@@ -385,3 +385,40 @@ ObjectClassField-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     relationalUnknown SEQUENCE { a Op.&code, b Op.&Argument ({Operations}{@missing}) } ::= { a 1, b INTEGER }
     noStructure Op.&code ({Operations}{@a}) ::= 1
 END
+
+-- Documentation comments carry no meaning (X.680 clause 12.6): whatever they say must never disturb the parser
+Doc-Comment-Errors DEFINITIONS ::= BEGIN
+    /**
+     * Documents a component that does not exist.
+     * @field missing: nobody declares it
+     * @nonsense
+     * @unit: metres, not a tag the plugin knows
+     * @ref Nowhere is not defined in this module
+     * @field
+     * @ref
+     * /* nested */
+     * **unclosed `markdown [and](
+     * a @category in the middle of a text is not read there
+     */
+    docCommented SEQUENCE { /** -- not a line comment */ a INTEGER /***/ } ::= { a /**/ 1 }
+
+    /**
+     * @param nothing: there is no member here
+     * @class Memberless: a value is no type
+     */
+    memberless INTEGER ::= 1
+
+    MemberDocumented ::= SEQUENCE {
+        /** @revision: 2 */
+        a INTEGER
+    }
+
+    /**
+     * Tags in a running text, like @note or {@see this}, are not read there.
+     * @note behind a tag a further one, @param x, is not read either
+     * @see NoSuchDefinition is free text and no mistake
+     */
+    runningText INTEGER ::= 2
+
+    /** A documentation comment with nothing behind it */
+END

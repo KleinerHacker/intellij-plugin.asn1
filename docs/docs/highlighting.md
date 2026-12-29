@@ -17,6 +17,7 @@ theme, and are changed in *Settings → Editor → Color Scheme → ASN.1*. The 
 | Character strings (`"text"`), bit strings (`'101'B`) and hex strings (`'A0'H`)          | String                      | Implemented |
 | The doubled quote `""` inside a character string                                         | Valid string escape         | Implemented |
 | Line comments `-- ...` and nested block comments `/* ... */`                             | Line / block comment        | Implemented |
+| Documentation comments `/** ... */`                                                       | Documentation comment (like Javadoc) | Implemented |
 | `::=`, `..`, `...`, `\|`, `^`, `!`                                                        | Operator                    | Implemented |
 | `{ }`, `( )`, `[ ]` (also the brackets of a tag and of a `WITH SYNTAX` group)             | Braces                      | Implemented |
 | Comma, colon, dot                                                                         | Comma, colon and dot        | Implemented |
@@ -33,6 +34,12 @@ theme, and are changed in *Settings → Editor → Color Scheme → ASN.1*. The 
 | Character that is no part of the notation                                                 | Bad character               | Implemented |
 
 A reference is colored like what it refers to, so a name reads the same at its declaration and at every use.
+
+## Documentation Comments
+
+A block comment opened with `/**` gets the Javadoc color of the color scheme, its tags and the names behind `@ref` and
+`@field` have colors of their own. Its Markdown is highlighted and can be written with a formatting toolbar. See
+[Documentation Comments](documentation-comments.md).
 
 ## Errors and Hints
 

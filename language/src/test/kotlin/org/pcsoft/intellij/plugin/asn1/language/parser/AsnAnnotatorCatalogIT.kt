@@ -202,6 +202,40 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
     )
 
+    private val docCommentCases = listOf(
+        Case(
+            "annotator.doc.tag-misplaced-type", "/** ${OPEN}@class$CLOSE A */ a INTEGER ::= 1", args = listOf("class"),
+            severity = HighlightSeverity.WARNING, fixes = listOf(fix("quickfix.doc.tag.remove", "class")),
+            after = "/** */ a INTEGER ::= 1",
+        ),
+        Case(
+            "annotator.doc.tag-misplaced-definition", "A ::= SEQUENCE { /** ${OPEN}@revision$CLOSE 2 */ a INTEGER }",
+            args = listOf("revision"), severity = HighlightSeverity.WARNING,
+            fixes = listOf(fix("quickfix.doc.tag.remove", "revision")), after = "A ::= SEQUENCE { /** */ a INTEGER }",
+        ),
+        Case(
+            "annotator.doc.tag-misplaced", "/** ${OPEN}@field a$CLOSE */ A ::= INTEGER", args = listOf("field"),
+            severity = HighlightSeverity.WARNING, fixes = listOf(fix("quickfix.doc.tag.remove", "field")),
+            after = "/** */ A ::= INTEGER",
+        ),
+        Case(
+            "annotator.doc.tag-unknown", "/** ${OPEN}@unit$CLOSE */ A ::= INTEGER", args = listOf("unit"),
+            severity = HighlightSeverity.WEAK_WARNING,
+        ),
+        Case(
+            "annotator.doc.ref-unresolved", "/** @ref ${OPEN}Missing$CLOSE */ A ::= INTEGER",
+            args = listOf("Missing"),
+        ),
+        Case(
+            "annotator.doc.field-unresolved", "/** @field ${OPEN}b$CLOSE */ A ::= SEQUENCE { a INTEGER }",
+            args = listOf("b"),
+        ),
+        Case(
+            "annotator.doc.tag-inline", "/** see ${OPEN}@note$CLOSE */ A ::= INTEGER", args = listOf("note"),
+            severity = HighlightSeverity.WARNING,
+        ),
+    )
+
     private val declarationCases = listOf(
         Case(
             "annotator.type-assignment.name.lowercase", "${OPEN}person$CLOSE ::= INTEGER",
@@ -601,6 +635,13 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
     fun testConstraintMessages() = check(constraintCases)
 
     /**
+     * Use case: a documentation comment has an unknown tag, a tag at a wrong place, or a `@ref` or `@field` which names
+     * nothing.
+     * Expected: the message stands on the tag or on the name; only a misplaced tag can be removed by a quick fix.
+     */
+    fun testDocCommentMessages() = check(docCommentCases)
+
+    /**
      * Use case: a message or a quick fix is added to the message bundle without a case in this catalog.
      * Expected: the test fails and names it, so no message is ever left without a test of its display. The texts of the
      * `.family` keys and of the inspection display names are no messages of their own.
@@ -614,7 +655,7 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         val keys = bundle.keys.map { it.toString() }
 
         val cases = moduleCases + declarationCases + valueCases + classCases + objectCases + objectSetCases +
-            objectClassFieldCases + tagCases + constraintCases
+            objectClassFieldCases + tagCases + constraintCases + docCommentCases
         val covered = cases.map { it.key }.toSet()
         val coveredFixes = cases.flatMap { it.fixes }.map { it.key }.toSet()
 

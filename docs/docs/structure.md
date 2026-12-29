@@ -153,12 +153,13 @@ Scrolled to `work NULL`, the lines of `Test`, `p`, `address` and `kind` are pinn
 ## Code Folding
 
 Parts of an ASN.1 file can be folded in the editor, with the fold marks in the gutter or the actions *Fold Code Block*
-and *Expand Code Block*. A folded region is shown as `...`. Modules and structures are expanded when a file is
-opened; lists with a short content and all constraints are collapsed.
+and *Expand Code Block*. A folded region is shown as `...`. Modules, structures and documentation comments are
+expanded when a file is opened; lists with a short content and all constraints are collapsed.
 
 | Element                              | Folded text                              | Shown as                |
 |--------------------------------------|------------------------------------------|-------------------------|
 | Module                               | From `BEGIN` to `END`, both included     | `...` instead of both   |
+| Documentation comment                | The whole comment, spanning lines only   | `/**...*/`              |
 | `SEQUENCE`, `SET` and `CHOICE`       | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | Value of `SEQUENCE`, `SET`           | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
 | Value of `SEQUENCE OF`, `SET OF`     | Between `{` and `}`, spanning lines only | `{...}`, braces visible |
@@ -247,6 +248,7 @@ is shown as `code IA5String (...) ::= "AB-C"`.
 * A module without `BEGIN` or `END` (while it is typed) has no region.
 * A `CHOICE` value (`kind: value`) has no braces of its own; a braced value inside of it folds.
 * The object identifier of the module header is not folded.
+* Only [documentation comments](documentation-comments.md) fold, other comments do not.
 * The regions of a class are expanded by default; nested `[ ]` groups fold on their own.
 
 ## Not supported yet

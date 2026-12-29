@@ -77,5 +77,6 @@ class AsnCodeStyleSettingsProviderTest : BasePlatformTestCase() {
         assertTrue(sample, sample.contains("CLASS {"))
         assertTrue(sample, sample.contains("WITH SYNTAX"))
         assertTrue(sample, sample.contains("WITH COMPONENTS"))
+        assertTrue(sample, sample.contains("@field code:"))
     }
 }

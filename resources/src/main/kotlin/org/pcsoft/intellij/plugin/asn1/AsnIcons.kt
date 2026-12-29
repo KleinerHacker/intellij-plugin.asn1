@@ -79,5 +79,33 @@ object AsnIcons {
     @JvmField
     val TYPE_FIELD: Icon = load("type-field")
 
+    /** Icon of the action which formats bold text in a documentation comment. */
+    @JvmField
+    val DOC_BOLD: Icon = load("doc-bold")
+
+    /** Icon of the action which formats italic text in a documentation comment. */
+    @JvmField
+    val DOC_ITALIC: Icon = load("doc-italic")
+
+    /** Icon of the action which formats code in a documentation comment. */
+    @JvmField
+    val DOC_CODE: Icon = load("doc-code")
+
+    /** Icon of the action which formats struck through text in a documentation comment. */
+    @JvmField
+    val DOC_STRIKETHROUGH: Icon = load("doc-strikethrough")
+
+    /** Icon of the action which formats a bullet list in a documentation comment. */
+    @JvmField
+    val DOC_BULLET_LIST: Icon = load("doc-bullet-list")
+
+    /** Icon of the action which formats a numbered list in a documentation comment. */
+    @JvmField
+    val DOC_NUMBERED_LIST: Icon = load("doc-numbered-list")
+
+    /** Icon of the action which formats a link in a documentation comment. */
+    @JvmField
+    val DOC_LINK: Icon = load("doc-link")
+
     private fun load(name: String): Icon = IconLoader.getIcon("/icons/asn1-$name.svg", AsnIcons::class.java)
 }

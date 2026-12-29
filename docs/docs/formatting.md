@@ -1,7 +1,8 @@
 # Code Formatting
 
-*Code > Reformat Code* formats an ASN.1 file. The formatter changes whitespace only: it never changes a token, a
-comment or a string. ITU-T X.680 does not prescribe any layout (clause 5.6 and 11.1: layout is not significant), so
+*Code > Reformat Code* formats an ASN.1 file. The formatter changes whitespace only: it never changes a token or a
+string, and of the comments only the layout of the [documentation comments](documentation-comments.md#reformat-code).
+ITU-T X.680 does not prescribe any layout (clause 5.6 and 11.1: layout is not significant), so
 the layout described here is the one of this plugin. It is set under *Settings > Editor > Code Style > ASN.1*, with
 a preview in every tab.
 
@@ -20,6 +21,7 @@ a preview in every tab.
 | `Class.&field` and table constraints                               | X.681 clause 14, X.682  | Implemented |
 | Alignment of wrapped lists in columns                              | -                       | Implemented |
 | Character strings over several lines (warning and quickfix)        | X.680 clause 12         | Implemented |
+| Layout of documentation comments, tags as a table                  | -                       | Implemented |
 | Alignment of comments, blank lines between value assignments       | -                       | Planned     |
 
 ## Module Header
@@ -404,6 +406,9 @@ The words `UNION`, `INTERSECTION` and `EXCEPT` always have a space around them. 
 
 A comment stays where it is. A line comment is always followed by a line break, so nothing is joined to it; inside
 the module body a comment is indented like the value assignments.
+
+A documentation comment (`/** ... */`) over several lines is laid out: the text on top, the tags below it as a table.
+See [Documentation Comments](documentation-comments.md#reformat-code).
 
 ## Strings
 

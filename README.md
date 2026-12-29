@@ -39,6 +39,11 @@ IDEs.
 **Highlighting**
 
 * Keywords, literals, comments, operators and braces, with a color settings page
+* Documentation comments `/** ... */` in the Javadoc color, with colored, checked and completed tags (`@field`, `@ref`
+  and others), navigation and rename for the names behind `@field`, `@param` and `@ref`, and a quick fix which removes
+  a tag where it does not fit
+* Markdown in documentation comments (bold, italic, code, strikethrough, lists, links) is highlighted and can be written
+  with a formatting toolbar which appears above the line of the caret or the selection
 * Every kind of name in its own color, like what it stands for: modules and types like Java classes, values like static
   fields, components like fields, enumeration items and named bits like constants, class fields, objects and object sets
 * Unresolved references in red letters, unused declarations struck through
@@ -52,12 +57,14 @@ IDEs.
 
 * Structure view with own icons, view options and marked errors; breadcrumbs; sticky lines for modules, classes and
   nested structures
-* Code folding of modules, structures, values, lists, classes, objects and constraints (collapsed by default)
+* Code folding of documentation comments, modules, structures, values, lists, classes, objects and constraints
+  (collapsed by default)
 
 **Formatting**
 
 * *Reformat Code* for the module header and the module body, with a code style page: layout of the header, spaces,
   blank lines, layout of the lists between braces, alignment in columns, objects and object sets in phrases
+* *Reformat Code* for documentation comments: the text on top, the tags below it as a table
 * Warning and quickfix for a character string over several lines
 
 **Inlay Hints**
@@ -70,6 +77,8 @@ IDEs.
 * ASN.1 file type for `.asn` and `.asn1`, error tolerant parsing while typing
 * *New → ASN.1 File* dialog and paste of ASN.1 text as one file per module in the project view
 * Completion of keywords, builtin types, declared names, values and object identifier arcs; quick documentation of arcs
+* Quick documentation of definitions, members and modules from their documentation comments, with Markdown, tags and
+  links to the definitions behind `@ref` and `@see`
 * Object identifier editor in the gutter
 * Inspections, intentions and quickfixes: module and file name, one module per file, tags, unused and missing
   declarations, wrong case of names, extract a type into a type assignment
@@ -82,7 +91,7 @@ IDEs.
 ## Implementation Status
 
 Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](https://www.itu.int/rec/T-REC-X.681) and
-[ITU-T X.682](https://www.itu.int/rec/T-REC-X.682) — last checked: 2026-12-25
+[ITU-T X.682](https://www.itu.int/rec/T-REC-X.682) — last checked: 2026-12-27
 
 ### Supported ASN.1 Notation
 
@@ -120,6 +129,12 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Category      | Feature                                                                                   | Status      |
 |---------------|--------------------------------------------------------------------------------------------|-------------|
 | Highlighting  | Keywords, literals, comments, operators, braces, color settings page                       | Implemented |
+| Highlighting  | Documentation comments `/** ... */` with tags                                             | Implemented |
+| General       | Tags of documentation comments: checks, completion, navigation, rename                    | Implemented |
+| General       | Tags of documentation comments in the quick documentation                                 | Implemented |
+| Highlighting  | Markdown in documentation comments                                                        | Implemented |
+| General       | Formatting toolbar of documentation comments                                              | Implemented |
+| General       | Markdown of documentation comments in the quick documentation                             | Implemented |
 | Highlighting  | Names by kind (module, type, value, component, constant, class, field, object, object set)  | Implemented |
 | Highlighting  | Unresolved reference (red letters), unused declaration (struck through)                    | Implemented |
 | References    | Navigation and rename of every declaration listed above, from both sides                   | Implemented |
@@ -132,10 +147,12 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Structure     | Sticky lines for modules, classes and nested structures                                     | Implemented |
 | Structure     | Folding of modules, structures, values, lists, classes, objects and object sets             | Implemented |
 | Structure     | Folding of constraints (collapsed by default)                                               | Implemented |
+| Structure     | Folding of documentation comments                                                           | Implemented |
 | Formatting    | Module header, module body, spaces, blank lines, indent options                             | Implemented |
 | Formatting    | Layout of lists between braces (one line, wrapped, above a number, always), alignment in columns | Implemented |
 | Formatting    | Objects and object sets in phrases, tags in one line, constraint operators                  | Implemented |
 | Formatting    | Warning and quickfix for a string over several lines                                        | Implemented |
+| Formatting    | Layout of documentation comments: the text on top, the tags as a table                      | Implemented |
 | Formatting    | Alignment of comments, blank lines between value assignments                                | Planned     |
 | Inlay Hints   | Tag modes, automatic tags, tag default of the module (switchable, Ctrl+Click for intentions) | Implemented |
 | Inlay Hints   | Object identifier arcs: number behind a name, name around a number                          | Implemented |

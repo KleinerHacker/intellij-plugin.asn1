@@ -4,6 +4,42 @@
 
 ## [Unreleased]
 
+### Added
+
+#### Highlighting
+
+- **Documentation comments.** A block comment opened the JavaDoc way (`/** ... */`) is shown in the Javadoc color of the
+  color scheme instead of the block comment color. It has its own entry *Comments → Documentation comment* in the color
+  settings.
+- **Documentation tags.** The tags of a documentation comment (`@field`, `@ref`, `@category`, `@note`, `@revision`,
+  `@class`, `@param`, `@see`, `@brief`, `@details`) and the names behind `@ref`, `@field` and `@param` have colors of
+  their own.
+- **Markdown.** Bold, italic, struck through text, code and links of a documentation comment are highlighted, each with
+  its own entry in the color settings.
+
+#### Documentation comments
+
+- **Comment layout.** *Reformat Code* puts the text of a documentation comment on top and its tags below it as a table
+  whose texts start in the same column. *Format tags as a table below the text* in the code style turns it off.
+- **Links of `@see`.** The name of a definition behind `@see` is a link in the quick documentation, and behaves in the
+  editor like the one behind `@ref` (color, navigation, rename, completion). A web address behind `@see` is a link too.
+- **Folding.** A documentation comment over several lines can be folded to `/**...*/`; it is expanded by default.
+- **Quick documentation.** *Ctrl+Q* or hovering shows definitions, components, items, named bits, class fields and
+  modules with their documentation comment, also where they are used. The comment is Markdown and is shown formatted;
+  its tags get sections of their own, and names lead to their declaration.
+- **Formatting toolbar.** As soon as the caret stands in a documentation comment, a toolbar above its line or above the
+  selection writes bold, italic, code, strikethrough, bullet and numbered lists and links, and removes them again.
+
+- **Completion of tags and names.** Behind `@` the tags, behind `@ref` the definitions of the module and behind `@field`
+  or `@param` the components, items, named bits or class fields which are not described yet. For a `SEQUENCE OF` or
+  `SET OF` these are the ones of the element type.
+- **Checked names.** A name behind `@ref`, `@field` or `@param` which resolves to nothing is reported as error; the
+  others lead to their declaration and follow its rename. A tag the plugin does not know is reported as weak warning.
+- **Checked places.** A tag at a place where it is of no use is reported as warning, with a quick fix which removes it:
+  `@field` and `@param` in front of something without members, `@class` anywhere but in front of a type or class
+  definition, `@category` and `@revision` in front of a single member or of nothing. A tag in the middle of a text is
+  reported as warning, too; only `@ref` is read there.
+
 ## [0.1.0]
 
 ### Added

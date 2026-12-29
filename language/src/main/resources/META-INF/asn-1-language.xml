@@ -49,6 +49,13 @@
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectSetAnnotator"/>
         <annotator language="ASN.1"
                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnObjectClassFieldTypeAnnotator"/>
+        <annotator language="ASN.1"
+                   implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnDocCommentAnnotator"/>
+        <lang.ast.factory language="ASN.1"
+                          implementationClass="org.pcsoft.intellij.plugin.asn1.language.parser.AsnAstFactory"/>
+        <lang.elementManipulator
+                forClass="org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment"
+                implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnBlockCommentManipulator"/>
         <localInspection language="ASN.1"
                          shortName="AsnModuleFileName"
                          bundle="messages.AsnBundle"
@@ -188,6 +195,8 @@
 
         <lang.formatter language="ASN.1"
                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnFormattingModelBuilder"/>
+        <postFormatProcessor
+                implementation="org.pcsoft.intellij.plugin.asn1.language.feature.structure.AsnDocCommentPostFormatProcessor"/>
         <codeStyleSettingsProvider
                 implementation="org.pcsoft.intellij.plugin.asn1.language.settings.AsnCodeStyleSettingsProvider"/>
         <langCodeStyleSettingsProvider
@@ -204,10 +213,44 @@
 
         <typedHandler implementation="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDotTypedHandler"/>
 
+        <completion.contributor language="ASN.1" order="first"
+                                implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDocCommentCompletionContributor"/>
+        <completion.confidence language="ASN.1" order="first"
+                               implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDocCommentCompletionConfidence"/>
+        <typedHandler implementation="org.pcsoft.intellij.plugin.asn1.language.feature.completion.AsnDocCommentTypedHandler"/>
+
         <psi.referenceContributor language="ASN.1"
                                   implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>
 
         <lang.documentationProvider language="ASN.1"
                                     implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocumentationProvider"/>
+        <!-- Declarations with their documentation comment; behind the one above, which keeps the arcs. -->
+        <lang.documentationProvider language="ASN.1"
+                                    implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocCommentDocumentationProvider"/>
+
+        <!-- The formatting toolbar of documentation comments. -->
+        <editorFactoryListener
+                implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocCommentToolbarListener"/>
+        <editorActionHandler action="EditorEscape" order="first"
+                             implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocCommentToolbarEscapeHandler"/>
     </extensions>
+
+    <actions resource-bundle="messages.AsnBundle">
+        <group id="ASN1.DocComment.Formatting">
+            <action id="ASN1.DocComment.Bold"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocBoldAction"/>
+            <action id="ASN1.DocComment.Italic"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocItalicAction"/>
+            <action id="ASN1.DocComment.Code"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocCodeAction"/>
+            <action id="ASN1.DocComment.Strikethrough"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocStrikethroughAction"/>
+            <action id="ASN1.DocComment.BulletList"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocBulletListAction"/>
+            <action id="ASN1.DocComment.NumberedList"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocNumberedListAction"/>
+            <action id="ASN1.DocComment.Link"
+                    class="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnDocLinkAction"/>
+        </group>
+    </actions>
 </idea-plugin>

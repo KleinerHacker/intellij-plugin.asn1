@@ -25,9 +25,11 @@ import com.intellij.psi.PsiWhiteSpace
 import com.intellij.psi.tree.IElementType
 import com.intellij.psi.util.PsiTreeUtil
 import org.pcsoft.intellij.plugin.asn1.language.AsnLanguage
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnBlockComment
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnClassFieldList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnComponentTypeList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnConstraint
+import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnDocCommentSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnEnumerationItemList
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnModuleDefinition
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnNamedBitList
@@ -68,6 +70,8 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnValueList
  *   without comments.
  * * A constraint folds between its parentheses, which stay visible (`(...)`), also if it stands in one line. Only
  *   the outermost constraint folds; the constraints inside of it are part of its region.
+ * * A documentation comment over several lines folds as a whole, shown as `/**...*/` (the star and slash included). It
+ *   is expanded by default. A comment which is not closed and every other comment has no region.
  *
  * Modules, structures and constraints with their braces or parentheses in one line have to span several lines to
  * have a region, except the constraints, which always have one. Modules and structures are expanded by default. A
@@ -83,6 +87,11 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
      */
     override fun buildFoldRegions(root: PsiElement, document: Document, quick: Boolean): Array<FoldingDescriptor> {
         val descriptors = mutableListOf<FoldingDescriptor>()
+        for (comment in PsiTreeUtil.findChildrenOfType(root, AsnBlockComment::class.java)) {
+            if (isFoldableDocComment(comment.text)) {
+                descriptors += descriptor(comment.node, comment.textRange, DOC_PLACEHOLDER, false)
+            }
+        }
         for (module in PsiTreeUtil.findChildrenOfType(root, AsnModuleDefinition::class.java)) {
             moduleRange(module)?.let { descriptors += descriptor(module.node, it, PLACEHOLDER, false) }
         }
@@ -113,6 +122,7 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
     }
 
     override fun getPlaceholderText(node: ASTNode): String {
+        if (node.psi is AsnBlockComment) return DOC_PLACEHOLDER
         if (node.psi is AsnObjectBody || node.psi is AsnObjectSetBody) {
             val file = node.psi.containingFile ?: return PLACEHOLDER
             val document = file.viewProvider.document ?: return PLACEHOLDER
@@ -128,6 +138,10 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
         val document = file.viewProvider.document ?: return false
         return fitsIntoMargin(node, document, rightMarginOf(file))
     }
+
+    /** `true` if [text] is a closed documentation comment over several lines. */
+    private fun isFoldableDocComment(text: String): Boolean =
+        AsnDocCommentSupport.isDocComment(text) && text.endsWith("*/") && '\n' in text
 
     private fun descriptor(node: ASTNode, range: TextRange, placeholder: String, collapsed: Boolean) =
         FoldingDescriptor(node, range, null, placeholder, collapsed, emptySet<Any>())
@@ -272,6 +286,9 @@ class AsnFoldingBuilder : FoldingBuilderEx(), DumbAware {
     private companion object {
         /** The text shown instead of a folded region without content. */
         const val PLACEHOLDER = "..."
+
+        /** The text shown instead of a folded documentation comment. */
+        const val DOC_PLACEHOLDER = "/**...*/"
 
         /** The text shown instead of a folded list without any content. */
         const val BLANK = " "

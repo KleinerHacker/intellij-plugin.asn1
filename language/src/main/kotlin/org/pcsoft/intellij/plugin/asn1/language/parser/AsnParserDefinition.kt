@@ -55,9 +55,11 @@ class AsnParserDefinition : ParserDefinition {
         val FILE: IFileElementType = IFileElementType(AsnLanguage)
 
         /**
-         * Both comment forms: `-- ...` and `/* ... */`.
+         * Both comment forms: `-- ...` and `/* ... */`. The documentation comment of the highlighting is listed too:
+         * it never occurs in a tree, but the platform looks up the highlighter's tokens here, e.g. for TODO items.
          */
         @JvmField
-        val COMMENTS: TokenSet = TokenSet.create(AsnTypes.LINE_COMMENT, AsnTypes.BLOCK_COMMENT)
+        val COMMENTS: TokenSet =
+            TokenSet.create(AsnTypes.LINE_COMMENT, AsnTypes.BLOCK_COMMENT, AsnHighlightingLexer.DOC_COMMENT)
     }
 }
