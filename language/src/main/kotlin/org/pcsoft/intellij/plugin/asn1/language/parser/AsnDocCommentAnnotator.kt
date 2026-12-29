@@ -93,6 +93,13 @@ class AsnDocCommentAnnotator : Annotator, DumbAware {
                     .create()
             }
         }
+        // A name behind `@see` only has a reference if it is a definition, anything else there is text.
+        for (tag in AsnDocCommentSupport.seeNamesOf(element.text)) {
+            val range = tag.valueRange ?: continue
+            if (references.any { it.rangeInElement == range }) {
+                color(holder, range.shiftRight(start), AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE)
+            }
+        }
     }
 
     private fun keyOf(style: AsnDocMarkdownStyle): TextAttributesKey = when (style) {

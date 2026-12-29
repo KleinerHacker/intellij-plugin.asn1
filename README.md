@@ -77,7 +77,8 @@ IDEs.
 * ASN.1 file type for `.asn` and `.asn1`, error tolerant parsing while typing
 * *New → ASN.1 File* dialog and paste of ASN.1 text as one file per module in the project view
 * Completion of keywords, builtin types, declared names, values and object identifier arcs; quick documentation of arcs
-* Quick documentation of definitions, members and modules from their documentation comments, with Markdown and tags
+* Quick documentation of definitions, members and modules from their documentation comments, with Markdown, tags and
+  links to the definitions behind `@ref` and `@see`
 * Object identifier editor in the gutter
 * Inspections, intentions and quickfixes: module and file name, one module per file, tags, unused and missing
   declarations, wrong case of names, extract a type into a type assignment

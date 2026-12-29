@@ -305,4 +305,15 @@ class AsnDocCommentAnnotatorTest : BasePlatformTestCase() {
             highlight("${comment.substring(0, end)}\nA ::= SEQUENCE { a INTEGER }")
         }
     }
+
+    /**
+     * Use case: `@see` with a definition and with free text.
+     * Expected: only the definition is colored as a name, nothing is reported.
+     */
+    fun testNameBehindSee() {
+        val infos = highlight("/** @see B\n * @see Missing */\nA ::= INTEGER\nB ::= INTEGER")
+
+        assertEquals(listOf("B"), colored(infos, AsnSyntaxHighlighter.DOC_COMMENT_TAG_VALUE))
+        assertEquals(emptyList<String>(), errors(infos))
+    }
 }

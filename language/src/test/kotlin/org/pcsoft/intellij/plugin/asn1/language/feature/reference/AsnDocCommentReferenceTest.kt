@@ -129,4 +129,38 @@ class AsnDocCommentReferenceTest : BasePlatformTestCase() {
 
         assertNull(myFixture.file.findReferenceAt(myFixture.caretOffset))
     }
+
+    /**
+     * Use case: `@see` names a definition.
+     * Expected: the reference resolves to it, like the one of `@ref`.
+     */
+    fun testReferenceBehindSee() {
+        assertEquals("T", resolvedName("/** @see <caret>T */\nX ::= INTEGER\nT ::= INTEGER"))
+    }
+
+    /**
+     * Use case: `@see` with free text whose first word is no definition.
+     * Expected: there is no reference and nothing is reported.
+     */
+    fun testNoReferenceForFreeText() {
+        configure("/** @see <caret>ITU-T X.680 */\nX ::= INTEGER")
+
+        assertNull(myFixture.file.findReferenceAt(myFixture.caretOffset))
+    }
+
+    /**
+     * Use case: a type which `@see` and `@ref` name is renamed.
+     * Expected: both names follow.
+     */
+    fun testRenameChangesSeeAndRef() {
+        configure("/** @see Level\n * @ref Level */\nA ::= INTEGER\n<caret>Level ::= INTEGER")
+
+        myFixture.renameElementAtCaret("Priority")
+
+        myFixture.checkResult(module("/** @see Priority\n * @ref Priority */\nA ::= INTEGER\nPriority ::= INTEGER"))
+    }
+
+    private fun configure(body: String) {
+        myFixture.configureByText("M.asn", module(body))
+    }
 }

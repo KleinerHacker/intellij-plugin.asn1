@@ -28,6 +28,7 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 
 /**
  * Completion inside a documentation comment: the known tags behind "@", the definitions of the module behind `@ref`
+ * and `@see`
  * and the names not described yet behind `@field` and `@param`. Nothing else is offered there, and a tag only where it
  * is of use.
  */
@@ -46,7 +47,7 @@ class AsnDocCommentCompletionContributor : CompletionContributor(), DumbAware {
                 .filter { AsnDocCommentTargetSupport.fitsAt(comment, it.place) }
                 .forEach { matching.addElement(tagElement(it)) }
             CompletionKind.INLINE_TAG -> matching.addElement(tagElement(AsnDocTag.REF))
-            CompletionKind.REF -> AsnDocCommentTargetSupport.definitionsOf(comment)
+            CompletionKind.REF, CompletionKind.SEE -> AsnDocCommentTargetSupport.definitionsOf(comment)
                 .map { it.first }
                 .distinct()
                 .forEach { matching.addElement(LookupElementBuilder.create(it)) }

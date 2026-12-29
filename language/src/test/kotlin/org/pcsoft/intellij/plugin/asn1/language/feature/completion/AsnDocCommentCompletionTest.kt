@@ -171,4 +171,12 @@ class AsnDocCommentCompletionTest : BasePlatformTestCase() {
         assertEquals(ThreeState.UNSURE, skip("/** text<caret> */"))
         assertEquals(ThreeState.UNSURE, skip("A ::= INTEGER<caret>"))
     }
+
+    /**
+     * Use case: completion in the first word behind `@see`.
+     * Expected: the definitions of the module.
+     */
+    fun testNamesBehindSee() {
+        assertSameElements(complete("/** @see <caret> */\nAa ::= INTEGER\nAb ::= INTEGER"), "Aa", "Ab")
+    }
 }

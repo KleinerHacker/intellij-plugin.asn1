@@ -31,6 +31,10 @@ object AsnDocCommentSupport {
     private val RUNNING_TAG = Regex("""(?<![A-Za-z0-9_./])@([A-Za-z][A-Za-z0-9-]*)""")
     private val VALUE = Regex("""[ \t]*(?::[ \t]*)?&?([A-Za-z](?:-?[A-Za-z0-9])*)""")
 
+    /** The first word behind `@see`, if it is a name which stands for itself, e.g. not the start of an address. */
+    private val SEE_NAME =
+        Regex("""[ \t]*(?::[ \t]*)?([A-Za-z](?:-?[A-Za-z0-9])*)(?=[,;:.!?)]*(?:\s|\*/|$))""")
+
     /** The first line of a fenced block of code; behind backticks no further one may follow in the line. */
     private val FENCE = Regex("""^$LINE_PREFIX(```(?=[^`]*$)|~~~)""")
     private val INLINE_CODE = Regex("""`[^`]+`""")
@@ -41,6 +45,10 @@ object AsnDocCommentSupport {
     )
     private val FIELD_CONTEXT = Regex(
         """^$LINE_PREFIX@(?:field|param)(?:[ \t]*:[ \t]*|[ \t]+)&?([A-Za-z0-9-]*)$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val SEE_CONTEXT = Regex(
+        """^$LINE_PREFIX@see(?:[ \t]*:[ \t]*|[ \t]+)([A-Za-z0-9-]*)$""",
         RegexOption.IGNORE_CASE,
     )
     private val TAG_CONTEXT = Regex("""^$LINE_PREFIX@([A-Za-z-]*)$""")
@@ -59,6 +67,9 @@ object AsnDocCommentSupport {
 
         /** The name behind `@field` or `@param`. */
         FIELD,
+
+        /** A name as the first word behind `@see`. */
+        SEE,
     }
 
     /**
@@ -95,6 +106,17 @@ object AsnDocCommentSupport {
             .map { tagAt(text, it.range, it.value.drop(1), inline = true) }
         return (blockTags + inlineTags).sortedBy { it.tagRange.startOffset }
     }
+
+    /**
+     * The `@see` tags of the documentation comment [text] whose first word may name a definition, with that word as
+     * [AsnDocCommentTag.value]. Whether it does is decided by who reads it, otherwise it is just text; therefore
+     * [tagsOf] gives `@see` no value.
+     */
+    fun seeNamesOf(text: CharSequence): List<AsnDocCommentTag> =
+        tagsOf(text).filter { it.tag == AsnDocTag.SEE }.mapNotNull { tag ->
+            val name = SEE_NAME.matchAt(text, tag.tagRange.endOffset)?.groups?.get(1) ?: return@mapNotNull null
+            tag.copy(value = name.value, valueRange = TextRange(name.range.first, name.range.last + 1))
+        }
 
     /**
      * The known tags of the documentation comment [text] which are written in the middle of a text, where they are not
@@ -149,6 +171,7 @@ object AsnDocCommentSupport {
         val line = beforeCaret.substring(beforeCaret.lastIndexOf('\n') + 1)
         return matchOf(REF_CONTEXT, line, CompletionKind.REF)
             ?: matchOf(FIELD_CONTEXT, line, CompletionKind.FIELD)
+            ?: matchOf(SEE_CONTEXT, line, CompletionKind.SEE)
             ?: matchOf(TAG_CONTEXT, line, CompletionKind.TAG)
             ?: matchOf(INLINE_CONTEXT, line, CompletionKind.INLINE_TAG)
     }

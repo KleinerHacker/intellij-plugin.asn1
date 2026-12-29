@@ -22,18 +22,25 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTagText
 
 /**
  * Turns the text of a documentation comment into Markdown: the ends of the comment and the leading asterisks are taken
- * away, the text is split at its tags and every `@ref` in a running text becomes a link. Everything else is kept as it
- * is written, so all of Markdown may be used. Works on any text.
+ * away, the text is split at its tags, every `@ref` in a running text and the name of a definition behind `@see` become
+ * links, as does a web address behind `@see`. Everything else is kept as it is written, so all of Markdown may be used.
+ * Works on any text.
  */
 object AsnDocCommentMarkdown {
+    /** A web address at the start of a text, without the punctuation behind it. */
+    private val ADDRESS = Regex("""^https?://[^\s<>]*[^\s<>.,;:!?]""")
+
     /**
      * The content of the documentation comment [text], empty if [text] is none. [linkOf] gives the address of the
-     * definition a `@ref` in a running text names, `null` if there is no such definition.
+     * definition a `@ref` in a running text or the first word behind `@see` names, `null` if there is no such
+     * definition.
      */
     fun contentOf(text: CharSequence, linkOf: (String) -> String?): AsnDocCommentContent {
         if (!AsnDocCommentSupport.isDocComment(text)) return AsnDocCommentContent("", "", "", emptyList())
         val source = text.toString()
-        val tags = AsnDocCommentSupport.tagsOf(text)
+        // What becomes a link within a text: the running `@ref` and the names which may stand behind `@see`.
+        val tags = (AsnDocCommentSupport.tagsOf(text).filter { it.inline } + AsnDocCommentSupport.seeNamesOf(text))
+            .sortedBy { it.tagRange.startOffset }
         val sections = AsnDocCommentSectionSupport.sectionsOf(text)
 
         val brief = ArrayList<String>()
@@ -53,13 +60,23 @@ object AsnDocCommentMarkdown {
                 }
 
                 AsnDocTag.DETAILS -> details += joined(written)
-                else -> others += AsnDocTagText(tag.tag, tag.word, tag.value, joined(written))
+                else -> {
+                    val body = joined(written)
+                    val shown = if (tag.tag == AsnDocTag.SEE) withAddress(body) else body
+                    others += AsnDocTagText(tag.tag, tag.word, tag.value, shown)
+                }
             }
         }
         return AsnDocCommentContent(blocks(brief), blocks(description), blocks(details), others)
     }
 
-    /** The lines of [section] without the blanks of their layout, with links in place of the running `@ref`. */
+    /** [text] with a web address at its start written as a Markdown link. */
+    private fun withAddress(text: String): String {
+        val address = ADDRESS.find(text)?.value ?: return text
+        return "<$address>${text.substring(address.length)}"
+    }
+
+    /** The lines of [section] without the blanks of their layout, with the links of [tags]. */
     private fun linesOf(
         source: String,
         section: AsnDocCommentSection,
@@ -74,7 +91,7 @@ object AsnDocCommentMarkdown {
         withLinks(source, range.startOffset + layout, range.endOffset, tags, linkOf)
     }
 
-    /** The part of [body] from [start] to [end] with a link in place of every `@ref` of a running text. */
+    /** The part of [body] from [start] to [end] with a link in place of every name of [tags]. */
     private fun withLinks(
         body: String,
         start: Int,
@@ -87,9 +104,10 @@ object AsnDocCommentMarkdown {
         for (tag in tags.asReversed()) {
             val name = tag.value ?: continue
             val range = tag.valueRange ?: continue
-            var from = tag.tagRange.startOffset
+            // A running `@ref` is replaced as a whole, behind `@see` only the name.
+            var from = if (tag.inline) tag.tagRange.startOffset else range.startOffset
             var to = range.endOffset
-            if (!tag.inline || from < start || to > end) continue
+            if (from < start || to > end) continue
             if (from > start && body[from - 1] == '{' && body.getOrNull(to) == '}') {
                 from--
                 to++

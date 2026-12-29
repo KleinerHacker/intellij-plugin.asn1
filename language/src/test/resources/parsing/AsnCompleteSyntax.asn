@@ -102,6 +102,8 @@ DEFINITIONS
      * @category: Persons
      * @param name the full name
      * @see ITU-T X.680, contact <jane@example.org>
+     * @see defaultLevel
+     * @see https://www.itu.int/rec/T-REC-X.680
      * @note: the level defaults to 1
      * @revision: 2
      * @field name: the full name

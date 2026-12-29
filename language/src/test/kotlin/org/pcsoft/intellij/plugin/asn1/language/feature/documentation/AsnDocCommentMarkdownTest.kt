@@ -126,4 +126,23 @@ class AsnDocCommentMarkdownTest : BasePlatformTestCase() {
         assertEquals("open **bold", content("/** open **bold").description)
         assertEquals("", content("/** @ref").description)
     }
+
+    /**
+     * Use case: `@see` with a definition, a missing one, free text and web addresses.
+     * Expected: the definition and the addresses become links, the punctuation stays outside, everything else is kept.
+     */
+    fun testLinksBehindSee() {
+        val content = content(
+            "/**\n * @see Speed, the type\n * @see Missing\n * @see ITU-T X.680\n" +
+                " * @see https://example.org/a_(b).\n * @see [here](https://example.org) Speed\n */",
+        )
+
+        assertEquals(
+            listOf(
+                "[Speed](psi_element://Speed), the type", "Missing", "ITU-T X.680",
+                "<https://example.org/a_(b)>.", "[here](https://example.org) Speed",
+            ),
+            content.tags.map { it.text },
+        )
+    }
 }

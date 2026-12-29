@@ -71,6 +71,9 @@ type, over any number of levels.
 The documented definition is the one written directly behind the comment. A comment in front of a module documents the
 module; `@ref` in it names the definitions of this module.
 
+The first word behind `@see` is a name, too, if it is a definition of the module: `@see Level` behaves like a
+reference. Anything else behind `@see`, `@see ITU-T X.680` for example, is free text and never reported.
+
 The names behind `@ref`, `@field` and `@param`
 
 * are reported as errors if nothing of that name exists,
@@ -198,7 +201,8 @@ SpeedValue ::= INTEGER (0..16383)
 | `@ref` in a running text                   | a link                                               |
 | any other tag, `@unit` for example         | a section of its own with the tag as heading         |
 
-The names of the fields and behind `@ref` are links to their declarations. A component, item or named bit without a
+The names of the fields, behind `@ref` and a definition behind `@see` are links to their declarations, a web address
+behind `@see` is a link to its page. A component, item or named bit without a
 comment of its own shows what `@field` of the enclosing definition says about it. A tag which is of no use in front of
 the declaration is not shown; a tag in a running text stays there as text.
 
@@ -207,7 +211,7 @@ the declaration is not shown; a tag in a running text stays there as text.
 Inside a documentation comment the completion list offers
 
 * the tags behind `@`,
-* the definitions of the module behind `@ref`,
+* the definitions of the module behind `@ref` and in the first word behind `@see`,
 * the names which are not described yet behind `@field` and `@param`.
 
 A tag is only offered where it fits. The list opens by itself behind `@` and behind the blank that

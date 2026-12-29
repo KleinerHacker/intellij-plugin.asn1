@@ -297,4 +297,17 @@ class AsnDocCommentDocumentationProviderTest : BasePlatformTestCase() {
             docsOf(text)
         }
     }
+
+    /**
+     * Use case: Ctrl+Q on a definition whose `@see` tags name another one and a web address.
+     * Expected: both are links in the section "See also".
+     */
+    fun testLinksOfSee() {
+        val doc = docsOf(
+            "M DEFINITIONS ::= BEGIN\n/** @see B\n * @see https://example.org/x */\nA ::= INTEGER\nB ::= INTEGER\nEND",
+        ).getValue("A ::= INTEGER")
+
+        assertTrue(doc, doc.contains("href=\"psi_element://B\""))
+        assertTrue(doc, doc.contains("href=\"https://example.org/x\""))
+    }
 }

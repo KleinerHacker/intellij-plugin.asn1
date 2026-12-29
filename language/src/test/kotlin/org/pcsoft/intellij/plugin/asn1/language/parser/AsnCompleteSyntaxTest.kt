@@ -116,7 +116,8 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
 
     /**
      * Use case: the documentation comments of the sample use every known tag.
-     * Expected: no tag is unknown or at a wrong place, and every `@ref` and `@field` names something that exists.
+     * Expected: no tag is unknown or at a wrong place, every `@ref` and `@field` names something that exists, and one
+     * `@see` refers to a definition.
      */
     fun testCompleteFileResolvesAllDocumentationTags() {
         val file = configureSample()
@@ -132,7 +133,8 @@ class AsnCompleteSyntaxTest : BasePlatformTestCase() {
         assertEquals(emptyList<String>(), misplaced)
 
         val references = comments.flatMap { it.references.filterIsInstance<AsnDocCommentReference>() }
-        assertEquals(tags.count { it.value != null }, references.size)
+        // The only `@see` with a definition has a reference on top of the ones of the named tags.
+        assertEquals(tags.count { it.value != null } + 1, references.size)
         assertEquals(emptyList<String>(), references.filter { it.resolve() == null }.map { it.canonicalText })
     }
 

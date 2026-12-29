@@ -75,7 +75,7 @@ class AsnReferenceContributor : PsiReferenceContributor() {
     private object DocCommentProvider : PsiReferenceProvider() {
         override fun getReferencesByElement(element: PsiElement, context: ProcessingContext): Array<PsiReference> {
             val comment = element as? AsnBlockComment ?: return PsiReference.EMPTY_ARRAY
-            return AsnDocCommentSupport.tagsOf(comment.text).mapNotNull<_, PsiReference> { tag ->
+            val named = AsnDocCommentSupport.tagsOf(comment.text).mapNotNull<_, PsiReference> { tag ->
                 val name = tag.value ?: return@mapNotNull null
                 val range = tag.valueRange ?: return@mapNotNull null
                 if (tag.tag == AsnDocTag.REF) {
@@ -83,7 +83,14 @@ class AsnReferenceContributor : PsiReferenceContributor() {
                 } else {
                     AsnDocFieldReference(comment, name, tag, range)
                 }
-            }.toTypedArray()
+            }
+            // `@see` is free text unless its first word is a definition.
+            val seen = AsnDocCommentSupport.seeNamesOf(comment.text).mapNotNull<_, PsiReference> { tag ->
+                val name = tag.value ?: return@mapNotNull null
+                val range = tag.valueRange ?: return@mapNotNull null
+                AsnDocRefReference(comment, name, tag, range).takeIf { it.resolve() != null }
+            }
+            return (named + seen).toTypedArray()
         }
     }
 

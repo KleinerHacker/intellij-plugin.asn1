@@ -416,6 +416,7 @@ Doc-Comment-Errors DEFINITIONS ::= BEGIN
     /**
      * Tags in a running text, like @note or {@see this}, are not read there.
      * @note behind a tag a further one, @param x, is not read either
+     * @see NoSuchDefinition is free text and no mistake
      */
     runningText INTEGER ::= 2
 

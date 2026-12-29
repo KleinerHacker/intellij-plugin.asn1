@@ -21,7 +21,8 @@ import com.intellij.openapi.util.TextRange
  * @property word the tag as it is written, without "@"
  * @property tagRange the range of the tag, "@" included
  * @property inline whether the tag stands in the middle of a text instead of at the start of a line
- * @property value the name behind `@ref` or `@field`, `null` for every other tag and if no name is written
+ * @property value the name behind `@ref`, `@field` or `@param`, `null` for every other tag and if no name is written;
+ * the name behind `@see` is only set by `AsnDocCommentSupport.seeNamesOf`
  * @property valueRange the range of [value]
  */
 data class AsnDocCommentTag(

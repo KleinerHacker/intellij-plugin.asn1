@@ -82,7 +82,8 @@
                 style of ASN.1.</li>
             <li><b>Quick documentation</b> &mdash; definitions, components, items, named bits, class fields and
                 modules show their documentation comment with all of its Markdown and a section per tag, also
-                where they are used.</li>
+                where they are used. <code>@ref</code> and <code>@see</code> followed by the name of a definition are
+                links to it, a web address behind <code>@see</code> is a link too.</li>
             <li><b>Brace matching</b> &mdash; <code>{ }</code>, <code>( )</code> and <code>[ ]</code>.</li>
             <li><b>Code folding</b> &mdash; a module folds from <code>BEGIN</code> to <code>END</code>, a
                 multi-line <code>SEQUENCE</code>, <code>SET</code> or <code>CHOICE</code>, their multi-line values, the field list

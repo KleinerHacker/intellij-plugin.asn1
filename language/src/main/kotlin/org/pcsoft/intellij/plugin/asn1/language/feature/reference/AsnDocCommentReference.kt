@@ -23,8 +23,8 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocCommentTag
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnDocTag
 
 /**
- * The name behind a `@ref`, `@field` or `@param` tag of a documentation comment. Such a reference documents only, it does not
- * count as a use of its target.
+ * The name behind a `@ref`, `@see`, `@field` or `@param` tag of a documentation comment. Such a reference documents only,
+ * it does not count as a use of its target.
  */
 sealed class AsnDocCommentReference(
     comment: AsnBlockComment,
@@ -36,16 +36,22 @@ sealed class AsnDocCommentReference(
 
     /**
      * Writes [newElementName] at every tag of this comment which names the same in one step (`@field` and `@param` name
-     * the same things): the comment is one single leaf which is replaced as a whole, so the further references of the old
+     * the same things, as do `@ref` and `@see`): the comment is one single leaf which is replaced as a whole, so the further references of the old
      * leaf have nothing left to do.
      */
     override fun handleElementRename(newElementName: String): PsiElement {
         val comment = element
         if (!comment.isValid) return comment
         var text = comment.text
-        AsnDocCommentSupport.tagsOf(text)
-            .filter { (it.tag == AsnDocTag.REF) == (tag.tag == AsnDocTag.REF) && it.value == tag.value }
+        val tags = AsnDocCommentSupport.tagsOf(text)
+        val sameKind = if (tag.tag?.describesMember == true) {
+            tags.filter { it.tag?.describesMember == true }
+        } else {
+            tags.filter { it.tag == AsnDocTag.REF } + AsnDocCommentSupport.seeNamesOf(text)
+        }
+        sameKind.filter { it.value == tag.value }
             .mapNotNull { it.valueRange }
+            .sortedBy { it.startOffset }
             .asReversed()
             .forEach { text = it.replace(text, newElementName) }
         return ElementManipulators.getNotNullManipulator(comment)
@@ -53,7 +59,7 @@ sealed class AsnDocCommentReference(
     }
 }
 
-/** `@ref Name`: a type, value, class, object or object set of the module. */
+/** `@ref Name` or `@see Name`: a type, value, class, object or object set of the module. */
 class AsnDocRefReference(comment: AsnBlockComment, private val name: String, tag: AsnDocCommentTag, range: TextRange) :
     AsnDocCommentReference(comment, tag, range) {
     /** The assignment of that name in the module, or `null` if there is none. */

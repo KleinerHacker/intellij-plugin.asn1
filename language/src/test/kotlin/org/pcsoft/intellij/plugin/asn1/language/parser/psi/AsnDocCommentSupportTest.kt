@@ -158,7 +158,29 @@ class AsnDocCommentSupportTest : BasePlatformTestCase() {
         assertNull(contextOf("/** text"))
         assertNull(contextOf("/** jane@"))
         assertNull(contextOf("/** @ref A "))
-        assertNull(contextOf("/** @see "))
+        assertNull(contextOf("/** @see the "))
         assertNull(contextOf("/* @"))
+    }
+
+    /**
+     * Use case: `@see` with a name, with free text, with a web address and with a reference in braces.
+     * Expected: only a first word which stands for itself is a name; `@see` itself keeps having no value.
+     */
+    fun testNamesBehindSee() {
+        val text = "/**\n * @see Level\n * @see: Speed, too\n * @see ITU-T X.680\n * @see https://example.org\n" +
+            " * @see www.example.org\n * @see {@ref A}\n * @see\n */"
+
+        assertEquals(listOf("Level", "Speed", "ITU-T"), AsnDocCommentSupport.seeNamesOf(text).map { it.value })
+        assertEquals(listOf("Level"), AsnDocCommentSupport.seeNamesOf("/** @see Level*/").map { it.value })
+        assertTrue(tags(text).filter { it.tag == AsnDocTag.SEE }.all { it.value == null })
+    }
+
+    /**
+     * Use case: the caret stands in the first word behind `@see`.
+     * Expected: a name may be completed there.
+     */
+    fun testCompletionBehindSee() {
+        assertEquals(CompletionContext(CompletionKind.SEE, ""), contextOf("/** @see "))
+        assertEquals(CompletionContext(CompletionKind.SEE, "Le"), contextOf("/**\n * @see: Le"))
     }
 }
