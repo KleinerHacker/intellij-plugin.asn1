@@ -33,6 +33,8 @@ object AsnValueTypeSupport {
      */
     fun isMismatch(type: AsnBuiltinType, valueNotation: PsiElement): Boolean {
         val category = type.valueCategory ?: return false
+        // Only an open type takes a value that names its type (X.681 clause 14.6), and that is no builtin type.
+        if (valueNotation.node?.findChildByType(AsnTypes.OPEN_TYPE_VALUE) != null) return true
         if (matches(type, category, valueNotation)) return false
         return PsiTreeUtil.collectElements(valueNotation) { it.node?.elementType in REFERENCE_TYPES }.isEmpty()
     }

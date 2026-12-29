@@ -173,6 +173,14 @@
                                               bundle="messages.AsnBundle"
                                               nameKey="inlay.oid-arcs.name"
                                               descriptionKey="inlay.oid-arcs.description"/>
+        <codeInsight.declarativeInlayProvider language="ASN.1"
+                                              implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnResolvedTypeInlayHintsProvider"
+                                              isEnabledByDefault="true"
+                                              group="OTHER_GROUP"
+                                              providerId="asn1.resolved.types"
+                                              bundle="messages.AsnBundle"
+                                              nameKey="inlay.resolved-types.name"
+                                              descriptionKey="inlay.resolved-types.description"/>
         <codeInsight.inlayActionHandler handlerId="asn1.tag.modes.click"
                                         implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnTagModeInlayActionHandler"/>
         <colorSettings implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnColorSettingsPage"
@@ -206,6 +214,12 @@
 
         <psi.referenceContributor language="ASN.1"
                                   implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnReferenceContributor"/>
+
+        <lang.findUsagesProvider language="ASN.1"
+                                 implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnFindUsagesProvider"/>
+        <referencesSearch implementation="org.pcsoft.intellij.plugin.asn1.language.feature.reference.AsnObjectWordReferencesSearcher"/>
+        <codeInsight.daemonBoundCodeVisionProvider
+                implementation="org.pcsoft.intellij.plugin.asn1.language.feature.editor.AsnUsagesCodeVisionProvider"/>
 
         <lang.documentationProvider language="ASN.1"
                                     implementationClass="org.pcsoft.intellij.plugin.asn1.language.feature.documentation.AsnDocumentationProvider"/>

@@ -221,6 +221,10 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
         ),
         Case("annotator.defined-type.cyclic", "A ::= ${OPEN}B$CLOSE B ::= A"),
         Case(
+            "annotator.type-assignment.no-finite-value", "${OPEN}A$CLOSE ::= SEQUENCE { next A }",
+            severity = HighlightSeverity.WARNING,
+        ),
+        Case(
             "annotator.type-assignment.unused", "Used ::= INTEGER ${OPEN}Unused$CLOSE ::= INTEGER x Used ::= 1",
             args = listOf("Unused"), severity = HighlightSeverity.WEAK_WARNING, fixes = listOf(removeUnused),
             afterLacks = listOf("Unused"),
@@ -461,6 +465,11 @@ class AsnAnnotatorCatalogIT : BasePlatformTestCase() {
             after = "x [0] CHOICE { a INTEGER, b BOOLEAN } ::= a: 1",
         ),
         Case("annotator.tag.duplicate", "x SET { a INTEGER, ${OPEN}b$CLOSE INTEGER } ::= { a 1, b 2 }", prefix = true),
+        Case(
+            "annotator.tag.implicit-open-type", "OP ::= CLASS { &Arg } A ::= [0] ${OPEN}IMPLICIT$CLOSE OP.&Arg",
+            fixes = listOf(fix("quickfix.tag.remove-mode", "IMPLICIT")),
+            after = "OP ::= CLASS { &Arg } A ::= [0] OP.&Arg",
+        ),
     )
 
     private val sequence = "SEQUENCE { a INTEGER, b INTEGER OPTIONAL }"

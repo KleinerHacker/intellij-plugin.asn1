@@ -47,6 +47,9 @@ Declaration-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     CycleA ::= CycleB
     CycleB ::= CycleA
 
+    -- Recursion without a way out
+    Endless ::= SEQUENCE { next Endless }
+
     -- Unused declarations and structures written out in a value assignment
     UnusedType ::= INTEGER
     unusedValue INTEGER ::= 1
@@ -384,4 +387,9 @@ ObjectClassField-Errors DEFINITIONS AUTOMATIC TAGS ::= BEGIN
     classMismatch SEQUENCE { a Op.&code ({OtherSet}) } ::= { a 1 }
     relationalUnknown SEQUENCE { a Op.&code, b Op.&Argument ({Operations}{@missing}) } ::= { a 1, b INTEGER }
     noStructure Op.&code ({Operations}{@a}) ::= 1
+
+    -- Open types (X.681 clause 14): tags and values
+    ImplicitOpen ::= [0] IMPLICIT Op.&Argument
+    wrongOpenValue Op.&Argument ::= BOOLEAN : 5
+    notOpenValue INTEGER ::= INTEGER : 5
 END

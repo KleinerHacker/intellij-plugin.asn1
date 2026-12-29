@@ -99,6 +99,32 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     private val IN_TYPE_ASSIGNMENT = Key.create<Boolean>("asn.in.type.assignment")
 
     /**
+     * Parses the [type] in front of the value of an open type (X.681 clause 14.6) and remembers that the builder is
+     * inside one, so [isColonBehindOpenType] keeps the `:` behind a list of that type.
+     */
+    @JvmStatic
+    fun inOpenTypeValue(builder: PsiBuilder, level: Int, type: Parser): Boolean {
+        val outer = builder.getUserData(IN_OPEN_TYPE_VALUE)
+        builder.putUserData(IN_OPEN_TYPE_VALUE, true)
+        try {
+            return type.parse(builder, level)
+        } finally {
+            builder.putUserData(IN_OPEN_TYPE_VALUE, outer)
+        }
+    }
+
+    /**
+     * Whether the current token is the `:` of the value of an open type, at which the recovery behind a list of its
+     * type has to stop (`SEQUENCE { a INTEGER } : { a 1 }`). Everywhere else a `:` behind a list stays part of the
+     * recovery, e.g. the one of a broken `::=`.
+     */
+    @JvmStatic
+    fun isColonBehindOpenType(builder: PsiBuilder, level: Int): Boolean =
+        builder.tokenType == AsnTypes.COLON && builder.getUserData(IN_OPEN_TYPE_VALUE) == true
+
+    private val IN_OPEN_TYPE_VALUE = Key.create<Boolean>("asn.in.open.type.value")
+
+    /**
      * Whether the current token may be a word of a type phrase. In a type assignment `Name ::=` is the start of the
      * next type assignment ("A ::= INTEGER B ::= A") and ends the type; everywhere else, e.g. in front of the `::=` of
      * a value assignment ("x OCTET STRING ::= ..."), every word belongs to the type. A zero width guard.
@@ -156,7 +182,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         if (count < 2 || type(count) != AsnTypes.ASSIGN) return false
         if ((1..count - 2).any { text(it) !in BUILTIN_TYPE_WORDS }) return false
         val behind = type(count + 1)
-        if (behind in TYPE_ONLY_START_TOKENS) return false
+        if (behind in TYPE_ONLY_START_TOKENS && behindOpenTypeAt(count + 1, type, text) < 0) return false
         // Nothing is typed behind the "::=" yet: only a builtin type in front of it tells a value assignment.
         if (behind == null || behind == AsnTypes.END) return text(count - 1) in BUILTIN_TYPE_WORDS
         return !(behind == AsnTypes.IDENTIFIER && isDeclaredType(text(count + 1)))
@@ -196,9 +222,33 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     fun valueNameWord(builder: PsiBuilder, level: Int): Boolean =
         nameWord(builder) { startsTypeOrKnownAt(builder, 1) && !isTypeAssignmentBehind(builder) }
 
-    private fun isTypeAssignmentBehind(builder: PsiBuilder): Boolean =
-        builder.lookAhead(1) == AsnTypes.UPPER_REFERENCE && builder.lookAhead(2) == AsnTypes.ASSIGN &&
-            builder.lookAhead(3) in TYPE_ONLY_START_TOKENS && wordAhead(builder, 1)?.second !in BUILTIN_TYPE_WORDS
+    private fun isTypeAssignmentBehind(builder: PsiBuilder): Boolean {
+        if (builder.lookAhead(1) != AsnTypes.UPPER_REFERENCE || builder.lookAhead(2) != AsnTypes.ASSIGN) return false
+        if (builder.lookAhead(3) !in TYPE_ONLY_START_TOKENS || wordAhead(builder, 1)?.second in BUILTIN_TYPE_WORDS) return false
+        val tokens = TokensAhead(builder)
+        return behindOpenTypeAt(3, tokens::type, tokens::text) < 0
+    }
+
+    /**
+     * Zero width guard in front of the value of an open type (X.681 clause 14.6), which names its type: a complete
+     * type and `:` follow. A chosen alternative (`name: 1`) starts with a lowercase name and is none.
+     */
+    @JvmStatic
+    fun isOpenTypeValueStart(builder: PsiBuilder, level: Int): Boolean {
+        if (builder.tokenType !in ELEMENT_TYPE_START_TOKENS) return false
+        val tokens = TokensAhead(builder)
+        return behindOpenTypeAt(0, tokens::type, tokens::text) >= 0
+    }
+
+    /**
+     * The index of the value behind the `Type :` that starts at index [from] of the tokens given by [type] and [text],
+     * `-1` if the value of an open type does not start there. Shared with the [AsnTypeIndex].
+     */
+    internal fun behindOpenTypeAt(from: Int, type: (Int) -> IElementType?, text: (Int) -> String): Int {
+        if (type(from) !in ELEMENT_TYPE_START_TOKENS) return -1
+        val end = endOfTypeAt(from, type, text) { false }
+        return if (end >= 0 && type(end) == AsnTypes.COLON) end + 1 else -1
+    }
 
     /**
      * [valueNameWord] for the name of a component of a `SEQUENCE`, `SET` or `CHOICE`.
@@ -390,6 +440,7 @@ object AsnParserUtil : GeneratedParserUtilBase() {
         val end = endOfTypeAt(1, type, text, isDeclaredType)
         if (end < 0 || type(end) != AsnTypes.ASSIGN) return false
         if (end > 2 || type(1) == AsnTypes.NULL_KEYWORD || text(1) in BUILTIN_TYPE_WORDS) return true
+        if (behindOpenTypeAt(end + 1, type, text) >= 0) return true
         return when (val behind = type(end + 1)) {
             null, AsnTypes.NULL_KEYWORD, in TYPE_ONLY_START_TOKENS -> false
             else -> behind != AsnTypes.IDENTIFIER || !isDeclaredType(text(end + 1))
@@ -551,6 +602,9 @@ object AsnParserUtil : GeneratedParserUtilBase() {
     @JvmStatic
     fun isValueListStart(builder: PsiBuilder, level: Int): Boolean {
         if (builder.tokenType != AsnTypes.LBRACE) return false
+        // Only a list element starts with "Type :" inside braces, whatever is known about the declared type.
+        val tokens = TokensAhead(builder)
+        if (behindOpenTypeAt(1, tokens::type, tokens::text) >= 0) return true
         val expected = expectedBuiltinType(builder) ?: return hasValueListShape(builder)
         return expected.isCollection
     }

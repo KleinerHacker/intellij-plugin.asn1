@@ -13,6 +13,7 @@ on by default.
 | Tag default of a module header without one  | Behind `DEFINITIONS`                                        | X.680 clause 13 | Tag modes              | Implemented |
 | Number behind the name of an object identifier arc | Module header, `OBJECT IDENTIFIER` values            | X.680 clause 32 | Object identifier arcs | Implemented |
 | Name around the number of an object identifier arc | Module header, `OBJECT IDENTIFIER` values            | X.680 clause 32 | Object identifier arcs | Implemented |
+| Type a reference stands for                 | Behind a type reference in type assignments                 | X.680 clause 16, X.681 clause 14 | Resolved types | Implemented |
 
 ## Tag modes
 
@@ -39,6 +40,26 @@ intentions; while Ctrl is held, the hint is shown as a link. Behind a tag the po
 (not offered where it is forbidden, e.g. `IMPLICIT` in front of an untagged `CHOICE`), in the module header it sets
 `EXPLICIT TAGS`, `IMPLICIT TAGS` or `AUTOMATIC TAGS`, with the dialog of
 [Changing the Tag Default](tagging.md#changing-the-tag-default). See [Tagging](tagging.md).
+
+## Resolved types
+
+Behind a type reference of a type assignment (also of a component or a collection element inside of it) the type at the
+end of all references is shown, so the chain need not be followed by hand:
+
+```asn1
+OPERATION ::= CLASS { &Argument, &code INTEGER }
+Level ::= INTEGER (0..9)
+Argument ::= OPERATION.&Argument
+Grade ::= Level‹(INTEGER)›
+Call ::= SEQUENCE {
+    code OPERATION.&code‹(INTEGER)›,
+    argument Argument‹(OPERATION.&Argument)›
+}
+```
+
+* A builtin type or a structure is named by its keywords (`INTEGER`, `SEQUENCE OF`, ...).
+* A chain that ends in an [open type](information-from-objects.md#open-types) is named by the class field.
+* No hint where the text says it already, and none for an unresolved name, a cycle or an unknown class field.
 
 ## Object identifier arcs
 

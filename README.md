@@ -47,6 +47,7 @@ IDEs.
 
 * Navigation and rename of types, values, named bits, enumeration items, components, classes, class fields, objects and
   object sets, from both sides; type chains of any depth
+* *Find Usages* and the number of usages above every used declaration, as known from Java
 
 **Structure**
 
@@ -64,6 +65,7 @@ IDEs.
 
 * The mode of tags without `IMPLICIT`/`EXPLICIT`, the automatic tags of component lists and the tag default of a module
   header; the number behind a name and the name around a number of an object identifier arc
+* The type a reference of a type assignment stands for, e.g. `(INTEGER)` or the class field of an open type
 
 **General**
 
@@ -96,6 +98,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Values of other types (`EXTERNAL`, `EMBEDDED PDV`, time types, `RELATIVE-OID`, ...)      | Partial (accepted without checks) |
 | Value references (`DEFAULT maxAge`), defined value references (`urgent(x)`)                | Implemented |
 | Type assignment `Name ::= Type` (16.1), references, chains of any depth, unused check     | Implemented |
+| Warning for a type without a finite value (3.6.55)                                         | Implemented |
 | Parameterized type assignments, `Module.Type` references                                   | Planned     |
 | `BIT STRING` named bits, `ENUMERATED` items, `SEQUENCE`/`SET`/`CHOICE` components, `OPTIONAL`/`DEFAULT` (20 to 29) | Implemented |
 | Missing mandatory components (check and quickfix)                                          | Implemented |
@@ -113,6 +116,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Information object sets: elements, operators, extension marker, groups (X.681 12)          | Implemented |
 | Parameterized object sets                                                                   | Planned     |
 | Information from objects `Class.&field` as a type (X.681 14)                               | Implemented |
+| Open types: values `Type : value`, explicit tags only (X.681 14)                           | Implemented |
 | Table constraints, simple and relational `@` (X.682 10 to 12)                              | Implemented |
 
 ### Editor Features
@@ -124,6 +128,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Highlighting  | Unresolved reference (red letters), unused declaration (struck through)                    | Implemented |
 | References    | Navigation and rename of every declaration listed above, from both sides                   | Implemented |
 | References    | Forward references, chains of type references of any depth                                  | Implemented |
+| References    | *Find Usages* and the number of usages above a declaration                                  | Implemented |
 | References    | References into other modules (`IMPORTS`)                                                   | Planned     |
 | Structure     | Structure view: modules, assignments, components, elements, classes with fields, objects, object sets | Implemented |
 | Structure     | View options (attributes, constraints, values, compact lists), marked errors and warnings   | Implemented |
@@ -139,6 +144,7 @@ Reference: [ITU-T X.680](https://www.itu.int/rec/T-REC-X.680), [ITU-T X.681](htt
 | Formatting    | Alignment of comments, blank lines between value assignments                                | Planned     |
 | Inlay Hints   | Tag modes, automatic tags, tag default of the module (switchable, Ctrl+Click for intentions) | Implemented |
 | Inlay Hints   | Object identifier arcs: number behind a name, name around a number                          | Implemented |
+| Inlay Hints   | Resolved type behind a type reference of a type assignment, also open types                 | Implemented |
 | General       | `.asn` / `.asn1` file types, error tolerant parsing                                         | Implemented |
 | General       | New ASN.1 File dialog, paste module text as new files, object identifier editor in the gutter | Implemented |
 | General       | Brace matching, quote handling, commenting                                                  | Implemented |

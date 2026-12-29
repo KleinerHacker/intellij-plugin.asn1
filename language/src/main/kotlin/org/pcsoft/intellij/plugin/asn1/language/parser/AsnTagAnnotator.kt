@@ -25,6 +25,7 @@ import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTagSupport
 import org.pcsoft.intellij.plugin.asn1.language.parser.psi.AsnTypes
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnBuiltinType
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagClass
+import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagMode
 import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagValue
 
 /**
@@ -32,7 +33,7 @@ import org.pcsoft.intellij.plugin.asn1.language.types.AsnTagValue
  * * clause 30.2: the number of a tag must not be negative,
  * * clause 30.4: the class `UNIVERSAL` is reserved for the types of X.680 itself (warning), with a quickfix removing
  *   it,
- * * clause 30.8: `IMPLICIT` must not stand in front of an untagged `CHOICE`, with a quickfix removing it,
+ * * clause 30.8: `IMPLICIT` must not stand in front of an untagged `CHOICE` or open type, with a quickfix removing it,
  * * clauses 26.3 and 28.3: the components of a `SET` and the alternatives of a `CHOICE` have distinct tags,
  * * clause 24.5.1: a run of `OPTIONAL`/`DEFAULT` components of a `SEQUENCE` and the component behind it have
  *   distinct tags.
@@ -48,6 +49,7 @@ class AsnTagAnnotator : Annotator {
                 checkNumber(element, holder)
                 checkWholeNumber(element, holder)
                 checkImplicitOnChoice(element, holder)
+                checkImplicitOnOpenType(element, holder)
             }
 
             AsnTypes.COMPONENT_TYPE_LIST -> checkDistinctTags(element, holder)
@@ -86,8 +88,17 @@ class AsnTagAnnotator : Annotator {
 
     private fun checkImplicitOnChoice(tag: PsiElement, holder: AnnotationHolder) {
         if (!AsnTagSupport.isImplicitOnUntaggedChoice(tag)) return
+        reportImplicit(tag, AsnBundle.message("annotator.tag.implicit-choice"), holder)
+    }
+
+    private fun checkImplicitOnOpenType(tag: PsiElement, holder: AnnotationHolder) {
+        if (AsnTagSupport.writtenModeOf(tag) != AsnTagMode.IMPLICIT || !AsnTagSupport.isUntaggedOpenTypeBehind(tag)) return
+        reportImplicit(tag, AsnBundle.message("annotator.tag.implicit-open-type"), holder)
+    }
+
+    private fun reportImplicit(tag: PsiElement, message: String, holder: AnnotationHolder) {
         val modeToken = AsnTagSupport.modeTokenOf(tag) ?: return
-        holder.newAnnotation(HighlightSeverity.ERROR, AsnBundle.message("annotator.tag.implicit-choice"))
+        holder.newAnnotation(HighlightSeverity.ERROR, message)
             .range(modeToken)
             .withFix(AsnRemoveTagModeFix(modeToken))
             .create()

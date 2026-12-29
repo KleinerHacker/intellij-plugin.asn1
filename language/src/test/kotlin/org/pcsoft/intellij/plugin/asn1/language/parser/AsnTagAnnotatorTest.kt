@@ -26,6 +26,7 @@ import org.pcsoft.intellij.plugin.asn1.language.AsnFileType
 class AsnTagAnnotatorTest : BasePlatformTestCase() {
     private val tagMessages = listOf(
         "annotator.tag.universal", "annotator.tag.number.negative", "annotator.tag.implicit-choice",
+        "annotator.tag.implicit-open-type",
     ).map { AsnBundle.message(it) }
 
     private val duplicatePrefix = AsnBundle.message("annotator.tag.duplicate", "\u0000", "").substringBefore('\u0000')
@@ -162,6 +163,23 @@ class AsnTagAnnotatorTest : BasePlatformTestCase() {
         assertEmpty(highlight("x SET { a INTEGER, b CHOICE { c INTEGER, d BOOLEAN } } ::= { a 1, b c: 1 }", automatic))
         assertEquals(listOf("c"), texts("x SET { a [5] INTEGER, b INTEGER, c INTEGER } ::= { a 1, b 2, c 3 }", automatic))
         assertEquals(listOf("b"), texts("x SET { a INTEGER, b INTEGER } ::= { a 1, b 2 }", "IMPLICIT TAGS "))
+    }
+
+    /**
+     * Use case: `IMPLICIT` in front of an open type (X.681 clause 14.2 c), written out, named by type assignments and in
+     * front of a further tag.
+     * Expected: an error on `IMPLICIT` in front of an untagged open type only; a value field, an unknown field and a
+     * tagged type in between are fine.
+     */
+    fun testImplicitOnOpenType() {
+        val declarations = "OP ::= CLASS { &Arg, &code INTEGER } Open ::= OP.&Arg Tagged ::= [1] OP.&Arg "
+        for (type in listOf("OP.&Arg", "Open")) {
+            assertEquals(type, listOf("IMPLICIT"), texts("${declarations}A ::= [0] IMPLICIT $type"))
+        }
+        for (type in listOf("OP.&code", "OP.&Missing", "Tagged", "[1] OP.&Arg", "INTEGER")) {
+            assertEmpty(highlight("${declarations}A ::= [0] IMPLICIT $type"))
+        }
+        assertEmpty(highlight("${declarations}A ::= [0] Open", "IMPLICIT TAGS "))
     }
 
     /**

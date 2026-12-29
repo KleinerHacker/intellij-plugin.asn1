@@ -244,8 +244,19 @@ class AsnTypeIndex private constructor(private val modules: List<Module>) {
         /** The index behind the value that starts at [from]; [from] itself if no value starts there. */
         private fun skipValue(body: List<Token>, from: Int, lowerTypes: Set<String>): Int {
             var i = from
-            // The alternatives in front of a chosen value, "a: b: 1".
-            while (body.getOrNull(i)?.type == AsnTypes.IDENTIFIER && body.getOrNull(i + 1)?.type == AsnTypes.COLON) i += 2
+            // The alternatives in front of a chosen value and the types in front of the value of an open type,
+            // "a: b: INTEGER : 1".
+            while (true) {
+                if (body.getOrNull(i)?.type == AsnTypes.IDENTIFIER && body.getOrNull(i + 1)?.type == AsnTypes.COLON) {
+                    i += 2
+                    continue
+                }
+                val behindType = AsnParserUtil.behindOpenTypeAt(
+                    i, { body.getOrNull(it)?.type }, { body.getOrNull(it)?.text ?: "" },
+                )
+                if (behindType < 0) break
+                i = behindType
+            }
             val type = body.getOrNull(i)?.type ?: return body.size
             return when (type) {
                 AsnTypes.LBRACE -> skipBraces(body, i, lowerTypes)

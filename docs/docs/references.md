@@ -39,6 +39,14 @@ its declaration.
   component, enumeration item or named bit with a lower case one. A wrong case is an error on the name only, with a
   quickfix that changes the first letter (references included); the declaration still resolves.
 
+## Usages
+
+Above every declaration that is used, the editor shows the number of its usages, as known from Java: above types,
+values, classes, objects, object sets, class fields, components, enumeration items and named bits. A click lists the
+usages, as does *Alt+F7* (*Find Usages*) on the name. The words of the `WITH SYNTAX` notation of an object count as
+usages of the field they set. A declaration without a usage has no such line; neither has one that does not start its
+line. The line is switched under *Settings | Editor | Inlay Hints | Code vision | Usages*.
+
 ## Unused declarations
 
 A value assignment, type assignment, information object, information object set, named bit, enumeration item or

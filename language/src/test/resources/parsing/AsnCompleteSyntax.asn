@@ -405,14 +405,24 @@ Explicit-Module DEFINITIONS EXPLICIT TAGS ::= BEGIN
     Arguments ::= SEQUENCE OF OPERATION.&Argument
     -- A value of a type instantiated through a value field (opcode) and through an open type field (argument),
     -- checked against the value field's own declared type (OPERATION.&code is INTEGER) the same way as any other type
-    anInvoke Invoke ::= { opcode 1, argument 2 }
+    anInvoke Invoke ::= { opcode 1, argument INTEGER : 2 }
+
+    -- Values of an open type (X.681 clause 14.6): the type of the value is named in front of it
+    anArgument ArgumentType ::= BOOLEAN : TRUE
+    aListArgument ArgumentType ::= SEQUENCE OF INTEGER : { 1, 2 }
+    someArguments Arguments ::= { INTEGER : 1, NULL : NULL }
+    -- A tag of an open type is explicit by itself, also where the module or AUTOMATIC TAGS would tag implicitly
+    TaggedArgument ::= [0] OPERATION.&Argument
+    -- Recursion with a way out: an optional component, a list that may be empty and another alternative
+    Chain ::= SEQUENCE { children SEQUENCE OF Chain, next Chain OPTIONAL }
+    Node ::= CHOICE { leaf NULL, node [0] Node }
 
     -- Table constraints (X.682 clauses 10 to 12): a simple table constraint and a relational ("at") constraint
     InvokeConstrained ::= SEQUENCE {
         opcode OPERATION.&code ({AllOperations}),
         argument OPERATION.&Argument ({AllOperations}{@opcode})
     }
-    anInvokeConstrained InvokeConstrained ::= { opcode 1, argument 2 }
+    anInvokeConstrained InvokeConstrained ::= { opcode 1, argument INTEGER : 2 }
 END
 
 Implicit-Module { 1 3 6 } DEFINITIONS IMPLICIT TAGS ::= BEGIN END
